@@ -1,0 +1,87 @@
+[
+    {
+        "kategori" : "Fitur Akses",
+        "fitur" : [
+            {
+                "kode" : "Daftar Fitur Akses",
+                "nama" : "Daftar Fitur Akses",
+                "keterangan" : "Menampilkan daftar fitur akses"
+            },
+            {
+                "kode" : "Creat Fitur Akses",
+                "nama" : "Creat Fitur Akses",
+                "keterangan" : "Membuat fitur akses"
+            },
+            {
+                "kode" : "Update Fitur Akses",
+                "nama" : "Update Fitur Akses",
+                "keterangan" : "Memperbaharui fitur akses"
+            },
+            {
+                "kode" : "Delete Fitur Akses",
+                "nama" : "Delete Fitur Akses",
+                "keterangan" : "Menghapus fitur akses"
+            }
+        ]
+    },
+    {
+        "kategori" : "Entitas Akses",
+        "fitur" : [
+            {
+                "kode" : "Daftar Entitas Akses",
+                "nama" : "Daftar Entitas Akses",
+                "keterangan" : "Menampilkan daftar entitas akses"
+            },
+            {
+                "kode" : "Creat Entitas Akses",
+                "nama" : "Creat Entitas Akses",
+                "keterangan" : "Membuat entitas akses"
+            },
+            {
+                "kode" : "Update Entitas Akses",
+                "nama" : "Update Entitas Akses",
+                "keterangan" : "Memperbaharui entitas akses"
+            },
+            {
+                "kode" : "Delete Entitas Akses",
+                "nama" : "Delete Entitas Akses",
+                "keterangan" : "Menghapus entitas akses"
+            },
+            {
+                "kode" : "Default Fitur Entitas Akses",
+                "nama" : "Default Fitur Entitas Akses",
+                "keterangan" : "Kelola Default Fitur Entitas Akses"
+            }
+        ]
+    },
+    {
+        "kategori" : "Akses",
+        "fitur" : [
+            {
+                "kode" : "Daftar Akses Pengguna",
+                "nama" : "Daftar Akses Pengguna",
+                "keterangan" : "Menampilkan daftar akses pengguna"
+            },
+            {
+                "kode" : "Creat Akses Pengguna",
+                "nama" : "Creat Akses Pengguna",
+                "keterangan" : "Membuat record akses pengguna"
+            },
+            {
+                "kode" : "Update Akses Pengguna",
+                "nama" : "Update Akses Pengguna",
+                "keterangan" : "Memperbaharui record akses pengguna"
+            },
+            {
+                "kode" : "Delete Akses Pengguna",
+                "nama" : "Delete Akses Pengguna",
+                "keterangan" : "Menghapus record akses pengguna"
+            },
+            {
+                "kode" : "Ijin Akses Pengguna",
+                "nama" : "Ijin Akses Pengguna",
+                "keterangan" : "Mengelola ijin akses pengguna"
+            }
+        ]
+    }
+]

@@ -1,0 +1,77 @@
+/* Background halaman login */
+.landing_background {
+    background: linear-gradient(135deg, rgba(0, 191, 165, 0.85), rgba(0, 150, 136, 0.88)),
+        url("../img/Ui/texture.svg?v=2") 0 0 / 32px 32px repeat;
+    min-height: 100vh;
+}
+
+/* Logo aplikasi pada halaman login */
+.login-logo img {
+    display: block;
+    width: 100%;
+    max-width: 240px;
+    height: auto;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.12));
+}
+
+/* Kartu form login */
+.login-card {
+    width: 100%;
+    border: none;
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+    background-color: #ffffff;
+}
+
+.login-card .card-body {
+    padding: 2rem 1.75rem;
+}
+
+.login-card .card-title {
+    font-weight: 700;
+    color: #012970;
+    margin-bottom: 0.25rem;
+}
+
+.login-card .form-label {
+    font-weight: 600;
+    font-size: 0.875rem;
+    color: #344767;
+}
+
+.login-card .form-control {
+    border-radius: 8px;
+    padding: 0.6rem 0.85rem;
+}
+
+.login-card .input-group .form-control {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.login-card .input-group-text {
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+    background-color: #f4f6f9;
+    color: #5c6b7a;
+}
+
+.login-card .btn-primary {
+    border-radius: 8px;
+    padding: 0.65rem 1rem;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.login-card .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(13, 110, 253, 0.25);
+}
+
+/* Footer kredit */
+.login-credits {
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}

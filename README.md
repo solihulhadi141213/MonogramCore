@@ -1,2 +1,117 @@
 # MonogramCore
-Boutique Operations, Access &amp; Ledger in One Core
+
+**Boutique Operations, Access & Ledger in One Core**
+
+## Deskripsi Aplikasi
+
+**MonogramCore** adalah aplikasi web manajemen operasional butik yang menyatukan kontrol akses pengguna, pengelolaan katalog dan stok barang, basis data member/anggota, pencatatan transaksi penjualan maupun pembelian, pengeluaran operasional, serta pelaporan keuangan dalam satu alur kerja terpusat.
+
+Aplikasi ini dirancang agar kasir, admin gudang, akuntan, dan pemilik usaha dapat bekerja sesuai batas wewenang masing-masing tanpa kehilangan jejak audit antara pergerakan barang dan arus kas.
+
+---
+
+## Spesifikasi Sistem & Kebutuhan (_Requirements_)
+
+Agar aplikasi dapat berjalan dengan optimal dan kompatibel, pastikan lingkungan server memenuhi spesifikasi berikut:
+
+### 1. Lingkungan Server
+- **PHP**: Minimal versi **8.1** (kompatibel hingga PHP 8.5)
+- **Ekstensi PHP Wajib**:
+  - `mysqli` (koneksi dan *prepared statement* database)
+  - `gd` (pengolahan gambar/QR)
+  - `mbstring` (pengolahan string multi-byte)
+  - `curl` (pengiriman email/integrasi service eksternal)
+  - `fileinfo` (validasi MIME type file unggahan)
+- **Database**: **MySQL 8.4** (minimal **MySQL 8.0.23**)
+  - Storage Engine: `InnoDB` (mendukung transaksi, *foreign key*, dan *row lock*)
+  - Character Set & Collation: `utf8mb4` / `utf8mb4_0900_ai_ci`
+- **Web Server**: Apache / Nginx (misal WAMP, XAMPP, Laragon, atau LAMP/LEMP)
+- **Package Manager** (untuk instalasi dependensi):
+  - **Composer**
+  - **Node.js & NPM**
+
+### 2. Dependensi & Pustaka
+
+Seluruh pustaka dimuat secara lokal pada direktori `vendor/` (Composer) dan `node_modules/` (NPM) tanpa pemanggilan CDN eksternal.
+
+#### PHP (`composer.json`)
+- `chillerlan/php-qrcode` (`^6.0.1`)
+- `mpdf/mpdf` (`^8.3.1`)
+- `phpoffice/phpspreadsheet` (`^5.11.0`)
+- `picqer/php-barcode-generator` (`^3.3`)
+- `setasign/fpdi` (`^2.6.10`)
+
+#### Frontend / JavaScript & CSS (`package.json`)
+- **UI & Ikon**: `bootstrap` (`^5.3.8`), `mdb-ui-kit` (`^8.2.0`), `bootstrap-icons` (`^1.13.1`), `boxicons` (`^2.1.4`), `remixicon` (`^4.7.0`)
+- **Utilitas & Interaksi**: `jquery` (`^3.7.1`), `jquery-mask-plugin` (`^1.14.16`), `sweetalert2` (`^11.17.2`), `simple-datatables` (`^9.0.3`), `marked` (`^15.0.7`)
+- **Grafik & Kalender**: `apexcharts` (`^8.8.1`), `chart.js` (`^4.6.1`), `echarts` (`^6.1.0`), `@fullcalendar/core` (`^6.1.19`), `@fullcalendar/daygrid` (`^6.1.19`)
+- **Editor, Ekspor & Scanner**: `quill` (`^2.0.3`), `tinymce` (`^8.10.2`), `html2canvas` (`^1.4.1`), `jspdf` (`^3.0.0`), `signature_pad` (`^5.0.4`), `jsqr` (`^1.4.0`)
+
+---
+
+## Daftar Fitur Aktif (_Active Features_)
+
+- **Autentikasi & Keamanan**: `Login`, `Logout`, `ResetPassword`, `MyProfile`
+- **Kontrol Akses (RBAC)**: `Akses`, `AksesEntitas`, `AksesFitur`, `EntitasAkses`, `Aktivitas`
+- **Master Data & Inventori**: `Barang`, `BarangExpired`, `StockOpename`, `Supplier`, `Anggota`, `AnggotaKeluarMasuk`, `RiwayatAnggota`, `RekapAnggota`
+- **Transaksi Operasional**: `Penjualan`, `Pembelian`, `Transaksi`, `TransaksiJualBeli`, `Pembayaran`, `JenisTransaksi`, `UtangPiutang`, `CetakInvoice`, `RekapTransaksi`, `RekapJualBeli`, `RekapitulasiTransaksi`
+- **Akuntansi & Laporan Keuangan**: `AkunPerkiraan`, `AutoJurnal`, `Jurnal`, `BukuBesar`, `NeracaSaldo`, `LabaRugi`
+- **Pengaturan & Utilitas**: `Dashboard`, `SettingGeneral`, `SettingService`, `Help`, `Version`, `Error`
+
+---
+
+## Petunjuk Instalasi
+
+Ikuti langkah-langkah berikut secara berurutan untuk mempersiapkan aplikasi hingga siap digunakan:
+
+### Langkah 1: Clone / Salin Kode Proyek
+Letakkan direktori proyek pada root web server Anda (contoh pada WAMP: `c:\wamp64\www\MonogramCore`).
+
+### Langkah 2: Instal Dependensi PHP dan Frontend
+Buka terminal pada direktori root proyek, lalu jalankan perintah berikut:
+
+```bash
+composer install
+npm install
+```
+
+### Langkah 3: Konfigurasi `.env` dan Inisialisasi Database (CLI)
+Aplikasi menyediakan script installer berbasis CLI (`install.php`) yang otomatis memeriksa `.env`, meminta input konfigurasi koneksi berdasarkan `.env.example`, membuat database jika belum ada, serta mengimpor struktur tabel dari `_Database/Schema.sql`.
+
+Jalankan perintah berikut melalui terminal:
+
+```bash
+php install.php
+```
+
+Ikuti instruksi interaktif pada terminal:
+1. Jika `.env` belum ada atau masih berisi nilai default, masukkan nilai untuk:
+   - `SERVERNAME` (contoh: `localhost`)
+   - `DBUSERNAME` (contoh: `root`)
+   - `DBPASSWORD` (kosongkan dan tekan Enter jika tidak menggunakan password)
+   - `DBNAME` (contoh: `monogramcore2`)
+2. Jika `.env` sudah terisi sebelumnya, Anda dapat memilih untuk langsung menggunakan konfigurasi yang ada (`y`) atau mengisi ulang (`n`).
+3. Script akan terhubung ke MySQL, membuat database dengan collation `utf8mb4_0900_ai_ci`, dan mengimpor `_Database/Schema.sql`.
+
+> **Catatan**: `_Database/Schema.sql` dirancang untuk dijalankan pada database kosong (tidak menggunakan `DROP TABLE`). Jika database sudah memiliki tabel, pastikan untuk meninjau terlebih dahulu sebelum melanjutkan impor.
+
+### Langkah 4: Jalankan Aplikasi
+1. Pastikan layanan Web Server (Apache/Nginx) dan MySQL sudah berjalan.
+2. Buka browser dan akses halaman login aplikasi, misalnya:
+   ```text
+   http://localhost/MonogramCore/Login.php
+   ```
+3. Masuk menggunakan akun yang terdaftar pada tabel `akses`.
+
+---
+
+## Mekanisme Waktu, Zona Waktu, Logging, dan Rate Limit
+
+- **Zona Waktu & Format Waktu**:
+  - Proses operasional aplikasi, pencatatan transaksi, sesi login (`akses_login`), dan log aktivitas database menggunakan zona waktu **`Asia/Jakarta`** dengan format standar `Y-m-d H:i:s` (dan `Y-m-d` untuk tanggal).
+  - Untuk pencatatan log layanan API (`_API`), timestamp menggunakan zona waktu **UTC** dengan format **ISO 8601** (contoh: `2026-12-04T09:15:30.125Z`).
+- **Mekanisme Logging**:
+  - **Log Aktivitas Aplikasi**: Dicatat ke tabel `log` pada database melalui fungsi `addLog()` di `_Config/GlobalFunction.php` dengan menyimpan `id_akses`, `datetime_log`, `kategori_log`, dan `deskripsi_log`.
+  - **Log Layanan API (`_API`)**: Setiap aktivitas pada hari yang sama dicatat dalam satu file JSON harian (contoh: `01-01-2027.json`) yang memuat `timestamp`, `level` (`DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`), `event`, `request_id`, `service`, `method`, `endpoint`, `ip`, `status_code`, `duration_ms`, `message`, dan `context` (tanpa menyimpan kredensial sensitif seperti password atau token).
+- **Rate Limit**:
+  - Pembatasan jumlah *hit* request per satuan waktu diterapkan untuk melindungi endpoint dari penyalahgunaan serta menjaga stabilitas performa server, dengan mengembalikan status HTTP `429 Too Many Requests` apabila batas terlampaui.

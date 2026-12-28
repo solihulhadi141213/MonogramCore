@@ -1,5 +1,48 @@
-# Object file
-*.o
+# Environment & Konfigurasi Rahasia
+.env
+.env.*
+!.env.example
 
-# Ada Library Information
-*.ali
+# Dependensi (sesuaikan dengan stack yang dipakai)
+node_modules/
+vendor/
+
+# Upload, Storage, & Database Lokal
+storage/uploads/*
+!storage/uploads/.gitkeep
+assets/img/User/*
+!assets/img/User/No-Image.png
+assets/img/Company/*
+!assets/img/Company/Default-Logo.png
+assets/img/Anggota/*
+!assets/img/Anggota/No-Image.png
+db/*.json
+*.sql
+*.sqlite
+*.db
+
+# Log & Cache
+*.log
+logs/
+cache/
+tmp/
+temp/
+
+# File Build / Output
+dist/
+build/
+
+# IDE & Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# File Sistem Operasi
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# AI Agent / Riwayat Lokal (opsional)
+.agent/history/
