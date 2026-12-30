@@ -18,6 +18,8 @@ assets/img/Anggota/*
 !assets/img/Anggota/No-Image.png
 db/*.json
 *.sql
+# Struktur database (tanpa data) wajib ikut version control
+!_Database/Schema.sql
 *.sqlite
 *.db
 
