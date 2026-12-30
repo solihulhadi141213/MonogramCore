@@ -18,12 +18,12 @@
     if(!empty($_POST['Tahun'])){
         $Tahun=$_POST['Tahun'];
     }else{
-        $Tahun=date('Y');
+        $Tahun=WaktuLokal('Y');
     }
     if(!empty($_POST['Bulan'])){
         $Bulan=$_POST['Bulan'];
     }else{
-        $Bulan=date('m');
+        $Bulan=WaktuLokal('m');
     }
 ?>
 <div class="card">
@@ -74,7 +74,7 @@
                 <div class="col-md-1 mt-3">
                     <select name="Tahun" id="Tahun" class="form-control">
                         <?php
-                            $TahunSekarang=date('Y');
+                            $TahunSekarang=WaktuLokal('Y');
                             $TahunKedepan=$TahunSekarang+5;
                             for ( $i=2005; $i<=$TahunKedepan; $i++ ){
                                 if($Tahun==$i){

@@ -93,4 +93,5 @@ Berikut contoh modal form tambah :
 - Area dropzone memakai `<label>` yang terhubung ke input file tersembunyi, ikon unggah, petunjuk singkat, dan nama file terpilih.
 - Pertahankan tinggi minimum `150px`, lebar penuh, sudut `10px`, garis putus-putus biru (`2px dashed #0D6EFD`), latar `#F8FBFF`, serta fokus keyboard yang terlihat.
 - Perbarui nama file setelah pemilihan atau drop; gunakan status visual `is-dragover` saat file berada di atas area dan `has-file` setelah file dipilih.
+- Skrip dropzone tersedia di `assets/js/main.js` untuk semua halaman dan form yang dimuat lewat AJAX; jangan membuat ulang di file fitur.
 - Jenis dan batas file dijelaskan dekat dropzone sesuai validasi endpoint fitur, bukan diasumsikan sama untuk semua jenis unggahan.

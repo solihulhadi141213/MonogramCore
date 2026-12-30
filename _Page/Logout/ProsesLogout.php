@@ -3,7 +3,7 @@
     include "../../_Config/Connection.php";
     include "../../_Config/GlobalFunction.php";
 
-    $SessionIdAkses = $_SESSION["id_akses"] ?? ($_SESSION["id_akses_anggota"] ?? "");
+    $SessionIdAkses = $_SESSION["id_akses"] ?? "";
     $SessionLoginToken = $_SESSION["login_token"] ?? "";
 
     if (!empty($SessionIdAkses) && !empty($SessionLoginToken)) {

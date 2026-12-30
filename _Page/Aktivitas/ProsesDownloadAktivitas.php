@@ -3,6 +3,13 @@
     // header("Content-Disposition: attachment; filename=anggota.xls");
     //koneksi dan error
     include "../../_Config/Connection.php";
+    include "../../_Config/GlobalFunction.php";
+    include "../../_Config/Session.php";
+    //Data log hanya untuk pengguna yang memiliki izin
+    if(empty($SessionIdAkses)||IjinAksesSaya($Conn, $SessionIdAkses, 'Log Aktivitas')!=="Ada"){
+        echo '<small class="text-danger">Sesi berakhir atau anda tidak memiliki izin membuka data ini.</small>';
+        exit;
+    }
     if(!empty($_GET['dataset'])){
         $dataset=$_GET['dataset'];
     }else{
@@ -33,6 +40,13 @@
     }else{
         $keyword="$Tahun-$Bulan";
     }
+    //Batasi kolom yang boleh dipakai dan ubah periode lokal menjadi rentang UTC
+    if(!in_array($dataset, ["id_akses","kategori_log","deskripsi_log"], true)){
+        echo 'Dataset tidak valid.';
+        exit;
+    }
+    $listdataset=mysqli_real_escape_string($Conn, $listdataset);
+    $syarat_waktu=SyaratWaktuUtc("datetime_log", $keyword);
 ?> 
 <html>
     <head>
@@ -89,7 +103,7 @@
             </tr>
             <?php
                 $no = 1;
-                $query = mysqli_query($Conn, "SELECT*FROM log WHERE $dataset='$listdataset' AND datetime_log like '%$keyword%'");
+                $query = mysqli_query($Conn, "SELECT*FROM log WHERE $dataset='$listdataset' AND $syarat_waktu");
                 while ($data = mysqli_fetch_array($query)) {
                     $id_log= $data['id_log'];
                     $id_akses= $data['id_akses'];
@@ -102,8 +116,7 @@
                     $DataAkses=mysqli_fetch_array($QryAkses);
                     $nama_akses=$DataAkses['nama_akses'];
                     //Mengubah format tanggal
-                    $datetime_log=strtotime($datetime_log);
-                    $datetime_log=date('d/m/Y H:i', $datetime_log);
+                    $datetime_log=UtcKeLokal($datetime_log, 'd/m/Y H:i');
             ?>
                 <tr>
                     <td align="center">

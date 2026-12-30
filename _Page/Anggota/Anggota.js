@@ -141,39 +141,6 @@ $(document).ready(function() {
         return true;
     });
 
-    // Mengelola pemilihan file serta interaksi seret-lepas pada dropzone member.
-    $(document).on('change', '.upload-dropzone__input', function () {
-        var fileName = this.files && this.files.length ? this.files[0].name : 'Belum ada foto dipilih';
-        var dropzone = $(this).closest('.upload-dropzone');
-        dropzone.find('.upload-dropzone__filename').text(fileName);
-        dropzone.toggleClass('has-file', Boolean(this.files && this.files.length));
-    });
-
-    $(document).on('dragenter dragover', '.upload-dropzone', function (event) {
-        event.preventDefault();
-        event.stopPropagation();
-        $(this).addClass('is-dragover');
-    });
-
-    $(document).on('dragleave drop', '.upload-dropzone', function (event) {
-        event.preventDefault();
-        event.stopPropagation();
-        $(this).removeClass('is-dragover');
-    });
-
-    $(document).on('drop', '.upload-dropzone', function (event) {
-        var droppedFiles = event.originalEvent.dataTransfer.files;
-        if (!droppedFiles || droppedFiles.length === 0) {
-            return;
-        }
-
-        var fileInput = $(this).find('.upload-dropzone__input')[0];
-        var fileTransfer = new DataTransfer();
-        fileTransfer.items.add(droppedFiles[0]);
-        fileInput.files = fileTransfer.files;
-        $(fileInput).trigger('change');
-    });
-
     // Mengirim form tambah member, menutup modal saat berhasil, dan memuat ulang daftar.
     $('#ProsesTambahAnggota').submit(function(){
         $('#NotifikasiTambahAnggota').html('<div class="spinner-border text-secondary" role="status"><span class="sr-only"></span></div>');

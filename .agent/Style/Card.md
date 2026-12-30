@@ -101,3 +101,59 @@ Berikut ini adalah contoh tampilan card pada halaman utama :
 - **Body** menampung tabel responsif. Beri `id` pada `<tbody>` yang akan diisi melalui AJAX dan sediakan keadaan awal/kosong yang jelas.
 - **Footer** menampilkan posisi halaman dan tombol Previous/Next. Nonaktifkan Previous di halaman pertama dan Next di halaman terakhir, termasuk saat hanya ada satu halaman.
 - Saat isi tabel diperbarui melalui AJAX, pertahankan area tabel yang sama agar proses pemuatan tidak menggeser struktur card. Pada daftar member, gunakan transisi blur singkat saat data baru diterapkan.
+
+## Card Form pada Halaman Utama
+Gunakan card ini jika halaman utama fitur berisi form tanpa tabel data. Contoh penerapannya ada pada `_Page/SettingGeneral/SettingGeneral.php`.
+```
+<div class="col-md-6 mb-3 d-flex">
+    <form action="javascript:void(0);" class="h-100 w-100" id="ProsesNamaFitur">
+        <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+        <div class="card h-100">
+            <div class="card-header mb-3">
+                <b class="card-title">
+                    <i class="bi bi-image"></i> Judul Card
+                </b>
+            </div>
+            <div class="card-body flex-grow-1">
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <label for="nama">Nama</label>
+                        <input type="text" name="nama" id="nama" class="form-control" required>
+                        <small>Keterangan singkat</small>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-12">
+                        <label for="gambar">Gambar</label>
+                        <label class="upload-dropzone" for="gambar">
+                            <input type="file" name="gambar" id="gambar" class="upload-dropzone__input" accept="image/jpeg,image/png">
+                            <i class="bi bi-cloud-arrow-up upload-dropzone__icon" aria-hidden="true"></i>
+                            <span class="upload-dropzone__title">Seret gambar ke sini atau klik untuk memilih</span>
+                            <small class="upload-dropzone__description">Maksimal 2 MB (JPG, PNG)</small>
+                            <small class="upload-dropzone__filename">Belum ada file dipilih</small>
+                        </label>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12" id="NotifikasiNamaFitur"></div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <button type="submit" class="btn btn-md btn-primary" id="ButtonNamaFitur">
+                    <i class="bi bi-save"></i> Simpan
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+```
+
+### Aturan Card Form
+- **Jarak header dan body:** beri `card-header` class `mb-3` atau lebih besar agar isi form tidak menempel pada garis header.
+- **Header** memuat ikon dan judul singkat dengan class `card-title`.
+- **Body** menyusun setiap field dalam `row mb-3`: label, input, lalu keterangan `<small>` jika diperlukan. Area notifikasi diletakkan paling bawah.
+- **Footer** memuat tombol simpan. Nonaktifkan tombol dan tampilkan spinner selama proses berjalan.
+- **Beberapa card sejajar** memakai kolom `d-flex` dan card `h-100` agar tingginya sama, dan tersusun ke bawah pada layar kecil.
+- **Input file selalu memakai dropzone** (`upload-dropzone`), bukan input file biasa. Tulis jenis dan ukuran maksimal sesuai validasi backend.
+- **Skrip dropzone** sudah tersedia di `assets/js/main.js` untuk semua halaman. Jangan membuat ulang skripnya pada file JavaScript fitur.
+- **Gambar yang sedang dipakai** ditampilkan di atas dropzone dengan bingkai garis tipis, agar tidak tertukar dengan garis putus-putus dropzone.

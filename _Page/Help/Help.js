@@ -97,7 +97,7 @@ function ShowEditDokumentasi(id_help) {
                 $('#judul_edit').val(response.dataset.judul);
                 $('#kategori_edit').val(response.dataset.kategori);
                 $('#author_edit').val(response.dataset.author);
-                $('#tanggal_edit').val(response.dataset.datetime_creat);
+                $('#tanggal_edit').val(response.dataset.tanggal_creat);
 
                 // Pastikan TinyMCE sudah siap sebelum mengatur konten
                 var deskripsi = response.dataset.deskripsi;

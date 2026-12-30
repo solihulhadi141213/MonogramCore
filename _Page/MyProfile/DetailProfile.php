@@ -1,8 +1,7 @@
 <?php
-    $strtotime1=strtotime($SessionDatetimeDaftar);
-    $strtotime2=strtotime($SessionDatetimeUpdate);
-    $SessionWaktuDaftarDatetime=date('d/m/Y H:i T',$strtotime1);
-    $SessionWaktuUpdateDatetime=date('d/m/Y H:i T',$strtotime2);
+    // Waktu akun dari database (UTC) ditampilkan sesuai zona waktu pengguna
+    $SessionWaktuDaftarDatetime=UtcKeLokal($SessionDatetimeDaftar, 'd/m/Y H:i T');
+    $SessionWaktuUpdateDatetime=UtcKeLokal($SessionDatetimeUpdate, 'd/m/Y H:i T');
 ?>
 <div class="pagetitle">
     <h1>

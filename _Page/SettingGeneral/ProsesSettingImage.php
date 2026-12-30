@@ -1,225 +1,100 @@
-
 <?php
-    ob_start();
+    // Muat konfigurasi dan pastikan permintaan sah
+    include "_ValidasiRequest.php";
 
-    include "../../_Config/Connection.php";
-    include "../../_Config/GlobalFunction.php";
-    include "../../_Config/Session.php";
-
-    date_default_timezone_set('Asia/Jakarta');
-
-    header('Content-Type: application/json; charset=utf-8');
-
-    // ==========================================
-    // FUNCTION JSON RESPONSE
-    // ==========================================
-    function JsonResponse($status, $message)
-    {
-        if (ob_get_length()) {
-            ob_clean();
-        }
-
-        echo json_encode([
-            'status' => $status,
-            'message' => $message
-        ], JSON_UNESCAPED_UNICODE);
-
-        exit;
-    }
-
-    // ==========================================
-    // KONFIGURASI UPLOAD
-    // ==========================================
-    $UploadDirectory = __DIR__ . '/../../assets/img/Company/';
-    $MaxFileSize = 2 * 1024 * 1024; // 2 MB
-
-    $AllowedMimeTypes = [
-        'image/jpeg' => 'jpg',
-        'image/png'  => 'png',
-        'image/gif'  => 'gif'
+    // Aturan upload logo
+    $FolderLogo = __DIR__ . '/../../assets/img/Company/';
+    $UkuranMaksimal = 2 * 1024 * 1024;
+    $FormatDiizinkan = [
+        'image/jpeg' => ['jpg', IMAGETYPE_JPEG],
+        'image/png'  => ['png', IMAGETYPE_PNG],
+        'image/gif'  => ['gif', IMAGETYPE_GIF],
+        'image/webp' => ['webp', IMAGETYPE_WEBP]
     ];
 
-    $NewFilePath = null;
-
-    // ==========================================
-    // PROSES UTAMA
-    // ==========================================
-    try {
-
-        // ==========================================
-        // 1. VALIDASI SESSION
-        // ==========================================
-        if (empty($SessionIdAkses)) {
-            JsonResponse('failed', 'Sesi akses telah berakhir. Silakan login kembali.');
+    // Validasi setiap file yang dipilih; salah satu logo boleh dikosongkan
+    $LogoBaru = [];
+    foreach (['logo' => 'Logo 1:1', 'logo_landscape' => 'Logo landscape'] as $kolom => $label) {
+        $File = $_FILES[$kolom] ?? null;
+        if ($File === null || $File['error'] === UPLOAD_ERR_NO_FILE) {
+            continue;
+        }
+        if (is_array($File['error'])) {
+            JsonResponse('failed', $label . ': kiriman file tidak valid.');
+        }
+        if ($File['error'] === UPLOAD_ERR_INI_SIZE || $File['error'] === UPLOAD_ERR_FORM_SIZE || $File['size'] > $UkuranMaksimal) {
+            JsonResponse('failed', $label . ': ukuran file maksimal 2 MB.');
+        }
+        if ($File['error'] !== UPLOAD_ERR_OK || $File['size'] <= 0 || !is_uploaded_file($File['tmp_name'])) {
+            JsonResponse('failed', $label . ': file gagal diupload. Silakan coba kembali.');
         }
 
-        // ==========================================
-        // 2. VALIDASI REQUEST
-        // ==========================================
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            JsonResponse('failed', 'Metode request tidak diizinkan.');
+        // Tentukan format dari isi file, bukan dari nama file pengirim
+        $TipeMime = mime_content_type($File['tmp_name']);
+        $InfoGambar = @getimagesize($File['tmp_name']);
+        if (!isset($FormatDiizinkan[$TipeMime]) || $InfoGambar === false || $InfoGambar[2] !== $FormatDiizinkan[$TipeMime][1]) {
+            JsonResponse('failed', $label . ': format file hanya boleh JPG, PNG, GIF, atau WEBP.');
         }
 
-        if (!isset($_FILES['logo'])) {
-            JsonResponse('failed', 'File logo belum dipilih.');
+        // Pastikan rasio gambar sesuai peruntukannya (toleransi 5% untuk logo 1:1)
+        [$Lebar, $Tinggi] = $InfoGambar;
+        if ($Lebar < 1 || $Tinggi < 1) {
+            JsonResponse('failed', $label . ': ukuran gambar tidak valid.');
         }
-
-        $File = $_FILES['logo'];
-
-        // ==========================================
-        // 3. VALIDASI ERROR UPLOAD
-        // ==========================================
-        switch ($File['error']) {
-            case UPLOAD_ERR_OK:
-                break;
-
-            case UPLOAD_ERR_INI_SIZE:
-            case UPLOAD_ERR_FORM_SIZE:
-                JsonResponse('failed', 'Ukuran file melebihi batas maksimal upload server.');
-
-            case UPLOAD_ERR_PARTIAL:
-                JsonResponse('failed', 'File hanya berhasil diupload sebagian.');
-
-            case UPLOAD_ERR_NO_FILE:
-                JsonResponse('failed', 'Silakan pilih file logo terlebih dahulu.');
-
-            case UPLOAD_ERR_NO_TMP_DIR:
-                JsonResponse('failed', 'Direktori temporary upload tidak ditemukan.');
-
-            case UPLOAD_ERR_CANT_WRITE:
-                JsonResponse('failed', 'Server gagal menulis file upload.');
-
-            case UPLOAD_ERR_EXTENSION:
-                JsonResponse('failed', 'Upload file dihentikan oleh ekstensi PHP.');
-
-            default:
-                JsonResponse('failed', 'Terjadi kesalahan pada proses upload file.');
+        if ($kolom === 'logo' && abs($Lebar - $Tinggi) > 0.05 * max($Lebar, $Tinggi)) {
+            JsonResponse('failed', 'Logo 1:1 harus berbentuk persegi. Ukuran gambar Anda ' . $Lebar . ' x ' . $Tinggi . ' piksel.');
         }
-
-        // ==========================================
-        // 4. VALIDASI UKURAN FILE
-        // ==========================================
-        if ($File['size'] <= 0) {
-            JsonResponse('failed', 'File logo kosong atau tidak valid.');
+        if ($kolom === 'logo_landscape' && $Lebar <= $Tinggi) {
+            JsonResponse('failed', 'Logo landscape harus lebih lebar daripada tingginya. Ukuran gambar Anda ' . $Lebar . ' x ' . $Tinggi . ' piksel.');
         }
-
-        if ($File['size'] > $MaxFileSize) {
-            JsonResponse('failed', 'Ukuran file logo maksimal 2 MB.');
-        }
-
-        // ==========================================
-        // 5. VALIDASI FILE UPLOAD
-        // ==========================================
-        if (!is_uploaded_file($File['tmp_name'])) {
-            JsonResponse('failed', 'File upload tidak valid.');
-        }
-
-        // ==========================================
-        // 6. VALIDASI MIME TYPE
-        // ==========================================
-        $FileInfo = new finfo(FILEINFO_MIME_TYPE);
-        $MimeType = $FileInfo->file($File['tmp_name']);
-
-        if (!isset($AllowedMimeTypes[$MimeType])) {
-            JsonResponse('failed', 'Format file hanya boleh JPG, JPEG, PNG, atau GIF.');
-        }
-
-        // ==========================================
-        // 7. VALIDASI KONTEN GAMBAR
-        // ==========================================
-        $ImageInfo = getimagesize($File['tmp_name']);
-
-        if ($ImageInfo === false) {
-            JsonResponse('failed', 'File yang diupload bukan gambar yang valid.');
-        }
-
-        $AllowedImageTypes = [
-            IMAGETYPE_JPEG,
-            IMAGETYPE_PNG,
-            IMAGETYPE_GIF
-        ];
-
-        if (!in_array($ImageInfo[2], $AllowedImageTypes, true)) {
-            JsonResponse('failed', 'Jenis gambar tidak diizinkan.');
-        }
-
-        // ==========================================
-        // 8. VALIDASI DIREKTORI
-        // ==========================================
-        if (!is_dir($UploadDirectory)) {
-            JsonResponse('failed', 'Direktori penyimpanan logo tidak ditemukan.');
-        }
-
-        if (!is_writable($UploadDirectory)) {
-            JsonResponse('failed', 'Direktori penyimpanan logo tidak memiliki izin tulis.');
-        }
-
-        // ==========================================
-        // 9. GENERATE NAMA FILE
-        // ==========================================
-        $Extension = $AllowedMimeTypes[$MimeType];
-
-        $NewFileName = bin2hex(random_bytes(16)) . '.' . $Extension;
-
-        $NewFilePath = $UploadDirectory . $NewFileName;
-
-        // ==========================================
-        // 10. PINDAHKAN FILE
-        // ==========================================
-        if (!move_uploaded_file($File['tmp_name'], $NewFilePath)) {
-            JsonResponse('failed', 'Gagal menyimpan file logo ke server.');
-        }
-
-        // ==========================================
-        // 11. UPDATE DATABASE
-        // ==========================================
-        mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-
-        $Sql = "UPDATE setting_general
-                SET logo = ?
-                WHERE id_setting_general = '1'";
-
-        $Stmt = mysqli_prepare($Conn, $Sql);
-
-        mysqli_stmt_bind_param(
-            $Stmt,
-            "s",
-            $NewFileName
-        );
-
-        mysqli_stmt_execute($Stmt);
-
-        $AffectedRows = mysqli_stmt_affected_rows($Stmt);
-
-        mysqli_stmt_close($Stmt);
-
-        // Pastikan record pengaturan ditemukan
-        if ($AffectedRows !== 1) {
-            throw new RuntimeException('Data pengaturan koperasi tidak ditemukan atau gagal diperbarui.');
-        }
-
-        // ==========================================
-        // 12. RESPONSE SUCCESS
-        // ==========================================
-        $_SESSION['NotifikasiSwal'] = 'Simpan Logo Perusahaan Berhasil';
-
-        JsonResponse(
-            'success',
-            'Logo perusahaan berhasil diperbarui.'
-        );
-
-    } catch (Throwable $e) {
-
-        // Hapus file baru jika database gagal diperbarui
-        if ($NewFilePath !== null && is_file($NewFilePath)) {
-            unlink($NewFilePath);
-        }
-
-        error_log('[SettingImage] ' . $e->getMessage());
-
-        JsonResponse(
-            'failed',
-            'Terjadi kesalahan pada server saat menyimpan logo.'
-        );
+        $LogoBaru[$kolom] = ['tmp' => $File['tmp_name'], 'nama' => bin2hex(random_bytes(16)) . '.' . $FormatDiizinkan[$TipeMime][0]];
     }
+    if (empty($LogoBaru)) {
+        JsonResponse('failed', 'Silakan pilih minimal satu file logo.');
+    }
+
+    $FileTersimpan = [];
+    try {
+        // Logo ditempelkan pada data pengaturan yang sudah ada
+        $LogoLama = $Conn->query("SELECT logo, logo_landscape FROM setting_general WHERE id_setting_general = 1")->fetch_assoc();
+        if (empty($LogoLama)) {
+            JsonResponse('failed', 'Simpan Informasi Butik terlebih dahulu sebelum mengupload logo.');
+        }
+
+        // Pindahkan file dengan nama unik ke folder logo perusahaan
+        foreach ($LogoBaru as $Data) {
+            if (!move_uploaded_file($Data['tmp'], $FolderLogo . $Data['nama'])) {
+                throw new RuntimeException('File logo gagal dipindahkan ke folder tujuan.');
+            }
+            $FileTersimpan[] = $FolderLogo . $Data['nama'];
+        }
+
+        // Kolom yang tidak diganti tetap memakai nilai lama
+        $NamaLogo = $LogoBaru['logo']['nama'] ?? $LogoLama['logo'];
+        $NamaLandscape = $LogoBaru['logo_landscape']['nama'] ?? $LogoLama['logo_landscape'];
+        $stmt = $Conn->prepare("UPDATE setting_general SET logo = ?, logo_landscape = ? WHERE id_setting_general = 1");
+        $stmt->bind_param("ss", $NamaLogo, $NamaLandscape);
+        $stmt->execute();
+        $stmt->close();
+    } catch (Throwable $e) {
+        // Bersihkan file baru jika database gagal diperbarui
+        foreach ($FileTersimpan as $Lokasi) {
+            @unlink($Lokasi);
+        }
+        error_log('Setting logo: ' . $e->getMessage());
+        JsonResponse('failed', 'Terjadi kesalahan pada server saat menyimpan logo.', 500);
+    }
+
+    // Hapus file logo lama yang sudah digantikan, kecuali logo bawaan
+    foreach (array_keys($LogoBaru) as $kolom) {
+        $NamaLama = basename((string)$LogoLama[$kolom]);
+        if ($NamaLama !== '' && $NamaLama !== 'Default-Logo.png' && is_file($FolderLogo . $NamaLama)) {
+            @unlink($FolderLogo . $NamaLama);
+        }
+    }
+
+    // Catat log dan siapkan notifikasi yang tampil setelah halaman dimuat ulang
+    addLog($Conn, $SessionIdAkses, WaktuUtc(), 'Setting General', 'Simpan Logo Perusahaan');
+    $_SESSION['NotifikasiSwal'] = 'Simpan Logo Perusahaan Berhasil';
+    JsonResponse('success', 'Logo perusahaan berhasil diperbarui.');
 ?>

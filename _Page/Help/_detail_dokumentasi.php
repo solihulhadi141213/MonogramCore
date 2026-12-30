@@ -4,12 +4,6 @@
     include "../../_Config/GlobalFunction.php";
     include "../../_Config/Session.php";
 
-    // Time Zone
-    date_default_timezone_set('Asia/Jakarta');
-
-    // Time Now Tmp
-    $now = date('Y-m-d H:i:s');
-
     // Inisialisasi respons default
     $response = [
         "status" => "Error",
@@ -75,7 +69,8 @@
                 "kategori" => $Data['kategori'],
                 "deskripsi_script" =>$Data['deskripsi'],
                 "deskripsi" =>$deskripsi,
-                "datetime_creat" => $Data['datetime_creat'],
+                "datetime_creat" => UtcKeLokal($Data['datetime_creat']),
+                "tanggal_creat" => UtcKeLokal($Data['datetime_creat'], 'Y-m-d'),
                 "artikel_lainnya" => $artikel_lainnya,
             ];
 

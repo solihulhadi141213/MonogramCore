@@ -58,6 +58,12 @@
             $page="1";
             $posisi = 0;
         }
+        //Kolom waktu dicari dengan rentang UTC dari tanggal lokal, kolom lain dengan kata kunci
+        if($keyword_by=="datetime_creat"||$keyword_by=="datetime_update"){
+            $syarat_keyword=SyaratWaktuUtc($keyword_by, $keyword);
+        }else{
+            $syarat_keyword="$keyword_by like '%$keyword%'";
+        }
         if(empty($keyword_by)){
             if(empty($keyword)){
                 $jml_data = mysqli_num_rows(mysqli_query($Conn, "SELECT id_help FROM help"));
@@ -68,7 +74,7 @@
             if(empty($keyword)){
                 $jml_data = mysqli_num_rows(mysqli_query($Conn, "SELECT id_help FROM help"));
             }else{
-                $jml_data = mysqli_num_rows(mysqli_query($Conn, "SELECT id_help FROM help WHERE $keyword_by like '%$keyword%'"));
+                $jml_data = mysqli_num_rows(mysqli_query($Conn, "SELECT id_help FROM help WHERE $syarat_keyword"));
             }
         }
         if(empty($jml_data)){
@@ -92,7 +98,7 @@
                 if(empty($keyword)){
                     $query = mysqli_query($Conn, "SELECT*FROM help ORDER BY $OrderBy $ShortBy LIMIT $posisi, $batas");
                 }else{
-                    $query = mysqli_query($Conn, "SELECT*FROM help WHERE $keyword_by like '%$keyword%' ORDER BY $OrderBy $ShortBy LIMIT $posisi, $batas");
+                    $query = mysqli_query($Conn, "SELECT*FROM help WHERE $syarat_keyword ORDER BY $OrderBy $ShortBy LIMIT $posisi, $batas");
                 }
             }
             while ($data = mysqli_fetch_array($query)) {
@@ -136,7 +142,7 @@
                     $label_tombol_hapus='';
                 }
                 $datetime_update= $data['datetime_update'];
-                $datetime_update_format=date('d/m/Y',strtotime($datetime_update));
+                $datetime_update_format=UtcKeLokal($datetime_update, 'd/m/Y');
                 echo '
                     <tr>
                         <td><small>'.$no.'</small></td>

@@ -3,10 +3,9 @@
     include "../../_Config/Connection.php";
     include "../../_Config/GlobalFunction.php";
     include "../../_Config/Session.php";
-    date_default_timezone_set('Asia/Jakarta');
 
     //Set tanggal sekarang
-    $now=date('Y-m-d H:i:s');
+    $now=WaktuUtc();
 
     //Validasi Akses Login
     if(empty($SessionIdAkses)){
@@ -25,6 +24,12 @@
             // Validasi input
             if (empty($judul) || empty($kategori) || empty($author) || empty($tanggal) || empty($deskripsi)) {
                 echo json_encode(['status' => 'Error', 'message' => 'Semua kolom harus diisi!']);
+                exit;
+            }
+            //Tanggal dari form adalah tanggal lokal pengguna, simpan sebagai UTC
+            $tanggal=LokalKeUtc($tanggal);
+            if ($tanggal==="") {
+                echo json_encode(['status' => 'Error', 'message' => 'Format tanggal tidak valid!']);
                 exit;
             }
             //Validasi Judul Tidak Boleh Sama

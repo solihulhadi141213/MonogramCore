@@ -83,9 +83,9 @@
                 echo '
                     <div class="row mb-3 dashed-underline">
                         <div class="col-12 mb-3 text-center">
-                            <b>'.$title_page.'</b><br>
-                            <small>'.$alamat_bisnis.'</small><br>
-                            <small>Telp : '.$telepon_bisnis.'</small>
+                            <b>'.htmlspecialchars((string)$title_page, ENT_QUOTES, 'UTF-8').'</b><br>
+                            <small>'.htmlspecialchars((string)$alamat_bisnis, ENT_QUOTES, 'UTF-8').'</small><br>
+                            <small>Telp : '.htmlspecialchars((string)$telepon_bisnis, ENT_QUOTES, 'UTF-8').'</small>
                         </div>
                     </div>
                     <div class="row mb-2">

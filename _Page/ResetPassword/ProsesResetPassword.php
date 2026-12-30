@@ -1,18 +1,16 @@
 <?php
     //Koneksi
+    session_start();
     include "../../_Config/Connection.php";
     include "../../_Config/GlobalFunction.php";
-    include "../../_Config/SettingGeneral.php";
-    include "../../_Config/SettingEmail.php";
-    
-    //Zona Waktu
-    date_default_timezone_set("Asia/Jakarta");
-    
-    //Tanggal Sekarang
-    $tanggal_sekarang=date('Y-m-d');
-    
-    //Menangkap email
-    if(empty($_POST['email'])){
+
+    //Waktu sekarang dalam UTC
+    $tanggal_sekarang=WaktuUtc();
+
+    //Validasi token CSRF, lalu menangkap email
+    if(empty($_SESSION['csrf_token'])||!is_string($_POST['csrf_token'] ?? null)||!hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])){
+        $validasi_data="Token keamanan tidak valid. Muat ulang halaman dan coba kembali.";
+    }elseif(empty($_POST['email'])){
         $validasi_data="Email Tidak Boleh Kosong! Silahkan gunakan tautan yang telah kami kirim ke email anda!";
     }else{
 
@@ -27,10 +25,10 @@
             }else{
 
                 //Menangkap PasswordBaru1
-                if($_POST['PasswordBaru1']!==$_POST['PasswordBaru2']){
+                if(!is_string($_POST['PasswordBaru1'])||$_POST['PasswordBaru1']!==($_POST['PasswordBaru2'] ?? "")){
                     $validasi_data="Password Yang Anda Masukan Tidak Sama!";
                 }else{
-                    
+
                     //Validasi Jumlah Karakter
                     if(strlen($_POST['PasswordBaru1'])<6){
                         $validasi_data="Password Yang Anda Masukan Tidak Boleh Kurang Dari 6 Karakter!";
@@ -55,106 +53,69 @@
         //Buat Variabel Dan Bersihkan
         $email=validateAndSanitizeInput($_POST['email']);
         $token=validateAndSanitizeInput($_POST['token']);
-        $password=validateAndSanitizeInput($_POST['PasswordBaru1']);
-        $token_md5=md5($token);
+        $token_hash=hash('sha256', $token);
+        $id_akses=0;
+        $validasi_proses="Terjadi kesalahan pada saat menyimpan password baru";
 
-        //Buka Data lupa_password
-        $QryLupaPassword=mysqli_query($Conn,"SELECT*FROM lupa_password WHERE email='$email' AND code_unik='$token_md5'")or die(mysqli_error($Conn));
-        $DataLupaPassword = mysqli_fetch_array($QryLupaPassword);
+        //Validasi token, simpan password, dan hapus token dalam satu transaksi
+        $Conn->begin_transaction();
+        try{
+            //Kunci data token agar tautan tidak dapat dipakai dua kali secara bersamaan
+            $stmt=$Conn->prepare("SELECT lupa_password.id_akses, lupa_password.datetime_expired
+                FROM lupa_password
+                JOIN akses ON akses.id_akses = lupa_password.id_akses
+                WHERE akses.email_akses = ? AND lupa_password.code_unik = ? LIMIT 1 FOR UPDATE");
+            $stmt->bind_param("ss", $email, $token_hash);
+            $stmt->execute();
+            $DataLupaPassword=$stmt->get_result()->fetch_assoc();
+            $stmt->close();
 
-        //Validasi Keberadaan data lupa_password
-        if(empty($DataLupaPassword["id_lupa_password"])){
-            $validasi_token="Kombinasi email dan token yang anda gunakan tidak valid! Silahkan gunakan tautan yang telah kami kirim ke email anda!";
-        }else{
-
-            //Validasi Status token
-            if($DataLupaPassword["status"]==1){
-                $validasi_token="Kombinasi email dan token tersebut sudah digunakan!";
+            if(!$DataLupaPassword){
+                $validasi_proses="Kombinasi email dan token yang anda gunakan tidak valid! Silahkan gunakan tautan yang telah kami kirim ke email anda!";
+            }elseif($DataLupaPassword["datetime_expired"]<$tanggal_sekarang){
+                $validasi_proses="Kombinasi email dan token tersebut sudah tidak berlaku!";
             }else{
+                $id_akses=(int)$DataLupaPassword["id_akses"];
+                $Update=SimpanPasswordAkses($Conn, $id_akses, $_POST['PasswordBaru1']);
 
-                //Validasi apakah token masih berlaku
-                if($DataLupaPassword["tanggal_expired"]<$tanggal_sekarang){
-                    $validasi_token="Kombinasi email dan token tersebut sudah tidak berlaku!";
-                }else{
-                    $validasi_token="Valid";
+                //Hapus token yang sudah digunakan
+                $stmtDel=$Conn->prepare("DELETE FROM lupa_password WHERE id_akses = ?");
+                $stmtDel->bind_param("i", $id_akses);
+                $Hapus=$stmtDel->execute();
+                $stmtDel->close();
+
+                //Keluarkan seluruh sesi login lama milik akun ini
+                $kategori="Akses";
+                $stmtSesi=$Conn->prepare("DELETE FROM akses_login WHERE id_akses = ? AND kategori = ?");
+                $stmtSesi->bind_param("is", $id_akses, $kategori);
+                $HapusSesi=$stmtSesi->execute();
+                $stmtSesi->close();
+                if($Update&&$Hapus&&$HapusSesi&&$Conn->commit()){
+                    $validasi_proses="Berhasil";
                 }
             }
+            if($validasi_proses!=="Berhasil"){
+                $Conn->rollback();
+            }
+        }catch(Throwable $e){
+            $Conn->rollback();
+            error_log('Reset password: '.$e->getMessage());
         }
-        if($validasi_token!=="Valid"){
+
+        //Tampilkan hasil proses
+        if($validasi_proses!=="Berhasil"){
             echo '
                 <div class="alert alert-danger">
-                    <small>'.$validasi_token.'</small>
+                    <small>'.$validasi_proses.'</small>
                 </div>
             ';
         }else{
-            $id_lupa_password=$DataLupaPassword["id_lupa_password"];
-            if(empty($DataLupaPassword["id_anggota"])){
-                $mode_akses="Pengurus";
-                $id_anggota="";
-                $id_akses=$DataLupaPassword["id_akses"];
-                $password=md5($password);
-            }else{
-                $mode_akses="Anggota";
-                $id_anggota=$DataLupaPassword["id_anggota"];
-                $id_akses="";
-                $password=$password;
-            }
-            
-            //Apabila Mode Akssses Anggota
-            if($mode_akses=="Anggota"){
-                $Update = mysqli_query($Conn,"UPDATE anggota SET 
-                    password='$password'
-                WHERE id_anggota='$id_anggota'") or die(mysqli_error($Conn)); 
-                if($Update){
-                    $validasi_proses="Berhasil";
-                }else{
-                    $validasi_proses="Terjadi kesalahan pada saat update data password anggota";
-                }
-            }else{
-                $Update = mysqli_query($Conn,"UPDATE akses SET 
-                    password='$password'
-                WHERE id_akses='$id_akses'") or die(mysqli_error($Conn)); 
-                if($Update){
-                    $validasi_proses="Berhasil";
-                }else{
-                    $validasi_proses="Terjadi kesalahan pada saat update data password pengurus";
-                }
-            }
-
-            //Apabila Gagal
-            if($validasi_proses!=="Berhasil"){
-                echo '
-                    <div class="alert alert-danger">
-                        <small>'.$validasi_proses.'</small>
-                    </div>
-                ';
-            }else{
-                //Apabila Berhasil
-
-                //Ubah Status Lupa Password
-                $update_lupa_password = mysqli_query($Conn,"UPDATE lupa_password SET 
-                    status=1
-                WHERE id_lupa_password='$id_lupa_password'") or die(mysqli_error($Conn)); 
-                if($update_lupa_password){
-                    $validasi_lupa_password="Berhasil";
-                }else{
-                    $validasi_lupa_password="Terjadi kesalahan pada saat update data lupa password";
-                }
-                if($validasi_lupa_password!=="Berhasil"){
-                    echo '
-                        <div class="alert alert-danger">
-                            <small>'.$validasi_lupa_password.'</small>
-                        </div>
-                    ';
-                }else{
-                    //Tanpa konfirmasi email terkirim atau tidak 
-                    echo '
-                        <div class="alert alert-success">
-                            <small id="NotifikasiResetPasswordBerhasil">Success</small>
-                        </div>
-                    ';
-                }
-            }
+            addLog($Conn,$id_akses,$tanggal_sekarang,'Akses','Reset Password');
+            echo '
+                <div class="alert alert-success">
+                    <small id="NotifikasiResetPasswordBerhasil">Success</small>
+                </div>
+            ';
         }
     }
 ?>

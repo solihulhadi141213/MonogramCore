@@ -327,3 +327,45 @@
   }
 
 })();
+
+/**
+ * Dropzone upload file (.upload-dropzone), berlaku untuk semua form termasuk yang dimuat lewat AJAX
+ */
+$(function () {
+  // Tampilkan nama file terpilih, atau kembalikan teks awal jika pilihan dibatalkan
+  $(document).on('change', '.upload-dropzone__input', function () {
+    var adaFile = Boolean(this.files && this.files.length);
+    var dropzone = $(this).closest('.upload-dropzone');
+    var namaFile = dropzone.find('.upload-dropzone__filename');
+    if (namaFile.data('teksAwal') === undefined) {
+      namaFile.data('teksAwal', namaFile.text());
+    }
+    namaFile.text(adaFile ? this.files[0].name : namaFile.data('teksAwal'));
+    dropzone.toggleClass('has-file', adaFile);
+  });
+
+  // Tandai area saat file diseret di atasnya
+  $(document).on('dragenter dragover', '.upload-dropzone', function (event) {
+    event.preventDefault();
+    event.stopPropagation();
+    $(this).addClass('is-dragover');
+  });
+  $(document).on('dragleave drop', '.upload-dropzone', function (event) {
+    event.preventDefault();
+    event.stopPropagation();
+    $(this).removeClass('is-dragover');
+  });
+
+  // Masukkan file yang dilepas ke input file di dalam dropzone
+  $(document).on('drop', '.upload-dropzone', function (event) {
+    var files = event.originalEvent.dataTransfer.files;
+    if (!files || files.length === 0) {
+      return;
+    }
+    var input = $(this).find('.upload-dropzone__input')[0];
+    var transfer = new DataTransfer();
+    transfer.items.add(files[0]);
+    input.files = transfer.files;
+    $(input).trigger('change');
+  });
+});

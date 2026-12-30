@@ -1,6 +1,7 @@
 <?php
     //Menangkap seasson kemudian menampilkannya
     session_start();
+    // Zona bawaan untuk modul yang belum dimigrasi; kode baru memakai WaktuUtc() dan UtcKeLokal()
     date_default_timezone_set('Asia/Jakarta');
     if(empty($_SESSION["id_akses"])){
         $SessionIdAkses="";
@@ -44,7 +45,7 @@
                     $SessionDateCreat=$DataAksesLogin['date_creat'];
                     //Validasi Apakah Token Masih Berlaku Atau Tidak
                     $SessionDateExpired=$DataAksesLogin['date_expired'];
-                    $DateSekarang=date('Y-m-d H:i:s');
+                    $DateSekarang=WaktuUtc();
                     if($SessionDateExpired<$DateSekarang){
                         $SessionIdAkses="";
                         $SessionModeAkses="";
@@ -53,7 +54,7 @@
                         $SessionIdAkses=$DataAksesLogin['id_akses'];
                         $SessionModeAkses=$DataAksesLogin['kategori'];
                         $expired_milisecond=1000*60*60;
-                        $now=date('Y-m-d H:i:s');
+                        $now=WaktuUtc();
                         $date_expired_new=calculateExpirationTimeFromDateTime($now, $expired_milisecond);
                         //Update Token Yang Ada
                         $stmt_update = mysqli_prepare($Conn, "UPDATE akses_login SET date_expired = ? WHERE id_akses = ? AND kategori = ?");

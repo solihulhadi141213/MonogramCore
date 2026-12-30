@@ -57,6 +57,15 @@
             )
         </script>
     <?php } ?>
+    <?php if($NotifikasiSwal=="Simpan Logo Perusahaan Berhasil"){ ?>
+        <script>
+            Swal.fire(
+                'Berhasil!',
+                'Simpan Logo Perusahaan Berhasil',
+                'success'
+            )
+        </script>
+    <?php } ?>
     <?php if($NotifikasiSwal=="Simpan Setting Email Berhasil"){ ?>
         <script>
             Swal.fire(

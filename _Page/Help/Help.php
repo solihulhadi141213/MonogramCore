@@ -239,7 +239,7 @@
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="tanggal">Tanggal</label>
-                                    <input type="date" name="tanggal" id="tanggal" class="form-control" value="<?php echo date('Y-m-d'); ?>">
+                                    <input type="date" name="tanggal" id="tanggal" class="form-control" value="<?php echo WaktuLokal('Y-m-d'); ?>">
                                 </div>
                             </div>
                             <div class="row mb-3">
@@ -315,7 +315,7 @@
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="tanggal_edit">Tanggal</label>
-                                    <input type="date" name="tanggal" id="tanggal_edit" class="form-control" value="<?php echo date('Y-m-d'); ?>">
+                                    <input type="date" name="tanggal" id="tanggal_edit" class="form-control" value="<?php echo WaktuLokal('Y-m-d'); ?>">
                                 </div>
                             </div>
                             <div class="row mb-3">

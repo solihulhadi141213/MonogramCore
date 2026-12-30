@@ -1,10 +1,16 @@
+<?php
+    // Metadata mengikuti Pengaturan Umum, dengan nilai bawaan jika belum diatur
+    $meta_judul      = !empty($title_page) ? $title_page : 'Monogram Core';
+    $meta_deskripsi  = !empty($deskripsi) ? $deskripsi : 'Monogram Core adalah aplikasi web manajemen operasional butik yang menyatukan kontrol akses pengguna, pengelolaan katalog dan stok barang, basis data member/anggota, pencatatan transaksi penjualan maupun pembelian, pengeluaran operasional, serta pelaporan keuangan dalam satu alur kerja terpusat.';
+    $meta_kata_kunci = !empty($daftar_kata_kunci) ? implode(', ', $daftar_kata_kunci) : 'Boutique, POS, Transaksi, Laporan, Keuangan';
+?>
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Monogram Core</title>
-<meta name="description" content="Monogram Core adalah aplikasi web manajemen operasional butik yang menyatukan kontrol akses pengguna, pengelolaan katalog dan stok barang, basis data member/anggota, pencatatan transaksi penjualan maupun pembelian, pengeluaran operasional, serta pelaporan keuangan dalam satu alur kerja terpusat.">
-<meta name="keywords" content="Boutique, POS, Transaksi, Laporan, Keuangan">
+<title><?php echo htmlspecialchars($meta_judul, ENT_QUOTES, 'UTF-8'); ?></title>
+<meta name="description" content="<?php echo htmlspecialchars($meta_deskripsi, ENT_QUOTES, 'UTF-8'); ?>">
+<meta name="keywords" content="<?php echo htmlspecialchars($meta_kata_kunci, ENT_QUOTES, 'UTF-8'); ?>">
 <meta name="author" content="Monogram Core">
 <meta name="theme-color" content="#00bfa5">
 

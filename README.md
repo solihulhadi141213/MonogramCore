@@ -22,6 +22,7 @@ Agar aplikasi dapat berjalan dengan optimal dan kompatibel, pastikan lingkungan 
   - `mbstring` (pengolahan string multi-byte)
   - `curl` (pengiriman email/integrasi service eksternal)
   - `fileinfo` (validasi MIME type file unggahan)
+  - `openssl` (enkripsi password email gateway)
 - **Database**: **MySQL 8.4** (minimal **MySQL 8.0.23**)
   - Storage Engine: `InnoDB` (mendukung transaksi, *foreign key*, dan *row lock*)
   - Character Set & Collation: `utf8mb4` / `utf8mb4_0900_ai_ci`
@@ -57,6 +58,43 @@ Seluruh pustaka dimuat secara lokal pada direktori `vendor/` (Composer) dan `nod
 - **Transaksi Operasional**: `Penjualan`, `Pembelian`, `Transaksi`, `TransaksiJualBeli`, `Pembayaran`, `JenisTransaksi`, `UtangPiutang`, `CetakInvoice`, `RekapTransaksi`, `RekapJualBeli`, `RekapitulasiTransaksi`
 - **Akuntansi & Laporan Keuangan**: `AkunPerkiraan`, `AutoJurnal`, `Jurnal`, `BukuBesar`, `NeracaSaldo`, `LabaRugi`
 - **Pengaturan & Utilitas**: `Dashboard`, `SettingGeneral`, `SettingService`, `Help`, `Version`, `Error`
+
+### Halaman Login
+
+Halaman login memakai tampilan berbasis kartu yang memuat logo, form email dan password, opsi tampilkan password, tombol login, tautan lupa password, dan copyright. Latar belakangnya menggabungkan gradasi hijau tua (`#134848` ke `#0C2C2C`) dengan tekstur garis kotak halus yang dibuat dengan CSS tanpa file gambar. Latar yang sama dipakai pada halaman lupa password dan reset password.
+
+### Definisi Member
+
+Member (tabel `anggota`) adalah pelanggan tetap butik yang dapat memperoleh diskon sesuai kebijakan pemilik usaha. Member bukan pengguna aplikasi: tidak memiliki akun, password, maupun halaman profil. Hanya pengguna pada tabel `akses` yang dapat login.
+
+### Keamanan Password
+
+Password akun pada tabel `akses` disimpan sebagai hash satu arah menggunakan `password_hash()` bawaan PHP (bcrypt) dengan salt acak untuk setiap akun. Aturan ini berlaku pada installer, tambah akses, ubah password akses, ubah password profil, dan reset password. Akun lama yang masih memakai hash MD5 tetap dapat login dengan password yang sama, lalu hash-nya diperbarui otomatis saat login pertama yang berhasil.
+
+Lupa password memerlukan satu profil email gateway aktif dan **Base URL** yang terisi di Pengaturan Umum. Permintaan dibatasi satu email per menit untuk setiap akun, dan jawaban di layar selalu sama untuk email terdaftar maupun tidak agar keberadaan akun tidak bocor. Kegagalan pengiriman dicatat pada log aktivitas. Kedua form memakai token CSRF, dan setelah password diganti semua sesi login lama akun tersebut dikeluarkan.
+
+Tautan reset password berlaku satu hari dan hanya dapat digunakan satu kali. Database hanya menyimpan hash dari token tautan tersebut. Tambah akses memerlukan izin `Creat Akses Pengguna`, sedangkan mengubah password akun lain memerlukan izin `Update Akses Pengguna`.
+
+### Pengaturan Umum
+
+Halaman **Pengaturan > Pengaturan Umum** menyimpan identitas butik pada tabel `setting_general` (izin `Pengaturan Umum`). Nama butik, deskripsi, dan kata kunci dipakai pada judul serta metatag HTML. Kata kunci disimpan sebagai daftar JSON. **Base URL** dipakai pada tautan reset password.
+
+- **Logo 1:1** tampil di dashboard. Bawaan: `assets/img/Company/Default-Logo.png`.
+- **Logo landscape** tampil di header, login, lupa password, dan reset password. Bawaan: `assets/img/Ui/logo.png`.
+- Kedua logo disimpan di `assets/img/Company` dengan nama unik, maksimal 2 MB, format JPG, PNG, GIF, atau WEBP. File lama dihapus setelah diganti.
+- Kode lain memakai `$path_logo` dan `$path_logo_landscape` dari `_Config/SettingGeneral.php`.
+- Upload logo memakai dropzone. Skripnya ada di `assets/js/main.js` dan dipakai bersama fitur member.
+- Favicon bersifat statis di `assets/img/Favicon` dan tidak diatur dari aplikasi.
+
+### Email Gateway
+
+Halaman **Pengaturan > Email Gateway** mengelola profil pengiriman email: daftar dengan filter dan pagination, detail, tambah, edit, hapus, serta kirim email uji. Hanya satu profil yang dapat aktif; mengaktifkan satu profil akan menonaktifkan profil lain. Semua pengiriman email, termasuk tautan lupa password, memakai profil yang aktif.
+
+Password email disimpan terenkripsi (AES-256-GCM) dengan kunci `EMAIL_ENCRYPTION_KEY` pada `.env`. Simpan cadangan kunci ini, karena password yang tersimpan tidak dapat dibuka jika kunci hilang atau berubah. URL service wajib menggunakan HTTPS, kecuali layanan di `localhost`.
+
+Izin yang tersedia: `Pengaturan Email Gateway` (membuka daftar), `Detail Email Gateway`, `Tambah Email Gateway`, `Edit Email Gateway`, `Hapus Email Gateway`, `Uji Email Gateway`, dan `Kelola Password Email Gateway` (melihat serta mengubah password dan server tujuan). Setiap perubahan, pembukaan password, dan uji kirim yang berhasil dicatat pada log.
+
+Untuk instalasi yang sudah berjalan, jalankan kembali `php install.php`, gunakan `.env` yang ada (`y`), lewati impor skema (`n`), lalu lanjutkan inisialisasi (`y`). Langkah ini membuat kunci enkripsi dan menambahkan izin baru untuk Admin.
 
 ### Ringkasan Dashboard
 
@@ -113,7 +151,8 @@ Ikuti instruksi interaktif pada terminal:
    - `DBPASSWORD` (kosongkan dan tekan Enter jika tidak menggunakan password)
    - `DBNAME` (contoh: `monogramcore2`)
 2. Jika `.env` sudah terisi sebelumnya, Anda dapat memilih untuk langsung menggunakan konfigurasi yang ada (`y`) atau mengisi ulang (`n`).
-3. Script akan terhubung ke MySQL, membuat database dengan collation `utf8mb4_0900_ai_ci`, dan mengimpor `_Database/Schema.sql`.
+3. Script membuat `EMAIL_ENCRYPTION_KEY` pada `.env` jika belum ada. Kunci yang sudah ada tidak diganti.
+4. Script akan terhubung ke MySQL, membuat database dengan collation `utf8mb4_0900_ai_ci`, dan mengimpor `_Database/Schema.sql`.
 
 > **Catatan**: `_Database/Schema.sql` dirancang untuk dijalankan pada database kosong (tidak menggunakan `DROP TABLE`). Jika database sudah memiliki tabel, pastikan untuk meninjau terlebih dahulu sebelum melanjutkan impor.
 
@@ -130,7 +169,16 @@ Ikuti instruksi interaktif pada terminal:
 ## Mekanisme Waktu, Zona Waktu, Logging, dan Rate Limit
 
 - **Zona Waktu & Format Waktu**:
-  - Proses operasional aplikasi, pencatatan transaksi, sesi login (`akses_login`), dan log aktivitas database menggunakan zona waktu **`Asia/Jakarta`** dengan format standar `Y-m-d H:i:s` (dan `Y-m-d` untuk tanggal).
+  - Waktu yang disimpan di database memakai **UTC** dengan format `Y-m-d H:i:s`. Koneksi di `_Config/Connection.php` juga memakai UTC, sehingga `CURRENT_TIMESTAMP` ikut UTC.
+  - Waktu yang ditampilkan mengikuti zona waktu pengguna pada `akses_login.local_timezone_user`, yang dicatat saat login. Jika tidak valid, dipakai `Asia/Jakarta`.
+  - Kolom yang hanya berisi tanggal (tipe `DATE`) menyimpan tanggal lokal pengguna dan tidak dikonversi.
+  - Fungsi di `_Config/GlobalFunction.php`:
+    - `WaktuUtc()`: waktu sekarang untuk disimpan.
+    - `WaktuLokal($format)`: waktu sekarang menurut pengguna, misalnya untuk nilai awal form.
+    - `UtcKeLokal($waktu, $format, $zona)`: menampilkan waktu dari database.
+    - `LokalKeUtc($waktu)`: menyimpan tanggal/jam yang diisi pengguna.
+    - `RentangUtc($periode)` dan `SyaratWaktuUtc($kolom, $periode)`: filter per tahun, bulan, atau tanggal lokal.
+  - **Status penerapan**: sudah berlaku untuk login, sesi, log aktivitas, reset password, email gateway, akses pengguna, profil, dan dokumentasi. Modul transaksi, pembayaran, utang/piutang, jurnal, dan laporan masih memakai `Asia/Jakarta` dan belum dimigrasi.
   - Untuk pencatatan log layanan API (`_API`), timestamp menggunakan zona waktu **UTC** dengan format **ISO 8601** (contoh: `2026-12-04T09:15:30.125Z`).
 - **Mekanisme Logging**:
   - **Log Aktivitas Aplikasi**: Dicatat ke tabel `log` pada database melalui fungsi `addLog()` di `_Config/GlobalFunction.php` dengan menyimpan `id_akses`, `datetime_log`, `kategori_log`, dan `deskripsi_log`.

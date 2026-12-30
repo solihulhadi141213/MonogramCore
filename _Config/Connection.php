@@ -60,3 +60,6 @@
     if ($Conn->connect_error) {
         die("Connection failed: " . $Conn->connect_error);
     }
+
+    // Seluruh waktu di database memakai UTC, termasuk nilai bawaan CURRENT_TIMESTAMP
+    $Conn->query("SET time_zone = '+00:00'");

@@ -13,6 +13,16 @@ $(document).ready(function () {
         $('#local_timezone_user').val(getUserTimezone());
     }
 
+    // Tampilkan masa berlaku tautan reset password sesuai zona waktu perangkat
+    var WaktuExpired = new Date($('#WaktuExpiredTautan').attr('data-waktu-utc'));
+    if (!isNaN(WaktuExpired)) {
+        $('#WaktuExpiredTautan').text(WaktuExpired.toLocaleString('id-ID', {
+            day: '2-digit', month: '2-digit', year: 'numeric',
+            hour: '2-digit', minute: '2-digit', second: '2-digit',
+            timeZone: getUserTimezone(), timeZoneName: 'short'
+        }));
+    }
+
     // Tampilkan / sembunyikan password pada form login
     $('#TampilkanPassword2').on('click', function () {
         if ($(this).is(':checked')) {
@@ -63,9 +73,9 @@ $(document).ready(function () {
                 var NotifikasiLupaPasswordBerhasil = $('#NotifikasiLupaPasswordBerhasil').html();
                 if (NotifikasiLupaPasswordBerhasil == "Success") {
                     Swal.fire({
-                        title: 'Berhasil!',
-                        text: 'Kami telah mengirim tautan ke email anda',
-                        icon: 'success',
+                        title: 'Periksa Email Anda',
+                        text: 'Jika email terdaftar, tautan reset password akan segera dikirim. Jika belum diterima, periksa folder spam atau coba kembali setelah 1 menit.',
+                        icon: 'info',
                         confirmButtonText: 'Tutup'
                     }).then((result) => {
                         if (result.isConfirmed || result.dismiss === Swal.DismissReason.close) {
@@ -73,6 +83,9 @@ $(document).ready(function () {
                         }
                     });
                 }
+            },
+            error: function () {
+                $('#NotifikasiLupaPassword').html('<div class="alert alert-danger text-center mb-0">Terjadi kesalahan koneksi ke server. Silahkan coba kembali.</div>');
             }
         });
     });
@@ -113,6 +126,9 @@ $(document).ready(function () {
                         }
                     });
                 }
+            },
+            error: function () {
+                $('#NotifikasiResetPassword').html('<div class="alert alert-danger text-center mb-0">Terjadi kesalahan koneksi ke server. Silahkan coba kembali.</div>');
             }
         });
     });

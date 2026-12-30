@@ -3,8 +3,7 @@
     include "../../_Config/Connection.php";
     include "../../_Config/GlobalFunction.php";
     include "../../_Config/Session.php";
-    date_default_timezone_set('Asia/Jakarta');
-    $now=date('Y-m-d H:i:s');
+    $now=WaktuUtc();
     if(empty($SessionIdAkses)){
         echo '<small class="text-danger">Sesi Akses Sudah Berakhir, Silahkan Login Ulang!</small>';
     }else{

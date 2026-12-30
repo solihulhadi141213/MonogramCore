@@ -1,6 +1,5 @@
 <?php
     //Koneksi
-    date_default_timezone_set('Asia/Jakarta');
     include "../../_Config/Connection.php";
     include "../../_Config/SettingGeneral.php";
     include "../../_Config/GlobalFunction.php";
@@ -27,12 +26,9 @@
         //Jumlah
         $JumlahAktivitas =mysqli_num_rows(mysqli_query($Conn, "SELECT id_akses FROM log WHERE id_akses='$id_akses'"));
         $JumlahRole =mysqli_num_rows(mysqli_query($Conn, "SELECT * FROM akses_ijin WHERE id_akses='$id_akses'"));
-        //Format Tanggal
-        $strtotime1=strtotime($datetime_daftar);
-        $strtotime2=strtotime($datetime_update);
         //Menampilkan Tanggal
-        $DateDaftar=date('d/m/Y H:i:s T', $strtotime1);
-        $DateUpdate=date('d/m/Y H:i:s T', $strtotime2);
+        $DateDaftar=UtcKeLokal($datetime_daftar);
+        $DateUpdate=UtcKeLokal($datetime_update);
         if(!empty($image_akses)){
             $image_akses=$image_akses;
         }else{

@@ -1,169 +1,142 @@
 <?php
     //Koneksi
+    session_start();
     include "../../_Config/Connection.php";
     include "../../_Config/GlobalFunction.php";
     include "../../_Config/SettingGeneral.php";
     include "../../_Config/SettingEmail.php";
-    
-    //Zona Waktu
-    date_default_timezone_set("Asia/Jakarta");
-    
-    //Tanggal Sekarang
-    $tanggal=date('Y-m-d');
-    
-    //Menangkap mode_akses (opsional, default Pengurus)
-    $mode_akses = !empty($_POST['mode_akses']) ? validateAndSanitizeInput($_POST['mode_akses']) : 'Pengurus';
-    if(false){
-        echo '';
-    }else{
 
-        //Menangkap email
-        if(empty($_POST['email'])){
-            echo '<div class="alert alert-danger"><small>Maaf!! Email Tidak Boleh Kosong, Silahkan Diisi.</small></div>';
-        }else{
+    //Tampilkan pesan kesalahan lalu hentikan proses
+    function TolakLupaPassword($pesan){
+        echo '<div class="alert alert-danger text-center mb-0"><small>'.$pesan.'</small></div>';
+        exit;
+    }
 
-            //Buat Variabel Dan Bersihkan
-            $email=validateAndSanitizeInput($_POST['email']);
+    //Validasi token CSRF
+    if(empty($_SESSION['csrf_token'])||!is_string($_POST['csrf_token'] ?? null)||!hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])){
+        TolakLupaPassword('Token keamanan tidak valid. Muat ulang halaman dan coba kembali.');
+    }
+    session_write_close();
 
-            //Validasi Email Berdassarkan 'mode_akses'
-            if($mode_akses=="Anggota"){
-                $id_anggota=GetDetailData($Conn, 'anggota', 'email', $email, 'id_anggota');
-                if(empty($id_anggota)){
-                    $validasi_email="Email Yang Anda Masukan Tidak Terdaftar Pada Database Anggota Kami!";
-                }else{
-                    $validasi_email="Valid";
-                }
-            }else{
-                $id_akses=GetDetailData($Conn, 'akses', 'email_akses', $email, 'id_akses');
-                if(empty($id_akses)){
-                    $validasi_email="Email Yang Anda Masukan Tidak Terdaftar Pada Database Pengurus Kami!";
-                }else{
-                    $validasi_email="Valid";
-                }
-            }
-            if($validasi_email!=="Valid"){
-                echo '<small class="text-danger">Maaf!! Email Tidak Boleh Kosong, Silahkan Diisi.</small>';
-            }else{
+    //Validasi email
+    $email=is_string($_POST['email'] ?? null) ? trim($_POST['email']) : "";
+    if($email===""){
+        TolakLupaPassword('Email tidak boleh kosong.');
+    }
+    if(filter_var($email, FILTER_VALIDATE_EMAIL)===false){
+        TolakLupaPassword('Format email tidak valid.');
+    }
+    $email=validateAndSanitizeInput($email);
 
-                //Buak Kode Unik Sebanyak 36 karakter
-                $code_unik=generateRandomString(36);
+    //Tautan tidak dapat dikirim tanpa profil email gateway yang aktif
+    if($password_gateway===""){
+        TolakLupaPassword('Layanan email belum tersedia. Silahkan hubungi administrator.');
+    }
 
-                //Hasing code_unik
-                $code_unik_hash=md5($code_unik);
+    //Tautan di email harus lengkap, sehingga base_url pada pengaturan umum wajib terisi
+    $base_url=rtrim(trim((string)$base_url), '/');
+    if(!preg_match('/^https?:\/\//i', $base_url)||filter_var($base_url, FILTER_VALIDATE_URL)===false){
+        TolakLupaPassword('Alamat aplikasi (Base URL) belum diatur. Silahkan hubungi administrator.');
+    }
 
-                //Menghiutng waktu expired
-                $tanggal_expired = date('Y-m-d', strtotime($tanggal . ' +1 day')); // Tambah 1 hari
+    //Waktu permintaan dan batas berlaku tautan (1 hari) dalam UTC
+    $tanggal=WaktuUtc();
+    $tanggal_expired=calculateExpirationTimeFromDateTime($tanggal, 24*60*60*1000);
+    $batas_jeda=gmdate('Y-m-d H:i:s', time()-60);
 
-                //Atur id_akses dan id_anggota berdasarkan mode_akses
-                if($mode_akses=="Anggota"){
-                    $id_akses=null;
-                    $id_anggota=GetDetailData($Conn, 'anggota', 'email', $email, 'id_anggota');
-                    $nama_tujuan=GetDetailData($Conn, 'anggota', 'email', $email, 'nama');
-                }else{
-                    $id_akses=GetDetailData($Conn, 'akses', 'email_akses', $email, 'id_akses');
-                    $id_anggota=null;
-                    $nama_tujuan=GetDetailData($Conn, 'akses', 'email_akses', $email, 'nama_akses');
-                }
+    //Buat kode unik acak 36 karakter, simpan hanya hash-nya di database
+    $code_unik=bin2hex(random_bytes(18));
+    $code_unik_hash=hash('sha256', $code_unik);
+    $DataAkses=null;
+    $KirimEmail=false;
 
-                //Cek apakah ada data lupa_password yang belum digunakan dan masih aktif?
-                $statusCheck = '0';
-                if($mode_akses=="Anggota"){
-                    $stmtCek = $Conn->prepare("SELECT id_lupa_password FROM lupa_password WHERE id_anggota = ? AND tanggal_expired > ? AND status = ? LIMIT 1");
-                    $stmtCek->bind_param("sss", $id_anggota, $tanggal, $statusCheck);
-                }else{
-                    $stmtCek = $Conn->prepare("SELECT id_lupa_password FROM lupa_password WHERE id_akses = ? AND tanggal_expired > ? AND status = ? LIMIT 1");
-                    $stmtCek->bind_param("sss", $id_akses, $tanggal, $statusCheck);
-                }
-                $DataLupaPassword = null;
-                if ($stmtCek !== false) {
-                    $stmtCek->execute();
-                    $resCek = $stmtCek->get_result();
-                    $DataLupaPassword = $resCek->fetch_assoc();
-                    $stmtCek->close();
-                }
+    $Conn->begin_transaction();
+    try{
+        //Kunci data akun agar permintaan bersamaan tidak melewati batas satu email per menit
+        $stmt=$Conn->prepare("SELECT id_akses, nama_akses, email_akses FROM akses WHERE email_akses = ? LIMIT 1 FOR UPDATE");
+        $stmt->bind_param("s", $email);
+        $stmt->execute();
+        $DataAkses=$stmt->get_result()->fetch_assoc();
+        $stmt->close();
 
-                if(empty($DataLupaPassword["id_lupa_password"])){
-                    //Apabila Belum Ada Maka Lakukan Insert
-                    $stmtIns = $Conn->prepare("INSERT INTO lupa_password (id_akses, id_anggota, email, tanggal_dibuat, tanggal_expired, code_unik, status) VALUES (?, ?, ?, ?, ?, ?, NULL)");
-                    if ($stmtIns !== false) {
-                        $stmtIns->bind_param("ssssss", $id_akses, $id_anggota, $email, $tanggal, $tanggal_expired, $code_unik_hash);
-                        $Input = $stmtIns->execute();
-                        $stmtIns->close();
-                    } else {
-                        $Input = false;
-                    }
-                    $validasi_proses = $Input ? "Berhasil" : "Terjadi kesalahan pada saat insert data lupa password";
-                }else{
-                    $id_lupa_password = $DataLupaPassword["id_lupa_password"];
-                    //Apabila sudah ada maka lakukan update
-                    $stmtUpd = $Conn->prepare("UPDATE lupa_password SET id_akses = ?, id_anggota = ?, email = ?, tanggal_dibuat = ?, tanggal_expired = ?, code_unik = ?, status = NULL WHERE id_lupa_password = ?");
-                    if ($stmtUpd !== false) {
-                        $stmtUpd->bind_param("sssssss", $id_akses, $id_anggota, $email, $tanggal, $tanggal_expired, $code_unik_hash, $id_lupa_password);
-                        $Update = $stmtUpd->execute();
-                        $stmtUpd->close();
-                    } else {
-                        $Update = false;
-                    }
-                    $validasi_proses = $Update ? "Berhasil" : "Terjadi kesalahan pada saat update data lupa password";
-                }
+        if($DataAkses){
+            $id_akses=(int)$DataAkses['id_akses'];
 
-                //Apabila Prosses Berhasil Kirim Email
-                if($validasi_proses!=="Berhasil"){
-                    echo '<small class="text-danger">'.$validasi_proses.'</small>';
-                }else{
-                        
-                    //Persiapkan Data Pengiriman Email
-                    $subjek="Tautan Reset Password ($title_page)";
-                    $email_tujuan=$email;
-                    $nama_tujuan=$nama_tujuan;
-                    $link_reset_password="$base_url/Login.php?Page=ResetPassword&email=$email&token=$code_unik";
-                    $pesan='
-                        Dear <b>'.$nama_tujuan.'</b><br>
-                        Anda telah mengajukan tautan lupa password kepada kami pada tanggal '.$tanggal.'. 
-                        Klik tautan <b>Reset Password</b> berikut ini, kemudian isi form dengan password baru anda.
-                        <a href="'.$link_reset_password.'">Reset Password</a>. 
-                        <br>
-                        Apabila tautan tidak muncul gunakan URL berikut : <i>'.$link_reset_password.'</i>
-                    ';
+            //Periksa permintaan terakhir dalam satu menit
+            $stmt=$Conn->prepare("SELECT id_lupa_password FROM lupa_password WHERE id_akses = ? AND datetime_dibuat > ? LIMIT 1");
+            $stmt->bind_param("is", $id_akses, $batas_jeda);
+            $stmt->execute();
+            $BaruDiminta=$stmt->get_result()->fetch_assoc();
+            $stmt->close();
 
-                    //Kirim Pesan
-                    //Kirim email
-                    $ch = curl_init();
-                    $headers = array(
-                        'Content-Type: Application/JSON',          
-                        'Accept: Application/JSON'     
-                    );
-                    $arr = array(
-                        "subjek" => "$subjek",
-                        "email_asal" => "$email_gateway",
-                        "password_email_asal" => "$password_gateway",
-                        "url_provider" => "$url_provider",
-                        "nama_pengirim" => "$nama_pengirim",
-                        "email_tujuan" => "$email_tujuan",
-                        "nama_tujuan" => "$nama_tujuan",
-                        "pesan" => "$pesan",
-                        "port" => "$port_gateway"
-                    );
-                    $json = json_encode($arr);
-                    curl_setopt($ch, CURLOPT_URL, "$url_service");
-                    curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-                    curl_setopt($ch, CURLOPT_TIMEOUT, 1000); 
-                    curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-                    curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");
-                    curl_setopt($ch, CURLOPT_POSTFIELDS, $json);
-                    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-                    $content = curl_exec($ch);
-                    $err = curl_error($ch);
-                    curl_close($ch);
+            if(!$BaruDiminta){
+                //Ganti permintaan lama agar hanya satu tautan yang berlaku
+                $stmt=$Conn->prepare("DELETE FROM lupa_password WHERE id_akses = ?");
+                $stmt->bind_param("i", $id_akses);
+                $stmt->execute();
+                $stmt->close();
 
-                    //Tanpa konfirmasi email terkirim atau tidak 
-                    echo '
-                        <div class="alert alert-success">
-                            <small id="NotifikasiLupaPasswordBerhasil">Success</small>
-                        </div>
-                    ';
-                }
+                $stmt=$Conn->prepare("INSERT INTO lupa_password (id_akses, datetime_dibuat, datetime_expired, code_unik) VALUES (?, ?, ?, ?)");
+                $stmt->bind_param("isss", $id_akses, $tanggal, $tanggal_expired, $code_unik_hash);
+                $stmt->execute();
+                $stmt->close();
+                $KirimEmail=true;
             }
         }
+        $Conn->commit();
+    }catch(Throwable $e){
+        $Conn->rollback();
+        error_log('Lupa password: '.$e->getMessage());
+        TolakLupaPassword('Terjadi kesalahan pada sistem. Silahkan coba kembali.');
+    }
+
+    //Jawaban selalu sama untuk email terdaftar, tidak terdaftar, maupun dalam masa jeda.
+    //Jawaban dikirim sebelum email diproses agar lama respons juga tidak membocorkan keberadaan akun.
+    $jawaban='<span class="d-none" id="NotifikasiLupaPasswordBerhasil">Success</span>';
+    if(function_exists('fastcgi_finish_request')){
+        echo $jawaban;
+        fastcgi_finish_request();
+    }else{
+        ignore_user_abort(true);
+        while(ob_get_level()>0){
+            ob_end_clean();
+        }
+        header('Connection: close');
+        header('Content-Length: '.strlen($jawaban));
+        echo $jawaban;
+        flush();
+    }
+    if(!$KirimEmail){
+        exit;
+    }
+
+    //Persiapkan isi email; waktu ditampilkan menurut zona waktu perangkat pengguna
+    $tanggal_lokal=UtcKeLokal($tanggal, 'd/m/Y H:i:s T', $_POST['local_timezone_user'] ?? "");
+    $nama_tujuan=$DataAkses['nama_akses'];
+    $subjek="Tautan Reset Password ($title_page)";
+    $link_reset_password=htmlspecialchars("$base_url/Login.php?Page=ResetPassword&email=".urlencode($DataAkses['email_akses'])."&token=$code_unik", ENT_QUOTES, 'UTF-8');
+    $pesan='
+        Dear <b>'.htmlspecialchars($nama_tujuan, ENT_QUOTES, 'UTF-8', false).'</b><br>
+        Anda telah mengajukan tautan lupa password kepada kami pada tanggal '.$tanggal_lokal.'.
+        Klik tautan <b>Reset Password</b> berikut ini, kemudian isi form dengan password baru anda.
+        <a href="'.$link_reset_password.'">Reset Password</a>.
+        <br>
+        Apabila tautan tidak muncul gunakan URL berikut : <i>'.$link_reset_password.'</i>
+        <br>
+        Tautan berlaku selama 1 hari. Abaikan email ini jika anda tidak memintanya.
+    ';
+
+    //Kirim email menggunakan profil gateway yang aktif
+    $kirim=SendEmail($nama_tujuan,$DataAkses['email_akses'],$subjek,$pesan,$email_gateway,$password_gateway,$url_provider,$nama_pengirim,$port_gateway,$url_service);
+    if($kirim==="Success"){
+        addLog($Conn,$id_akses,$tanggal,'Akses','Kirim Tautan Reset Password');
+    }else{
+        //Hapus tautan yang gagal dikirim agar pengguna dapat langsung mencoba kembali
+        error_log('Lupa password: '.$kirim);
+        addLog($Conn,$id_akses,$tanggal,'Akses','Gagal Kirim Tautan Reset Password');
+        $stmt=$Conn->prepare("DELETE FROM lupa_password WHERE id_akses = ? AND code_unik = ?");
+        $stmt->bind_param("is", $id_akses, $code_unik_hash);
+        $stmt->execute();
+        $stmt->close();
     }
 ?>

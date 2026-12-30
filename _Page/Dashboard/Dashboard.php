@@ -85,8 +85,7 @@
                                 $zonaWaktuLogin = 'Asia/Jakarta';
                             }
                         ?>
-                        <?php $logoFile = !empty($logo) ? rawurlencode(basename($logo)) : 'Default-Logo.png'; ?>
-                        <img src="assets/img/Company/<?php echo $logoFile; ?>"
+                        <img src="<?php echo $path_logo; ?>"
                             alt="Logo <?php echo htmlspecialchars($namaPerusahaan, ENT_QUOTES, 'UTF-8'); ?>"
                             class="company-card-logo">
                         <div class="w-100">

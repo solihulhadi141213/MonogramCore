@@ -1764,6 +1764,7 @@ body .title_page_app {
 /* Bingkai responsif untuk logo perusahaan */
 .setting-general-logo-frame {
   display: flex;
+  box-sizing: border-box;
   align-items: center;
   justify-content: center;
   width: 100%;
@@ -1771,7 +1772,7 @@ body .title_page_app {
   min-height: 220px;
   margin: 0 auto;
   padding: 1rem;
-  border: 2px dashed #9ec5fe;
+  border: 1px solid #ebeef4;
   border-radius: 0.5rem;
 }
 
@@ -1781,6 +1782,15 @@ body .title_page_app {
   max-width: 260px;
   height: 180px;
   object-fit: contain;
+}
+
+/* Pratinjau logo landscape lebih rendah daripada logo 1:1 */
+.setting-general-logo-frame.landscape {
+  min-height: 130px;
+}
+
+.setting-general-logo-frame.landscape .setting-general-logo {
+  height: 90px;
 }
 
 @media (max-width: 575.98px) {
@@ -1966,7 +1976,7 @@ body .title_page_app {
   color: #FFFFFF;
 }
 
-/* Area upload foto member dengan interaksi pilih file dan seret-lepas. */
+/* Area upload file dengan interaksi pilih file dan seret-lepas. */
 .upload-dropzone {
   position: relative;
   display: flex;
@@ -2050,7 +2060,8 @@ body .title_page_app {
   display: block;
   width: 170px;
   height: auto;
-  max-height: none;
+  max-height: 56px;
+  object-fit: contain;
 }
 
 .sidebar-nav {

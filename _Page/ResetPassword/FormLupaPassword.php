@@ -1,40 +1,38 @@
-<form action="javascript:void(0);" class="row g-3" id="ProsesLupaPassword">
-    <div class="card-body">
-        <div class="row mb-3">
-            <div class="col-md-12 text-center">
-                <h5 class="card-title pb-0 fs-4">Lupa Password</h5>
-                <p class="text-center small">Sistem akan mengirimkan tautan kode verifikasi ke email anda.</p>
-            </div>
-        </div>
-        <div class="row mb-3">
-            <div class="col-12">
-                <label for="email" class="form-label">Masukan Email Anda</label>
-                <input type="email" name="email" class="form-control" id="email" required>
-            </div>
-        </div>
-        <div class="row mb-3">
-            <div class="col-12">
-                Pastikan email yang anda masukan sudah benar.
-            </div>
-        </div>
-        <div class="row mb-3">
-            <div class="col-12" id="NotifikasiLupaPassword">
-                <!-- Notifikasi Reset Password Akan Muncul Disini -->
-            </div>
-        </div>
-        <div class="row mb-3">
-            <div class="col-12">
-                <button class="btn btn-primary w-100" type="submit" title="Kirim Tautan Reset Password">
-                    <i class="bi bi-send"></i> Kirim Tautan
-                </button>
-            </div>
-        </div>
-        <div class="row mb-3">
-            <div class="col-12">
-                <a href="Login.php" class="btn btn-dark w-100" title="Kembali Ke Halaman Login">
-                    <i class="bi bi-chevron-left"></i> Kembali
-                </a>
-            </div>
-        </div>
+<?php
+    // Token CSRF untuk melindungi permintaan tautan reset password
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+?>
+<div class="card-body">
+    <div class="pb-3 text-center">
+        <h5 class="card-title fs-4">Lupa Password</h5>
+        <p class="text-muted small mb-0">Masukkan email akun Anda untuk menerima tautan reset password</p>
     </div>
-</form>
+    <form action="javascript:void(0);" class="row g-3" id="ProsesLupaPassword">
+        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
+        <!-- Zona waktu perangkat, diisi oleh login.js -->
+        <input type="hidden" name="local_timezone_user" id="local_timezone_user" value="">
+        <div class="col-12">
+            <label for="email" class="form-label">Email</label>
+            <div class="input-group has-validation">
+                <span class="input-group-text">
+                    <i class="bi bi-envelope"></i>
+                </span>
+                <input type="email" name="email" class="form-control" id="email" placeholder="nama@email.com" autocomplete="email" required autofocus>
+            </div>
+        </div>
+        <!-- Notifikasi proses kirim tautan -->
+        <div class="col-12" id="NotifikasiLupaPassword"></div>
+        <div class="col-12">
+            <button class="btn btn-primary w-100" type="submit">
+                <i class="bi bi-send me-1"></i> Kirim Tautan
+            </button>
+        </div>
+        <div class="col-12">
+            <a href="Login.php" class="btn btn-dark btn-kembali w-100">
+                <i class="bi bi-chevron-left me-1"></i> Kembali Ke Login
+            </a>
+        </div>
+    </form>
+</div>

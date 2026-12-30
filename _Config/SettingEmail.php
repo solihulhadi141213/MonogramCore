@@ -1,6 +1,5 @@
 <?php
-    // Inisiasi setting email gateway
-    $id_setting_email_gateway = 1;
+    // Inisiasi parameter email gateway
     $email_gateway    = "";
     $password_gateway = "";
     $url_provider     = "";
@@ -8,20 +7,21 @@
     $nama_pengirim    = "";
     $url_service      = "";
 
-    // Persiapkan query dengan prepared statement
-    $stmt = $Conn->prepare("SELECT email_gateway, password_gateway, url_provider, port_gateway, nama_pengirim, url_service FROM setting_email_gateway WHERE id_setting_email_gateway = ? LIMIT 1");
+    // Hanya profil yang aktif yang digunakan untuk pengiriman email
+    $stmt = $Conn->prepare("SELECT email_gateway, password_gateway, url_provider, port_gateway, nama_pengirim, url_service FROM setting_email_gateway WHERE status = 1 ORDER BY id_setting_email_gateway DESC LIMIT 1");
     if ($stmt !== false) {
-        $stmt->bind_param("i", $id_setting_email_gateway);
         if ($stmt->execute()) {
-            $result = $stmt->get_result();
-            $DataPaymentsetting = $result->fetch_assoc();
-            if (!empty($DataPaymentsetting)) {
-                $email_gateway    = $DataPaymentsetting['email_gateway'] ?? "";
-                $password_gateway = $DataPaymentsetting['password_gateway'] ?? "";
-                $url_provider     = $DataPaymentsetting['url_provider'] ?? "";
-                $port_gateway     = $DataPaymentsetting['port_gateway'] ?? "";
-                $nama_pengirim    = $DataPaymentsetting['nama_pengirim'] ?? "";
-                $url_service      = $DataPaymentsetting['url_service'] ?? "";
+            $DataSettingEmail = $stmt->get_result()->fetch_assoc();
+            if (!empty($DataSettingEmail)) {
+                $email_gateway = $DataSettingEmail['email_gateway'] ?? "";
+                $url_provider  = $DataSettingEmail['url_provider'] ?? "";
+                $port_gateway  = $DataSettingEmail['port_gateway'] ?? "";
+                $nama_pengirim = $DataSettingEmail['nama_pengirim'] ?? "";
+                $url_service   = $DataSettingEmail['url_service'] ?? "";
+
+                // Password disimpan terenkripsi dan baru dibuka saat akan digunakan
+                $PasswordTerbuka  = DekripsiPasswordEmail($DataSettingEmail['password_gateway'] ?? "");
+                $password_gateway = $PasswordTerbuka === false ? "" : $PasswordTerbuka;
             }
         }
         $stmt->close();

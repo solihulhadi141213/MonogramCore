@@ -1,21 +1,12 @@
 <?php
     session_start();
     include "../../_Config/Connection.php";
-    date_default_timezone_set('Asia/Jakarta');
+    include "../../_Config/GlobalFunction.php";
 
-    $date_creat = date('Y-m-d H:i:s');
+    // Waktu sesi login disimpan dalam UTC
+    $date_creat = WaktuUtc();
     $expired_seconds = 60 * 60; // 1 jam
-    $date_expired = date('Y-m-d H:i:s', strtotime($date_creat) + $expired_seconds);
-
-    // Fungsi untuk membuat token sesi yang aman
-    function generateToken($length = 32) {
-        return bin2hex(random_bytes($length / 2));
-    }
-
-    // Fungsi untuk membersihkan input
-    function validateAndSanitizeInput($data) {
-        return htmlspecialchars(stripslashes(trim($data)));
-    }
+    $date_expired = calculateExpirationTimeFromDateTime($date_creat, $expired_seconds * 1000);
 
     // Validasi input email dan password
     if (empty($_POST["email"])) {
@@ -28,31 +19,26 @@
     }
 
     $email = validateAndSanitizeInput($_POST["email"]);
-    $password = validateAndSanitizeInput($_POST["password"]);
-    $passwordMd5 = md5($password);
+    $password = (string)$_POST["password"];
 
     // Ambil dan validasi zona waktu perangkat user
-    $rawTimezone = !empty($_POST["local_timezone_user"]) ? trim($_POST["local_timezone_user"]) : 'Asia/Jakarta';
-    if (in_array($rawTimezone, DateTimeZone::listIdentifiers(), true)) {
-        $local_timezone_user = $rawTimezone;
-    } else {
-        $local_timezone_user = 'Asia/Jakarta';
-    }
+    $local_timezone_user = ValidasiZonaWaktu($_POST["local_timezone_user"] ?? "");
 
     // Periksa kredensial pengguna pada tabel akses menggunakan prepared statement
-    $stmt = $Conn->prepare("SELECT id_akses FROM akses WHERE email_akses = ? AND password = ? LIMIT 1");
+    $stmt = $Conn->prepare("SELECT id_akses, password FROM akses WHERE email_akses = ? LIMIT 1");
     if ($stmt === false) {
         echo '<div class="alert alert-danger text-center mb-0">Terjadi kesalahan pada sistem. Silakan coba lagi.</div>';
         exit;
     }
 
-    $stmt->bind_param("ss", $email, $passwordMd5);
+    $stmt->bind_param("s", $email);
     $stmt->execute();
     $result = $stmt->get_result();
     $DataAkses = $result->fetch_assoc();
     $stmt->close();
 
-    if (!$DataAkses) {
+    // Cocokkan password dengan hash yang tersimpan
+    if (!$DataAkses || !VerifikasiPassword($password, $DataAkses["password"])) {
         echo '
             <div class="alert alert-danger text-center mb-0">
                 <b>Opss!</b><br>
@@ -65,6 +51,13 @@
     $id_akses = (int)$DataAkses["id_akses"];
     $kategori = "Akses";
 
+    // Perbarui hash MD5 atau hash dengan parameter lama; kegagalan di sini tidak membatalkan login
+    if (password_needs_rehash($DataAkses["password"], PASSWORD_DEFAULT)) {
+        // Login versi lama mengabaikan spasi di awal dan akhir password
+        $passwordBaru = HashPasswordLama($DataAkses["password"]) ? trim($password) : $password;
+        SimpanPasswordAkses($Conn, $id_akses, $passwordBaru);
+    }
+
     // Hapus token login lama milik user
     $deleteTokenStmt = $Conn->prepare("DELETE FROM akses_login WHERE id_akses = ? AND kategori = ?");
     if ($deleteTokenStmt === false) {
@@ -76,7 +69,7 @@
     $deleteTokenStmt->close();
 
     // Buat token login baru dan simpan zona waktu perangkat user
-    $token = generateToken();
+    $token = bin2hex(random_bytes(16));
     $insertTokenStmt = $Conn->prepare("INSERT INTO akses_login (id_akses, kategori, token, date_creat, date_expired, local_timezone_user) VALUES (?, ?, ?, ?, ?, ?)");
     if ($insertTokenStmt === false) {
         echo '<div class="alert alert-danger text-center mb-0">Terjadi kesalahan saat membuat sesi login.</div>';

@@ -3,10 +3,8 @@
     include "../../_Config/Connection.php";
     include "../../_Config/GlobalFunction.php";
     include "../../_Config/Session.php";
-    //Time Zone
-    date_default_timezone_set('Asia/Jakarta');
     //Time Now Tmp
-    $now=date('Y-m-d H:i:s');
+    $now=WaktuUtc();
     //Validasi nama tidak boleh kosong
     if(empty($_POST['id_akses'])){
         echo '<small class="text-danger">ID Akses tidak boleh kosong</small>';

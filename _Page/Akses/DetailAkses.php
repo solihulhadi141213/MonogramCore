@@ -31,8 +31,8 @@
         $status= $DataDetailAkses['status'];
         $datetime_daftar= $DataDetailAkses['datetime_daftar'];
         $datetime_update= $DataDetailAkses['datetime_update'];
-        $registration=$datetime_daftar;
-        $updatetime=$datetime_update;
+        $registration=UtcKeLokal($datetime_daftar);
+        $updatetime=UtcKeLokal($datetime_update);
 ?>
     <section class="section dashboard">
         <div class="row">

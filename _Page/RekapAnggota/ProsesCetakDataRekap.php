@@ -122,13 +122,13 @@
                         <table class="kostum">
                             <tr>
                                 <td align="left">
-                                    <img src="<?php echo "$base_url/assets/img/$logo"; ?>" width="40px">
+                                    <img src="<?php echo htmlspecialchars("$base_url/$path_logo", ENT_QUOTES, 'UTF-8'); ?>" width="40px">
                                 </td>
                                 <td align="left">
                                     <?php 
-                                        echo "<b>$title_page</b><br>"; 
-                                        echo "<small>$alamat_bisnis</small><br>";
-                                        echo "<small>Telepon ($telepon_bisnis)</small><br>";
+                                        echo "<b>".htmlspecialchars((string)$title_page, ENT_QUOTES, 'UTF-8')."</b><br>";
+                                        echo "<small>".htmlspecialchars((string)$alamat_bisnis, ENT_QUOTES, 'UTF-8')."</small><br>";
+                                        echo "<small>Telepon (".htmlspecialchars((string)$telepon_bisnis, ENT_QUOTES, 'UTF-8').")</small><br>";
                                     ?>
                                 </td>
                             </tr>

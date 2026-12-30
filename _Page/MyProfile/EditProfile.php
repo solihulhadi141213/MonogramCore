@@ -1,6 +1,5 @@
 <?php
     //Koneksi
-    date_default_timezone_set('Asia/Jakarta');
     //Tangkap id_akses
     if(empty($_GET['id_akses'])){
         echo '  <div class="row">';
@@ -28,8 +27,8 @@
         $status= $DataDetailAkses['status'];
         $datetime_daftar= $DataDetailAkses['datetime_daftar'];
         $datetime_update= $DataDetailAkses['datetime_update'];
-        $registration=$datetime_daftar;
-        $updatetime=$datetime_update;
+        $registration=UtcKeLokal($datetime_daftar);
+        $updatetime=UtcKeLokal($datetime_update);
 ?>
     <form action="javascript:void(0);" id="ProsesEditAkses123">
         <div class="card mt-5">

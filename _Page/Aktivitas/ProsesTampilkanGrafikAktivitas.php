@@ -1,6 +1,12 @@
 <?php
     include "../../_Config/Connection.php";
-    date_default_timezone_set('Asia/Jakarta');
+    include "../../_Config/GlobalFunction.php";
+    include "../../_Config/Session.php";
+    //Data log hanya untuk pengguna yang memiliki izin
+    if(empty($SessionIdAkses)||IjinAksesSaya($Conn, $SessionIdAkses, 'Log Aktivitas')!=="Ada"){
+        echo '<small class="text-danger">Sesi berakhir atau anda tidak memiliki izin membuka data ini.</small>';
+        exit;
+    }
     if(!empty($_POST['DataSet'])){
         $DataSet=$_POST['DataSet'];
     }else{
@@ -19,27 +25,34 @@
     if(!empty($_POST['Tahun'])){
         $tahun=$_POST['Tahun'];
     }else{
-        $tahun=date('Y');
+        $tahun=WaktuLokal('Y');
     }
     if(!empty($_POST['Bulan'])){
         $Bulan=$_POST['Bulan'];
     }else{
-        $Bulan=date('m');
+        $Bulan=WaktuLokal('m');
     }
+    //Batasi kolom dan amankan nilai yang masuk ke query
+    if(!in_array($DataSet, ["id_akses","kategori_log","deskripsi_log"], true)){
+        $DataSet="";
+    }
+    $DataValue=mysqli_real_escape_string($Conn, $DataValue);
+    $tahun=(int)$tahun;
+    $Bulan=sprintf("%02d", min(12, max(1, (int)$Bulan)));
     if($Periode=="Tahunan"){
         $a=1;
         $b=12;
         for ( $i =$a; $i<=$b; $i++ ){
             //Zero pading
             $i=sprintf("%02d", $i);
-            $WaktuPencarian="$tahun-$i";
+            $WaktuPencarian=SyaratWaktuUtc("datetime_log", "$tahun-$i");
             $WaktuFormating="$tahun-$i-01";
             $Waktu = strtotime($WaktuFormating);
             $Waktu = date('F Y', $Waktu);
             if(empty($DataSet)){
-                $jml_data = mysqli_num_rows(mysqli_query($Conn, "SELECT*FROM log WHERE datetime_log like '%$WaktuPencarian%'"));
+                $jml_data = mysqli_num_rows(mysqli_query($Conn, "SELECT*FROM log WHERE $WaktuPencarian"));
             }else{
-                $jml_data = mysqli_num_rows(mysqli_query($Conn, "SELECT*FROM log WHERE (datetime_log like '%$WaktuPencarian%') AND ($DataSet like '%$DataValue%')"));
+                $jml_data = mysqli_num_rows(mysqli_query($Conn, "SELECT*FROM log WHERE ($WaktuPencarian) AND ($DataSet like '%$DataValue%')"));
             }
             
             $data [] = array(
@@ -56,14 +69,14 @@
             for ( $i =$a; $i<=$b; $i++ ){
                 //Zero pading
                 $i=sprintf("%02d", $i);
-                $WaktuPencarian="$tahun-$Bulan-$i";
+                $WaktuPencarian=SyaratWaktuUtc("datetime_log", "$tahun-$Bulan-$i");
                 $WaktuFormating="$tahun-$Bulan-$i";
                 $Waktu = strtotime($WaktuFormating);
                 $Waktu = date('d', $Waktu);
                 if(empty($DataSet)){
-                    $jml_data = mysqli_num_rows(mysqli_query($Conn, "SELECT*FROM log WHERE datetime_log like '%$WaktuPencarian%'"));
+                    $jml_data = mysqli_num_rows(mysqli_query($Conn, "SELECT*FROM log WHERE $WaktuPencarian"));
                 }else{
-                    $jml_data = mysqli_num_rows(mysqli_query($Conn, "SELECT*FROM log WHERE (datetime_log like '%$WaktuPencarian%') AND ($DataSet like '%$DataValue%')"));
+                    $jml_data = mysqli_num_rows(mysqli_query($Conn, "SELECT*FROM log WHERE ($WaktuPencarian) AND ($DataSet like '%$DataValue%')"));
                 }
                 $data [] = array(
                     'x' => $i,

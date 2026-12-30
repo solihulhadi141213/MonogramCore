@@ -50,6 +50,44 @@
         return $input;
     }
 
+    // Membuat hash password yang aman (salt acak sudah termasuk di dalam hash)
+    function BuatHashPassword($password) {
+        return password_hash((string)$password, PASSWORD_DEFAULT);
+    }
+
+    // Memeriksa apakah hash masih memakai format lama (MD5, 32 karakter heksadesimal)
+    function HashPasswordLama($hash) {
+        return preg_match('/^[a-f0-9]{32}$/i', (string)$hash) === 1;
+    }
+
+    // Mencocokkan password dengan hash, termasuk hash MD5 lama selama masa migrasi
+    function VerifikasiPassword($password, $hash) {
+        $password = (string)$password;
+        $hash     = (string)$hash;
+        if (!HashPasswordLama($hash)) {
+            return password_verify($password, $hash);
+        }
+
+        // Proses lama membersihkan password sebelum MD5, sedangkan install.php tidak
+        $hash         = strtolower($hash);
+        $passwordLama = htmlspecialchars(stripslashes(trim($password)));
+        return hash_equals($hash, md5($password)) || hash_equals($hash, md5($passwordLama));
+    }
+
+    // Menyimpan password baru milik akun pada tabel akses dalam bentuk hash
+    function SimpanPasswordAkses($Conn, $id_akses, $password) {
+        $hash = BuatHashPassword($password);
+        $now  = WaktuUtc();
+        $stmt = $Conn->prepare("UPDATE akses SET password = ?, datetime_update = ? WHERE id_akses = ?");
+        if ($stmt === false) {
+            return false;
+        }
+        $stmt->bind_param("ssi", $hash, $now, $id_akses);
+        $Update = $stmt->execute();
+        $stmt->close();
+        return $Update;
+    }
+
     //Data Detail
     function GetDetailData($Conn, $Tabel, $Param, $Value, $Colom) {
         // Validasi input yang diperlukan
@@ -103,11 +141,89 @@
         }
     }
     
+    // Waktu UTC saat ini untuk disimpan ke database
+    function WaktuUtc(){
+        return gmdate('Y-m-d H:i:s');
+    }
+
+    // Kembalikan zona waktu yang valid, atau Asia/Jakarta jika tidak dikenal
+    function ValidasiZonaWaktu($zona){
+        $zona = is_string($zona) ? trim($zona) : "";
+        return in_array($zona, DateTimeZone::listIdentifiers(), true) ? $zona : 'Asia/Jakarta';
+    }
+
+    // Zona waktu pengguna yang sedang login (akses_login.local_timezone_user)
+    function ZonaWaktuUser(){
+        return ValidasiZonaWaktu($GLOBALS['DataAksesLogin']['local_timezone_user'] ?? $_SESSION['local_timezone_user'] ?? "");
+    }
+
+    // Waktu saat ini menurut zona waktu pengguna, misalnya untuk nilai awal form
+    function WaktuLokal($format='Y-m-d H:i:s'){
+        $waktu = new DateTime('now', new DateTimeZone(ZonaWaktuUser()));
+        return $waktu->format($format);
+    }
+
+    // Ubah waktu UTC dari database menjadi waktu lokal untuk ditampilkan
+    function UtcKeLokal($waktu,$format='d/m/Y H:i:s T',$zona=null){
+        if (empty($waktu) || strpos($waktu, '0000-00-00') === 0) {
+            return "-";
+        }
+        try {
+            $hasil = new DateTime($waktu, new DateTimeZone('UTC'));
+        } catch (Exception $e) {
+            return "-";
+        }
+        $hasil->setTimezone(new DateTimeZone($zona === null ? ZonaWaktuUser() : ValidasiZonaWaktu($zona)));
+        return $hasil->format($format);
+    }
+
+    // Ubah tanggal/waktu lokal pengguna menjadi UTC untuk disimpan; "" jika formatnya tidak valid
+    function LokalKeUtc($waktu){
+        $waktu = trim((string)$waktu);
+        if (strlen($waktu) === 10) {
+            $waktu .= ' 00:00:00';
+        }
+        $hasil = DateTime::createFromFormat('!Y-m-d H:i:s', $waktu, new DateTimeZone(ZonaWaktuUser()));
+        if ($hasil === false || $hasil->format('Y-m-d') !== substr($waktu, 0, 10)) {
+            return "";
+        }
+        $hasil->setTimezone(new DateTimeZone('UTC'));
+        return $hasil->format('Y-m-d H:i:s');
+    }
+
+    // Rentang UTC [awal, akhir) dari tahun (Y), bulan (Y-m), atau tanggal (Y-m-d) lokal; null jika tidak valid
+    function RentangUtc($periode){
+        if (!preg_match('/^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/', trim((string)$periode), $bagian)) {
+            return null;
+        }
+        $bulan = $bagian[2] ?? '01';
+        $hari = $bagian[3] ?? '01';
+        if (!checkdate((int)$bulan, (int)$hari, (int)$bagian[1])) {
+            return null;
+        }
+        $satuan = isset($bagian[3]) ? 'day' : (isset($bagian[2]) ? 'month' : 'year');
+        $awal = new DateTimeImmutable("$bagian[1]-$bulan-$hari 00:00:00", new DateTimeZone(ZonaWaktuUser()));
+        $utc = new DateTimeZone('UTC');
+        return [
+            $awal->setTimezone($utc)->format('Y-m-d H:i:s'),
+            $awal->modify("+1 $satuan")->setTimezone($utc)->format('Y-m-d H:i:s')
+        ];
+    }
+
+    // Syarat SQL untuk mencari kolom waktu UTC berdasarkan periode lokal; "0" (tidak ada) jika tidak valid
+    // $kolom harus berasal dari kode atau daftar kolom yang diizinkan, bukan langsung dari input
+    function SyaratWaktuUtc($kolom,$periode){
+        $rentang = RentangUtc($periode);
+        return $rentang === null ? "0" : "($kolom >= '$rentang[0]' AND $kolom < '$rentang[1]')";
+    }
+
     //Loging
+    // Waktu log selalu memakai UTC saat ini; $datetime_log dipertahankan agar pemanggil lama tetap berjalan
     function addLog($Conn,$id_akses,$datetime_log,$kategori_log,$deskripsi_log){
         if (empty($Conn)) {
             return "Input Log Gagal";
         }
+        $datetime_log = WaktuUtc();
         $stmt = $Conn->prepare("INSERT INTO log (
             id_akses,
             datetime_log,
@@ -139,78 +255,98 @@
         return $randomString;
     }
     //Send Email
+    // Mengembalikan "Success" jika terkirim, atau pesan kesalahan yang aman ditampilkan
     function SendEmail($NamaTujuan,$EmailTujuan,$Subjek,$Pesan,$email_gateway,$password_gateway,$url_provider,$nama_pengirim,$port_gateway,$url_service) {
-        if(empty($NamaTujuan)){
-            $Response="Nama tujuan pesan tidak boleh kosong!";
-        }else{
-            if(empty($EmailTujuan)){
-                $Response="Email tujuan pesan tidak boleh kosong!";
-            }else{
-                if(empty($Subjek)){
-                    $Response="Subjek pesan tidak boleh kosong!";
-                }else{
-                    if(empty($Pesan)){
-                        $Response="Isi Pesan Tidak Boleh Kosong!";
-                    }else{
-                        if(empty($email_gateway)){
-                            $Response="Akun Email Gateway Tidak Boleh Kosong!";
-                        }else{
-                            if(empty($password_gateway)){
-                                $Response="Password Tidak Boleh Kosong!";
-                            }else{
-                                if(empty($url_provider)){
-                                    $Response="URL Provider Tidak Boleh Kosong!";
-                                }else{
-                                    if(empty($nama_pengirim)){
-                                        $Response="Nama pengirim Tidak Boleh Kosong!";
-                                    }else{
-                                        if(empty($port_gateway)){
-                                            $Response="Port Tidak Boleh Kosong!";
-                                        }else{
-                                            if(empty($url_service)){
-                                                $Response="Url Service Tidak Boleh Kosong!";
-                                            }else{
-                                                //Kirim email
-                                                $ch = curl_init();
-                                                $headers = array(
-                                                    'Content-Type: Application/JSON',          
-                                                    'Accept: Application/JSON'     
-                                                );
-                                                $arr = array(
-                                                    "subjek" => "$Subjek",
-                                                    "email_asal" => "$email_gateway",
-                                                    "password_email_asal" => "$password_gateway",
-                                                    "url_provider" => "$url_provider",
-                                                    "nama_pengirim" => "$nama_pengirim",
-                                                    "email_tujuan" => "$EmailTujuan",
-                                                    "nama_tujuan" => "$NamaTujuan",
-                                                    "pesan" => "$Pesan",
-                                                    "port" => "$port_gateway"
-                                                );
-                                                $json = json_encode($arr);
-                                                curl_setopt($ch, CURLOPT_URL, "$url_service");
-                                                curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-                                                curl_setopt($ch, CURLOPT_TIMEOUT, 3); 
-                                                curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-                                                curl_setopt($ch, CURLOPT_CUSTOMREQUEST, "POST");
-                                                curl_setopt($ch, CURLOPT_POSTFIELDS, $json);
-                                                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-                                                $content = curl_exec($ch);
-                                                $err = curl_error($ch);
-                                                curl_close($ch);
-                                                $get =json_decode($content, true);
-                                                $Response=$content;
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+        // Pastikan seluruh data pesan dan parameter gateway terisi
+        $wajib = [
+            "Nama tujuan"        => $NamaTujuan,
+            "Email tujuan"       => $EmailTujuan,
+            "Subjek"             => $Subjek,
+            "Isi pesan"          => $Pesan,
+            "Akun email gateway" => $email_gateway,
+            "Password email"     => $password_gateway,
+            "URL provider"       => $url_provider,
+            "Nama pengirim"      => $nama_pengirim,
+            "Port"               => $port_gateway,
+            "URL service"        => $url_service
+        ];
+        foreach ($wajib as $label => $nilai) {
+            if (trim((string)$nilai) === '') {
+                return $label . " tidak boleh kosong!";
             }
         }
-        return $Response;
+
+        // Kirim data ke layanan email dengan verifikasi sertifikat server
+        $json = json_encode([
+            "subjek"              => (string)$Subjek,
+            "email_asal"          => (string)$email_gateway,
+            "password_email_asal" => (string)$password_gateway,
+            "url_provider"        => (string)$url_provider,
+            "nama_pengirim"       => (string)$nama_pengirim,
+            "email_tujuan"        => (string)$EmailTujuan,
+            "nama_tujuan"         => (string)$NamaTujuan,
+            "pesan"               => (string)$Pesan,
+            "port"                => (string)$port_gateway
+        ]);
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, (string)$url_service);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json', 'Accept: application/json']);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+        // Nilai 16 = CURLSSLOPT_NATIVE_CA (konstanta baru tersedia sejak PHP 8.2)
+        curl_setopt($ch, CURLOPT_SSL_OPTIONS, 16);
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $json);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        $content = curl_exec($ch);
+        if ($content === false) {
+            error_log('Email gateway: ' . curl_error($ch));
+            return "Layanan email tidak dapat dihubungi.";
+        }
+
+        // Layanan dapat menulis log SMTP sebelum JSON, sehingga hanya JSON terakhir yang dibaca
+        $hasil = json_decode(trim($content), true);
+        if (!is_array($hasil) && preg_match('/\{\s*"code".*\}\s*$/s', $content, $cocok)) {
+            $hasil = json_decode($cocok[0], true);
+        }
+        if (is_array($hasil) && (string)($hasil['code'] ?? '') === '200') {
+            return "Success";
+        }
+        $pesanLayanan = is_array($hasil) && is_string($hasil['pesan'] ?? null) ? $hasil['pesan'] : 'Respons tidak dikenali';
+        error_log('Email gateway: ' . substr($pesanLayanan, 0, 200));
+        return "Email gagal dikirim. Periksa kembali parameter email gateway.";
+    }
+
+    // Mengambil kunci enkripsi password email (32 byte, base64) dari .env
+    function KunciEnkripsiEmail() {
+        global $envConfig;
+        $kunci = base64_decode($envConfig['EMAIL_ENCRYPTION_KEY'] ?? '', true);
+        return ($kunci !== false && strlen($kunci) === 32) ? $kunci : '';
+    }
+
+    // Mengenkripsi password email dengan AES-256-GCM; mengembalikan false jika gagal
+    function EnkripsiPasswordEmail($password) {
+        $kunci = KunciEnkripsiEmail();
+        if ($kunci === '') {
+            return false;
+        }
+        $iv     = random_bytes(12);
+        $tag    = '';
+        $cipher = openssl_encrypt((string)$password, 'aes-256-gcm', $kunci, OPENSSL_RAW_DATA, $iv, $tag, '', 16);
+        return $cipher === false ? false : 'v1:' . base64_encode($iv . $tag . $cipher);
+    }
+
+    // Mendekripsi password email; mengembalikan false jika kunci salah atau data berubah
+    function DekripsiPasswordEmail($tersimpan) {
+        $kunci = KunciEnkripsiEmail();
+        if ($kunci === '' || strncmp((string)$tersimpan, 'v1:', 3) !== 0) {
+            return false;
+        }
+        $data = base64_decode(substr($tersimpan, 3), true);
+        if ($data === false || strlen($data) < 29) {
+            return false;
+        }
+        return openssl_decrypt(substr($data, 28), 'aes-256-gcm', $kunci, OPENSSL_RAW_DATA, substr($data, 0, 12), substr($data, 12, 16));
     }
     //Delete Data
     function DeleteData($Conn,$NamaDb,$NamaParam,$IdParam){

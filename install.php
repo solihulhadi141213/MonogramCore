@@ -185,6 +185,33 @@ function writeEnvFromExample(string $envExampleFile, string $envFile, array $new
     return file_put_contents($envFile, $content) !== false;
 }
 
+/**
+ * Membuat kunci enkripsi password email pada .env jika belum ada.
+ * Kunci yang sudah ada tidak pernah diganti agar password tersimpan tetap dapat dibuka.
+ */
+function ensureEmailEncryptionKey(string $envFile): string
+{
+    $envData = parseEnvFile($envFile);
+    if (trim($envData['EMAIL_ENCRYPTION_KEY'] ?? '') !== '') {
+        return 'ada';
+    }
+
+    $content = file_get_contents($envFile);
+    if ($content === false) {
+        return 'gagal';
+    }
+    $line = 'EMAIL_ENCRYPTION_KEY = "' . base64_encode(random_bytes(32)) . '"';
+    $pattern = '/^[ \t]*EMAIL_ENCRYPTION_KEY[ \t]*=[^\r\n]*/m';
+    if (preg_match($pattern, $content) === 1) {
+        $content = preg_replace($pattern, $line, $content, 1);
+    } else {
+        $content = rtrim($content) . PHP_EOL . PHP_EOL
+            . '# Kunci enkripsi password email gateway. Jangan diubah atau dihapus.' . PHP_EOL
+            . $line . PHP_EOL;
+    }
+    return file_put_contents($envFile, $content) !== false ? 'dibuat' : 'gagal';
+}
+
 // =====================================================================
 // PROSES UTAMA INSTALASI
 // =====================================================================
@@ -206,7 +233,8 @@ if (!file_exists($schemaFile)) {
 }
 
 $exampleEnv = parseEnvFile($envExampleFile);
-$requiredKeys = array_keys($exampleEnv);
+// Kunci enkripsi dibuat otomatis sehingga tidak termasuk input wajib
+$requiredKeys = array_values(array_diff(array_keys($exampleEnv), ['EMAIL_ENCRYPTION_KEY']));
 if (empty($requiredKeys)) {
     $requiredKeys = ['SERVERNAME', 'DBUSERNAME', 'DBPASSWORD', 'DBNAME'];
 }
@@ -263,6 +291,11 @@ if ($needConfigureEnv) {
         }
     }
 
+    // Pertahankan kunci enkripsi yang sudah ada saat .env ditulis ulang
+    if (!empty($currentEnv['EMAIL_ENCRYPTION_KEY'])) {
+        $newEnv['EMAIL_ENCRYPTION_KEY'] = $currentEnv['EMAIL_ENCRYPTION_KEY'];
+    }
+
     if (!writeEnvFromExample($envExampleFile, $envFile, $newEnv)) {
         println("[ERROR] Gagal menulis file .env.");
         exit(1);
@@ -271,6 +304,16 @@ if ($needConfigureEnv) {
     $currentEnv = $newEnv;
     println("[OK] Konfigurasi berhasil disimpan ke .env.");
 }
+
+// Menyiapkan kunci enkripsi password email gateway
+$keyStatus = ensureEmailEncryptionKey($envFile);
+if ($keyStatus === 'gagal') {
+    println("[ERROR] Gagal menyimpan EMAIL_ENCRYPTION_KEY ke .env.");
+    exit(1);
+}
+println($keyStatus === 'dibuat'
+    ? "[OK] Kunci enkripsi email dibuat di .env. Simpan cadangan .env di tempat aman."
+    : "[INFO] Kunci enkripsi email sudah tersedia di .env.");
 
 // 3. Membuat database berdasarkan _Database/Schema.sql dan koneksi .env
 println();
@@ -295,6 +338,9 @@ if ($conn->connect_error) {
     exit(1);
 }
 println("[OK] Terhubung ke server MySQL ({$servername}).");
+
+// Nilai bawaan CURRENT_TIMESTAMP dicatat dalam UTC, sama seperti koneksi aplikasi
+$conn->query("SET time_zone = '+00:00'");
 
 // Buat database jika belum ada
 $createDbSql = "CREATE DATABASE IF NOT EXISTS `{$dbname}` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci";
@@ -537,7 +583,7 @@ if ($idAdminUser === 0) {
         println("  [!] Format email tidak valid.");
     }
     $adminPasswordPlain = promptInput("Password Admin", "admin123");
-    $adminPasswordHash = md5($adminPasswordPlain);
+    $adminPasswordHash = password_hash($adminPasswordPlain, PASSWORD_DEFAULT);
 
     $stmtInsAdmin = $conn->prepare("INSERT INTO akses (nama_akses, email_akses, password, akses) VALUES (?, ?, ?, ?)");
     if ($stmtInsAdmin === false) {

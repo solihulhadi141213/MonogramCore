@@ -4,6 +4,11 @@
     include "../../_Config/Connection.php";
     include "../../_Config/GlobalFunction.php";
     include "../../_Config/Session.php";
+    //Data log hanya untuk pengguna yang memiliki izin
+    if(empty($SessionIdAkses)||IjinAksesSaya($Conn, $SessionIdAkses, 'Log Aktivitas')!=="Ada"){
+        echo '<small class="text-danger">Sesi berakhir atau anda tidak memiliki izin membuka data ini.</small>';
+        exit;
+    }
     //Keyword_by
     if(!empty($_POST['keyword_by'])){
         $keyword_by=$_POST['keyword_by'];
@@ -48,17 +53,35 @@
         $page="1";
         $posisi = 0;
     }
+    //Batasi nama kolom, arah urutan, dan jumlah baris yang boleh masuk ke query
+    $KolomLog=["id_akses","datetime_log","kategori_log","deskripsi_log"];
+    if(!in_array($keyword_by, $KolomLog, true)){
+        $keyword_by="";
+    }
+    if(!in_array($OrderBy, $KolomLog, true)){
+        $OrderBy="id_log";
+    }
+    if($ShortBy!=="ASC"){
+        $ShortBy="DESC";
+    }
+    $batas=max(1, (int)$batas);
+    $page=max(1, (int)$page);
+    $posisi=($page-1)*$batas;
+    //Waktu log dicari dengan rentang UTC dari tanggal, bulan, atau tahun lokal pengguna
+    $keyword_sql=mysqli_real_escape_string($Conn, $keyword);
+    $syarat_waktu=SyaratWaktuUtc("datetime_log", $keyword);
+    $syarat_keyword=$keyword_by=="datetime_log" ? $syarat_waktu : "$keyword_by like '%$keyword_sql%'";
     if(empty($keyword_by)){
         if(empty($keyword)){
             $jml_data = mysqli_num_rows(mysqli_query($Conn, "SELECT*FROM log"));
         }else{
-            $jml_data = mysqli_num_rows(mysqli_query($Conn, "SELECT*FROM log WHERE id_akses like '%$keyword%' OR datetime_log like '%$keyword%' OR kategori_log like '%$keyword%' OR deskripsi_log like '%$keyword%'"));
+            $jml_data = mysqli_num_rows(mysqli_query($Conn, "SELECT*FROM log WHERE id_akses like '%$keyword_sql%' OR $syarat_waktu OR kategori_log like '%$keyword_sql%' OR deskripsi_log like '%$keyword_sql%'"));
         }
     }else{
         if(empty($keyword)){
             $jml_data = mysqli_num_rows(mysqli_query($Conn, "SELECT*FROM log"));
         }else{
-            $jml_data = mysqli_num_rows(mysqli_query($Conn, "SELECT*FROM log WHERE $keyword_by like '%$keyword%'"));
+            $jml_data = mysqli_num_rows(mysqli_query($Conn, "SELECT*FROM log WHERE $syarat_keyword"));
         }
     }
 ?>
@@ -163,13 +186,13 @@
                                     if(empty($keyword)){
                                         $query = mysqli_query($Conn, "SELECT*FROM log ORDER BY $OrderBy $ShortBy LIMIT $posisi, $batas");
                                     }else{
-                                        $query = mysqli_query($Conn, "SELECT*FROM log WHERE id_akses like '%$keyword%' OR datetime_log like '%$keyword%' OR kategori_log like '%$keyword%' OR deskripsi_log like '%$keyword%' ORDER BY $OrderBy $ShortBy LIMIT $posisi, $batas");
+                                        $query = mysqli_query($Conn, "SELECT*FROM log WHERE id_akses like '%$keyword_sql%' OR $syarat_waktu OR kategori_log like '%$keyword_sql%' OR deskripsi_log like '%$keyword_sql%' ORDER BY $OrderBy $ShortBy LIMIT $posisi, $batas");
                                     }
                                 }else{
                                     if(empty($keyword)){
                                         $query = mysqli_query($Conn, "SELECT*FROM log ORDER BY $OrderBy $ShortBy LIMIT $posisi, $batas");
                                     }else{
-                                        $query = mysqli_query($Conn, "SELECT*FROM log WHERE $keyword_by like '%$keyword%' ORDER BY $OrderBy $ShortBy LIMIT $posisi, $batas");
+                                        $query = mysqli_query($Conn, "SELECT*FROM log WHERE $syarat_keyword ORDER BY $OrderBy $ShortBy LIMIT $posisi, $batas");
                                     }
                                 }
                                 while ($data = mysqli_fetch_array($query)) {
@@ -184,8 +207,7 @@
                                     $DataAkses=mysqli_fetch_array($QryAkses);
                                     $nama_akses=$DataAkses['nama_akses'];
                                     //Mengubah format tanggal
-                                    $datetime_log=strtotime($datetime_log);
-                                    $datetime_log=date('d/m/Y H:i', $datetime_log);
+                                    $datetime_log=UtcKeLokal($datetime_log, 'd/m/Y H:i');
                             ?>
                         <tr>
                             <td class="text-center text-xs">

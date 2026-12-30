@@ -1,11 +1,10 @@
 <?php
     //Koneksi
-    date_default_timezone_set('Asia/Jakarta');
     include "../../_Config/Connection.php";
     include "../../_Config/SettingGeneral.php";
     include "../../_Config/GlobalFunction.php";
     include "../../_Config/Session.php";
-    $now=date('Y-m-d H:i:s');
+    $now=WaktuUtc();
 
     //Validasi Session Akses
     if(empty($SessionIdAkses)){

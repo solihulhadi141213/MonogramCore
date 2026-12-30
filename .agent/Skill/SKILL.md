@@ -21,6 +21,10 @@ Gunakan panduan ini untuk perubahan di seluruh modul MonogramCore. Aturan yang w
 | `_Database/Schema.sql` | Struktur tabel dan relasi basis data. |
 | Modul terdekat yang sudah aktif | Contoh alur yang paling sesuai dengan fungsi yang sedang dikerjakan. |
 
+## Definisi Member
+
+Member (`anggota`) adalah pelanggan tetap yang dapat memperoleh diskon sesuai kebijakan pemilik usaha, bukan pengguna aplikasi. Jangan membuat login, password, sesi, atau halaman profil untuk member; akses aplikasi hanya untuk akun pada tabel `akses`.
+
 ## Alur Sebelum Mengubah Kode
 
 1. Baca instruksi `.agentrules` dan bagian peta yang berkaitan dengan fitur.
@@ -60,6 +64,27 @@ Untuk setiap endpoint backend yang menerima request:
 7. Kirim response dengan format yang diharapkan pemanggil dan pesan pengguna berbahasa Indonesia.
 
 Untuk proses baca, tetap validasi sesi dan izin. Jangan meminta token CSRF untuk request baca kecuali alur atau aturan keamanan endpoint mengharuskannya.
+
+## Pola Zona Waktu
+
+- Simpan waktu ke database dalam UTC dengan `WaktuUtc()`; jangan memakai `date()` atau `date_default_timezone_set()` pada kode baru.
+- Tampilkan waktu dari database dengan `UtcKeLokal()`, dan isi nilai awal form tanggal dengan `WaktuLokal()`.
+- Ubah tanggal/jam dari form dengan `LokalKeUtc()` sebelum disimpan ke kolom `DATETIME`. Kolom `DATE` menyimpan tanggal lokal tanpa konversi.
+- Filter tanggal, bulan, atau tahun memakai `RentangUtc()`/`SyaratWaktuUtc()`; jangan memakai `LIKE` pada kolom waktu.
+- `addLog()` selalu mencatat waktu UTC sendiri dan mengabaikan parameter `$datetime_log`.
+- Modul transaksi, pembayaran, utang/piutang, jurnal, dan laporan belum dimigrasi. Migrasikan penulisan, tampilan, dan filter satu modul sekaligus agar WIB dan UTC tidak tercampur.
+
+## Pola Email Gateway dan Data Rahasia
+
+Contoh penerapan ada di `_Page/SettingService`.
+
+1. Kirim email hanya melalui `SendEmail()` dengan parameter dari `_Config/SettingEmail.php`. File tersebut memuat satu profil dengan `status = 1`. Hasil `"Success"` berarti layanan melaporkan email terkirim; selain itu berisi pesan aman untuk pengguna.
+2. Rahasia yang perlu dibaca kembali (misalnya password email) dienkripsi dengan AES-256-GCM. Kuncinya `EMAIL_ENCRYPTION_KEY` pada `.env`, dibuat otomatis oleh `install.php` dan tidak boleh diganti. Password akun pengguna tetap memakai hash, bukan enkripsi.
+3. Jangan menampilkan rahasia pada form. Ambil lewat endpoint terpisah dengan izin khusus, token CSRF, dan log. Pada form edit, isian kosong berarti nilai lama dipertahankan.
+4. Pengguna tanpa izin mengelola rahasia juga tidak boleh mengubah alamat server tujuan, karena rahasia dapat dialihkan ke server lain.
+5. Jika hanya satu data boleh aktif, nonaktifkan data lain dan simpan data baru dalam satu transaksi.
+6. Jika banyak endpoint memiliki pemeriksaan yang sama, letakkan pada berkas pendukung berawalan `_` di modul tersebut dan tolak akses langsung.
+7. Izin baru ditambahkan pada `_Database/feature_role.json`, lalu disinkronkan dengan menjalankan ulang `php install.php`.
 
 ## Form, Upload, Import, dan Export
 

@@ -505,7 +505,37 @@
             {
                 "kode": "Pengaturan Email Gateway",
                 "nama": "Pengaturan Email Gateway",
-                "keterangan": "Mengelola konfigurasi server email gateway"
+                "keterangan": "Menampilkan daftar pengaturan email gateway"
+            },
+            {
+                "kode": "Detail Email Gateway",
+                "nama": "Detail Email Gateway",
+                "keterangan": "Melihat detail pengaturan email gateway"
+            },
+            {
+                "kode": "Tambah Email Gateway",
+                "nama": "Tambah Email Gateway",
+                "keterangan": "Menambahkan profil pengaturan email gateway"
+            },
+            {
+                "kode": "Edit Email Gateway",
+                "nama": "Edit Email Gateway",
+                "keterangan": "Mengubah dan mengaktifkan profil pengaturan email gateway"
+            },
+            {
+                "kode": "Hapus Email Gateway",
+                "nama": "Hapus Email Gateway",
+                "keterangan": "Menghapus profil pengaturan email gateway"
+            },
+            {
+                "kode": "Kelola Password Email Gateway",
+                "nama": "Kelola Password Email Gateway",
+                "keterangan": "Melihat dan mengubah password email gateway"
+            },
+            {
+                "kode": "Uji Email Gateway",
+                "nama": "Uji Email Gateway",
+                "keterangan": "Mengirim email uji menggunakan profil yang aktif"
             },
             {
                 "kode": "Pengaturan Auto Jurnal",

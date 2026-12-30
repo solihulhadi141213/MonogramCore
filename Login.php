@@ -19,7 +19,7 @@
                     <div class="row justify-content-center w-100">
                         <div class="col-xl-4 col-lg-5 col-md-7 col-sm-10 d-flex flex-column align-items-center justify-content-center">
                             <div class="login-logo d-flex justify-content-center w-100 mb-3">
-                                <img src="assets/img/Ui/logo.png" alt="Logo Aplikasi">
+                                <img src="<?php echo $path_logo_landscape; ?>" alt="Logo <?php echo htmlspecialchars(!empty($title_page) ? $title_page : 'Aplikasi', ENT_QUOTES, 'UTF-8'); ?>">
                             </div>
                             <div class="card login-card mb-3">
                                 <?php

@@ -22,10 +22,24 @@
     $alamat_bisnis      = $DataSettingGeneral['alamat_bisnis'] ?? null;
     $email_bisnis       = $DataSettingGeneral['email_bisnis'] ?? null;
     $telepon_bisnis     = $DataSettingGeneral['telepon_bisnis'] ?? null;
-    $favicon            = $DataSettingGeneral['favicon'] ?? null;
     $logo               = $DataSettingGeneral['logo'] ?? null;
+    $logo_landscape     = $DataSettingGeneral['logo_landscape'] ?? null;
     $base_url           = $DataSettingGeneral['base_url'] ?? null;
-    $AuthorAplikasi     = $DataSettingGeneral['author'] ?? null;
+
+    // Kata kunci tersimpan sebagai daftar JSON
+    $daftar_kata_kunci = json_decode((string)$kata_kunci, true);
+    $daftar_kata_kunci = is_array($daftar_kata_kunci) ? array_values(array_filter($daftar_kata_kunci, 'is_string')) : [];
+
+    // Lokasi logo relatif terhadap root aplikasi; logo bawaan dipakai jika belum diatur atau file tidak ada
+    $folder_logo         = 'assets/img/Company/';
+    $path_logo           = $folder_logo . 'Default-Logo.png';
+    $path_logo_landscape = 'assets/img/Ui/logo.png';
+    if (!empty($logo) && is_file(dirname(__DIR__) . '/' . $folder_logo . basename($logo))) {
+        $path_logo = $folder_logo . rawurlencode(basename($logo));
+    }
+    if (!empty($logo_landscape) && is_file(dirname(__DIR__) . '/' . $folder_logo . basename($logo_landscape))) {
+        $path_logo_landscape = $folder_logo . rawurlencode(basename($logo_landscape));
+    }
 
     // Tutup statement
     $stmt->close();

@@ -3,10 +3,9 @@
     include "../../_Config/Connection.php";
     include "../../_Config/GlobalFunction.php";
     include "../../_Config/Session.php";
-    date_default_timezone_set('Asia/Jakarta');
 
     //Set tanggal sekarang
-    $now=date('Y-m-d H:i:s');
+    $now=WaktuUtc();
 
     //Validasi Akses Login
     if(empty($SessionIdAkses)){
@@ -46,6 +45,12 @@
             }
             if (empty($deskripsi)) {
                 echo json_encode(['status' => 'Error', 'message' => 'Isi Dokumentasi Tidak Boleh Kosong!']);
+                exit;
+            }
+            //Tanggal dari form adalah tanggal lokal pengguna, simpan sebagai UTC
+            $tanggal=LokalKeUtc($tanggal);
+            if ($tanggal==="") {
+                echo json_encode(['status' => 'Error', 'message' => 'Format tanggal tidak valid!']);
                 exit;
             }
             //Update Ke Database

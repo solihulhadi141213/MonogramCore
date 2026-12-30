@@ -3,8 +3,13 @@
     include "../../_Config/Connection.php";
     include "../../_Config/GlobalFunction.php";
     include "../../_Config/Session.php";
+    //Data log hanya untuk pengguna yang memiliki izin
+    if(empty($SessionIdAkses)||IjinAksesSaya($Conn, $SessionIdAkses, 'Log Aktivitas')!=="Ada"){
+        echo '<small class="text-danger">Sesi berakhir atau anda tidak memiliki izin membuka data ini.</small>';
+        exit;
+    }
     //Dataset
-    if(empty($_POST['Dataset'])){
+    if(empty($_POST['Dataset'])||!in_array($_POST['Dataset'], ["id_akses","kategori_log","deskripsi_log"], true)){
         echo '<div class="alert alert-danger alert-dismissible fade show" role="alert">';
         echo '  Anda harus memilih dataset terlebih dulu!.';
         echo '  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>';
@@ -36,7 +41,9 @@
                 }else{
                     $InformasiWaktu="$Tahun-$Bulan";
                 }
-                $jml_data = mysqli_num_rows(mysqli_query($Conn, "SELECT*FROM log WHERE datetime_log like '%$InformasiWaktu%'"));
+                //Periode lokal pengguna diubah menjadi rentang UTC
+                $syarat_waktu=SyaratWaktuUtc("datetime_log", $InformasiWaktu);
+                $jml_data = mysqli_num_rows(mysqli_query($Conn, "SELECT*FROM log WHERE $syarat_waktu"));
 ?>
                 <div class="card-body">
                     <div class="row mt-0">
@@ -76,7 +83,7 @@
                                                 $no = 1;
                                                 $JumlahPersentase=0;
                                                 //MENAMPILKAN DATA DISTINCT BERDASARKAN FILTER
-                                                $query = mysqli_query($Conn, "SELECT DISTINCT $Dataset FROM log WHERE datetime_log like '%$InformasiWaktu%' ORDER BY $Dataset ASC");
+                                                $query = mysqli_query($Conn, "SELECT DISTINCT $Dataset FROM log WHERE $syarat_waktu ORDER BY $Dataset ASC");
                                                 while ($data = mysqli_fetch_array($query)) {
                                                     $ListDataset= $data[$Dataset];
                                                     if($Dataset=="id_akses"){
@@ -87,7 +94,7 @@
                                                         $InformasiDataset=$ListDataset;
                                                     }
                                                     //Menghitung jumlah masing-masing dataset
-                                                    $JumlahDataset = mysqli_num_rows(mysqli_query($Conn, "SELECT*FROM log WHERE ($Dataset='$ListDataset') AND (datetime_log like '%$InformasiWaktu%')"));
+                                                    $JumlahDataset = mysqli_num_rows(mysqli_query($Conn, "SELECT*FROM log WHERE ($Dataset='".mysqli_real_escape_string($Conn, $ListDataset)."') AND ($syarat_waktu)"));
                                                     $Persentase=($JumlahDataset/$jml_data)*100;
                                                     $Persentase=round($Persentase,2);
                                                     $Jumlah=$Jumlah+$JumlahDataset;

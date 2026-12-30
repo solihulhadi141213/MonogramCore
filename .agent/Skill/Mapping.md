@@ -36,7 +36,7 @@ Dokumen ini memetakan direktori dan berkas berdasarkan fungsi aktualnya. Daftar 
 | Laba rugi | `_Page/LabaRugi/LabaRugi.php` | Laporan laba rugi dan cetak laporan. |
 | Login | `_Page/Login/Login.php` | Form login dan autentikasi. |
 | Logout | `_Page/Logout/ProsesLogout.php` | Mengakhiri sesi akses. |
-| Profil | `_Page/MyProfile/MyProfile.php` | Identitas, foto, email, dan kata sandi profil serta profil anggota terkait. |
+| Profil | `_Page/MyProfile/MyProfile.php` | Identitas, foto, email, dan kata sandi pengguna aplikasi yang sedang login. |
 | Neraca saldo | `_Page/NeracaSaldo/NeracaSaldo.php` | Laporan saldo akun dan cetak neraca. |
 | Pembayaran | `_Page/Pembayaran/Pembayaran.php` | Pencatatan, konfirmasi, edit, hapus, dan export pembayaran. |
 | Pembelian | `_Page/Pembelian/Pembelian.php` | Transaksi pembelian, rincian barang, supplier, jurnal, dan dokumen transaksi. |
@@ -46,7 +46,7 @@ Dokumen ini memetakan direktori dan berkas berdasarkan fungsi aktualnya. Daftar 
 | Rekap operasional | `_Page/RekapTransaksi/RekapTransaksi.php` | Grafik dan export rekap transaksi operasional. |
 | Reset password | `_Page/ResetPassword` | Permintaan lupa password dan penyimpanan password baru. |
 | Pengaturan umum | `_Page/SettingGeneral/SettingGeneral.php` | Identitas perusahaan/butik dan logo. |
-| Pengaturan layanan | `_Page/SettingService/SettingService.php` | Konfigurasi email, pembayaran, WhatsApp, serta alat uji layanan. |
+| Email gateway | `_Page/SettingService/SettingService.php` | Daftar profil email gateway, profil aktif, password terenkripsi, dan uji kirim email (`Page=SettingEmail`). |
 | Stok opname | `_Page/StockOpename/StockOpename.php` | Sesi stok opname, perincian barang, dan export. |
 | Supplier | `_Page/Supplier/Supplier.php` | Data supplier, import/export, riwayat transaksi dan rincian barang. |
 | Transaksi operasional | `_Page/Transaksi/Transaksi.php` | Transaksi operasional beserta jurnal terkait. |
@@ -91,7 +91,7 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 
 ### `_Page/Anggota` — member
 
-- **Halaman dan handler:** `Anggota.php` merender halaman dan izin tombol; `Anggota.js` menangani filter, pagination, dropzone, modal, dan request AJAX.
+- **Halaman dan handler:** `Anggota.php` merender halaman dan izin tombol; `Anggota.js` menangani filter, pagination, modal, dan request AJAX. Skrip dropzone berada di `assets/js/main.js`.
 - **Modal:** `ModalAnggota.php` menyediakan filter, tambah, detail, edit, hapus, import, dan export.
 - **Form AJAX:** `FormDetailAnggota.php`, `FormEditAnggota.php`, `FormHapusAnggota.php`, `FormExport.php`, `FormFilter.php`.
 - **Proses:** `ProsesTambahAnggota.php`, `ProsesEditAnggota.php`, `ProsesHapusAnggota.php`, `ProsesImport.php`, `ProsesExportAnggota.php`.
@@ -174,8 +174,7 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 
 - **Halaman/handler/modal:** `MyProfile.php`, `MyProfile.js`, `ModalMyProfile.php`, `DetailProfile.php`, `EditProfile.php`.
 - **Form profil akses:** `FormUbahFotoProfil.php`, `FormUbahIdentitasProfil.php`, `FormUbahPasswordProfil.php`.
-- **Form profil anggota:** `DetailProfileAnggota.php`, `EditProfileAnggota.php`, `ChangePasswordAnggota.php`, `FormUbahEmailAnggota.php`, `FormUbahFotoAnggota.php`, `FormUbahPasswordAnggota.php`.
-- **Proses:** `ChangePassword.php`, `ProsesEditAksesAnggota.php`, `ProsesEditPassword.php`, `ProsesEditPasswordAnggota.php`, `ProsesUbahEmailAnggota.php`, `ProsesUbahFotoAnggota.php`, `ProsesUbahFotoProfil.php`, `ProsesUbahIdentitasProfil.php`, `ProsesUbahPasswordAnggota.php`, `ProsesUbahPasswordProfil.php`.
+- **Proses:** `ChangePassword.php`, `ProsesEditPassword.php`, `ProsesUbahFotoProfil.php`, `ProsesUbahIdentitasProfil.php`, `ProsesUbahPasswordProfil.php`.
 
 ### `_Page/NeracaSaldo` — neraca saldo
 
@@ -225,13 +224,15 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 ### `_Page/SettingGeneral` — pengaturan identitas usaha
 
 - `SettingGeneral.php`, `SettingGeneral.js`, `ModalSettingGeneral.php` membentuk halaman, handler, dan modal.
-- `ProsesSettingGeneral.php` menyimpan data umum; `ProsesSettingImage.php` memproses logo/gambar perusahaan.
+- `_ValidasiRequest.php` memeriksa sesi, izin, dan CSRF; `ProsesSettingGeneral.php` menyimpan data umum; `ProsesSettingImage.php` memproses logo 1:1 dan logo landscape.
 
-### `_Page/SettingService` — integrasi layanan
+### `_Page/SettingService` — email gateway
 
-- **Halaman dan handler:** `SettingService.php`, `SettingEmail.php`, `SettingPayment.php`, `SettingWhatsapp.php`, `SettingService.js`, `ModalSettingService.php`.
-- **Penyimpanan konfigurasi:** `ProsesSettingEmail.php`, `ProsesSettingPayment.php`, `ProsesSettingWhatsapp.php`.
-- **Pengujian layanan:** `FormTestSendEmail.php`, `ProsesTestGenerateButton.php`, `ProsesTestSendEmail.php`, `ProsesTestSnapToken.php`, `TestSnapToken.php`.
+- **Halaman, handler, dan modal:** `SettingService.php`, `SettingService.js`, `ModalSettingService.php`.
+- **Tabel dan form:** `TabelSettingEmail.php`, `FormFilter.php`, `FormDetailEmail.php`, `FormEditEmail.php`, `FormHapusEmail.php`.
+- **Proses:** `ProsesTambahEmail.php`, `ProsesEditEmail.php`, `ProsesHapusEmail.php`, `ProsesLihatPassword.php` (membuka password dengan izin khusus), `ProsesTestSendEmail.php` (uji kirim memakai profil aktif).
+- **Berkas pendukung (hanya di-include):** `_ValidasiRequest.php` memeriksa sesi, izin, CSRF, dan data; `_ValidasiForm.php` memeriksa isian; `_RingkasanEmail.php` menampilkan ringkasan profil.
+- **Terkait di luar modul:** `_Config/SettingEmail.php` memuat profil aktif; `_Config/GlobalFunction.php` berisi `SendEmail()`, `EnkripsiPasswordEmail()`, dan `DekripsiPasswordEmail()`.
 
 ### `_Page/StockOpename` — stok opname
 

@@ -125,17 +125,17 @@
             <table width="100%">
                 <tr>
                     <td align="right">
-                        <?php echo "<b>$title_page</b>"; ?>
+                        <?php echo "<b>".htmlspecialchars((string)$title_page, ENT_QUOTES, 'UTF-8')."</b>"; ?>
                     </td>
                 </tr>
                 <tr>
                     <td align="right">
-                        <?php echo "<small>$alamat_bisnis</small>"; ?>
+                        <?php echo "<small>".htmlspecialchars((string)$alamat_bisnis, ENT_QUOTES, 'UTF-8')."</small>"; ?>
                     </td>
                 </tr>
                 <tr>
                     <td align="right" class="">
-                        <?php echo "<small>Kontak: $telepon_bisnis</small>"; ?>
+                        <?php echo "<small>Kontak: ".htmlspecialchars((string)$telepon_bisnis, ENT_QUOTES, 'UTF-8')."</small>"; ?>
                     </td>
                 </tr>
                 <tr>
