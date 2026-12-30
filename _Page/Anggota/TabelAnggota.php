@@ -1,8 +1,21 @@
 <?php
     include "../../_Config/Connection.php";
     include "../../_Config/GlobalFunction.php";
+    include "../../_Config/Session.php";
     date_default_timezone_set("Asia/Jakarta");
 
+    // Lindungi endpoint tabel dan siapkan izin untuk opsi per baris.
+    if (empty($SessionIdAkses) || IjinAksesSaya($Conn, $SessionIdAkses, 'Daftar Member') !== 'Ada') {
+        http_response_code(empty($SessionIdAkses) ? 401 : 403);
+        echo '<tr><td colspan="6" class="text-center text-danger">Maaf anda tidak memiliki ijin melakukan proses ini</td></tr>';
+        exit;
+    }
+
+    $IjinDetailMember = IjinAksesSaya($Conn, $SessionIdAkses, 'Detail Member') === 'Ada';
+    $IjinEditMember = IjinAksesSaya($Conn, $SessionIdAkses, 'Edit Member') === 'Ada';
+    $IjinHapusMember = IjinAksesSaya($Conn, $SessionIdAkses, 'Hapus Member') === 'Ada';
+
+    // Normalisasi parameter pencarian, jumlah baris, dan halaman aktif.
     $keyword_by = !empty($_POST['keyword_by']) ? trim($_POST['keyword_by']) : "";
     $keyword    = !empty($_POST['keyword']) ? trim($_POST['keyword']) : "";
     $batas      = !empty($_POST['batas']) ? max(1, (int)$_POST['batas']) : 10;
@@ -47,6 +60,7 @@
         $stmtCount->close();
     }
 
+    // Batasi halaman yang diminta dan kirim metadata pagination ke browser.
     $JmlHalaman = max(1, (int)ceil($jml_data / $batas));
     $page = min($page, $JmlHalaman);
     $posisi = ($page - 1) * $batas;
@@ -55,6 +69,7 @@
     header('X-Page-Count: ' . $JmlHalaman);
     header('X-Current-Page: ' . $page);
 
+    // Tampilkan kondisi kosong atau susun setiap baris sesuai izin pengguna.
     if ($jml_data === 0) {
         echo '
             <tr>
@@ -85,42 +100,32 @@
                 $LabelStatus = ($status === "Keluar")
                     ? '<span class="badge bg-danger">Keluar</span>'
                     : '<span class="badge bg-success">Aktif</span>';
+                $NamaMember = $IjinDetailMember
+                    ? '<a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#ModalDetailAnggota" data-id="'.$id_anggota.'" class="text text-decoration-underline fw-semibold">'.$nama.'</a>'
+                    : $nama;
+                $MenuOpsi = '';
+                if ($IjinDetailMember || $IjinEditMember || $IjinHapusMember) {
+                    $MenuOpsi .= '<a class="btn btn-sm btn-outline-secondary btn-floating" href="javascript:void(0);" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-three-dots-vertical"></i></a>';
+                    $MenuOpsi .= '<ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow"><li class="dropdown-header text-start"><h6>Option</h6></li>';
+                    if ($IjinDetailMember) {
+                        $MenuOpsi .= '<li><a class="dropdown-item" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#ModalDetailAnggota" data-id="'.$id_anggota.'"><i class="bi bi-info-circle"></i> Detail</a></li>';
+                    }
+                    if ($IjinEditMember) {
+                        $MenuOpsi .= '<li><a class="dropdown-item" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#ModalEditAnggota" data-id="'.$id_anggota.'"><i class="bi bi-pencil"></i> Edit</a></li>';
+                    }
+                    if ($IjinHapusMember) {
+                        $MenuOpsi .= '<li><a class="dropdown-item" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#ModalHapusAnggota" data-id="'.$id_anggota.'"><i class="bi bi-x"></i> Hapus</a></li>';
+                    }
+                    $MenuOpsi .= '</ul>';
+                }
                 echo '
                     <tr>
                         <td align="center">'.$no.'</td>
-                        <td align="left">
-                            <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#ModalDetailAnggota" data-id="'.$id_anggota.'" class="text text-decoration-underline fw-semibold">
-                                '.$nama.'
-                            </a>
-                        </td>
+                        <td align="left">'.$NamaMember.'</td>
                        <td align="left">'.$kontak.'</td>
                        <td align="left">'.$email.'</td>
                        <td align="left">'.$TanggalMasuk.'</td>
-                        <td align="center">
-                            <a class="btn btn-sm btn-outline-secondary btn-floating" href="javascript:void(0);" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i class="bi bi-three-dots-vertical"></i>
-                            </a>
-                            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
-                                <li class="dropdown-header text-start">
-                                    <h6>Option</h6>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#ModalDetailAnggota" data-id="'.$id_anggota.'">
-                                        <i class="bi bi-info-circle"></i> Detail
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#ModalEditAnggota" data-id="'.$id_anggota.'">
-                                        <i class="bi bi-pencil"></i> Edit
-                                    </a>
-                                </li>
-                                <li>
-                                    <a class="dropdown-item" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#ModalHapusAnggota" data-id="'.$id_anggota.'">
-                                        <i class="bi bi-x"></i> Hapus
-                                    </a>
-                                </li>
-                            </ul>
-                        </td>
+                        <td align="center">'.$MenuOpsi.'</td>
                     </tr>
                 ';
                 $no++;

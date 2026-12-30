@@ -1,5 +1,5 @@
 <?php
-    //Koneksi
+    // Muat koneksi dan validasi sesi serta izin sebelum menampilkan ringkasan ekspor.
     date_default_timezone_set('Asia/Jakarta');
     include "../../_Config/Connection.php";
     include "../../_Config/GlobalFunction.php";
@@ -11,8 +11,11 @@
         echo '      <small class="text-danger">Sesi Akses Sudah Berakhir, Silahkan Login Ulang</small>';
         echo '  </div>';
         echo '</div>';
+    }elseif (IjinAksesSaya($Conn, $SessionIdAkses, 'Export Member') !== 'Ada') {
+        http_response_code(403);
+        echo '<div class="row"><div class="col-md-12 text-center"><small class="text-danger">Maaf anda tidak memiliki ijin melakukan proses ini</small></div></div>';
     }else{
-        //Menghitung Jumlah Data
+        // Hitung jumlah member yang akan dimasukkan ke berkas ekspor.
         $JumlahTotal=mysqli_num_rows(mysqli_query($Conn, "SELECT id_anggota FROM anggota"));
 ?>
     <div class="row mb-3">

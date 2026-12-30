@@ -5,10 +5,17 @@
     include "../../_Config/SettingGeneral.php";
     include "../../_Config/Session.php";
 
+    // Pastikan sesi dan izin edit tersedia sebelum membaca data form.
     if (empty($SessionIdAkses)) {
         echo '<div class="row"><div class="col-md-12 mb-3 text-center"><small class="text-danger">Sesi Akses Sudah Berakhir, Silakan Login Ulang</small></div></div>';
         exit;
     }
+    if (IjinAksesSaya($Conn, $SessionIdAkses, 'Edit Member') !== 'Ada') {
+        http_response_code(403);
+        echo '<div class="row"><div class="col-md-12 mb-3 text-center"><small class="text-danger">Maaf anda tidak memiliki ijin melakukan proses ini</small></div></div>';
+        exit;
+    }
+    // Validasi ID dan ambil nilai member yang akan dimuat ke form edit.
     if (empty($_POST['id_anggota'])) {
         echo '<div class="row"><div class="col-md-12 mb-3 text-center"><small class="text-danger">ID Member Tidak Boleh Kosong!</small></div></div>';
         exit;
@@ -29,13 +36,16 @@
         exit;
     }
 
+    // Escape nilai database dan sertakan token CSRF pada form edit.
     $tanggal_masuk = htmlspecialchars($Data['tanggal_masuk'] ?? '', ENT_QUOTES, 'UTF-8');
     $nama          = htmlspecialchars($Data['nama'] ?? '', ENT_QUOTES, 'UTF-8');
     $email         = htmlspecialchars($Data['email'] ?? '', ENT_QUOTES, 'UTF-8');
     $kontak        = htmlspecialchars($Data['kontak'] ?? '', ENT_QUOTES, 'UTF-8');
     $status        = $Data['status'] ?? 'Aktif';
+    $csrfToken     = htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8');
 ?>
     <input type="hidden" name="id_anggota" value="<?php echo $id_anggota; ?>">
+    <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
     <div class="row mb-3">
         <div class="col-md-12">
             <label for="nama_edit">Nama Lengkap</label>

@@ -4,12 +4,24 @@
     include "../../_Config/Session.php";
     date_default_timezone_set('Asia/Jakarta');
 
+    // Catat waktu proses dan pastikan sesi, izin, serta token CSRF valid.
     $now = date('Y-m-d H:i:s');
     if (empty($SessionIdAkses)) {
         echo '<small class="text-danger">Sesi Akses Sudah Berakhir, Silakan Login Ulang</small>';
         exit;
     }
+    if (IjinAksesSaya($Conn, $SessionIdAkses, 'Tambah Member') !== 'Ada') {
+        http_response_code(403);
+        echo '<small class="text-danger">Maaf anda tidak memiliki ijin melakukan proses ini</small>';
+        exit;
+    }
+    if (empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], (string)($_POST['csrf_token'] ?? ''))) {
+        http_response_code(403);
+        echo '<small class="text-danger">Token keamanan tidak valid. Muat ulang halaman dan coba kembali.</small>';
+        exit;
+    }
 
+    // Validasi input identitas dan tetapkan tanggal serta status awal member.
     if (empty($_POST['nama'])) {
         echo '<code class="text-danger">Nama member tidak boleh kosong</code>';
         exit;
@@ -82,6 +94,7 @@
         }
     }
 
+    // Siapkan nilai opsional lalu masukkan member memakai prepared statement.
     $emailParam  = ($email !== '') ? $email : null;
     $kontakParam = ($kontak !== '') ? $kontak : null;
     $fotoParam   = ($namabaru !== '') ? $namabaru : null;
@@ -96,6 +109,7 @@
     $InputAnggota = $stmtInsert->execute();
     $stmtInsert->close();
 
+    // Catat aktivitas setelah insert berhasil dan kirim status proses ke form.
     if ($InputAnggota) {
         addLog($Conn, $SessionIdAkses, $now, "Member", "Tambah Member baru");
         echo '<small class="text-success" id="NotifikasiTambahAnggotaBerhasil">Success</small>';

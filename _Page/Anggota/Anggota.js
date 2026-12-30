@@ -1,6 +1,7 @@
 //=======================================
 // Function
 //=======================================
+// Membuat dan menampilkan notifikasi sukses dengan komponen Bootstrap Toast.
 function showAnggotaToast(message) {
     var container = $('#AnggotaToastContainer');
     if (!container.length) {
@@ -34,6 +35,7 @@ function showAnggotaToast(message) {
     bootstrap.Toast.getOrCreateInstance(toast[0], { delay: 3000 }).show();
 }
 
+// Memberi blur singkat pada area daftar ketika hasil AJAX sedang diganti.
 function renderAnggotaData(selector, content) {
     var target = $(selector);
     if (!target.length) {
@@ -55,7 +57,7 @@ function renderAnggotaData(selector, content) {
     target.data('anggota-transition-timer', timer);
 }
 
-//Fungsi Untuk Menampilkan Data Anggota
+// Mengambil ulang daftar member beserta metadata pagination dari server.
 function filterAndLoadTable() {
     var ProsesFilter = $('#ProsesFilter').serialize();
     $.ajax({
@@ -109,7 +111,7 @@ $(document).ready(function() {
         });
     });
 
-    //Pagging
+    // Pindah halaman daftar dengan menjaga batas Previous dan Next.
     $(document).on('click', '#next_button', function() {
         if ($(this).prop('disabled')) {
             return;
@@ -129,7 +131,7 @@ $(document).ready(function() {
         filterAndLoadTable();
     });
 
-    //Validasi Kontak Hanya Boleh Angka
+    // Membatasi karakter kontak yang diketik pada form member.
     $('#kontak').keypress(function(event) {
         // Hanya mengizinkan angka (0-9) dan tombol kontrol seperti backspace
         var charCode = (event.which) ? event.which : event.keyCode;
@@ -139,7 +141,7 @@ $(document).ready(function() {
         return true;
     });
 
-    // Interaksi dropzone foto pada form tambah dan edit member.
+    // Mengelola pemilihan file serta interaksi seret-lepas pada dropzone member.
     $(document).on('change', '.upload-dropzone__input', function () {
         var fileName = this.files && this.files.length ? this.files[0].name : 'Belum ada foto dipilih';
         var dropzone = $(this).closest('.upload-dropzone');
@@ -172,7 +174,7 @@ $(document).ready(function() {
         $(fileInput).trigger('change');
     });
 
-    //Proses Tambah Anggota
+    // Mengirim form tambah member, menutup modal saat berhasil, dan memuat ulang daftar.
     $('#ProsesTambahAnggota').submit(function(){
         $('#NotifikasiTambahAnggota').html('<div class="spinner-border text-secondary" role="status"><span class="sr-only"></span></div>');
         var form = $('#ProsesTambahAnggota')[0];
@@ -195,14 +197,14 @@ $(document).ready(function() {
                     $("#ProsesTambahAnggota")[0].reset();
                     $('#ModalTambahAnggota').modal('hide');
                     showAnggotaToast('Member berhasil ditambahkan.');
-                    //Menampilkan Data
+                    // Kembali ke halaman pertama dan muat daftar terbaru.
                     filterAndLoadTable();
                 }
             }
         });
     });
 
-    //Detail Anggota
+    // Mengambil dan menampilkan detail member saat modal detail dibuka.
     $('#ModalDetailAnggota').on('show.bs.modal', function (e) {
         var id_anggota= $(e.relatedTarget).data('id');
         $('#FormDetailAnggota').html("Loading...");
@@ -215,7 +217,7 @@ $(document).ready(function() {
             }
         });
     });
-    //Modal Edit Anggota
+    // Mengambil data member untuk mengisi form edit saat modal dibuka.
     $('#ModalEditAnggota').on('show.bs.modal', function (e) {
         var id_anggota= $(e.relatedTarget).data('id');
         $('#FormEditAnggota').html("Loading...");
@@ -229,7 +231,7 @@ $(document).ready(function() {
             }
         });
     });
-    //Proses Edit Anggota
+    // Mengirim perubahan member dan memperbarui daftar setelah penyimpanan berhasil.
     $('#ProsesEditAnggota').submit(function(){
         $('#NotifikasiEditAnggota').html('<div class="spinner-border text-secondary" role="status"><span class="sr-only"></span></div>');
         var form = $('#ProsesEditAnggota')[0];
@@ -258,7 +260,7 @@ $(document).ready(function() {
 });
 
 
-//Modal Hapus Anggota
+// Mengambil ringkasan member untuk konfirmasi penghapusan.
 $('#ModalHapusAnggota').on('show.bs.modal', function (e) {
     var id_anggota= $(e.relatedTarget).data('id');
     $('#FormHapusAnggota').html("Loading...");
@@ -272,7 +274,7 @@ $('#ModalHapusAnggota').on('show.bs.modal', function (e) {
         }
     });
 });
-//Proses Hapus Anggota
+// Menghapus member, menampilkan notifikasi hasil, lalu memuat ulang daftar.
 $('#ProsesHapusAnggota').submit(function(){
     $('#NotifikasiHapusAnggota').html('<div class="spinner-border text-secondary" role="status"><span class="sr-only"></span></div>');
     var form = $('#ProsesHapusAnggota')[0];
@@ -297,7 +299,7 @@ $('#ProsesHapusAnggota').submit(function(){
         }
     });
 });
-//Modal Export Anggota
+// Memuat ringkasan jumlah data saat modal ekspor dibuka.
 $('#ModalExport').on('show.bs.modal', function (e) {
     $('#FormExport').html("Loading...");
     $.ajax({
@@ -308,7 +310,7 @@ $('#ModalExport').on('show.bs.modal', function (e) {
         }
     });
 });
-//Proses Import Data Anggota
+// Mengirim workbook import dan memperbarui daftar setelah server memprosesnya.
 $('#ProsesImport').submit(function(){
     $('#NotifikasiImport').html('<div class="spinner-border text-secondary" role="status"><span class="sr-only"></span></div>');
     var form = $('#ProsesImport')[0];

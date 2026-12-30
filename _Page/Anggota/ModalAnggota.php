@@ -1,3 +1,11 @@
+<?php
+    // Menyiapkan token CSRF yang dikirim bersama seluruh form perubahan member.
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    $csrfToken = htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8');
+?>
+<!-- Modal untuk mengatur batas, urutan, dan kata kunci daftar member. -->
 <div class="modal fade" id="ModalFilter" tabindex="-1">
     <div class="modal-dialog modal-md">
         <div class="modal-content">
@@ -76,10 +84,12 @@
     </div>
 </div>
 
+<!-- Modal input identitas dan foto untuk menambahkan member baru. -->
 <div class="modal fade" id="ModalTambahAnggota" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <form action="javascript:void(0);" id="ProsesTambahAnggota" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
                 <div class="modal-header">
                     <h5 class="modal-title text-dark"><i class="bi bi-plus"></i> Tambah Member</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -133,6 +143,7 @@
         </div>
     </div>
 </div>
+<!-- Modal untuk menampilkan informasi lengkap satu member. -->
 <div class="modal fade" id="ModalDetailAnggota" tabindex="-1">
     <div class="modal-dialog modal-md">
         <div class="modal-content">
@@ -153,6 +164,7 @@
         </div>
     </div>
 </div>
+<!-- Modal pembungkus form untuk mengubah data member. -->
 <div class="modal fade" id="ModalEditAnggota" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
@@ -187,6 +199,7 @@
     </div>
 </div>
 
+<!-- Modal untuk memastikan tindakan hapus member. -->
 <div class="modal fade" id="ModalHapusAnggota" tabindex="-1">
     <div class="modal-dialog modal-md">
         <div class="modal-content">
@@ -219,10 +232,12 @@
         </div>
     </div>
 </div>
+<!-- Modal untuk meninjau jumlah data dan mengunduh ekspor member. -->
 <div class="modal fade" id="ModalExport" tabindex="-1">
     <div class="modal-dialog modal-md">
         <div class="modal-content">
             <form action="_Page/Anggota/ProsesExportAnggota.php" method="POST" target="_blank">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
                 <div class="modal-header">
                     <h5 class="modal-title text-dark"><i class="bi bi-cloud-arrow-down"></i> Export Data Anggota</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -246,10 +261,12 @@
         </div>
     </div>
 </div>
+<!-- Modal petunjuk dan pemilihan file workbook untuk import member. -->
 <div class="modal fade" id="ModalImport" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <form action="javascript:void(0);" id="ProsesImport">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
                 <div class="modal-header">
                     <h5 class="modal-title text-dark"><i class="bi bi-cloud-arrow-down"></i> Import Data Anggota</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>

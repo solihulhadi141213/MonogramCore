@@ -1,4 +1,5 @@
 <?php
+    // Muat pustaka workbook dan helper konversi tanggal Excel.
     use PhpOffice\PhpSpreadsheet\IOFactory;
     use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
 
@@ -66,10 +67,20 @@
         return null;
     }
 
-    // Pastikan request berasal dari pengguna dengan sesi aktif.
+    // Pastikan sesi, izin import, dan token CSRF valid sebelum membaca file.
     if (empty($SessionIdAkses)) {
         http_response_code(401);
         echo '<div class="alert alert-danger">Sesi akses sudah berakhir. Silakan login ulang.</div>';
+        exit;
+    }
+    if (IjinAksesSaya($Conn, $SessionIdAkses, 'Import Member') !== 'Ada') {
+        http_response_code(403);
+        echo '<div class="alert alert-danger">Maaf anda tidak memiliki ijin melakukan proses ini</div>';
+        exit;
+    }
+    if (empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], (string)($_POST['csrf_token'] ?? ''))) {
+        http_response_code(403);
+        echo '<div class="alert alert-danger">Token keamanan tidak valid. Muat ulang halaman dan coba kembali.</div>';
         exit;
     }
 

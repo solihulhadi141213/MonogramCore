@@ -4,6 +4,10 @@
     if($IjinAksesSaya!=="Ada"){
         include "_Page/Error/NoAccess.php";
     }else{
+        // Ambil izin tiap aksi untuk menentukan tombol yang boleh ditampilkan.
+        $IjinTambahMember = IjinAksesSaya($Conn, $SessionIdAkses, 'Tambah Member') === 'Ada';
+        $IjinImportMember = IjinAksesSaya($Conn, $SessionIdAkses, 'Import Member') === 'Ada';
+        $IjinExportMember = IjinAksesSaya($Conn, $SessionIdAkses, 'Export Member') === 'Ada';
 ?>
     <div class="pagetitle">
         <h1>
@@ -26,30 +30,38 @@
                         <form action="javascript:void(0);" id="ProsesBatas">
                             <div class="row">
                                 <div class="col-md-12 text-end mb-2">
-                                    <a class="btn btn-md btn-secondary btn-floating" href="javascript:void(0);" data-bs-toggle="dropdown" aria-expanded="false" title="Opsi Lanjutan">
-                                        <i class="bi bi-three-dots-vertical"></i>
-                                    </a>
-                                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
-                                        <li class="dropdown-header text-start">
-                                            <h6>Option</h6>
-                                        </li>
-                                        <li>
-                                            <a class="dropdown-item" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#ModalExport">
-                                                <i class="bi bi-cloud-arrow-down"></i> Export
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a class="dropdown-item" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#ModalImport">
-                                                <i class="bi bi-download"></i> Import
-                                            </a>
-                                        </li>
-                                    </ul>
+                                    <?php if ($IjinExportMember || $IjinImportMember) { ?>
+                                        <a class="btn btn-md btn-secondary btn-floating" href="javascript:void(0);" data-bs-toggle="dropdown" aria-expanded="false" title="Opsi Lanjutan">
+                                            <i class="bi bi-three-dots-vertical"></i>
+                                        </a>
+                                        <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+                                            <li class="dropdown-header text-start">
+                                                <h6>Option</h6>
+                                            </li>
+                                        <?php if ($IjinExportMember) { ?>
+                                            <li>
+                                                <a class="dropdown-item" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#ModalExport">
+                                                    <i class="bi bi-cloud-arrow-down"></i> Export
+                                                </a>
+                                            </li>
+                                        <?php } ?>
+                                        <?php if ($IjinImportMember) { ?>
+                                            <li>
+                                                <a class="dropdown-item" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#ModalImport">
+                                                    <i class="bi bi-download"></i> Import
+                                                </a>
+                                            </li>
+                                        <?php } ?>
+                                        </ul>
+                                    <?php } ?>
                                     <button type="button" class="btn btn-md btn-outline-dark btn-floating" data-bs-toggle="modal" data-bs-target="#ModalFilter" title="Filter Data Member">
                                         <i class="bi bi-search"></i>
                                     </button>
-                                    <button type="button" class="btn btn-md btn-primary btn-floating" data-bs-toggle="modal" data-bs-target="#ModalTambahAnggota" title="Tambah Data Member Baru">
-                                        <i class="bi bi-plus"></i>
-                                    </button>
+                                    <?php if ($IjinTambahMember) { ?>
+                                        <button type="button" class="btn btn-md btn-primary btn-floating" data-bs-toggle="modal" data-bs-target="#ModalTambahAnggota" title="Tambah Data Member Baru">
+                                            <i class="bi bi-plus"></i>
+                                        </button>
+                                    <?php } ?>
                                 </div>
                             </div>
                         </form>

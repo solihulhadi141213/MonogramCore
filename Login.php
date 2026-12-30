@@ -39,10 +39,10 @@
                             </div>
                             <div class="login-credits text-center mt-2">
                                 <div class="copyright">
-                                    &copy; Copyright <strong><span>Solihul Hadi</span></strong>. All Rights Reserved 2026
+                                    &copy; 2026 <strong><span>Monogram Core</span></strong>. Hak cipta dilindungi.
                                 </div>
                                 <div>
-                                    Designed by <span class="text-decoration-underline"><?php echo htmlspecialchars($AuthorAplikasi ?? '', ENT_QUOTES, 'UTF-8'); ?></span>
+                                    Dibuat oleh <strong class="text-decoration-underline">Solihul Hadi</strong>
                                 </div>
                             </div>
                         </div>

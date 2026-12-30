@@ -4,13 +4,24 @@
     include "../../_Config/Session.php";
     date_default_timezone_set('Asia/Jakarta');
 
-    // Validasi sesi dan nilai dasar sebelum mengambil atau mengubah data.
+    // Pastikan sesi, izin edit, dan token CSRF valid sebelum mengolah data.
     $now = date('Y-m-d H:i:s');
     if (empty($SessionIdAkses)) {
         echo '<small class="text-danger">Sesi Akses Sudah Berakhir, Silakan Login Ulang</small>';
         exit;
     }
+    if (IjinAksesSaya($Conn, $SessionIdAkses, 'Edit Member') !== 'Ada') {
+        http_response_code(403);
+        echo '<small class="text-danger">Maaf anda tidak memiliki ijin melakukan proses ini</small>';
+        exit;
+    }
+    if (empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], (string)($_POST['csrf_token'] ?? ''))) {
+        http_response_code(403);
+        echo '<small class="text-danger">Token keamanan tidak valid. Muat ulang halaman dan coba kembali.</small>';
+        exit;
+    }
 
+    // Validasi ID member dan kumpulkan nilai form yang akan diperbarui.
     $idAnggota = filter_var($_POST['id_anggota'] ?? null, FILTER_VALIDATE_INT);
     if ($idAnggota === false || $idAnggota === null || $idAnggota < 1) {
         echo '<small class="text-danger">ID member tidak valid</small>';
@@ -164,6 +175,7 @@
     $updateBerhasil = $stmtUpdate->execute();
     $stmtUpdate->close();
 
+    // Tentukan cabang hasil update dan bersihkan foto lama bila penggantian berhasil.
     if ($updateBerhasil) {
         // Hapus file foto lama hanya setelah penggantian berhasil dan file tidak dipakai member lain.
         if ($fotoBaru !== '') {

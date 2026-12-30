@@ -156,3 +156,13 @@ Button Pagging digunakan untuk memindahkan satu halaman ke halaman lain. Biasany
 - Tombol `id="prev_button"` digunakan untuk mundur.
 - Tombol `id="next_button"` digunakan untuk maju.
 
+## Visibilitas Berdasarkan Izin
+
+- Tampilkan tombol tambah, import, export, detail, edit, dan hapus hanya jika pengguna memiliki izin untuk tindakan tersebut.
+- Jika semua tindakan pada baris tidak diizinkan, sembunyikan tombol option beserta dropdown-nya.
+- Pemeriksaan izin di tampilan tidak menggantikan pemeriksaan izin pada endpoint backend.
+
+## Tautan Nama pada Tabel
+
+Gunakan nama sebagai pemicu detail hanya jika pengguna memiliki izin detail. Jika tidak, tampilkan nama sebagai teks biasa agar tidak ada pemicu modal yang tidak dapat digunakan.
+

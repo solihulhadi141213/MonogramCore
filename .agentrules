@@ -123,7 +123,7 @@ Wajib diperbarui pada setiap perubahan, termasuk penambahan, perubahan, dan peng
 - Daftar dependensi dan pustaka.
 
 ### 11.2 `.agent/Skill/SKILL.md`
-- Simpan setiap aturan yang konsisten di file ini.
+- Simpan setiap aturan yang konsisten di file ini (Tanpa perlu meminta ijin).
 - Setelah berhasil membuat atau mengubah sesuatu, agent boleh mencatat cara kerjanya (perubahan, pembuatan fitur, atau penyesuaian tampilan) untuk ditiru kembali.
 - Gunakan Bahasa Indonesia yang mudah dipahami manusia maupun AI agent.
 
@@ -193,3 +193,8 @@ Anda diijinkan menghapus script atau file jika :
 - File atau script tidak relevan dengan aplikasi (Karena project menggunakan struktur lama dari aplikasi lain).
 - File atau script tidak digunakan oleh fitur lain.
 - Dapat memastikan bahwa setelah proses penghapusan file atau block script tidak berpengaruh pada fitur lain.
+
+## 15. Pemetaan Directory Project
+Untuk mempermudah agent Ai memahami struktur project, gunakan `.agent\Skill\Mapping.md` :
+- Agent Ai diijinkan membaca dan menggunakan dokumen tersebut sebagai referensi untuk memahami directory file dan fungsi kegunaannya.
+- Agent Ai diijinkan memperbaharui dokumen tersebut (tanpa meminta ijin) setelah memahami fungsi dan kegunaan directory file pada fitur.

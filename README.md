@@ -74,6 +74,10 @@ Ekspor member menghasilkan file XLSX dengan kolom yang mengikuti tabel `anggota`
 
 Import member menggunakan template XLSX dengan kolom Tanggal Masuk, Nama Member, Email, dan Kontak. Tanggal dari Excel diterima dalam format tanggal native, `DD/MM/YYYY`, `YYYY-MM-DD`, dan format tanggal umum lain; status data baru otomatis `Aktif`, dan baris dengan email atau kontak duplikat dilewati serta dilaporkan.
 
+Izin fitur member menggunakan aturan `Daftar Member`, `Detail Member`, `Tambah Member`, `Edit Member`, `Hapus Member`, `Import Member`, dan `Export Member`. Izin diperiksa di tampilan serta endpoint backend, dan proses perubahan data memakai token CSRF. Proses tambah, edit, hapus, import, dan export yang berhasil dicatat ke tabel `log` dengan kategori `Member`.
+
+Blok logika PHP dan JavaScript pada fitur anggota memiliki komentar berbahasa Indonesia yang menjelaskan tujuan proses seperti validasi izin, pemuatan data, CRUD, import, dan export.
+
 Halaman daftar member menampilkan notifikasi sukses menggunakan Bootstrap Toast dan memberi efek blur singkat saat isi daftar diperbarui.
 
 ---

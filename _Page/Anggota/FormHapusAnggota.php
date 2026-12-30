@@ -5,10 +5,17 @@
     include "../../_Config/SettingGeneral.php";
     include "../../_Config/Session.php";
 
+    // Pastikan sesi dan izin hapus tersedia sebelum menyiapkan konfirmasi.
     if (empty($SessionIdAkses)) {
         echo '<div class="row"><div class="col-md-12 mb-3 text-center"><small class="text-danger">Sesi Akses Sudah Berakhir, Silakan Login Ulang</small></div></div>';
         exit;
     }
+    if (IjinAksesSaya($Conn, $SessionIdAkses, 'Hapus Member') !== 'Ada') {
+        http_response_code(403);
+        echo '<div class="row"><div class="col-md-12 mb-3 text-center"><small class="text-danger">Maaf anda tidak memiliki ijin melakukan proses ini</small></div></div>';
+        exit;
+    }
+    // Validasi ID dan ambil ringkasan member yang akan dihapus.
     if (empty($_POST['id_anggota'])) {
         echo '<div class="row"><div class="col-md-12 mb-3 text-center"><small class="text-danger">ID Member Tidak Boleh Kosong!</small></div></div>';
         exit;
@@ -29,13 +36,16 @@
         exit;
     }
 
+    // Escape data ringkasan dan sisipkan token CSRF untuk proses hapus.
     $nama         = htmlspecialchars($Data['nama'] ?? '-', ENT_QUOTES, 'UTF-8');
     $email        = htmlspecialchars(!empty($Data['email']) ? $Data['email'] : '-', ENT_QUOTES, 'UTF-8');
     $kontak       = htmlspecialchars(!empty($Data['kontak']) ? $Data['kontak'] : '-', ENT_QUOTES, 'UTF-8');
     $status       = htmlspecialchars($Data['status'] ?? '-', ENT_QUOTES, 'UTF-8');
     $TanggalMasuk = !empty($Data['tanggal_masuk']) ? date('d/m/Y', strtotime($Data['tanggal_masuk'])) : '-';
+    $csrfToken    = htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8');
 ?>
     <input type="hidden" name="id_anggota" value="<?php echo $id_anggota; ?>">
+    <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
     <div class="row mb-2">
         <div class="col col-4">Nama Lengkap</div>
         <div class="col col-8"><span class="text text-muted"><?php echo $nama; ?></span></div>

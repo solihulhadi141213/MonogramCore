@@ -15,10 +15,20 @@
     include '../../_Config/Session.php';
     date_default_timezone_set('Asia/Jakarta');
 
-    // Pastikan hanya pengguna dengan sesi aktif yang dapat mengekspor data member.
+    // Pastikan sesi, izin export, dan token CSRF valid sebelum mengambil data.
     if (empty($SessionIdAkses)) {
         http_response_code(401);
         echo 'Sesi akses sudah berakhir. Silakan login ulang.';
+        exit;
+    }
+    if (IjinAksesSaya($Conn, $SessionIdAkses, 'Export Member') !== 'Ada') {
+        http_response_code(403);
+        echo 'Maaf anda tidak memiliki ijin melakukan proses ini';
+        exit;
+    }
+    if (empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], (string)($_POST['csrf_token'] ?? ''))) {
+        http_response_code(403);
+        echo 'Token keamanan tidak valid. Muat ulang halaman dan coba kembali.';
         exit;
     }
 
@@ -74,11 +84,12 @@
         $sheet->getColumnDimension($column)->setAutoSize(true);
     }
 
-    // Kirim file XLSX langsung ke browser.
+    // Kirim file XLSX ke browser dan catat ekspor yang berhasil.
     $writer = new Xlsx($spreadsheet);
     $filename = 'Data-Member.xlsx';
     header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     header('Content-Disposition: attachment; filename="' . $filename . '"');
     header('Cache-Control: max-age=0');
     $writer->save('php://output');
+    addLog($Conn, $SessionIdAkses, date('Y-m-d H:i:s'), 'Member', 'Export Member');
 ?>
