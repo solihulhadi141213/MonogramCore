@@ -12,7 +12,6 @@
             "AksesFitur"        => "_Page/AksesFitur/AksesFitur.js",
             "AksesEntitas"      => "_Page/AksesEntitas/AksesEntitas.js",
             "Akses"             => "_Page/Akses/Akses.js",
-            "EntitasAkses"      => "_Page/EntitasAkses/EntitasAkses.js",
             "Anggota"           => "_Page/Anggota/Anggota.js",
             "RekapAnggota"      => "_Page/RekapAnggota/RekapAnggota.js",
             "Supplier"          => "_Page/Supplier/Supplier.js",

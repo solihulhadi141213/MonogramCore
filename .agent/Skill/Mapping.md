@@ -20,7 +20,7 @@ Dokumen ini memetakan direktori dan berkas berdasarkan fungsi aktualnya. Daftar 
 | Fitur | Halaman / entry point | Kegunaan |
 |---|---|---|
 | Dashboard | `_Page/Dashboard/Dashboard.php` | Ringkasan butik, metrik, grafik, dan transaksi terbaru. |
-| Hak akses | `_Page/Akses`, `_Page/AksesEntitas`, `_Page/AksesFitur`, `_Page/EntitasAkses` | Pengelolaan akun akses, level/entitas, kode fitur, dan relasi akses. |
+| Hak akses | `_Page/Akses`, `_Page/AksesEntitas`, `_Page/AksesFitur` | Pengelolaan akun akses, level/entitas, kode fitur, dan relasi akses. |
 | Aktivitas | `_Page/Aktivitas/Aktivitas.php` | Pemeriksaan log umum, API, dan email beserta rekap/grafik. |
 | Akun perkiraan | `_Page/AkunPerkiraan/AkunPerkiraan.php` | Pengelolaan akun utama dan akun anak. |
 | Member | `_Page/Anggota/Anggota.php` | Daftar, detail, tambah, edit, hapus, import, dan export member. |
@@ -29,7 +29,6 @@ Dokumen ini memetakan direktori dan berkas berdasarkan fungsi aktualnya. Daftar 
 | Buku besar | `_Page/BukuBesar/BukuBesar.php` | Rincian mutasi akun dan cetak buku besar. |
 | Biaya operasional | `_Page/JenisTransaksi/JenisTransaksi.php` | Master jenis transaksi operasional. |
 | Cetak invoice | `_Page/CetakInvoice/CetakInvoice.php` | Render invoice langsung atau berdasarkan transaksi. |
-| Entitas akses | `_Page/EntitasAkses/EntitasAkses.php` | Pembuatan dan pengelolaan entitas akses serta API key. |
 | Error | `_Page/Error` | Halaman error, akses ditolak, halaman tidak ditemukan, dan status belum tersedia. |
 | Bantuan | `_Page/Help/Help.php` | Pengelolaan dan tampilan dokumentasi bantuan. |
 | Jurnal | `_Page/Jurnal/Jurnal.php` | Jurnal manual/otomatis, pencarian, perubahan, penghapusan, dan export. |
@@ -59,22 +58,22 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 
 ### `_Page/Akses` — akun akses pengguna
 
-- **Halaman dan handler:** `Akses.php`, `AksesHome.php`, `Akses.js`, `AturIjinAkses.php`, `DashboardAkses.php`, `DetailAkses.php`.
-- **Form dan modal:** `FormDetailAkses.php`, `FormEditAkses.php`, `FormEditLevelAkses.php`, `FormFilter.php`, `FormHapusAkses.php`, `FormLogAkses.php`, `FormUbahFotoAkses.php`, `FormUbahIzinAkses.php`, `FormUbahPassword.php`, `ModalAkses.php`.
-- **Proses:** `ProsesEditAkses.php`, `ProsesEditLevelAkses.php`, `ProsesHapusAkses.php`, `ProsesTambahAkses.php`, `ProsesUbahFotoAkses.php`, `ProsesUbahIzinAkses.php`, `ProsesUbahPassword.php` menangani perubahan akun/izin, keamanan akun, dan foto.
-- **Tabel:** `TabelAkses.php` menampilkan daftar akun.
+- **Halaman, handler, dan modal:** `Akses.php`, `Akses.js`, `ModalAkses.php`.
+- **Pendukung bersama** (dipakai juga oleh AksesFitur, AksesEntitas, dan MyProfile): `_FungsiAkses.php`, `_ValidasiRequest.php`.
+- **Form:** `FormDetailAkses.php`, `FormEditAkses.php`, `FormEditLevelAkses.php`, `FormFilter.php`, `FormHapusAkses.php`, `FormLogAkses.php`, `FormUbahFotoAkses.php`, `FormUbahIzinAkses.php`, `FormUbahPassword.php`.
+- **Proses dan tabel:** `ProsesEditAkses.php`, `ProsesEditLevelAkses.php`, `ProsesHapusAkses.php`, `ProsesTambahAkses.php`, `ProsesUbahFotoAkses.php`, `ProsesUbahIzinAkses.php`, `ProsesUbahPassword.php`, `TabelAkses.php`.
 
 ### `_Page/AksesEntitas` — relasi akun dengan entitas akses
 
 - **Halaman dan handler:** `AksesEntitas.php`, `AksesEntitas.js`.
-- **Form dan modal:** `FormDetailEntitias.php`, `FormEditAksesEntitas.php`, `FormHapusAksesEntitas.php`, `ModalAksesEntitas.php`.
-- **Proses dan tabel:** `ProsesEditAksesEntitas.php`, `ProsesHapusAksesEntitas.php`, `ProsesTambahAksesEntitas.php`, `TabelAksesEntitas.php`.
+- **Form dan modal:** `FormDetailEntitias.php`, `FormEditAksesEntitas.php`, `FormHapusAksesEntitas.php`, `ModalAksesEntitas.php`, `_FieldEntitas.php`.
+- **Proses dan tabel:** `ProsesEditAksesEntitas.php`, `ProsesHapusAksesEntitas.php`, `ProsesTambahAksesEntitas.php`, `TabelAksesEntitas.php`, `_InputEntitas.php`.
 
 ### `_Page/AksesFitur` — daftar kode fitur dan izin
 
 - **Halaman dan handler:** `AksesFitur.php`, `AksesFitur.js`.
-- **Form dan modal:** `FormDetailFitur.php`, `FormEditFitur.php`, `FormFilter.php`, `FormHapusFitur.php`, `ModalAksesFitur.php`.
-- **Proses dan tabel:** `ProsesEditFitur.php`, `ProsesHapusFitur.php`, `ProsesTambahFitur.php`, `TabelAksesFitur.php`.
+- **Form dan modal:** `FormDetailFitur.php`, `FormEditFitur.php`, `FormFilter.php`, `FormHapusFitur.php`, `ModalAksesFitur.php`, `_FieldFitur.php`, `_RingkasanFitur.php`.
+- **Proses dan tabel:** `ProsesEditFitur.php`, `ProsesHapusFitur.php`, `ProsesTambahFitur.php`, `TabelAksesFitur.php`, `_InputFitur.php`.
 
 ### `_Page/Aktivitas` — log dan pemantauan aktivitas
 
@@ -131,12 +130,6 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - `CountOfBarang.php`, `CountOfPembelian.php`, `CountOfPenjualan.php`, `CountOfTransaksiOperasional.php` mengirim angka ringkasan.
 - `ProsesHitungJualBeli.php` menyediakan agregasi penjualan/pembelian; `ShowTransaksiTerbaru.php` menampilkan aktivitas transaksi terbaru.
 
-### `_Page/EntitasAkses` — entitas dan API key
-
-- **Halaman/handler:** `EntitasAkses.php`, `EntitasAksesHome.php`, `EntitasAkses.js`.
-- **Form dan proses:** `BuatEntitas.php`, `EditEntitas.php`, `FormDeleteEntitas.php`, `FormDetailEntitasAkses.php`, `FormEditEntitas.php`, `FormTambahApiKey.php`, `ModalEntitasAkses.php`, `ProsesBuatEntitasBaru.php`, `ProsesEditEntitas.php`, `ProsesHapusEntitas.php`.
-- **Tabel:** `TabelEntitasAkses.php`.
-
 ### `_Page/Error` — keadaan dan pesan error
 
 - `Error.php` menampilkan error umum; `NoAccess.php` menampilkan akses ditolak; `PageNotFound.php` menangani halaman yang tidak dikenal; `UnderConstruction.php` menandai halaman yang belum tersedia.
@@ -172,9 +165,9 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 
 ### `_Page/MyProfile` — profil dan kredensial
 
-- **Halaman/handler/modal:** `MyProfile.php`, `MyProfile.js`, `ModalMyProfile.php`, `DetailProfile.php`, `EditProfile.php`.
-- **Form profil akses:** `FormUbahFotoProfil.php`, `FormUbahIdentitasProfil.php`, `FormUbahPasswordProfil.php`.
-- **Proses:** `ChangePassword.php`, `ProsesEditPassword.php`, `ProsesUbahFotoProfil.php`, `ProsesUbahIdentitasProfil.php`, `ProsesUbahPasswordProfil.php`.
+- **Halaman, handler, dan modal:** `MyProfile.php`, `DetailProfile.php`, `MyProfile.js`, `ModalMyProfile.php`.
+- **Form:** `FormUbahFotoProfil.php`, `FormUbahIdentitasProfil.php`, `FormUbahPasswordProfil.php`.
+- **Proses:** `ProsesUbahFotoProfil.php`, `ProsesUbahIdentitasProfil.php`, `ProsesUbahPasswordProfil.php`.
 
 ### `_Page/NeracaSaldo` — neraca saldo
 

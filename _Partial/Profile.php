@@ -7,7 +7,7 @@
     </a>
     <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow profile">
         <li class="dropdown-header">
-            <h6><?php echo $SessionNama;?></h6>
+            <h6><?php echo htmlspecialchars($SessionNama, ENT_QUOTES, "UTF-8"); ?></h6>
             <span><?php echo $SessionAkses;?></span>
         </li>
         <?php

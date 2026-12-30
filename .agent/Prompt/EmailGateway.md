@@ -27,12 +27,4 @@ Fitur ini ditulis di `_Page\SettingService`
 - Apabila ada terobosan baru mengenai tampilan, dokumentasikan pada `.agent\Style`
 
 ## Parameter Email Gateway Untuk Pengujian
-Parameter berikut sengaja disediakan untuk pengujian, kredensial akan segera di hapus/diubah dikemudian hari agar tidak disalahgunakan.
-- Email                 : `admin@mailer.sapaelsyifa.site`
-- Password              : `Dhiforester141213*#`
-- URL Provider          : `smtp.hostinger.com`
-- Port                  : `465`
-- Nama Pengirim         : `Admin Monograp`
-- URL Service           : `https://mailer.sapaelsyifa.site/index.php`
-- Email tujuan pengujian: `dhiforester@gmail.com`
-- Nama tujuan           : `Solihul Hadi`
+Kredensial pengujian tidak disimpan di repositori. Isi parameter melalui halaman Pengaturan Email Gateway, dan minta langsung kepada pemilik aplikasi jika diperlukan.

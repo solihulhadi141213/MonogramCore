@@ -11,6 +11,8 @@
 <script src="node_modules/tinymce/tinymce.min.js"></script>
 <script src="node_modules/jquery-mask-plugin/dist/jquery.mask.min.js"></script>
 <script src="node_modules/sweetalert2/dist/sweetalert2.all.min.js"></script>
+<script src="node_modules/select2/dist/js/select2.min.js"></script>
+<script src="node_modules/select2/dist/js/i18n/id.js"></script>
 <script type="text/javascript" src="assets/js/jquery.session.js"></script>
 
 <script src="node_modules/html2canvas/dist/html2canvas.min.js"></script>

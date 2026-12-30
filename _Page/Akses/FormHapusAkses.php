@@ -1,86 +1,18 @@
 <?php
-    //Koneksi
-    include "../../_Config/Connection.php";
-    include "../../_Config/SettingGeneral.php";
-    include "../../_Config/GlobalFunction.php";
-    include "../../_Config/Session.php";
-    //Harus Login Terlebih Dulu
-    if(empty($SessionIdAkses)){
-        echo '<div class="row">';
-        echo '  <div class="col-md-12 mb-3 text-center">';
-        echo '      <code>Sesi Login Sudah Berakhir, Silahkan Login Ulang!</code>';
-        echo '  </div>';
-        echo '</div>';
-    }else{
-        //Tangkap id_akses
-        if(empty($_POST['id_akses'])){
-            echo '<div class="row">';
-            echo '  <div class="col-md-12 mb-3 text-center">';
-            echo '      <code>ID Akses Tidak Boleh Kosong</code>';
-            echo '  </div>';
-            echo '</div>';
-        }else{
-            $id_akses=$_POST['id_akses'];
-            //Bersihkan Variabel
-            $id_akses=validateAndSanitizeInput($id_akses);
-            //Buka data askes
-            $nama_akses=GetDetailData($Conn,'akses','id_akses',$id_akses,'nama_akses');
-            $kontak_akses=GetDetailData($Conn,'akses','id_akses',$id_akses,'kontak_akses');
-            $email_akses=GetDetailData($Conn,'akses','id_akses',$id_akses,'email_akses');
-            $image_akses=GetDetailData($Conn,'akses','id_akses',$id_akses,'image_akses');
-            $akses=GetDetailData($Conn,'akses','id_akses',$id_akses,'akses');
-            $datetime_daftar=GetDetailData($Conn,'akses','id_akses',$id_akses,'datetime_daftar');
-            $datetime_update=GetDetailData($Conn,'akses','id_akses',$id_akses,'datetime_update');
-            //Jumlah
-            $JumlahAktivitas =mysqli_num_rows(mysqli_query($Conn, "SELECT id_akses FROM log WHERE id_akses='$id_akses'"));
-            $JumlahRole =mysqli_num_rows(mysqli_query($Conn, "SELECT * FROM akses_ijin WHERE id_akses='$id_akses'"));
-            //Menampilkan Tanggal
-            $DateDaftar=UtcKeLokal($datetime_daftar);
-            $DateUpdate=UtcKeLokal($datetime_update);
-            if(!empty($image_akses)){
-                $image_akses=$image_akses;
-            }else{
-                $image_akses="No-Image.png";
-            }
+    // Validasi izin lalu tampilkan ringkasan akun yang akan dihapus
+    $KodeIzin = 'Delete Akses Pengguna';
+    include "_ValidasiRequest.php";
+    $DataAkses = AmbilDataWajib($Conn, 'akses', 'id_akses', 'Data akun');
+    echo '<input type="hidden" name="id_akses" value="' . (int)$DataAkses['id_akses'] . '">';
+    TampilFotoAkun($DataAkses['image_akses']);
+    echo '<hr>';
+    BarisDetail('Nama Lengkap', Esc($DataAkses['nama_akses']));
+    BarisDetail('Nomor Kontak', Esc($DataAkses['kontak_akses'] ?: '-'));
+    BarisDetail('Alamat Email', Esc($DataAkses['email_akses']));
+    BarisDetail('Level Akses', Esc($DataAkses['akses']));
 ?>
-            <input type="hidden" name="id_akses" id="id_akses_edit" value="<?php echo "$id_akses"; ?>">
-            <div class="row mb-3">
-                <div class="col col-md-4">Nama Lengkap</div>
-                <div class="col col-md-8">
-                    <code class="text text-grayish"><?php echo $nama_akses; ?></code>
-                </div>
-            </div>
-            <div class="row mb-3">
-                <div class="col col-md-4">Kontak</div>
-                <div class="col col-md-8">
-                    <code class="text text-grayish"><?php echo $kontak_akses; ?></code>
-                </div>
-            </div>
-            <div class="row mb-3">
-                <div class="col col-md-4">Email</div>
-                <div class="col col-md-8">
-                    <code class="text text-grayish"><?php echo $email_akses; ?></code>
-                </div>
-            </div>
-            <div class="row mb-3">
-                <div class="col col-md-4">Akses</div>
-                <div class="col col-md-8">
-                    <code class="text text-grayish"><?php echo $akses; ?></code>
-                </div>
-            </div>
-            <div class="row mb-3">
-                <div class="col col-md-4">Creat</div>
-                <div class="col col-md-8">
-                    <code class="text text-grayish"><?php echo $DateDaftar; ?></code>
-                </div>
-            </div>
-            <div class="row mb-3">
-                <div class="col col-md-4">Update</div>
-                <div class="col col-md-8">
-                    <code class="text text-grayish"><?php echo $DateUpdate; ?></code>
-                </div>
-            </div>
-<?php 
-        } 
-    } 
-?>
+<div class="alert alert-danger text-center mt-3">
+    <b>Penting!</b><br>
+    Izin, sesi login, dan log aktivitas akun ini akan ikut terhapus dan tidak dapat dikembalikan lagi.<br>
+    Apakah anda yakin akan menghapus akun tersebut?
+</div>

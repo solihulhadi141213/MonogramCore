@@ -8,7 +8,6 @@
             "AksesFitur"      => "_Page/AksesFitur/AksesFitur.php",
             "AksesEntitas"    => "_Page/AksesEntitas/AksesEntitas.php",
             "Akses"           => "_Page/Akses/Akses.php",
-            "EntitasAkses"    => "_Page/EntitasAkses/EntitasAkses.php",
             "Anggota"         => "_Page/Anggota/Anggota.php",
             "RekapAnggota"    => "_Page/RekapAnggota/RekapAnggota.php",
             "Supplier"        => "_Page/Supplier/Supplier.php",

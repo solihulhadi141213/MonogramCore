@@ -1,20 +1,29 @@
-<!-- Filter Data -->
+<?php
+    // Modal hanya disiapkan untuk pengguna yang boleh membuka halaman ini
+    include_once "_Page/Akses/_FungsiAkses.php";
+    $csrfToken = TokenCsrf();
+    $Ijin = [];
+    foreach (['daftar' => 'Daftar Fitur Akses', 'tambah' => 'Creat Fitur Akses', 'edit' => 'Update Fitur Akses', 'hapus' => 'Delete Fitur Akses'] as $kunci => $kode) {
+        $Ijin[$kunci] = IjinAksesSaya($Conn, $SessionIdAkses, $kode) === 'Ada';
+    }
+    if ($Ijin['daftar']) {
+?>
+<!-- Modal batas, urutan, dan kata kunci daftar. -->
 <div class="modal fade" id="ModalFilter" tabindex="-1">
     <div class="modal-dialog modal-md">
         <div class="modal-content">
-            <form action="javascript:void(0);" id="ProsesFilter">
+            <form action="javascript:void(0);" id="ProsesFilter" autocomplete="off">
                 <input type="hidden" name="page" id="page" value="1">
                 <div class="modal-header">
-                    <h5 class="modal-title text-dark"><i class="bi bi-funnel"></i> Filter Data</h5>
+                    <h5 class="modal-title text-dark"><i class="bi bi-funnel"></i> Filter Fitur</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="row">
-                        <div class="col-md-6 mt-3">
-                            <label for="batas">Data</label>
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label for="batas">Batas/Limit</label>
                             <select name="batas" id="batas" class="form-control">
-                                <option value="5">5</option>
-                                <option selected value="10">10</option>
+                                <option value="10">10</option>
                                 <option value="25">25</option>
                                 <option value="50">50</option>
                                 <option value="100">100</option>
@@ -22,7 +31,9 @@
                                 <option value="500">500</option>
                             </select>
                         </div>
-                        <div class="col-md-6 mt-3">
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-12">
                             <label for="OrderBy">Mode Urutan</label>
                             <select name="OrderBy" id="OrderBy" class="form-control">
                                 <option value="">Pilih</option>
@@ -33,17 +44,19 @@
                             </select>
                         </div>
                     </div>
-                    <div class="row">
-                        <div class="col-md-6 mt-3">
+                    <div class="row mb-3">
+                        <div class="col-md-12">
                             <label for="ShortBy">Tipe Urutan</label>
                             <select name="ShortBy" id="ShortBy" class="form-control">
+                                <option value="DESC">Z To A</option>
                                 <option value="ASC">A To Z</option>
-                                <option selected value="DESC">Z To A</option>
                             </select>
                         </div>
-                        <div class="col-md-6 mt-3">
-                            <label for="KeywordBy">Pencarian</label>
-                            <select name="KeywordBy" id="KeywordBy" class="form-control">
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label for="keyword_by">Dasar Pencarian</label>
+                            <select name="keyword_by" id="keyword_by" class="form-control">
                                 <option value="">Pilih</option>
                                 <option value="kategori">Kategori</option>
                                 <option value="nama">Nama Fitur</option>
@@ -52,18 +65,18 @@
                             </select>
                         </div>
                     </div>
-                    <div class="row">
-                        <div class="col-md-12 mt-3" id="FormFilter">
-                            <label for="keyword">Kata Kunci Pencarian</label>
+                    <div class="row mb-3">
+                        <div class="col-md-12" id="FormFilter">
+                            <label for="keyword">Kata Kunci</label>
                             <input type="text" name="keyword" id="keyword" class="form-control">
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="submit" class="btn btn-success btn-rounded">
-                        <i class="bi bi-check"></i> Tampilkan
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search"></i> Filter
                     </button>
-                    <button type="button" class="btn btn-dark btn-rounded" data-bs-dismiss="modal">
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
                         <i class="bi bi-x-circle"></i> Tutup
                     </button>
                 </div>
@@ -71,142 +84,7 @@
         </div>
     </div>
 </div>
-<div class="modal fade" id="ModalTambahFitur" tabindex="-1">
-    <div class="modal-dialog modal-md">
-        <div class="modal-content">
-            <form action="javascript:void(0);" id="ProsesTambahFitur" autocomplete="off">
-                <div class="modal-header">
-                    <h5 class="modal-title text-dark"><i class="bi bi-plus"></i> Tambah Fitur</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row mb-3">
-                        <div class="col-md-12">
-                            <label for="nama">Nama Fitur</label>
-                            <input type="text" class="form-control" name="nama" id="nama">
-                        </div>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col-md-12">
-                            <label for="kategori">Kategori Fitur</label>
-                            <input type="text" class="form-control" name="kategori" id="kategori" list="ListKategori">
-                            <datalist id="ListKategori">
-                                <?php
-                                    $query = mysqli_query($Conn, "SELECT DISTINCT kategori FROM akses_fitur ORDER BY kategori ASC");
-                                    while ($data = mysqli_fetch_array($query)) {
-                                        $kategori= $data['kategori'];
-                                        echo '<option value="'.$kategori.'">';
-                                    }
-                                ?>
-                            </datalist>
-                        </div>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col-md-12">
-                            <label for="kode">Kode Fitur</label>
-                            <div class="input-group">
-                                <input type="text" class="form-control" name="kode" id="kode">
-                                <button type="button" class="btn btn-dark" title="Generate Kode" id="GenerateKode">
-                                    <i class="bi bi-arrow-clockwise"></i>
-                                </button>
-                            </div>
-                            
-                        </div>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col-md-12">
-                            <label for="keterangan">Keterangan</label>
-                            <textarea name="keterangan" id="keterangan" class="form-control"></textarea>
-                        </div>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col-md-12" id="NotifikasiTambahAksesFitur">
-                            Pastikan data yang anda input sudah benar
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="submit" class="btn btn-success btn-rounded">
-                        <i class="bi bi-save"></i> Simpan
-                    </button>
-                    <button type="button" class="btn btn-dark btn-rounded" data-bs-dismiss="modal">
-                        <i class="bi bi-x-circle"></i> Tutup
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-<div class="modal fade" id="ModalHapusFitur" tabindex="-1">
-    <div class="modal-dialog modal-sm">
-        <div class="modal-content">
-            <form action="javascript:void(0);" id="ProsesHapusFitur" autocomplete="off">
-                <div class="modal-header">
-                    <h5 class="modal-title text-dark"><i class="bi bi-trash"></i> Hapus Fitur</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-md-12 text-center" id="FormHapusFitur">
-                            
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-12 text-center">
-                            <code>Apakah anda yakin akan menghapus data tersebut?</code>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-12 text-center" id="NotifikasiHapusFitur">
-                            
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="submit" class="btn btn-success btn-rounded">
-                        <i class="bi bi-check"></i> Ya, Hapus
-                    </button>
-                    <button type="button" class="btn btn-dark btn-rounded" data-bs-dismiss="modal">
-                        <i class="bi bi-x-circle"></i> Tidak
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-<div class="modal fade" id="ModalEditFitur" tabindex="-1">
-    <div class="modal-dialog modal-md">
-        <div class="modal-content">
-            <form action="javascript:void(0);" id="ProsesEditFitur" autocomplete="off">
-                <div class="modal-header">
-                    <h5 class="modal-title text-dark"><i class="bi bi-pencil"></i> Edit Fitur</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-md-12" id="FormEditFitur">
-                            
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-12" id="NotifikasiEditFitur">
-                            
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="submit" class="btn btn-success btn-rounded">
-                        <i class="bi bi-save"></i> Simpan
-                    </button>
-                    <button type="button" class="btn btn-dark btn-rounded" data-bs-dismiss="modal">
-                        <i class="bi bi-x-circle"></i> Tidak
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
+<!-- Modal detail fitur. -->
 <div class="modal fade" id="ModalDetailFitur" tabindex="-1">
     <div class="modal-dialog modal-md">
         <div class="modal-content">
@@ -214,18 +92,118 @@
                 <h5 class="modal-title text-dark"><i class="bi bi-info-circle"></i> Detail Fitur</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body">
-                <div class="row">
-                    <div class="col-md-12" id="FormDetailFitur">
-                        <!-- Form Detail Fitur -->
-                    </div>
-                </div>
+            <div class="modal-body" id="FormDetailFitur">
+                <!-- Isi modal dimuat melalui AJAX -->
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-dark btn-rounded" data-bs-dismiss="modal">
+                <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
                     <i class="bi bi-x-circle"></i> Tutup
                 </button>
             </div>
         </div>
     </div>
 </div>
+<?php if ($Ijin['tambah']) { ?>
+<!-- Modal tambah fitur. -->
+<div class="modal fade" id="ModalTambahFitur" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="javascript:void(0);" id="ProsesTambahFitur" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-plus"></i> Tambah Fitur</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <?php include "_Page/AksesFitur/_FieldFitur.php"; ?>
+                    <div class="row">
+                        <div class="col-md-12" id="NotifikasiTambahFitur">
+                            <!-- Notifikasi proses muncul disini -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Simpan
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<?php } ?>
+
+<?php if ($Ijin['edit']) { ?>
+<!-- Modal edit fitur. -->
+<div class="modal fade" id="ModalEditFitur" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="javascript:void(0);" id="ProsesEditFitur" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-pencil"></i> Edit Fitur</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="FormEditFitur">
+                        <!-- Isi form dimuat melalui AJAX -->
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12" id="NotifikasiEditFitur">
+                            <!-- Notifikasi proses muncul disini -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Simpan
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<?php } ?>
+
+<?php if ($Ijin['hapus']) { ?>
+<!-- Modal konfirmasi hapus fitur. -->
+<div class="modal fade" id="ModalHapusFitur" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="javascript:void(0);" id="ProsesHapusFitur" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-trash"></i> Hapus Fitur</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="FormHapusFitur">
+                        <!-- Isi form dimuat melalui AJAX -->
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12" id="NotifikasiHapusFitur">
+                            <!-- Notifikasi proses muncul disini -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-check"></i> Ya, Hapus
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<?php } ?>
+
+<?php } ?>

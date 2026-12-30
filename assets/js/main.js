@@ -369,3 +369,205 @@ $(function () {
     $(input).trigger('change');
   });
 });
+
+
+/**
+ * FormAjax: pola umum tabel berhalaman, modal, form, dan notifikasi agar tidak ditulis ulang di setiap fitur
+ */
+window.FormAjax = (function ($) {
+  // Mengambil pesan kesalahan dari server, termasuk penolakan sesi dan izin
+  function pesanGagal(xhr) {
+    return xhr.responseText || '<div class="alert alert-danger mb-0"><small>Terjadi kesalahan koneksi ke server.</small></div>';
+  }
+
+  // Menampilkan notifikasi berhasil dengan Bootstrap Toast
+  function toast(pesan) {
+    var wadah = $('#FormAjaxToast');
+    if (!wadah.length) {
+      wadah = $('<div>', { id: 'FormAjaxToast', class: 'toast-container position-fixed top-0 end-0 p-3' }).css('z-index', 1090).appendTo('body');
+    }
+    var item = $('<div>', { class: 'toast align-items-center text-bg-success border-0', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }).append(
+      $('<div>', { class: 'd-flex' }).append(
+        $('<div>', { class: 'toast-body' }).text(pesan),
+        $('<button>', { type: 'button', class: 'btn-close btn-close-white me-2 m-auto', 'data-bs-dismiss': 'toast', 'aria-label': 'Tutup' })
+      )
+    );
+    item.on('hidden.bs.toast', function () {
+      $(this).remove();
+    });
+    wadah.append(item);
+    bootstrap.Toast.getOrCreateInstance(item[0], { delay: 3000 }).show();
+  }
+
+  // Mengelola tabel berhalaman dengan #ProsesFilter, #page, #page_info, #prev_button, dan #next_button
+  // opsi: { target, url, urlFilter }; mengembalikan fungsi untuk memuat ulang tabel
+  function tabel(opsi) {
+    // Halaman tanpa izin tidak memuat tabel
+    if (!$(opsi.target).length) {
+      return $.noop;
+    }
+
+    function muat(halaman) {
+      if (halaman) {
+        $('#page').val(halaman);
+      }
+      var target = $(opsi.target).addClass('anggota-data-transition is-blurred');
+      $.ajax({
+        type: 'POST',
+        url: opsi.url,
+        data: $('#ProsesFilter').serialize(),
+        success: function (data, status, xhr) {
+          var total = parseInt(xhr.getResponseHeader('X-Page-Count'), 10) || 1;
+          var aktif = parseInt(xhr.getResponseHeader('X-Current-Page'), 10) || 1;
+          target.html(data);
+          $('#page').val(aktif);
+          $('#page_info').text('Page ' + aktif + ' Of ' + total);
+          $('#prev_button').prop('disabled', aktif <= 1);
+          $('#next_button').prop('disabled', aktif >= total);
+        },
+        error: function (xhr) {
+          target.html(xhr.responseText || '<tr><td colspan="' + target.closest('table').find('thead td, thead th').length + '" class="text-center text-danger">Terjadi kesalahan koneksi ke server.</td></tr>');
+        },
+        complete: function () {
+          target.removeClass('is-blurred');
+        }
+      });
+    }
+
+    // Pindah halaman dan terapkan filter dari halaman pertama
+    $('#prev_button, #next_button').on('click', function () {
+      muat((parseInt($('#page').val(), 10) || 1) + (this.id === 'next_button' ? 1 : -1));
+    });
+    $('#ProsesFilter').on('submit', function (e) {
+      e.preventDefault();
+      $('#ModalFilter').modal('hide');
+      muat(1);
+    });
+
+    // Sesuaikan input kata kunci dengan dasar pencarian
+    if (opsi.urlFilter) {
+      $('#keyword_by').on('change', function () {
+        $.post(opsi.urlFilter, { keyword_by: $(this).val() }, function (data) {
+          $('#FormFilter').html(data);
+          $('#keyword').trigger('focus');
+        });
+      });
+    }
+    $('#ModalFilter').on('shown.bs.modal', function () {
+      $('#keyword').trigger('focus');
+    });
+    muat(1);
+    return muat;
+  }
+
+  // Mengaktifkan Select2 pada select.select2-form; opsi diatur melalui atribut data-*
+  function select2(wadah) {
+    $(wadah).find('select.select2-form').each(function () {
+      // Dropdown ditempatkan di dalam modal agar kolom pencariannya dapat diketik
+      var modal = $(this).closest('.modal');
+      $(this).select2({
+        width: '100%',
+        language: 'id',
+        dropdownParent: modal.length ? modal : $(document.body),
+        // Pilihan baru diletakkan paling bawah agar data yang sudah ada didahulukan
+        insertTag: function (data, tag) {
+          data.push(tag);
+        }
+      });
+    });
+  }
+
+  // Memuat isi modal dari server saat dibuka dan mengosongkannya saat ditutup
+  // opsi: { modal, target, url, kunci, notifikasi }; kunci = nama parameter untuk data-id tombol pemicu
+  function modal(opsi) {
+    var permintaan = null;
+    $(opsi.modal).on('show.bs.modal', function (e) {
+      var data = {};
+      if (opsi.kunci) {
+        data[opsi.kunci] = $(e.relatedTarget).data('id');
+      }
+      $(opsi.target).html('Loading...');
+      $(opsi.notifikasi || []).html('');
+      permintaan = $.ajax({ type: 'POST', url: opsi.url, data: data })
+        .done(function (hasil) {
+          $(opsi.target).html(hasil);
+          select2(opsi.target);
+        })
+        .fail(function (xhr, status) {
+          if (status !== 'abort') {
+            $(opsi.target).html(pesanGagal(xhr));
+          }
+        });
+    }).on('hidden.bs.modal', function () {
+      // Batalkan permintaan yang belum selesai agar isi modal tidak tertukar
+      if (permintaan) {
+        permintaan.abort();
+      }
+      $(opsi.target).html('');
+    });
+  }
+
+  // Mengirim form (termasuk file), mencegah pengiriman ganda, dan menampilkan hasilnya
+  // opsi: { form, url, notifikasi, berhasil }; berhasil dijalankan jika server mengirim penanda Success
+  function form(opsi) {
+    $(opsi.form).on('submit', function (e) {
+      e.preventDefault();
+      var tombol = $(this).find('button[type="submit"]').prop('disabled', true);
+      $(opsi.notifikasi).html('<div class="spinner-border text-secondary" role="status"><span class="visually-hidden">Memproses</span></div>');
+      $.ajax({
+        type: 'POST',
+        url: opsi.url,
+        data: new FormData(this),
+        processData: false,
+        contentType: false,
+        success: function (data) {
+          $(opsi.notifikasi).html(data);
+          if ($(opsi.notifikasi).find('[id$="Berhasil"]').text() === 'Success') {
+            $(opsi.notifikasi).html('');
+            opsi.berhasil();
+          }
+        },
+        error: function (xhr) {
+          $(opsi.notifikasi).html(pesanGagal(xhr));
+        },
+        complete: function () {
+          tombol.prop('disabled', false);
+        }
+      });
+    });
+  }
+
+  // Mengosongkan form beserta status dropzone dan Select2
+  function reset(selector) {
+    $(selector)[0].reset();
+    $(selector).find('.upload-dropzone__input, .select2-form').trigger('change');
+  }
+
+  // Select2 pada form yang sudah ada di halaman
+  $(function () {
+    select2(document);
+  });
+
+  return { toast: toast, tabel: tabel, modal: modal, form: form, reset: reset, select2: select2 };
+})(jQuery);
+
+/**
+ * Perilaku umum checklist fitur dan input password, berlaku juga untuk form yang dimuat lewat AJAX
+ */
+$(function () {
+  // Memilih kategori akan memilih semua fitur di dalamnya, dan sebaliknya
+  $(document).on('change', '.pilih-kategori, .pilih-fitur', function () {
+    var daftar = $(this).closest('table');
+    var kategori = '[data-kategori="' + $(this).data('kategori') + '"]';
+    if ($(this).hasClass('pilih-kategori')) {
+      daftar.find('.pilih-fitur' + kategori).prop('checked', this.checked);
+    } else {
+      daftar.find('.pilih-kategori' + kategori).prop('checked', daftar.find('.pilih-fitur' + kategori + ':not(:checked)').length === 0);
+    }
+  });
+
+  // Tampilkan atau sembunyikan password pada form yang sama
+  $(document).on('change', '.tampilkan-password', function () {
+    $(this).closest('form').find('.input-password').attr('type', this.checked ? 'text' : 'password');
+  });
+});

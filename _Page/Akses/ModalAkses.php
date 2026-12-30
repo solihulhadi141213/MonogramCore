@@ -1,16 +1,27 @@
-<div class="modal fade" id="ModalFilterAkses" tabindex="-1">
+<?php
+    // Modal hanya disiapkan untuk pengguna yang boleh membuka halaman ini
+    include_once "_Page/Akses/_FungsiAkses.php";
+    $csrfToken = TokenCsrf();
+    $Ijin = [];
+    foreach (['daftar' => 'Daftar Akses Pengguna', 'tambah' => 'Creat Akses Pengguna', 'edit' => 'Update Akses Pengguna', 'hapus' => 'Delete Akses Pengguna', 'izin' => 'Ijin Akses Pengguna'] as $kunci => $kode) {
+        $Ijin[$kunci] = IjinAksesSaya($Conn, $SessionIdAkses, $kode) === 'Ada';
+    }
+    if ($Ijin['daftar']) {
+?>
+<!-- Modal batas, urutan, dan kata kunci daftar. -->
+<div class="modal fade" id="ModalFilter" tabindex="-1">
     <div class="modal-dialog modal-md">
         <div class="modal-content">
-            <form action="javascript:void(0);" id="ProsesFilter">
-                <input type="hidden" name="page" id="page">
+            <form action="javascript:void(0);" id="ProsesFilter" autocomplete="off">
+                <input type="hidden" name="page" id="page" value="1">
                 <div class="modal-header">
-                    <h5 class="modal-title text-dark"><i class="bi bi-funnel"></i> Filter Akses</h5>
+                    <h5 class="modal-title text-dark"><i class="bi bi-funnel"></i> Filter Akun Akses</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label for="batas">Data</label>
+                        <div class="col-md-12">
+                            <label for="batas">Batas/Limit</label>
                             <select name="batas" id="batas" class="form-control">
                                 <option value="10">10</option>
                                 <option value="25">25</option>
@@ -20,48 +31,52 @@
                                 <option value="500">500</option>
                             </select>
                         </div>
-                        <div class="col-md-6 ">
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-12">
                             <label for="OrderBy">Mode Urutan</label>
                             <select name="OrderBy" id="OrderBy" class="form-control">
                                 <option value="">Pilih</option>
                                 <option value="nama_akses">Nama</option>
                                 <option value="kontak_akses">Nomor Kontak</option>
                                 <option value="email_akses">Email</option>
-                                <option value="akses">Akses</option>
+                                <option value="akses">Level Akses</option>
                             </select>
                         </div>
                     </div>
-                    <div class="row  mb-3">
-                        <div class="col-md-6 ">
+                    <div class="row mb-3">
+                        <div class="col-md-12">
                             <label for="ShortBy">Tipe Urutan</label>
                             <select name="ShortBy" id="ShortBy" class="form-control">
-                                <option value="ASC">A To Z</option>
                                 <option value="DESC">Z To A</option>
+                                <option value="ASC">A To Z</option>
                             </select>
                         </div>
-                        <div class="col-md-6 ">
-                            <label for="keyword_by">Pencarian</label>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label for="keyword_by">Dasar Pencarian</label>
                             <select name="keyword_by" id="keyword_by" class="form-control">
                                 <option value="">Pilih</option>
                                 <option value="nama_akses">Nama</option>
                                 <option value="kontak_akses">Nomor Kontak</option>
                                 <option value="email_akses">Email</option>
-                                <option value="akses">Akses</option>
+                                <option value="akses">Level Akses</option>
                             </select>
                         </div>
                     </div>
-                    <div class="row  mb-3">
-                        <div class="col-md-12 " id="FormFilter">
+                    <div class="row mb-3">
+                        <div class="col-md-12" id="FormFilter">
                             <label for="keyword">Kata Kunci</label>
                             <input type="text" name="keyword" id="keyword" class="form-control">
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="submit" class="btn btn-success btn-rounded">
-                        <i class="bi bi-save"></i> Filter
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search"></i> Filter
                     </button>
-                    <button type="button" class="btn btn-dark btn-rounded" data-bs-dismiss="modal">
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
                         <i class="bi bi-x-circle"></i> Tutup
                     </button>
                 </div>
@@ -69,174 +84,115 @@
         </div>
     </div>
 </div>
-<div class="modal fade" id="ModalTambahAkses" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <form action="javascript:void(0);" id="ProsesTambahAkses">
-                <div class="modal-header">
-                    <h5 class="modal-title text-dak"><i class="bi bi-plus"></i> Tambah Akses</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row mb-3">
-                        <div class="col col-md-4">
-                            <label for="nama_akses">Nama Lengkap</label>
-                        </div>
-                        <div class="col col-md-8">
-                            <input type="text" name="nama_akses" id="nama_akses" class="form-control">
-                        </div>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col col-md-4">
-                            <label for="kontak_akses">Nomor Kontak</label>
-                        </div>
-                        <div class="col col-md-8">
-                            <input type="text" name="kontak_akses" id="kontak_akses" class="form-control">
-                        </div>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col col-md-4">
-                            <label for="email_akses">Email</label>
-                        </div>
-                        <div class="col col-md-8">
-                            <input type="email" name="email_akses" id="email_akses" class="form-control">
-                        </div>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col col-md-4">
-                            <label for="akses">Akses</label>
-                        </div>
-                        <div class="col col-md-8">
-                            <select name="akses" id="akses" class="form-control">
-                                <option value="">Pilih</option>
-                                <?php
-                                    $Jumlah = mysqli_num_rows(mysqli_query($Conn, "SELECT*FROM akses_entitas"));
-                                    if(!empty($Jumlah)){
-                                        //Array Data Mitra
-                                        $QryMitra = mysqli_query($Conn, "SELECT akses FROM akses_entitas ORDER BY akses ASC");
-                                        while ($DataMitra = mysqli_fetch_array($QryMitra)) {
-                                            $akses= $DataMitra['akses'];
-                                            echo '<option value="'.$akses.'">'.$akses.'</option>';
-                                        }
-                                    }else{
-                                        echo '<option value="">Tidak Ada Entitas Akses</option>';
-                                    }
-                                ?>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col col-md-4">
-                            <label for="image_akses">Photo Profile</label>
-                        </div>
-                        <div class="col col-md-8">
-                            <input type="file" name="image_akses" id="image_akses" class="form-control">
-                            <small class="credit">Maximum File 2 Mb (PNG, JPG, JPEG, GIF)</small>
-                        </div>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col col-md-4">
-                            <label for="password1">Password</label>
-                        </div>
-                        <div class="col col-md-8">
-                            <input type="password" name="password1" id="password1" class="form-control">
-                            <small class="credit">Password hanya boleh terdiri dari 6-20 karakter angka dan huruf</small>
-                        </div>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col col-md-4">
-                            <label for="password2">Ulangi Password</label>
-                        </div>
-                        <div class="col col-md-8">
-                            <input type="password" name="password2" id="password2" class="form-control">
-                            <small class="credit">
-                                <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" value="Tampilkan" id="TampilkanPassword" name="TampilkanPassword">
-                                    <label class="form-check-label" for="TampilkanPassword">
-                                        Tampilkan Password
-                                    </label>
-                                </div>
-                            </small>
-                        </div>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col-md-4"></div>
-                        <div class="col-md-8">
-                            <code class="text text-primary">
-                                Pastikan data yang anda input sudahh sesuai
-                            </code>
-                        </div>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col-md-4"></div>
-                        <div class="col-md-8" id="NotifikasiTambahAkses"></div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="submit" class="btn btn-success btn-rounded">
-                        <i class="bi bi-save"></i> Simpan
-                    </button>
-                    <button type="button" class="btn btn-dark btn-rounded" data-bs-dismiss="modal">
-                        <i class="bi bi-x-circle"></i> Tutup
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
+<!-- Modal detail akun. -->
 <div class="modal fade" id="ModalDetailAkses" tabindex="-1">
     <div class="modal-dialog modal-md">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title text-dark"><i class="bi bi-info-circle"></i> Detail Akses</h5>
+                <h5 class="modal-title text-dark"><i class="bi bi-info-circle"></i> Detail Akun</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body">
-                <div class="row">
-                    <div class="col-md-12" id="FormDetailAkses">
-                        <!-- Detail Akses Akan di tampilkan disini -->
-                    </div>
-                </div>
+            <div class="modal-body" id="FormDetailAkses">
+                <!-- Isi modal dimuat melalui AJAX -->
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-dark btn-rounded" data-bs-dismiss="modal">
+                <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
                     <i class="bi bi-x-circle"></i> Tutup
                 </button>
             </div>
         </div>
     </div>
 </div>
+<!-- Modal rekap log aktivitas akun. -->
+<div class="modal fade" id="ModalLogAkses" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-dark"><i class="bi bi-list-check"></i> Log Aktivitas</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="FormLogAkses">
+                <!-- Isi modal dimuat melalui AJAX -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle"></i> Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<?php if ($Ijin['tambah']) { ?>
+<!-- Modal tambah akun. -->
+<div class="modal fade" id="ModalTambahAkses" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form action="javascript:void(0);" id="ProsesTambahAkses" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-plus"></i> Tambah Akun Akses</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <?php FieldIdentitasAkun('Tambah'); ?>
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label for="TambahLevelAkses">Level Akses</label>
+                            <select name="akses" id="TambahLevelAkses" class="form-control" required>
+                                <?php echo OpsiLevelAkses($Conn); ?>
+                            </select>
+                        </div>
+                    </div>
+                    <?php
+                        FieldPasswordAkun('Tambah');
+                        FieldFotoAkun('TambahFotoAkses');
+                    ?>
+                    <div class="row">
+                        <div class="col-md-12" id="NotifikasiTambahAkses">
+                            <!-- Notifikasi proses muncul disini -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Simpan
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<?php } ?>
+
+<?php if ($Ijin['edit']) { ?>
+<!-- Modal ubah identitas akun. -->
 <div class="modal fade" id="ModalEditAkses" tabindex="-1">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
-            <form action="javascript:void(0);" id="ProsesEditAkses">
+            <form action="javascript:void(0);" id="ProsesEditAkses" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
                 <div class="modal-header">
-                    <h5 class="modal-title text-dark"><i class="bi bi-pencil"></i> Edit Akses</h5>
+                    <h5 class="modal-title text-dark"><i class="bi bi-pencil"></i> Ubah Info Akun</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="row">
-                        <div class="col-md-12" id="FormEditAkses">
-                        </div>
+                    <div id="FormEditAkses">
+                        <!-- Isi form dimuat melalui AJAX -->
                     </div>
                     <div class="row">
-                        <div class="col-md-4"></div>
-                        <div class="col-md-8">
-                            <small class="text-primary">Pastikan data yang anda input sudah sesuai</small>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-4"></div>
-                        <div class="col-md-8" id="NotifikasiEditAkses">
-                            <!-- Notifikasi Edit Akses Akan Muncul Disini -->
+                        <div class="col-md-12" id="NotifikasiEditAkses">
+                            <!-- Notifikasi proses muncul disini -->
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="submit" class="btn btn-success btn-rounded">
+                    <button type="submit" class="btn btn-primary">
                         <i class="bi bi-save"></i> Simpan
                     </button>
-                    <button type="button" class="btn btn-dark btn-rounded" data-bs-dismiss="modal">
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
                         <i class="bi bi-x-circle"></i> Tutup
                     </button>
                 </div>
@@ -244,75 +200,31 @@
         </div>
     </div>
 </div>
-<div class="modal fade" id="ModalEditLevelAkses" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <form action="javascript:void(0);" id="ProsesEditLevelAkses">
-                <div class="modal-header">
-                    <h5 class="modal-title text-dark"><i class="bi bi-tag"></i> Ubah Level Akses</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-md-12" id="FormEditLevelAkses">
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-4"></div>
-                        <div class="col-md-8 mt-3">
-                            <small class="text-primary">Pastikan data yang anda input sudah sesuai</small>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-4"></div>
-                        <div class="col-md-8 mt-3" id="NotifikasiEditLevelAkses">
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="submit" class="btn btn-success btn-rounded">
-                        <i class="bi bi-save"></i> Simpan
-                    </button>
-                    <button type="button" class="btn btn-dark btn-rounded" data-bs-dismiss="modal">
-                        <i class="bi bi-x-circle"></i> Tutup
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
+<!-- Modal ubah foto akun. -->
 <div class="modal fade" id="ModalUbahFotoAkses" tabindex="-1">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-md">
         <div class="modal-content">
-            <form action="javascript:void(0);" id="ProsesUbahFotoAkses">
+            <form action="javascript:void(0);" id="ProsesUbahFotoAkses" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
                 <div class="modal-header">
                     <h5 class="modal-title text-dark"><i class="bi bi-image"></i> Ubah Foto</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="row">
-                        <div class="col-md-12" id="FormUbahFotoAkses">
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-4"></div>
-                        <div class="col-md-8">
-                            <code class="text-primary">
-                                Pastikan data yang anda input sudah sesuai
-                            </code>
-                        </div>
+                    <div id="FormUbahFotoAkses">
+                        <!-- Isi form dimuat melalui AJAX -->
                     </div>
                     <div class="row">
                         <div class="col-md-12" id="NotifikasiUbahFotoAkses">
-                            <!-- Notifikasi Ubah Foto Akses Akan Muncul Disini-->
+                            <!-- Notifikasi proses muncul disini -->
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="submit" class="btn btn-success btn-rounded">
+                    <button type="submit" class="btn btn-primary">
                         <i class="bi bi-save"></i> Simpan
                     </button>
-                    <button type="button" class="btn btn-dark btn-rounded" data-bs-dismiss="modal">
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
                         <i class="bi bi-x-circle"></i> Tutup
                     </button>
                 </div>
@@ -320,36 +232,31 @@
         </div>
     </div>
 </div>
+<!-- Modal ubah password akun. -->
 <div class="modal fade" id="ModalUbahPassword" tabindex="-1">
     <div class="modal-dialog modal-md">
         <div class="modal-content">
-            <form action="javascript:void(0);" id="ProsesUbahPassword">
+            <form action="javascript:void(0);" id="ProsesUbahPassword" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
                 <div class="modal-header">
-                    <h5 class="modal-title text-dark"><i class="bi bi-key"></i> Ubah Password</h5>
+                    <h5 class="modal-title text-dark"><i class="bi bi-lock"></i> Ubah Password</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="row">
-                        <div class="col-md-12" id="FormUbahPassword">
-
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-12">
-                            <small class="text-primary">Pastikan data yang anda input sudah sesuai</small>
-                        </div>
+                    <div id="FormUbahPassword">
+                        <!-- Isi form dimuat melalui AJAX -->
                     </div>
                     <div class="row">
                         <div class="col-md-12" id="NotifikasiUbahPassword">
-                            <!-- Notifikasi Ubah Password Akan Tampil Disini -->
+                            <!-- Notifikasi proses muncul disini -->
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="submit" class="btn btn-success btn-rounded">
+                    <button type="submit" class="btn btn-primary">
                         <i class="bi bi-save"></i> Simpan
                     </button>
-                    <button type="button" class="btn btn-dark btn-rounded" data-bs-dismiss="modal">
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
                         <i class="bi bi-x-circle"></i> Tutup
                     </button>
                 </div>
@@ -357,40 +264,66 @@
         </div>
     </div>
 </div>
-<div class="modal fade" id="ModalUbahIzinAkses" tabindex="-1">
+<?php } ?>
+
+<?php if ($Ijin['izin']) { ?>
+<!-- Modal ubah level akun. -->
+<div class="modal fade" id="ModalEditLevelAkses" tabindex="-1">
     <div class="modal-dialog modal-md">
         <div class="modal-content">
-            <form action="javascript:void(0);" id="ProsesUbahIzinAkses">
+            <form action="javascript:void(0);" id="ProsesEditLevelAkses" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
                 <div class="modal-header">
-                    <h5 class="modal-title text-dark">
-                        <i class="bi bi-key"></i> Ubah Izin Akses
-                    </h5>
+                    <h5 class="modal-title text-dark"><i class="bi bi-tag"></i> Ubah Level Akses</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="row">
-                        <div class="col-md-12" id="FormUbahIzinAkses">
-                            <!-- Form Ubah Izin Akses -->
-                        </div>
+                    <div id="FormEditLevelAkses">
+                        <!-- Isi form dimuat melalui AJAX -->
                     </div>
                     <div class="row">
-                        <div class="col-md-12">
-                            <small class="credit">
-                                <code class="text text-primary">Pastikan Data Yang Anda Input Sudah Sesuai</code>
-                            </small>
+                        <div class="col-md-12" id="NotifikasiEditLevelAkses">
+                            <!-- Notifikasi proses muncul disini -->
                         </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Simpan
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!-- Modal ubah izin akun. -->
+<div class="modal fade" id="ModalUbahIzinAkses" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form action="javascript:void(0);" id="ProsesUbahIzinAkses" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-key"></i> Izin Akses</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="FormUbahIzinAkses">
+                        <!-- Isi form dimuat melalui AJAX -->
                     </div>
                     <div class="row">
                         <div class="col-md-12" id="NotifikasiUbahIzinAkses">
-                            <!-- Notifikasi Ubah Izin Akses -->
+                            <!-- Notifikasi proses muncul disini -->
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="submit" class="btn btn-success btn-rounded">
+                    <button type="submit" class="btn btn-primary">
                         <i class="bi bi-save"></i> Simpan
                     </button>
-                    <button type="button" class="btn btn-dark btn-rounded" data-bs-dismiss="modal">
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
                         <i class="bi bi-x-circle"></i> Tutup
                     </button>
                 </div>
@@ -398,68 +331,41 @@
         </div>
     </div>
 </div>
-<div class="modal fade" id="ModalLogAkses" tabindex="-1">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title text-dark">
-                    <i class="bi bi-list-check"></i> Data Log Akses
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <div class="row">
-                    <div class="col-md-12" id="FormLogAkses">
-                        <!-- Form Ubah Izin Akses -->
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-dark btn-rounded" data-bs-dismiss="modal">
-                    <i class="bi bi-x-circle"></i> Tutup
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
+<?php } ?>
+
+<?php if ($Ijin['hapus']) { ?>
+<!-- Modal konfirmasi hapus akun. -->
 <div class="modal fade" id="ModalHapusAkses" tabindex="-1">
     <div class="modal-dialog modal-md">
         <div class="modal-content">
-            <form action="javascript:void(0);" id="ProsesHapusAkses">
+            <form action="javascript:void(0);" id="ProsesHapusAkses" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
                 <div class="modal-header">
-                    <h5 class="modal-title text-dark">
-                        <i class="bi bi-trash"></i> Hapus Akses
-                    </h5>
+                    <h5 class="modal-title text-dark"><i class="bi bi-trash"></i> Hapus Akun</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="row">
-                        <div class="col-md-12" id="FormHapusAkses">
-
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-12 text-center">
-                            <small class="text-primary">
-                                Apakah anda yakin akan menghapus data akses ini?
-                            </small>
-                        </div>
+                    <div id="FormHapusAkses">
+                        <!-- Isi form dimuat melalui AJAX -->
                     </div>
                     <div class="row">
                         <div class="col-md-12" id="NotifikasiHapusAkses">
-                            
+                            <!-- Notifikasi proses muncul disini -->
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="submit" class="btn btn-success btn-rounded">
+                    <button type="submit" class="btn btn-danger">
                         <i class="bi bi-check"></i> Ya, Hapus
                     </button>
-                    <button type="button" class="btn btn-dark btn-rounded" data-bs-dismiss="modal">
-                        <i class="bi bi-x-circle"></i> Tidak
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
                     </button>
                 </div>
             </form>
         </div>
     </div>
 </div>
+<?php } ?>
+
+<?php } ?>

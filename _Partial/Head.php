@@ -34,6 +34,8 @@
 <link href="node_modules/remixicon/fonts/remixicon.css" rel="stylesheet">
 <link href="node_modules/simple-datatables/dist/style.css?v=<?php echo date('YmdHis'); ?>" rel="stylesheet">
 
+<link href="node_modules/select2/dist/css/select2.min.css" rel="stylesheet">
+
 <!-- Calendar -->
 <script src="node_modules/@fullcalendar/core/index.global.min.js"></script>
 <script src="node_modules/@fullcalendar/daygrid/index.global.min.js"></script>

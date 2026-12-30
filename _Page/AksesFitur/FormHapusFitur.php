@@ -1,15 +1,13 @@
 <?php
-    date_default_timezone_set('Asia/Jakarta');
-    include "../../_Config/Connection.php";
-    include "../../_Config/GlobalFunction.php";
-    include "../../_Config/Session.php";
-    if(empty($_POST['id_akses_fitur'])){
-        echo '<code>Data tidak diketahui, mungkin proses akan gagal!</code>';
-    }else{
-        $id_akses_fitur=$_POST['id_akses_fitur'];
-        $NamaFitur=GetDetailData($Conn,'akses_fitur','id_akses_fitur',$id_akses_fitur,'nama');
-        echo 'Nama Fitur: <br>';
-        echo '<b>'.$NamaFitur.'</b>';
-        echo '<input type="hidden" name="id_akses_fitur" value="'.$id_akses_fitur.'">';
-    }
+    // Validasi izin lalu tampilkan ringkasan fitur yang akan dihapus
+    $KodeIzin = 'Delete Fitur Akses';
+    include "../Akses/_ValidasiRequest.php";
+    $DataFitur = AmbilDataWajib($Conn, 'akses_fitur', 'id_akses_fitur', 'Data fitur');
+    echo '<input type="hidden" name="id_akses_fitur" value="' . (int)$DataFitur['id_akses_fitur'] . '">';
+    include "_RingkasanFitur.php";
 ?>
+<div class="alert alert-danger text-center mt-3">
+    <b>Penting!</b><br>
+    Izin fitur ini akan ikut terhapus dari semua pengguna dan level akses, dan tidak dapat dikembalikan lagi.<br>
+    Apakah anda yakin akan menghapus fitur tersebut?
+</div>

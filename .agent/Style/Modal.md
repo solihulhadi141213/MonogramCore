@@ -76,7 +76,17 @@ Berikut contoh modal form tambah :
 
 ## Modal Detail dan Konfirmasi Hapus
 
-- Detail menggunakan modal ringkas (`modal-md`) dan menampilkan identitas dalam pasangan label/nilai. Foto profil member ditampilkan bulat dengan ukuran `140px` dan `object-fit: cover`.
+- Detail menggunakan modal ringkas (`modal-md`) dan menampilkan identitas dalam pasangan label/nilai. Foto profil member dan pengguna ditampilkan bulat dengan ukuran `140px` dan `object-fit: cover`.
+- Detail dan konfirmasi hapus memakai susunan yang sama, mengikuti `_Page/Anggota/FormDetailAnggota.php`: foto (jika ada), garis `<hr>`, lalu setiap data dalam `row mb-3` dengan label `col-4` dan nilai `col-8`. Jangan menambahkan kolom titik dua atau mengecilkan teks dengan `<small>`.
+- Contoh baris data:
+
+```
+<div class="row mb-3">
+    <div class="col-4">Nama Lengkap</div>
+    <div class="col-8"><span class="text text-muted text-break">Nilai</span></div>
+</div>
+```
+
 - Konfirmasi hapus menampilkan ringkasan data yang akan dihapus dan peringatan `alert-danger`; tombol submit menyatakan tindakan secara jelas, misalnya `Ya, Hapus`.
 - Jangan menaruh input edit di modal detail atau meminta konfirmasi hapus hanya dengan ikon tanpa label.
 
@@ -95,3 +105,29 @@ Berikut contoh modal form tambah :
 - Perbarui nama file setelah pemilihan atau drop; gunakan status visual `is-dragover` saat file berada di atas area dan `has-file` setelah file dipilih.
 - Skrip dropzone tersedia di `assets/js/main.js` untuk semua halaman dan form yang dimuat lewat AJAX; jangan membuat ulang di file fitur.
 - Jenis dan batas file dijelaskan dekat dropzone sesuai validasi endpoint fitur, bukan diasumsikan sama untuk semua jenis unggahan.
+
+## Area Gulir untuk Daftar Panjang
+
+- Bungkus tabel atau checklist panjang di dalam modal dengan class `area-gulir`, misalnya daftar fitur bawaan level dan izin akses, agar tombol pada footer tetap mudah dijangkau.
+- Tinggi maksimal area adalah `24rem`, dan judul kolom (`thead th`) tetap terlihat saat digulir.
+- Sertakan `tabindex="0"`, `role="region"`, dan `aria-label` agar area dapat digulir dengan keyboard.
+
+```
+<div class="area-gulir" tabindex="0" role="region" aria-label="Daftar fitur">
+    <table class="table table-hover align-middle mb-0">...</table>
+</div>
+```
+
+## Select2 pada Form
+
+- Gunakan Select2 untuk pilihan yang banyak atau perlu dicari, seperti kategori fitur. Pilihan singkat tetap memakai `<select>` biasa.
+- Beri class `select2-form`. Select2 diaktifkan otomatis oleh `assets/js/main.js`, termasuk pada isi modal yang dimuat melalui `FormAjax.modal`; jangan mengaktifkannya ulang di file fitur.
+- Atur perilakunya melalui atribut `data-*`: `data-placeholder` untuk petunjuk, dan `data-tags="true"` jika pengguna boleh mengetik pilihan baru. Batasi panjangnya dengan `data-maximum-input-length` sesuai validasi backend.
+- Pilihan pertama adalah `<option value=""></option>` agar petunjuk dapat tampil.
+
+```
+<select name="kategori" id="kategori" class="form-control select2-form" data-placeholder="Pilih atau ketik kategori baru" data-tags="true" data-maximum-input-length="50" required>
+    <option value=""></option>
+    <option value="Barang">Barang</option>
+</select>
+```

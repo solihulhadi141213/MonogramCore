@@ -44,7 +44,7 @@ Seluruh pustaka dimuat secara lokal pada direktori `vendor/` (Composer) dan `nod
 
 #### Frontend / JavaScript & CSS (`package.json`)
 - **UI & Ikon**: `bootstrap` (`^5.3.8`), `mdb-ui-kit` (`^8.2.0`), `bootstrap-icons` (`^1.13.1`), `boxicons` (`^2.1.4`), `remixicon` (`^4.7.0`)
-- **Utilitas & Interaksi**: `jquery` (`^3.7.1`), `jquery-mask-plugin` (`^1.14.16`), `sweetalert2` (`^11.17.2`), `simple-datatables` (`^9.0.3`), `marked` (`^15.0.7`)
+- **Utilitas & Interaksi**: `jquery` (`^3.7.1`), `jquery-mask-plugin` (`^1.14.16`), `sweetalert2` (`^11.17.2`), `simple-datatables` (`^9.0.3`), `select2` (`^4.2.0`), `marked` (`^15.0.7`)
 - **Grafik & Kalender**: `apexcharts` (`^8.8.1`), `chart.js` (`^4.6.1`), `echarts` (`^6.1.0`), `@fullcalendar/core` (`^6.1.19`), `@fullcalendar/daygrid` (`^6.1.19`)
 - **Editor, Ekspor & Scanner**: `quill` (`^2.0.3`), `tinymce` (`^8.10.2`), `html2canvas` (`^1.4.1`), `jspdf` (`^3.0.0`), `signature_pad` (`^5.0.4`), `jsqr` (`^1.4.0`)
 
@@ -53,7 +53,7 @@ Seluruh pustaka dimuat secara lokal pada direktori `vendor/` (Composer) dan `nod
 ## Daftar Fitur Aktif (_Active Features_)
 
 - **Autentikasi & Keamanan**: `Login`, `Logout`, `ResetPassword`, `MyProfile`
-- **Kontrol Akses (RBAC)**: `Akses`, `AksesEntitas`, `AksesFitur`, `EntitasAkses`, `Aktivitas`
+- **Kontrol Akses (RBAC)**: `Akses`, `AksesEntitas`, `AksesFitur`, `Aktivitas`
 - **Master Data & Inventori**: `Barang`, `BarangExpired`, `StockOpename`, `Supplier`, `Anggota`, `AnggotaKeluarMasuk`, `RiwayatAnggota`, `RekapAnggota`
 - **Transaksi Operasional**: `Penjualan`, `Pembelian`, `Transaksi`, `TransaksiJualBeli`, `Pembayaran`, `JenisTransaksi`, `UtangPiutang`, `CetakInvoice`, `RekapTransaksi`, `RekapJualBeli`, `RekapitulasiTransaksi`
 - **Akuntansi & Laporan Keuangan**: `AkunPerkiraan`, `AutoJurnal`, `Jurnal`, `BukuBesar`, `NeracaSaldo`, `LabaRugi`
@@ -185,3 +185,13 @@ Ikuti instruksi interaktif pada terminal:
   - **Log Layanan API (`_API`)**: Setiap aktivitas pada hari yang sama dicatat dalam satu file JSON harian (contoh: `01-01-2027.json`) yang memuat `timestamp`, `level` (`DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`), `event`, `request_id`, `service`, `method`, `endpoint`, `ip`, `status_code`, `duration_ms`, `message`, dan `context` (tanpa menyimpan kredensial sensitif seperti password atau token).
 - **Rate Limit**:
   - Pembatasan jumlah *hit* request per satuan waktu diterapkan untuk melindungi endpoint dari penyalahgunaan serta menjaga stabilitas performa server, dengan mengembalikan status HTTP `429 Too Many Requests` apabila batas terlampaui.
+
+## Akses, Level Akses, Fitur, dan Profil
+
+Fitur `Akses`, `AksesEntitas`, `AksesFitur`, dan `MyProfile` memakai fungsi bersama di `_Page/Akses/_FungsiAkses.php` serta pemeriksaan sesi, izin, metode, dan token CSRF di `_Page/Akses/_ValidasiRequest.php`.
+
+- **Izin per tindakan:** tambah, ubah, hapus, dan izin diperiksa pada tampilan dan backend. Mengubah level dan izin akun memerlukan `Ijin Akses Pengguna`. Mengatur fitur bawaan level memerlukan `Default Fitur Entitas Akses`.
+- **Level akses:** mengganti level akun akan mengganti seluruh izinnya dengan fitur bawaan level tersebut. Mengubah fitur bawaan level tidak mengubah izin akun yang sudah ada. Mengganti nama level ikut memperbarui akun yang memakainya.
+- **Hapus akun:** izin, sesi, dan log akun ikut terhapus. Akun yang sedang dipakai tidak dapat dihapus oleh pemiliknya sendiri.
+- **Foto pengguna:** maksimal 2 MB (JPG, PNG, atau GIF), diperiksa dari isi file dan disimpan dengan nama acak.
+- **JavaScript umum:** `FormAjax` di `assets/js/main.js` menyediakan `tabel`, `modal`, `form`, `reset`, `select2`, dan `toast` untuk dipakai fitur lain.
