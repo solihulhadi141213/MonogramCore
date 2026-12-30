@@ -384,6 +384,22 @@ CREATE TABLE IF NOT EXISTS `jurnal` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `kas`
+--
+
+DROP TABLE IF EXISTS `kas`;
+CREATE TABLE IF NOT EXISTS `kas` (
+  `id_kas` int NOT NULL AUTO_INCREMENT COMMENT 'ID kas',
+  `nama_kas` varchar(255) NOT NULL COMMENT 'Nama kas (Berangkas, Bank BRI, DLL)',
+  `rekening_bank` varchar(255) DEFAULT NULL COMMENT 'Nama bank (jika rekening)',
+  `rekening_no` varchar(255) DEFAULT NULL COMMENT 'Nomor rekening(jika rekening)',
+  `rekening_an` varchar(255) DEFAULT NULL COMMENT 'nama pemilik rekening',
+  PRIMARY KEY (`id_kas`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `log`
 --
 

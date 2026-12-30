@@ -54,7 +54,7 @@ Seluruh pustaka dimuat secara lokal pada direktori `vendor/` (Composer) dan `nod
 
 - **Autentikasi & Keamanan**: `Login`, `Logout`, `ResetPassword`, `MyProfile`
 - **Kontrol Akses (RBAC)**: `Akses`, `AksesEntitas`, `AksesFitur`, `Aktivitas`
-- **Master Data & Inventori**: `Barang`, `BarangExpired`, `StockOpename`, `Supplier`, `Anggota`, `AnggotaKeluarMasuk`, `RiwayatAnggota`, `RekapAnggota`
+- **Master Data & Inventori**: `Barang`, `BarangExpired`, `StockOpename`, `Supplier`, `Kas`, `Anggota`, `AnggotaKeluarMasuk`, `RiwayatAnggota`, `RekapAnggota`
 - **Transaksi Operasional**: `Penjualan`, `Pembelian`, `Transaksi`, `TransaksiJualBeli`, `Pembayaran`, `JenisTransaksi`, `UtangPiutang`, `CetakInvoice`, `RekapTransaksi`, `RekapJualBeli`, `RekapitulasiTransaksi`
 - **Akuntansi & Laporan Keuangan**: `AkunPerkiraan`, `AutoJurnal`, `Jurnal`, `BukuBesar`, `NeracaSaldo`, `LabaRugi`
 - **Pengaturan & Utilitas**: `Dashboard`, `SettingGeneral`, `SettingService`, `Help`, `Version`, `Error`
@@ -108,6 +108,15 @@ Fitur `Supplier` mengelola data pada tabel `supplier`: nama, kontak, email, alam
 - **Izin:** `Daftar Supplier`, `Detail Supplier` (termasuk riwayat transaksi), `Tambah Supplier`, `Edit Supplier`, `Hapus Supplier`, `Import Supplier`, dan `Export Supplier`.
 
 Pada instalasi yang sudah berjalan, izin baru `Import Supplier` ditambahkan dengan menjalankan kembali `php install.php`: gunakan `.env` yang ada (`y`), lewati impor skema (`n`), lalu lanjutkan inisialisasi (`y`).
+
+### Kas
+
+Fitur `Kas` (`index.php?Page=Kas`) mengelola data pada tabel `kas`: nama kas, nama bank, nomor rekening, dan nama pemilik rekening. Data rekening boleh kosong untuk kas tunai; jika diisi, nama bank dan nomor rekening harus lengkap.
+
+- **Nomor rekening:** tiga digit terakhir disensor pada tabel, konfirmasi hapus, dan file export. Nomor lengkap hanya tampil pada detail dan form edit.
+- **Nama bank:** memakai Select2 dengan pilihan dari bank yang sudah dipakai kas; nama bank baru dapat diketik langsung.
+- **Export:** file XLSX berisi seluruh kolom kas dan memerlukan izin `Export Kas`.
+- **Izin:** `Daftar Kas`, `Detail Kas`, `Tambah Kas`, `Edit Kas`, `Hapus Kas`, dan `Export Kas`.
 
 ### Ringkasan Dashboard
 

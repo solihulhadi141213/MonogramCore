@@ -6,14 +6,6 @@
         exit;
     }
     $PrefixSupplier = empty($DataSupplier) ? 'Tambah' : 'Edit';
-
-    // Pilihan bank diambil dari bank yang sudah dipakai supplier
-    $BankSupplier = (string)($DataSupplier['rekening_bank'] ?? '');
-    $DaftarBank   = array_column($Conn->query("SELECT DISTINCT rekening_bank FROM supplier WHERE rekening_bank IS NOT NULL AND rekening_bank <> '' ORDER BY rekening_bank ASC")->fetch_all(MYSQLI_ASSOC), 'rekening_bank');
-    // DISTINCT menyatukan huruf besar dan kecil, jadi bank milik data ini dipastikan tetap ada di pilihan
-    if ($BankSupplier !== '' && !in_array($BankSupplier, $DaftarBank, true)) {
-        array_unshift($DaftarBank, $BankSupplier);
-    }
 ?>
 <div class="row mb-3">
     <div class="col-md-12">
@@ -43,12 +35,7 @@
     <div class="col-md-12">
         <label for="<?php echo $PrefixSupplier; ?>BankSupplier">Nama Bank</label>
         <select class="form-control select2-form" name="rekening_bank" id="<?php echo $PrefixSupplier; ?>BankSupplier" data-placeholder="Pilih atau ketik nama bank baru" data-tags="true" data-allow-clear="true" data-maximum-input-length="255">
-            <option value=""></option>
-            <?php
-                foreach ($DaftarBank as $bank) {
-                    echo '<option value="' . Esc($bank) . '"' . ($bank === $BankSupplier ? ' selected' : '') . '>' . Esc($bank) . '</option>';
-                }
-            ?>
+            <?php echo OpsiDariKolom($Conn, 'supplier', 'rekening_bank', $DataSupplier['rekening_bank'] ?? ''); ?>
         </select>
         <small>Pilih bank yang ada atau ketik nama bank baru</small>
     </div>

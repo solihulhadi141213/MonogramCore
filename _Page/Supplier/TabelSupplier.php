@@ -31,7 +31,7 @@
             <tr>
                 <td align="center">' . $data['no'] . '</td>
                 <td align="left">' . $nama . '</td>
-                <td align="left">' . Esc(SensorKontak($data['kontak_supplier'])) . '</td>
+                <td align="left">' . Esc(SensorNomor($data['kontak_supplier'])) . '</td>
                 <td align="left">' . NilaiSupplier($data['email_supplier']) . '</td>
                 <td align="left">' . $rekening . '</td>
                 <td align="center">' . TombolOpsi($menu, $id) . '</td>

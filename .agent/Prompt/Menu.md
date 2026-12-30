@@ -12,6 +12,7 @@ Ubah/sesuaikan menu berdasarkan rancangan berikut ini :
 
 - "Member" : `index.php?Page=Anggota`
 - "Supplier" : `index.php?Page=Supplier`
+- "Kas" : `index.php?Page=Kas`
 - "Akun Perkiraan" : `index.php?Page=AkunPerkiraan`
 - "Biaya Operasional" : `index.php?Page=JenisTransaksi`
 - "Barang" :

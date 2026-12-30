@@ -68,12 +68,6 @@
         $stmt->close();
     }
 
-    // Menyensor tiga digit terakhir kontak, contoh: 1234***
-    function SensorKontak($kontak) {
-        $kontak = trim((string)$kontak);
-        return $kontak === '' ? '-' : mb_substr($kontak, 0, -3, 'UTF-8') . '***';
-    }
-
     // Menampilkan nilai yang sudah diamankan, atau tanda hubung jika kosong
     function NilaiSupplier($nilai) {
         return trim((string)$nilai) === '' ? '-' : nl2br(Esc($nilai));

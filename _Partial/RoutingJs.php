@@ -15,6 +15,7 @@
             "Anggota"           => "_Page/Anggota/Anggota.js",
             "RekapAnggota"      => "_Page/RekapAnggota/RekapAnggota.js",
             "Supplier"          => "_Page/Supplier/Supplier.js",
+            "Kas"               => "_Page/Kas/Kas.js",
             "AkunPerkiraan"     => "_Page/AkunPerkiraan/AkunPerkiraan.js",
             "JenisTransaksi"    => "_Page/JenisTransaksi/JenisTransaksi.js",
             "Barang"            => "_Page/Barang/Barang.js",

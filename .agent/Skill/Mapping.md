@@ -37,6 +37,7 @@ Dokumen ini memetakan direktori dan berkas berdasarkan fungsi aktualnya. Daftar 
 | Logout | `_Page/Logout/ProsesLogout.php` | Mengakhiri sesi akses. |
 | Profil | `_Page/MyProfile/MyProfile.php` | Identitas, foto, email, dan kata sandi pengguna aplikasi yang sedang login. |
 | Neraca saldo | `_Page/NeracaSaldo/NeracaSaldo.php` | Laporan saldo akun dan cetak neraca. |
+| Kas | `_Page/Kas/Kas.php` | Data kas tunai dan rekening bank perusahaan, export. |
 | Pembayaran | `_Page/Pembayaran/Pembayaran.php` | Pencatatan, konfirmasi, edit, hapus, dan export pembayaran. |
 | Pembelian | `_Page/Pembelian/Pembelian.php` | Transaksi pembelian, rincian barang, supplier, jurnal, dan dokumen transaksi. |
 | Penjualan | `_Page/Penjualan/Penjualan.php` | Transaksi penjualan, rincian barang/member, laba, jurnal, dan dokumen transaksi. |
@@ -151,6 +152,13 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Proses:** `ProsesEditJurnal.php`, `ProsesEditJurnal_v3.php`, `ProsesExport.php`, `ProsesHapusJurnal.php`, `ProsesHapusJurnal_v3.php`, `ProsesTambahJurnal.php`.
 - **Data:** `TabelJurnal.php` menampilkan daftar jurnal. Berkas dengan akhiran `_v3` adalah versi proses yang masih tersimpan terpisah; rujuk router/handler sebelum mengubahnya.
 
+### `_Page/Kas` — kas perusahaan
+
+- **Halaman dan handler:** `Kas.php`, `Kas.js`, `ModalKas.php`.
+- **Pendukung:** `_FieldKas.php`, `_InputKas.php`, `_RingkasanKas.php`. Memakai juga `_Page/Akses/_ValidasiRequest.php` dan `_FungsiAkses.php`.
+- **Form:** `FormTambahKas.php`, `FormDetailKas.php`, `FormEditKas.php`, `FormHapusKas.php`, `FormExportKas.php`.
+- **Proses dan tabel:** `ProsesTambahKas.php`, `ProsesEditKas.php`, `ProsesHapusKas.php`, `ProsesExportKas.php`, `TabelKas.php`.
+
 ### `_Page/LabaRugi` — laporan laba rugi
 
 - `LabaRugi.php` merender laporan; `LabaRugi.js` menangani kontrol UI; `ModalLabaRugi.php` berisi modal; `TabelLabaRugi.php` menyajikan data; `CetakLabaRugi.php` membuat versi cetak.
@@ -236,7 +244,7 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 ### `_Page/Supplier` — data supplier dan riwayat
 
 - **Halaman/UI:** `Supplier.php` (izin dan pemilihan halaman), `SupplierHome.php`, `DetailSupplier.php`, `Supplier.js`, `ModalSupplier.php`, `ModalRiwayatSupplier.php`.
-- **Pendukung:** `_FungsiSupplier.php` (kolom, validasi, sensor kontak), `_InputSupplier.php`, `_FieldSupplier.php`, `_RingkasanSupplier.php`, `_ValidasiRiwayat.php` (izin dan parameter riwayat). Memakai juga `_Page/Akses/_ValidasiRequest.php` dan `_FungsiAkses.php`.
+- **Pendukung:** `_FungsiSupplier.php` (kolom dan validasi), `_InputSupplier.php`, `_FieldSupplier.php`, `_RingkasanSupplier.php`, `_ValidasiRiwayat.php` (izin dan parameter riwayat). Memakai juga `_Page/Akses/_ValidasiRequest.php` dan `_FungsiAkses.php`.
 - **Form:** `FormTambahSupplier.php`, `FormDetailSupplier.php`, `FormEditSupplier.php`, `FormHapusSupplier.php`, `FormExportSupplier.php`, `FormFilterKeywordRiwayatRincianTransaksi.php`, `FormFilterKeywordRiwayatTransaksi.php`.
 - **Proses:** `ProsesTambahSupplier.php`, `ProsesEditSupplier.php`, `ProsesHapusSupplier.php`, `ProsesImportSupplier.php`, `ProsesExportSupplier.php`, `ProsesExportRiwayatRincianTransaksi.php`, `ProsesExportRiwayatTransaksi.php`.
 - **Tabel, data, dan berkas:** `TabelSupplier.php`, `TabelRiwayatRincianTransaksi.php`, `TabelRiwayatTransaksi.php`, `_detail_supplier.php`, `Template-Supplier.xlsx`.

@@ -34,6 +34,12 @@
             </a>
         </li>
         <li class="nav-item">
+            <a class="nav-link <?php echo ($PageMenu === "Kas") ? "" : "collapsed"; ?>" href="index.php?Page=Kas">
+                <i class="bi bi-wallet2"></i>
+                <span>Kas</span>
+            </a>
+        </li>
+        <li class="nav-item">
             <a class="nav-link <?php echo ($PageMenu === "AkunPerkiraan") ? "" : "collapsed"; ?>" href="index.php?Page=AkunPerkiraan">
                 <i class="bi bi-journal-bookmark"></i>
                 <span>Akun Perkiraan</span>

@@ -165,6 +165,41 @@
         ]
     },
     {
+        "kategori": "Kas",
+        "fitur": [
+            {
+                "kode": "Daftar Kas",
+                "nama": "Daftar Kas",
+                "keterangan": "Menampilkan daftar kas"
+            },
+            {
+                "kode": "Detail Kas",
+                "nama": "Detail Kas",
+                "keterangan": "Melihat detail kas dan nomor rekening lengkap"
+            },
+            {
+                "kode": "Tambah Kas",
+                "nama": "Tambah Kas",
+                "keterangan": "Menambahkan data kas baru"
+            },
+            {
+                "kode": "Edit Kas",
+                "nama": "Edit Kas",
+                "keterangan": "Mengubah data kas"
+            },
+            {
+                "kode": "Hapus Kas",
+                "nama": "Hapus Kas",
+                "keterangan": "Menghapus data kas"
+            },
+            {
+                "kode": "Export Kas",
+                "nama": "Export Kas",
+                "keterangan": "Mengekspor data kas"
+            }
+        ]
+    },
+    {
         "kategori": "Akun Perkiraan",
         "fitur": [
             {

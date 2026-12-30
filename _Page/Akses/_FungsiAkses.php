@@ -157,6 +157,27 @@
         ';
     }
 
+    // Menyensor tiga karakter terakhir nomor kontak atau rekening, contoh: 1234***
+    function SensorNomor($nomor) {
+        $nomor = trim((string)$nomor);
+        return $nomor === '' ? '-' : mb_substr($nomor, 0, -3, 'UTF-8') . '***';
+    }
+
+    // Menyusun pilihan Select2 dari nilai yang sudah dipakai pada sebuah kolom; nama tabel dan kolom hanya dari kode program
+    function OpsiDariKolom($Conn, $tabel, $kolom, $terpilih) {
+        $terpilih = (string)$terpilih;
+        $daftar   = array_column($Conn->query("SELECT DISTINCT `{$kolom}` AS nilai FROM `{$tabel}` WHERE `{$kolom}` <> '' ORDER BY nilai ASC")->fetch_all(MYSQLI_ASSOC), 'nilai');
+        // DISTINCT menyatukan huruf besar dan kecil, jadi nilai milik data ini dipastikan tetap ada
+        if ($terpilih !== '' && !in_array($terpilih, $daftar, true)) {
+            array_unshift($daftar, $terpilih);
+        }
+        $html = '<option value=""></option>';
+        foreach ($daftar as $nilai) {
+            $html .= '<option value="' . Esc($nilai) . '"' . ($nilai === $terpilih ? ' selected' : '') . '>' . Esc($nilai) . '</option>';
+        }
+        return $html;
+    }
+
     // Mengambil daftar ID fitur bawaan sebuah level akses
     function FiturEntitas($Conn, $uuid) {
         $stmt = $Conn->prepare("SELECT id_akses_fitur FROM akses_referensi WHERE uuid_akses_entitas = ?");

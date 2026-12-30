@@ -11,6 +11,7 @@
             "Anggota"         => "_Page/Anggota/Anggota.php",
             "RekapAnggota"    => "_Page/RekapAnggota/RekapAnggota.php",
             "Supplier"        => "_Page/Supplier/Supplier.php",
+            "Kas"             => "_Page/Kas/Kas.php",
             "AkunPerkiraan"   => "_Page/AkunPerkiraan/AkunPerkiraan.php",
             "JenisTransaksi"  => "_Page/JenisTransaksi/JenisTransaksi.php",
             "Barang"          => "_Page/Barang/Barang.php",

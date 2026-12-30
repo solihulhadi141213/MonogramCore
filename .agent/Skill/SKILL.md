@@ -65,6 +65,17 @@ Untuk setiap endpoint backend yang menerima request:
 
 Untuk proses baca, tetap validasi sesi dan izin. Jangan meminta token CSRF untuk request baca kecuali alur atau aturan keamanan endpoint mengharuskannya.
 
+## Pola Fitur Data Master
+
+Contoh penerapan ada di `_Page/Kas` (paling ringkas) dan `_Page/Supplier` (dengan import).
+
+1. Setiap endpoint mengisi `$KodeIzin`, lalu `$WajibCsrf` untuk perubahan data dan export atau `$KolomTabel` untuk baris tabel, kemudian memuat `../Akses/_ValidasiRequest.php`. Berkas tersebut juga memuat fungsi bersama dari `_FungsiAkses.php`.
+2. Tabel memakai `DataTabel()` dan `TombolOpsi()`; detail dan konfirmasi hapus memakai `BarisDetail()`; JavaScript memakai `FormAjax`.
+3. Field, validasi input, dan ringkasan yang dipakai lebih dari satu file diletakkan pada berkas berawalan `_` (`_Field*`, `_Input*`, `_Ringkasan*`).
+4. Nomor kontak atau rekening pada daftar disensor dengan `SensorNomor()` di server, sehingga nomor lengkap tidak pernah dikirim ke browser. Jika nomor bersifat rahasia, jangan jadikan kolom pencarian atau urutan karena digitnya dapat ditebak.
+5. Pilihan yang berasal dari data yang sudah ada tetapi boleh ditambah memakai `<select class="select2-form" data-tags="true">` dengan isi dari `OpsiDariKolom()`. Muat form tambah lewat AJAX agar pilihannya selalu terbaru.
+6. Fitur baru didaftarkan pada `Menu.php`, `RoutingPage.php`, `RoutingJs.php`, `Modal.php`, dan `_Database/feature_role.json`, lalu izinnya disinkronkan ke database.
+
 ## Pola Zona Waktu
 
 - Simpan waktu ke database dalam UTC dengan `WaktuUtc()`; jangan memakai `date()` atau `date_default_timezone_set()` pada kode baru.
