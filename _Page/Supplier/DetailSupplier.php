@@ -1,6 +1,4 @@
 <?php
-    //Koneksi
-    date_default_timezone_set('Asia/Jakarta');
     //Tangkap id_mitra
     if(empty($_GET['id'])){
         echo '<div class="card">';
@@ -20,7 +18,7 @@
         echo '</div>';
     }else{
         //Bersihkan Variabel
-        $id_supplier=validateAndSanitizeInput($_GET['id']);
+        $id_supplier=is_string($_GET['id']) ? (int)$_GET['id'] : 0;
 
         echo '<input type="hidden" name="id_supplier" id="put_id_supplier_on_detail" value="'.$id_supplier.'">';
 ?>
@@ -71,12 +69,16 @@
                     <!-- Menampilkan Detail Supplier Disini -->
                 </div>
                 <div class="card-footer text-end">
+                    <?php if (IjinAksesSaya($Conn, $SessionIdAkses, 'Edit Supplier') === 'Ada') { ?>
                     <button type="button" class="btn btn-floating btn-md btn-secondary" data-bs-toggle="modal" data-bs-target="#ModalEditSupplier" data-id="<?php echo "$id_supplier"; ?>" mode="Detail" title="Edit Supplier">
                         <i class="bi bi-pencil"></i>
                     </button>
+                    <?php } ?>
+                    <?php if (IjinAksesSaya($Conn, $SessionIdAkses, 'Hapus Supplier') === 'Ada') { ?>
                     <button type="button" class="btn btn-floating btn-md btn-outline-danger" data-bs-toggle="modal" data-bs-target="#ModalHapusSupplier" data-id="<?php echo "$id_supplier"; ?>" mode="Detail" title="Hapus Supplier">
                         <i class="bi bi-trash"></i>
                     </button>
+                    <?php } ?>
                 </div>
             </div>
         </div>

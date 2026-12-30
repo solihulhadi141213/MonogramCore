@@ -1,8 +1,7 @@
 <?php
     //koneksi dan session
-    include "../../_Config/Connection.php";
-    include "../../_Config/GlobalFunction.php";
-    include "../../_Config/Session.php";
+    $KolomTabel = 8;
+    include "_ValidasiRiwayat.php";
     //inisiasi Variabe;
     $JmlHalaman=0;
     $page=1;
@@ -34,7 +33,7 @@
             }
             //keyword
             if(!empty($_POST['keyword'])){
-                $keyword=$_POST['keyword'];
+                $keyword=mysqli_real_escape_string($Conn, $_POST['keyword']);
             }else{
                 $keyword="";
             }

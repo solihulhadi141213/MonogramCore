@@ -1,8 +1,7 @@
 <?php
     // Koneksi dan session
-    include "../../_Config/Connection.php";
-    include "../../_Config/GlobalFunction.php";
-    include "../../_Config/Session.php";
+    $KolomTabel = 10;
+    include "_ValidasiRiwayat.php";
 
     if (empty($SessionIdAkses)) {
         echo '<tr><td colspan="10" class="text-center text-danger">Sesi Akses Sudah Berakhir! Silahkan Login Ulang</td></tr>';

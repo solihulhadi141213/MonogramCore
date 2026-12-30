@@ -1,16 +1,3 @@
-//Fungsi Menampilkan Data Supplier
-function ShowData() {
-    var ProsesFilter = $('#ProsesFilter').serialize();
-    $.ajax({
-        type    : 'POST',
-        url     : '_Page/Supplier/TabelSupplier.php',
-        data    : ProsesFilter,
-        success: function(data) {
-            $('#TabelSupplier').html(data);
-        }
-    });
-}
-
 //Fungsi Menampilkan Informasi Detail Supplier
 function ShowDetailSupplier(id_supplier) {
     //Loading element
@@ -44,6 +31,10 @@ function ShowDetailSupplier(id_supplier) {
                             <div class="row mb-2">
                                 <div class="col-4"><small>Alamat</small></div>
                                 <div class="col-8"><small class="text text-muted">${response.dataset.alamat_supplier}</small></div>
+                            </div>
+                            <div class="row mb-2">
+                                <div class="col-4"><small>Rekening</small></div>
+                                <div class="col-8"><small class="text text-muted">${response.dataset.rekening}</small></div>
                             </div>
                         </div>
                         <div class="col-md-6">
@@ -135,50 +126,56 @@ function ShowRiwayatRincianTransaksi(id_supplier) {
     });
 }
 
-$(document).ready(function() {
-    //Inisiasi Data Pertama Kali
-    ShowData();
+$(document).ready(function () {
+    var folder = '_Page/Supplier/';
+    var idDetail = $('#put_id_supplier_on_detail').val();
 
-    //Ketika Batas Diubah
-    $('#batas').change(function(){
-        ShowData();
+    // Tampilkan daftar supplier beserta filter dan pagination
+    var muatTabel = FormAjax.tabel({ target: '#TabelSupplier', url: folder + 'TabelSupplier.php' });
+
+    // Hubungkan modal dengan isinya
+    FormAjax.modal({ modal: '#ModalDetailSupplier', target: '#FormDetailSupplier', url: folder + 'FormDetailSupplier.php', kunci: 'id_supplier' });
+    FormAjax.modal({ modal: '#ModalTambahSupplier', target: '#FormTambahSupplier', url: folder + 'FormTambahSupplier.php', notifikasi: '#NotifikasiTambahSupplier' });
+    FormAjax.modal({ modal: '#ModalEditSupplier', target: '#FormEditSupplier', url: folder + 'FormEditSupplier.php', kunci: 'id_supplier', notifikasi: '#NotifikasiEditSupplier' });
+    FormAjax.modal({ modal: '#ModalHapusSupplier', target: '#FormHapusSupplier', url: folder + 'FormHapusSupplier.php', kunci: 'id_supplier', notifikasi: '#NotifikasiHapusSupplier' });
+    FormAjax.modal({ modal: '#ModalExportSupplier', target: '#FormExportSupplier', url: folder + 'FormExportSupplier.php' });
+
+    // Proses tambah, edit, dan hapus
+    FormAjax.form({ form: '#ProsesTambahSupplier', url: folder + 'ProsesTambahSupplier.php', notifikasi: '#NotifikasiTambahSupplier', berhasil: function () {
+        $('#ModalTambahSupplier').modal('hide');
+        FormAjax.toast('Supplier berhasil ditambahkan.');
+        muatTabel(1);
+    } });
+    FormAjax.form({ form: '#ProsesEditSupplier', url: folder + 'ProsesEditSupplier.php', notifikasi: '#NotifikasiEditSupplier', berhasil: function () {
+        $('#ModalEditSupplier').modal('hide');
+        FormAjax.toast('Supplier berhasil diperbarui.');
+        if (idDetail) {
+            ShowDetailSupplier(idDetail);
+        }
+        muatTabel();
+    } });
+    FormAjax.form({ form: '#ProsesHapusSupplier', url: folder + 'ProsesHapusSupplier.php', notifikasi: '#NotifikasiHapusSupplier', berhasil: function () {
+        // Halaman detail tidak berlaku lagi setelah suppliernya dihapus
+        if (idDetail) {
+            window.location.href = 'index.php?Page=Supplier';
+            return;
+        }
+        $('#ModalHapusSupplier').modal('hide');
+        FormAjax.toast('Supplier berhasil dihapus.');
+        muatTabel();
+    } });
+
+    // Hasil import tetap tampil pada modal; daftar dimuat ulang setelah modal ditutup
+    FormAjax.form({ form: '#ProsesImportSupplier', url: folder + 'ProsesImportSupplier.php', notifikasi: '#NotifikasiImportSupplier', berhasil: $.noop });
+    $('#ModalImportSupplier').on('hidden.bs.modal', function () {
+        FormAjax.reset('#ProsesImportSupplier');
+        $('#NotifikasiImportSupplier').html('');
+        muatTabel(1);
     });
 
-    //Ketiika keyword_by Diubah
-    $('#keyword_by').change(function(){
-        var KeywordBy = $('#keyword_by').val();
-        $('#FormFilterKeyword').html('Loading...');
-        $.ajax({
-            type 	    : 'POST',
-            url 	    : '_Page/Supplier/FormFilterKeyword.php',
-            data 	    :  {KeywordBy: KeywordBy},
-            success     : function(data){
-                $('#FormFilterKeyword').html(data);
-            }
-        });
-    });
-
-    //Ketika Submit Filter
-    $('#ProsesFilter').submit(function(){
-        //Kembalikan ke halaman 1
-        $('#page').val(1);
-        ShowData();
-        //Tutup Modal
-        $('#ModalFilter').modal('hide');
-    });
-    
-    //Pagging
-    $(document).on('click', '#next_button', function() {
-        var page_now = parseInt($('#page').val(), 10); // Pastikan nilai diambil sebagai angka
-        var next_page = page_now + 1;
-        $('#page').val(next_page);
-        ShowData(0);
-    });
-    $(document).on('click', '#prev_button', function() {
-        var page_now = parseInt($('#page').val(), 10); // Pastikan nilai diambil sebagai angka
-        var next_page = page_now - 1;
-        $('#page').val(next_page);
-        ShowData(0);
+    // Tutup modal export setelah unduhan dikirim
+    $('#ProsesExportSupplier').on('submit', function () {
+        $('#ModalExportSupplier').modal('hide');
     });
 
     //Ketika menampilkan detail supplier
@@ -276,253 +273,6 @@ $(document).ready(function() {
             $('#ModalFilterRincian').modal('hide');
         });
     }
-
-    //Modal Export Supplier
-    $('#ModalExportSupplier').on('show.bs.modal', function (e) {
-        $('#FormExportSupplier').html("Loading...");
-        $.ajax({
-            type 	    : 'POST',
-            url 	    : '_Page/Supplier/FormExportSupplier.php',
-            success     : function(data){
-                $('#FormExportSupplier').html(data);
-            }
-        });
-    });
-
-    //Modal Impoer Supplier
-    $('#ModalImportSupplier').on('show.bs.modal', function () {
-        // Reset form dan notifikasi saat modal muncul
-        $('#ProsesImportSupplier')[0].reset();
-        $('#NotifikasiImportSupplier').html('');
-    });
-
-    //Validasi File Import
-    $('#file_supplier').on('change', function () {
-        var file = this.files[0];
-        var validTypes = ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel'];
-        var maxSize = 10 * 1024 * 1024; // 10 MB
-
-        // Reset notifikasi
-        $('#NotifikasiImportSupplier').html('');
-
-        if (file) {
-            if (!validTypes.includes(file.type)) {
-                $('#NotifikasiImportSupplier').html('<div class="alert alert-danger">Format file tidak valid. Hanya diperbolehkan file Excel (.xls, .xlsx).</div>');
-                $(this).val(''); // Reset input file
-                return;
-            }
-
-            if (file.size > maxSize) {
-                $('#NotifikasiImportSupplier').html('<div class="alert alert-danger">Ukuran file terlalu besar. Maksimal 10 MB.</div>');
-                $(this).val(''); // Reset input file
-                return;
-            }
-
-            $('#NotifikasiImportSupplier').html('<div class="alert alert-success">File valid dan siap untuk diimport.</div>');
-        }
-    });
-
-    //Proses Import
-    $('#ProsesImportSupplier').on('submit', function (e) {
-        e.preventDefault();
-        var formData = new FormData(this);
-
-        $.ajax({
-            url: '_Page/Supplier/ProsesImportSupplier.php',
-            type: 'POST',
-            data: formData,
-            contentType: false,
-            processData: false,
-            beforeSend: function () {
-                $('#NotifikasiImportSupplier').html('<div class="alert alert-info">Sedang memproses import...</div>');
-            },
-            success: function (response) {
-                $('#NotifikasiImportSupplier').html(response);
-                
-                //Reset Filter
-                $('#ProsesFilter')[0].reset();
-                
-                //Tampilkan Data
-                ShowData();
-
-            },
-            error: function () {
-                $('#NotifikasiImportSupplier').html('<div class="alert alert-danger">Terjadi kesalahan saat mengimpor data.</div>');
-            }
-        });
-    });
-
-    //Proses Tambah Supplier
-    $('#ProsesTambahSupplier').submit(function(){
-        $('#NotifikasiTambahSupplier').html('<div class="spinner-border text-secondary" role="status"><span class="sr-only"></span></div>');
-        var form = $('#ProsesTambahSupplier')[0];
-        var data = new FormData(form);
-        $.ajax({
-            type 	    : 'POST',
-            url 	    : '_Page/Supplier/ProsesTambahSupplier.php',
-            data 	    :  data,
-            cache       : false,
-            processData : false,
-            contentType : false,
-            enctype     : 'multipart/form-data',
-            success     : function(data){
-                $('#NotifikasiTambahSupplier').html(data);
-                var NotifikasiTambahSupplierBerhasil=$('#NotifikasiTambahSupplierBerhasil').html();
-                if(NotifikasiTambahSupplierBerhasil=="Success"){
-                    $('#NotifikasiTambahSupplier').html("");
-                    //Reset Form Filter
-                    $('#ProsesFilter')[0].reset();
-
-                    //Reset Form ProsesTambahSupplier
-                    $('#ProsesTambahSupplier')[0].reset();
-
-                    //Tutup Modal
-                    $('#ModalTambahSupplier').modal('hide');
-
-                    //Tampilkan Swal
-                    Swal.fire(
-                        'Success!',
-                        'Tambah Supplier Berhasil!',
-                        'success'
-                    )
-
-                    //Tampilkan Data
-                    ShowData(0);
-                }
-            }
-        });
-    });
-
-    //Detail Supplier
-    $('#ModalDetailSupplier').on('show.bs.modal', function (e) {
-        var id_supplier= $(e.relatedTarget).data('id');
-        $('#FormDetailSupplier').html("Loading...");
-        $.ajax({
-            type 	    : 'POST',
-            url 	    : '_Page/Supplier/FormDetailSupplier.php',
-            data        : {id_supplier: id_supplier},
-            success     : function(data){
-                $('#FormDetailSupplier').html(data);
-            }
-        });
-    });
-
-    //Edit Supplier
-    $('#ModalEditSupplier').on('show.bs.modal', function (e) {
-        var id_supplier = $(e.relatedTarget).data('id');
-        $('#FormEditSupplier').html("Loading...");
-        $('#NotifikasiEditSupplier').html("");
-        $.ajax({
-            type 	    : 'POST',
-            url 	    : '_Page/Supplier/FormEditSupplier.php',
-            data        : {id_supplier: id_supplier},
-            success     : function(data){
-                $('#FormEditSupplier').html(data);
-            }
-        });
-    });
-
-    //Proses Edit Supplier
-    $('#ProsesEditSupplier').submit(function(){
-        $('#NotifikasiEditSupplier').html('<div class="spinner-border text-secondary" role="status"><span class="sr-only"></span></div>');
-        var form = $('#ProsesEditSupplier')[0];
-        var data = new FormData(form);
-        $.ajax({
-            type 	    : 'POST',
-            url 	    : '_Page/Supplier/ProsesEditSupplier.php',
-            data 	    :  data,
-            cache       : false,
-            processData : false,
-            contentType : false,
-            enctype     : 'multipart/form-data',
-            success     : function(data){
-                $('#NotifikasiEditSupplier').html(data);
-                var NotifikasiEditSupplierBerhasil=$('#NotifikasiEditSupplierBerhasil').html();
-                if(NotifikasiEditSupplierBerhasil=="Success"){
-                    
-                    //Kosongkan Notifikasi
-                    $('#NotifikasiEditSupplier').html("");
-                    //Reset Form Filter
-                    $('#ProsesEditSupplier')[0].reset();
-
-                    //Tutup Modal
-                    $('#ModalEditSupplier').modal('hide');
-
-                    //Tampilkan Swal
-                    Swal.fire(
-                        'Success!',
-                        'Edit Supplier Berhasil!',
-                        'success'
-                    )
-
-                    //Tampilkan Data
-                    ShowData(0);
-
-                    //Jika Posisi Sedang Dalam Detail Supplier
-                    if ($("#put_id_supplier_on_detail").length) {
-                        var id_supplier=$("#put_id_supplier_on_detail").val();
-                        ShowDetailSupplier(id_supplier);
-                    }
-                }
-            }
-        });
-    });
-
-    //Modal Hapus Supplier
-    $('#ModalHapusSupplier').on('show.bs.modal', function (e) {
-        var id_supplier = $(e.relatedTarget).data('id');
-        $('#FormHapusSupplier').html("Loading...");
-        $.ajax({
-            type 	    : 'POST',
-            url 	    : '_Page/Supplier/FormHapusSupplier.php',
-            data        : {id_supplier: id_supplier},
-            success     : function(data){
-                $('#FormHapusSupplier').html(data);
-                //Bersihkan Notifikasi
-                $('#NotifikasiHapusSupplier').html("");
-            }
-        });
-    });
-
-    //Proses Hapus Supplier
-    $('#ProsesHapusSupplier').submit(function(){
-        $('#NotifikasiHapusSupplier').html('<div class="spinner-border text-secondary" role="status"><span class="sr-only"></span></div>');
-        var form = $('#ProsesHapusSupplier')[0];
-        var data = new FormData(form);
-        $.ajax({
-            type 	    : 'POST',
-            url 	    : '_Page/Supplier/ProsesHapusSupplier.php',
-            data 	    :  data,
-            cache       : false,
-            processData : false,
-            contentType : false,
-            enctype     : 'multipart/form-data',
-            success     : function(data){
-                $('#NotifikasiHapusSupplier').html(data);
-                var NotifikasiHapusSupplierBerhasil=$('#NotifikasiHapusSupplierBerhasil').html();
-                if(NotifikasiHapusSupplierBerhasil=="Success"){
-                    
-                    //Kosongkan Notifikasi
-                    $('#NotifikasiHapusSupplier').html("");
-                    //Reset Form Filter
-                    $('#ProsesHapusSupplier')[0].reset();
-
-                    //Tutup Modal
-                    $('#ModalHapusSupplier').modal('hide');
-
-                    //Tampilkan Swal
-                    Swal.fire(
-                        'Success!',
-                        'Hapus Supplier Berhasil!',
-                        'success'
-                    )
-
-                    //Tampilkan Data
-                    ShowData(0);
-                }
-            }
-        });
-    });
 
     //Modal Detail Transaksi
     $('#ModalDetailTransaksi').on('show.bs.modal', function (e) {
@@ -812,60 +562,4 @@ $(document).ready(function() {
             $('#ProsesExportRincian')[0].reset();
         }, 1000); // Delay 1 detik sebelum reset form
     });
-
-
 });
-
-
-
-
-
-
-
-$('#RincianBarang').click(function(){
-    $('#HalamanDetailSupplier').html('<div class="spinner-border text-secondary" role="status"><span class="sr-only"></span></div>');
-    var GetIdSupplier =$('#GetIdSupplier').html();
-    $.ajax({
-        type 	    : 'POST',
-        url 	    : '_Page/Supplier/RincianBarang.php',
-        data 	    :  {GetIdSupplier: GetIdSupplier},
-        success     : function(data){
-            $('#HalamanDetailSupplier').html(data);
-        }
-    });
-});
-$('#RiwayatTransaksi').click(function(){
-    $('#HalamanDetailSupplier').html('<div class="spinner-border text-secondary" role="status"><span class="sr-only"></span></div>');
-    var GetIdSupplier =$('#GetIdSupplier').html();
-    $.ajax({
-        type 	    : 'POST',
-        url 	    : '_Page/Supplier/RiwayatTransaksi.php',
-        data 	    :  {GetIdSupplier: GetIdSupplier},
-        success     : function(data){
-            $('#HalamanDetailSupplier').html(data);
-        }
-    });
-});
-
-
-
-//Proses Import Data Anggota
-$('#ProsesImportDataSupplier').submit(function(){
-    $('#NotifikasiLogProsesImport').html('<div class="spinner-border text-secondary" role="status"><span class="sr-only"></span></div>');
-    var form = $('#ProsesImportDataSupplier')[0];
-    var data = new FormData(form);
-    $.ajax({
-        type 	    : 'POST',
-        url 	    : '_Page/Supplier/ProsesImportDataSupplier.php',
-        data 	    :  data,
-        cache       : false,
-        processData : false,
-        contentType : false,
-        enctype     : 'multipart/form-data',
-        success     : function(data){
-            $('#NotifikasiLogProsesImport').html(data);
-            swal("Import Selesai!", "Silahakan Cek Kembali Proses Import Melalui Log!", "success");
-        }
-    });
-});
-

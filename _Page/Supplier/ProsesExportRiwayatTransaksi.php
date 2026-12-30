@@ -10,7 +10,7 @@
     use PhpOffice\PhpSpreadsheet\Style\Alignment;
 
     // Koneksi ke database
-    include "../../_Config/Connection.php";
+    include "_ValidasiRiwayat.php";
 
     // Ambil parameter dari POST
     $id_supplier = $_POST['id_supplier'] ?? '';
@@ -54,11 +54,9 @@
 
     // Header Kolom
     $headers = ['No', 'Tanggal', 'Kategori', 'Subtotal', 'PPN', 'Diskon', 'Total', 'Status'];
-    $columnIndex = 'A';
 
-    foreach ($headers as $header) {
-        $sheet->setCellValue($columnIndex . '3', $header);
-        $columnIndex++;
+    foreach ($headers as $urutan => $header) {
+        $sheet->setCellValue(chr(65 + $urutan) . '3', $header);
     }
 
     // Mengatur gaya header

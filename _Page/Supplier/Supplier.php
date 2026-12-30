@@ -1,15 +1,11 @@
 <?php
-    $IjinAksesSaya = IjinAksesSaya($Conn, $SessionIdAkses, 'Daftar Supplier');
-    if ($IjinAksesSaya !== "Ada") {
+    // Periksa izin membuka daftar atau detail supplier
+    $SubDetail = ($_GET['Sub'] ?? '') === 'DetailSupplier';
+    if (IjinAksesSaya($Conn, $SessionIdAkses, 'Daftar Supplier') !== 'Ada' || ($SubDetail && IjinAksesSaya($Conn, $SessionIdAkses, 'Detail Supplier') !== 'Ada')) {
         include "_Page/Error/NoAccess.php";
+    } elseif ($SubDetail) {
+        include "_Page/Supplier/DetailSupplier.php";
     } else {
-        $Sub = $_GET['Sub'] ?? "";
-        if ($Sub === "DetailSupplier") {
-            include "_Page/Supplier/DetailSupplier.php";
-        } elseif ($Sub === "Import") {
-            include "_Page/Supplier/ImportSupplier.php";
-        } else {
-            include "_Page/Supplier/SupplierHome.php";
-        }
+        include "_Page/Supplier/SupplierHome.php";
     }
 ?>

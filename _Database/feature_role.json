@@ -153,6 +153,11 @@
                 "keterangan": "Menghapus data supplier"
             },
             {
+                "kode": "Import Supplier",
+                "nama": "Import Supplier",
+                "keterangan": "Mengimpor data supplier dari file Excel"
+            },
+            {
                 "kode": "Export Supplier",
                 "nama": "Export Supplier",
                 "keterangan": "Mengekspor data supplier"

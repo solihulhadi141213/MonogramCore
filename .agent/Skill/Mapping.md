@@ -235,10 +235,11 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 
 ### `_Page/Supplier` — data supplier dan riwayat
 
-- **Halaman/UI:** `Supplier.php`, `SupplierHome.php`, `Supplier.js`, `ModalSupplier.php`, `DetailSupplier.php`, `RiwayatTransaksi.php`, `RincianBarang.php`, `_detail_supplier.php`.
-- **Form:** `FormDetailSupplier.php`, `FormEditSupplier.php`, `FormExcelRiwayatTransaksi.php`, `FormExportSupplier.php`, `FormFilterKeyword.php`, `FormFilterKeywordRiwayatRincianTransaksi.php`, `FormFilterKeywordRiwayatTransaksi.php`, `FormHapusSupplier.php`.
-- **Proses:** `ProsesEditSupplier.php`, `ProsesExportRiwayatRincianTransaksi.php`, `ProsesExportRiwayatTransaksi.php`, `ProsesExportSupplier.php`, `ProsesHapusSupplier.php`, `ProsesImportSupplier.php`, `ProsesTambahSupplier.php`.
-- **Tabel dan berkas:** `TabelRiwayatRincianTransaksi.php`, `TabelRiwayatTransaksi.php`, `TabelSupplier.php`, `BackupDataSupplier.php`, `ImportSupplier.php`, `Template-Supplier.xlsx`.
+- **Halaman/UI:** `Supplier.php` (izin dan pemilihan halaman), `SupplierHome.php`, `DetailSupplier.php`, `Supplier.js`, `ModalSupplier.php`, `ModalRiwayatSupplier.php`.
+- **Pendukung:** `_FungsiSupplier.php` (kolom, validasi, sensor kontak), `_InputSupplier.php`, `_FieldSupplier.php`, `_RingkasanSupplier.php`, `_ValidasiRiwayat.php` (izin dan parameter riwayat). Memakai juga `_Page/Akses/_ValidasiRequest.php` dan `_FungsiAkses.php`.
+- **Form:** `FormTambahSupplier.php`, `FormDetailSupplier.php`, `FormEditSupplier.php`, `FormHapusSupplier.php`, `FormExportSupplier.php`, `FormFilterKeywordRiwayatRincianTransaksi.php`, `FormFilterKeywordRiwayatTransaksi.php`.
+- **Proses:** `ProsesTambahSupplier.php`, `ProsesEditSupplier.php`, `ProsesHapusSupplier.php`, `ProsesImportSupplier.php`, `ProsesExportSupplier.php`, `ProsesExportRiwayatRincianTransaksi.php`, `ProsesExportRiwayatTransaksi.php`.
+- **Tabel, data, dan berkas:** `TabelSupplier.php`, `TabelRiwayatRincianTransaksi.php`, `TabelRiwayatTransaksi.php`, `_detail_supplier.php`, `Template-Supplier.xlsx`.
 
 ### `_Page/Transaksi` — transaksi operasional
 

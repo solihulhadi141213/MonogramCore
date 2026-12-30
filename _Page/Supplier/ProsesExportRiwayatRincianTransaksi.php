@@ -9,9 +9,7 @@
     use PhpOffice\PhpSpreadsheet\Style\Alignment;
 
     // Koneksi database
-    include "../../_Config/Connection.php";
-    include "../../_Config/GlobalFunction.php";
-    include "../../_Config/Session.php";
+    include "_ValidasiRiwayat.php";
 
     if (empty($SessionIdAkses)) {
         die(json_encode(['success' => false, 'message' => 'Sesi telah berakhir! Silakan login ulang.']));

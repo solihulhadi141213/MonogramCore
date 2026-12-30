@@ -96,6 +96,19 @@ Izin yang tersedia: `Pengaturan Email Gateway` (membuka daftar), `Detail Email G
 
 Untuk instalasi yang sudah berjalan, jalankan kembali `php install.php`, gunakan `.env` yang ada (`y`), lewati impor skema (`n`), lalu lanjutkan inisialisasi (`y`). Langkah ini membuat kunci enkripsi dan menambahkan izin baru untuk Admin.
 
+### Supplier
+
+Fitur `Supplier` mengelola data pada tabel `supplier`: nama, kontak, email, alamat, dan rekening.
+
+- **Daftar:** tiga digit terakhir kontak disensor, contoh `1234***`. Kontak lengkap tampil pada detail, form edit, dan file export. Kolom Rekening berisi `Tersedia` jika nomor rekening terisi.
+- **Nama bank:** form tambah dan edit memakai Select2 dengan pilihan dari bank yang sudah dipakai supplier; nama bank baru dapat diketik langsung.
+- **Import:** memakai `_Page/Supplier/Template-Supplier.xlsx`, maksimal 5 MB dan 5.000 baris. Baris yang tidak valid atau sudah terdaftar (nama, kontak, dan email sama) dilewati dan dilaporkan.
+- **Export:** file XLSX berisi seluruh kolom supplier dan memerlukan izin `Export Supplier`.
+- **Hapus:** transaksi milik supplier tetap tersimpan, tetapi keterangan suppliernya dikosongkan oleh relasi database.
+- **Izin:** `Daftar Supplier`, `Detail Supplier` (termasuk riwayat transaksi), `Tambah Supplier`, `Edit Supplier`, `Hapus Supplier`, `Import Supplier`, dan `Export Supplier`.
+
+Pada instalasi yang sudah berjalan, izin baru `Import Supplier` ditambahkan dengan menjalankan kembali `php install.php`: gunakan `.env` yang ada (`y`), lewati impor skema (`n`), lalu lanjutkan inisialisasi (`y`).
+
 ### Ringkasan Dashboard
 
 Dashboard menampilkan ringkasan Barang, Penjualan, Pembelian, dan Operasional dengan animasi angka. Grafik area merangkum penjualan dan pembelian per bulan pada tahun berjalan berdasarkan zona waktu yang tercatat saat user login pada `akses_login.local_timezone_user`. Kartu profil menampilkan tanggal, jam digital 24 jam, dan zona waktu dalam satu panel. Dashboard juga menampilkan identitas serta kontak perusahaan dari pengaturan umum, sepuluh transaksi terbaru untuk tiap kelompok penjualan, pembelian, dan operasional, serta hingga sepuluh barang yang stoknya sudah mencapai batas minimum. Data ringkasan diperbarui otomatis setiap 15 detik.
