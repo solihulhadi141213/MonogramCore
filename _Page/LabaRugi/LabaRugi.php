@@ -1,36 +1,45 @@
 <?php
-    //Cek Aksesibilitas ke halaman ini
-    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'N6O5Qc64hOEhPQukZSh');
-    if($IjinAksesSaya!=="Ada"){
+    $IjinAksesSaya = IjinAksesSaya($Conn, $SessionIdAkses, 'Laporan Laba Rugi');
+    if ($IjinAksesSaya !== "Ada") {
         include "_Page/Error/NoAccess.php";
-    }else{
+    } else {
+        $akunLevel1 = [];
+        $stmtAkun = $Conn->prepare("SELECT kode, nama, saldo_normal FROM akun_perkiraan WHERE level = ? ORDER BY kode ASC");
+        if ($stmtAkun !== false) {
+            $level1 = '1';
+            $stmtAkun->bind_param("s", $level1);
+            $stmtAkun->execute();
+            $resAkun = $stmtAkun->get_result();
+            while ($rowAkun = $resAkun->fetch_assoc()) {
+                $akunLevel1[] = $rowAkun;
+            }
+            $stmtAkun->close();
+        }
 ?>
     <div class="pagetitle">
         <h1>
-            <a href="">
-                <i class="bi bi-graph-down-arrow"></i> Laba Rugi</a>
+            <a href="index.php?Page=LabaRugi">
+                <i class="bi bi-graph-down-arrow"></i> Laba Rugi
             </a>
         </h1>
         <nav>
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="index.php">Dashboard</a></li>
-                <li class="breadcrumb-item active"> Laba Rugi</li>
+                <li class="breadcrumb-item active">Laba Rugi</li>
             </ol>
         </nav>
     </div>
     <section class="section dashboard">
         <div class="row">
             <div class="col-md-12">
-                <?php
-                    echo '<div class="alert alert-warning alert-dismissible fade show" role="alert">';
-                    echo '  <small>';
-                    echo '      Berikut ini adalah halaman laporan laba-rugi.';
-                    echo '      Laporan ini menampilkan akumulasi dari selisih saldo transaksi pendapatan (benefit) dan biaya (cost).';
-                    echo '      Untuk menampilkan laporan pilih periode transaksi dan komponen akun pendapatan dan beban sesuai akun perkiraan.';
-                    echo '      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>';
-                    echo '  </small>';
-                    echo '</div>';
-                ?>
+                <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                    <small>
+                        Berikut ini adalah halaman laporan laba-rugi.
+                        Laporan ini menampilkan akumulasi dari selisih saldo transaksi pendapatan dan biaya.
+                        Untuk menampilkan laporan, pilih periode transaksi serta komponen akun pendapatan dan beban sesuai akun perkiraan.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </small>
+                </div>
             </div>
         </div>
         <div class="row">
@@ -50,37 +59,27 @@
                                 <div class="col-md-3 mt-2">
                                     <select name="akun_pemasukan" id="akun_pemasukan" class="form-control">
                                         <option value="">Pilih</option>
-                                        <?php
-                                            $QueryAkun1 = mysqli_query($Conn, "SELECT*FROM akun_perkiraan WHERE level='1' ORDER BY kode ASC");
-                                            while ($DataAkun1 = mysqli_fetch_array($QueryAkun1)) {
-                                                $IdPerkiraan = $DataAkun1['id_perkiraan '];
-                                                $KodeAkun= $DataAkun1['kode'];
-                                                $NamaAkun= $DataAkun1['nama'];
-                                                $saldo_normal= $DataAkun1['saldo_normal'];
-                                                echo '<option value="'.$KodeAkun.'">'.$KodeAkun.' '.$NamaAkun.' ('.$saldo_normal.')</option>';
-                                            }
-                                        ?>
+                                        <?php foreach ($akunLevel1 as $akun) { ?>
+                                            <option value="<?php echo htmlspecialchars($akun['kode'], ENT_QUOTES, 'UTF-8'); ?>">
+                                                <?php echo htmlspecialchars($akun['kode'] . ' ' . $akun['nama'] . ' (' . $akun['saldo_normal'] . ')', ENT_QUOTES, 'UTF-8'); ?>
+                                            </option>
+                                        <?php } ?>
                                     </select>
                                     <small>Akun Pemasukan</small>
                                 </div>
                                 <div class="col-md-3 mt-2">
                                     <select name="akun_pengeluaran" id="akun_pengeluaran" class="form-control">
                                         <option value="">Pilih</option>
-                                        <?php
-                                            $QueryAkun2 = mysqli_query($Conn, "SELECT*FROM akun_perkiraan WHERE level='1' ORDER BY kode ASC");
-                                            while ($DataAkun2 = mysqli_fetch_array($QueryAkun2)) {
-                                                $IdPerkiraan = $DataAkun2['id_perkiraan '];
-                                                $KodeAkun= $DataAkun2['kode'];
-                                                $NamaAkun= $DataAkun2['nama'];
-                                                $saldo_normal= $DataAkun2['saldo_normal'];
-                                                echo '<option value="'.$KodeAkun.'">'.$KodeAkun.' '.$NamaAkun.' ('.$saldo_normal.')</option>';
-                                            }
-                                        ?>
+                                        <?php foreach ($akunLevel1 as $akun) { ?>
+                                            <option value="<?php echo htmlspecialchars($akun['kode'], ENT_QUOTES, 'UTF-8'); ?>">
+                                                <?php echo htmlspecialchars($akun['kode'] . ' ' . $akun['nama'] . ' (' . $akun['saldo_normal'] . ')', ENT_QUOTES, 'UTF-8'); ?>
+                                            </option>
+                                        <?php } ?>
                                     </select>
                                     <small>Akun Pengeluaran</small>
                                 </div>
                                 <div class="col-md-2 mt-2">
-                                    <button type="submit" class="btn btn-md btn-dark btn-block btn-rounded" title="Tampilkan Laporaa Laba Rugi">
+                                    <button type="submit" class="btn btn-md btn-dark btn-block btn-rounded" title="Tampilkan Laporan Laba Rugi">
                                         <i class="bi bi-search"></i> Tampilkan
                                     </button>
                                 </div>
@@ -92,7 +91,7 @@
                             <div class="row">
                                 <div class="col-md-12 text-center">
                                     <div class="alert alert-danger" role="alert">
-                                        Silahkan Isi Form Periode, Akun Laba-Rugi dan Nama Mitra
+                                        Silakan isi form periode dan akun Laba-Rugi terlebih dahulu.
                                     </div>
                                 </div>
                             </div>

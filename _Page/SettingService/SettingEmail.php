@@ -1,6 +1,6 @@
 <?php
     //Cek Aksesibilitas ke halaman ini
-    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'rfLn8WEkAqzC1gu5z45');
+    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'Pengaturan Email Gateway');
     if($IjinAksesSaya!=="Ada"){
         include "_Page/Error/NoAccess.php";
     }else{

@@ -1,42 +1,32 @@
 <?php
-    // Koneksi
     include "../../_Config/Connection.php";
-    include "../../_Config/GlobalFunction.php";
-
-    // Time Zone
     date_default_timezone_set('Asia/Jakarta');
 
-    // Time Now Tmp
-    $now = date('Y-m-d H:i:s');
-
-    // Inisialisasi respons default
     $response = [
         "status" => "Error",
-        "message" => "Belum ada proses yang dilakukan pada sistem."
-    ];
-    //Jumlah Record Pembelian
-    $JumlahRecordPembelian = mysqli_num_rows(mysqli_query($Conn, "SELECT id_transaksi_jual_beli FROM transaksi_jual_beli WHERE kategori='Pembelian'"));
-    $JumlahRecordPembelianFormat = "" . number_format($JumlahRecordPembelian,0,',','.');
-    
-    //Jumlah Nomiinal Pembelian
-    $SumNominalPembeliian = mysqli_fetch_array(mysqli_query($Conn, "SELECT SUM(total) AS total FROM transaksi_jual_beli WHERE kategori='Pembelian'"));
-    $JumlahNomiinalPembelian = $SumNominalPembeliian['total'];
-
-    //Jumlah Nomiinal Retur Pembelian
-    $SumReturPembelian = mysqli_fetch_array(mysqli_query($Conn, "SELECT SUM(total) AS total FROM transaksi_jual_beli WHERE kategori='Retur Pembelian'"));
-    $JumlahNomiinalReturPembelian = $SumReturPembelian['total'];
-
-    //Jumlah Pembelian Bersih
-    $JumlahNomnalPembelianBersh=$JumlahNomiinalPembelian-$JumlahNomiinalReturPembelian;
-    $JumlahNomnalPembelianBershFormat = "" . number_format($JumlahNomnalPembelianBersh,0,',','.');
-
-    $response = [
-        "status" => "Success",
-        "message" => "Data Count Pembelian Berhasil",
-        "put_nominal_pembelian" => $JumlahNomnalPembelianBershFormat,
-        "put_record_pembelian" => "$JumlahRecordPembelianFormat",
+        "message" => "Gagal menghitung data pembelian."
     ];
 
-    // Output response
+    $stmt = $Conn->prepare("SELECT 
+        SUM(CASE WHEN kategori = 'Pembelian' THEN 1 ELSE 0 END) AS jumlah_record,
+        COALESCE(SUM(CASE WHEN kategori = 'Pembelian' THEN total ELSE 0 END), 0) AS total_pembelian,
+        COALESCE(SUM(CASE WHEN kategori = 'Retur Pembelian' THEN total ELSE 0 END), 0) AS total_retur
+        FROM transaksi_jual_beli");
+    if ($stmt !== false && $stmt->execute()) {
+        $result = $stmt->get_result();
+        $row = $result->fetch_assoc();
+        $jumlahRecord = (int)($row['jumlah_record'] ?? 0);
+        $bersih = (float)($row['total_pembelian'] ?? 0) - (float)($row['total_retur'] ?? 0);
+
+        $response = [
+            "status" => "Success",
+            "message" => "Data Count Pembelian Berhasil",
+            "raw_nominal_pembelian" => $bersih,
+            "put_nominal_pembelian" => number_format($bersih, 0, ',', '.'),
+            "put_record_pembelian" => number_format($jumlahRecord, 0, ',', '.')
+        ];
+        $stmt->close();
+    }
+
     echo json_encode($response);
 ?>

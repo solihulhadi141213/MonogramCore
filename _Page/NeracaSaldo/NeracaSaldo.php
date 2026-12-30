@@ -1,6 +1,6 @@
 <?php
     //Cek Aksesibilitas ke halaman ini
-    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'incMmh5yyCmCs4IwCYz');
+    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'Laporan Neraca Saldo');
     if($IjinAksesSaya!=="Ada"){
         include "_Page/Error/NoAccess.php";
     }else{

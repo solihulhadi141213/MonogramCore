@@ -8,15 +8,6 @@
         </div>
         <div class="row mb-3">
             <div class="col-12">
-                <label for="mode_akses" class="form-label">Mode Akses</label>
-                <select name="mode_akses" id="mode_akses" class="form-control">
-                    <option value="Pengurus">Pengurus</option>
-                    <option value="Anggota">Anggota</option>
-                </select>
-            </div>
-        </div>
-        <div class="row mb-3">
-            <div class="col-12">
                 <label for="email" class="form-label">Masukan Email Anda</label>
                 <input type="email" name="email" class="form-control" id="email" required>
             </div>

@@ -1,41 +1,32 @@
 <?php
-    // Koneksi
     include "../../_Config/Connection.php";
-    include "../../_Config/GlobalFunction.php";
-
-    // Time Zone
     date_default_timezone_set('Asia/Jakarta');
 
-    // Time Now Tmp
-    $now = date('Y-m-d H:i:s');
-
-    // Inisialisasi respons default
     $response = [
         "status" => "Error",
-        "message" => "Belum ada proses yang dilakukan pada sistem."
-    ];
-    //Jumlah Penjualan
-    $JumlahPenjualan = mysqli_num_rows(mysqli_query($Conn, "SELECT id_transaksi_jual_beli FROM transaksi_jual_beli WHERE kategori='Penjualan'"));
-    $JumlahPenjualanFormat = "" . number_format($JumlahPenjualan,0,',','.');
-    
-    //Jumlah Penjualan
-    $SumPenjualan = mysqli_fetch_array(mysqli_query($Conn, "SELECT SUM(total) AS total FROM transaksi_jual_beli WHERE kategori='Penjualan'"));
-    $JumlahNomiinalPenjualan = $SumPenjualan['total'];
-
-    $SumReturPenjualan = mysqli_fetch_array(mysqli_query($Conn, "SELECT SUM(total) AS total FROM transaksi_jual_beli WHERE kategori='Retur Penjualan'"));
-    $JumlahNomiinalReturPenjualan = $SumReturPenjualan['total'];
-
-    //Jumlah Penjualan Bersih
-    $JumlahNomnalPenjualanBersh=$JumlahNomiinalPenjualan-$JumlahNomiinalReturPenjualan;
-    $JumlahNomnalPenjualanBershFormat = "" . number_format($JumlahNomnalPenjualanBersh,0,',','.');
-
-    $response = [
-        "status" => "Success",
-        "message" => "Data Count Penjualan Berhasil",
-        "put_nominal_penjualan" => $JumlahNomnalPenjualanBershFormat,
-        "put_record_penjualan" => "$JumlahPenjualanFormat",
+        "message" => "Gagal menghitung data penjualan."
     ];
 
-    // Output response
+    $stmt = $Conn->prepare("SELECT 
+        SUM(CASE WHEN kategori = 'Penjualan' THEN 1 ELSE 0 END) AS jumlah_record,
+        COALESCE(SUM(CASE WHEN kategori = 'Penjualan' THEN total ELSE 0 END), 0) AS total_penjualan,
+        COALESCE(SUM(CASE WHEN kategori = 'Retur Penjualan' THEN total ELSE 0 END), 0) AS total_retur
+        FROM transaksi_jual_beli");
+    if ($stmt !== false && $stmt->execute()) {
+        $result = $stmt->get_result();
+        $row = $result->fetch_assoc();
+        $jumlahRecord = (int)($row['jumlah_record'] ?? 0);
+        $bersih = (float)($row['total_penjualan'] ?? 0) - (float)($row['total_retur'] ?? 0);
+
+        $response = [
+            "status" => "Success",
+            "message" => "Data Count Penjualan Berhasil",
+            "raw_nominal_penjualan" => $bersih,
+            "put_nominal_penjualan" => number_format($bersih, 0, ',', '.'),
+            "put_record_penjualan" => number_format($jumlahRecord, 0, ',', '.')
+        ];
+        $stmt->close();
+    }
+
     echo json_encode($response);
 ?>

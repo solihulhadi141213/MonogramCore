@@ -1,43 +1,28 @@
 <?php
-    // Koneksi
     include "../../_Config/Connection.php";
-    include "../../_Config/GlobalFunction.php";
-
-    // Time Zone
     date_default_timezone_set('Asia/Jakarta');
 
-    // Time Now Tmp
-    $now = date('Y-m-d H:i:s');
-
-    // Inisialisasi respons default
     $response = [
         "status" => "Error",
-        "message" => "Belum ada proses yang dilakukan pada sistem."
+        "message" => "Gagal menghitung data barang."
     ];
-    //Jumlah Barang
-    $JumlahBarang = mysqli_num_rows(mysqli_query($Conn, "SELECT id_barang FROM barang"));
-    $JumlahBarangFormat = "" . number_format($JumlahBarang,0,',','.');
-    //Menghitung jumlah Rupiah barang
-    $sqlBarang = "SELECT SUM(harga_beli * stok_barang) AS total_rupiah FROM barang";
-    $resultBarang = $Conn->query($sqlBarang);
 
-    if ($resultBarang) {
-        $rowBarang= $resultBarang->fetch_assoc();
-        $totalRupiahBarang = $rowBarang['total_rupiah'] ?? 0;
-        $rp_barang = "Rp " . number_format($totalRupiahBarang,0,',','.');
+    $stmt = $Conn->prepare("SELECT COUNT(id_barang) AS jumlah_item, COALESCE(SUM(harga_beli * stok_barang), 0) AS total_rupiah FROM barang");
+    if ($stmt !== false && $stmt->execute()) {
+        $result = $stmt->get_result();
+        $row = $result->fetch_assoc();
+        $jumlahItem = (int)($row['jumlah_item'] ?? 0);
+        $totalRupiah = (float)($row['total_rupiah'] ?? 0);
+
         $response = [
             "status" => "Success",
             "message" => "Data Count Barang Berhasil",
-            "rp_barang" => $rp_barang,
-            "item_barang" => "$JumlahBarangFormat Item",
+            "raw_item_barang" => $jumlahItem,
+            "rp_barang" => "Rp " . number_format($totalRupiah, 0, ',', '.'),
+            "item_barang" => number_format($jumlahItem, 0, ',', '.') . " Item"
         ];
-    } else {
-        $response = [
-            "status" => "Error",
-            "message" => $Conn->error
-        ];
+        $stmt->close();
     }
 
-    // Output response
     echo json_encode($response);
 ?>

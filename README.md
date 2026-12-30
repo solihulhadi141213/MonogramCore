@@ -58,6 +58,24 @@ Seluruh pustaka dimuat secara lokal pada direktori `vendor/` (Composer) dan `nod
 - **Akuntansi & Laporan Keuangan**: `AkunPerkiraan`, `AutoJurnal`, `Jurnal`, `BukuBesar`, `NeracaSaldo`, `LabaRugi`
 - **Pengaturan & Utilitas**: `Dashboard`, `SettingGeneral`, `SettingService`, `Help`, `Version`, `Error`
 
+### Ringkasan Dashboard
+
+Dashboard menampilkan ringkasan Barang, Penjualan, Pembelian, dan Operasional dengan animasi angka. Grafik area merangkum penjualan dan pembelian per bulan pada tahun berjalan berdasarkan zona waktu yang tercatat saat user login pada `akses_login.local_timezone_user`. Kartu profil menampilkan tanggal, jam digital 24 jam, dan zona waktu dalam satu panel. Dashboard juga menampilkan identitas serta kontak perusahaan dari pengaturan umum, sepuluh transaksi terbaru untuk tiap kelompok penjualan, pembelian, dan operasional, serta hingga sepuluh barang yang stoknya sudah mencapai batas minimum. Data ringkasan diperbarui otomatis setiap 15 detik.
+
+Menu samping memakai latar `#134848`, logo pada bagian atas, teks putih, heading segmen `#4FA2A2`, dan penanda menu aktif berwarna `#FFF9F2` dengan teks `#134848`. Navbar memakai latar `#0C2C2C`, tombol toggle bundar di tepi sidebar, pencarian, ikon lonceng notifikasi, dan avatar profil tanpa nama pada baris navbar. Saat sidebar ditutup di desktop, ikon toggle berubah arah dan logo bergeser keluar dari layar.
+
+Form tambah dan edit member memakai susunan field yang konsisten serta dropzone foto bergaris putus-putus biru. File dapat dipilih lewat dialog atau diseret ke area dropzone. Proses edit memvalidasi ID, nama, tanggal, status, format email, keunikan email/kontak, dan tipe MIME serta ukuran foto sebelum menyimpan perubahan. Jika foto baru berhasil disimpan, foto lama yang tidak digunakan member lain akan dihapus.
+
+Pada form tambah member, tanggal masuk diisi otomatis dengan tanggal saat data disimpan dan status awal member ditetapkan sebagai `Aktif`.
+
+Pagination daftar member menonaktifkan tombol Previous pada halaman pertama dan tombol Next pada halaman terakhir. Jika hasil hanya satu halaman, kedua tombol dinonaktifkan.
+
+Ekspor member menghasilkan file XLSX dengan kolom yang mengikuti tabel `anggota`: ID, tanggal masuk, nama, email, kontak, foto, dan status.
+
+Import member menggunakan template XLSX dengan kolom Tanggal Masuk, Nama Member, Email, dan Kontak. Tanggal dari Excel diterima dalam format tanggal native, `DD/MM/YYYY`, `YYYY-MM-DD`, dan format tanggal umum lain; status data baru otomatis `Aktif`, dan baris dengan email atau kontak duplikat dilewati serta dilaporkan.
+
+Halaman daftar member menampilkan notifikasi sukses menggunakan Bootstrap Toast dan memberi efek blur singkat saat isi daftar diperbarui.
+
 ---
 
 ## Petunjuk Instalasi

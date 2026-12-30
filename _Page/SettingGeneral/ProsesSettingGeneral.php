@@ -96,7 +96,7 @@
 
         if ($title_page === '') {
             writeDebugLog($currentStep, 'Validasi gagal: title_page kosong');
-            JsonResponse('failed', 'Nama koperasi tidak boleh kosong.');
+            JsonResponse('failed', 'Nama butik tidak boleh kosong.');
         }
 
         if (function_exists('mb_strlen')) {
@@ -107,12 +107,12 @@
 
         if ($jumlahKarakter > 20) {
             writeDebugLog($currentStep, 'Validasi gagal: title_page melebihi 20 karakter', ['jumlahKarakter' => $jumlahKarakter]);
-            JsonResponse('failed', 'Nama koperasi maksimal 20 karakter.');
+            JsonResponse('failed', 'Nama butik maksimal 20 karakter.');
         }
 
         if ($deskripsi === '') {
             writeDebugLog($currentStep, 'Validasi gagal: deskripsi kosong');
-            JsonResponse('failed', 'Deskripsi koperasi tidak boleh kosong.');
+            JsonResponse('failed', 'Deskripsi butik tidak boleh kosong.');
         }
 
         if ($alamat_bisnis === '') {
@@ -165,15 +165,21 @@
 
         mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
-        $cekSql = "SELECT id_setting_general FROM setting_general WHERE id_setting_general = '1' LIMIT 1";
+        $cekSql = "SELECT id_setting_general FROM setting_general WHERE id_setting_general = ? LIMIT 1";
         writeDebugLog($currentStep, 'Menjalankan query cek record', ['sql' => $cekSql]);
 
-        $cekResult = mysqli_query($Conn, $cekSql);
-        $recordExists = (mysqli_num_rows($cekResult) > 0);
+        $stmtCek = $Conn->prepare($cekSql);
+        $cekId = 1;
+        $stmtCek->bind_param("i", $cekId);
+        $stmtCek->execute();
+        $cekResult = $stmtCek->get_result();
+        $recordExists = ($cekResult->num_rows > 0);
+        $numRowsCek = $cekResult->num_rows;
+        $stmtCek->close();
 
         writeDebugLog($currentStep, 'Hasil cek record', [
             'recordExists' => $recordExists ? 'true' : 'false',
-            'num_rows' => mysqli_num_rows($cekResult)
+            'num_rows' => $numRowsCek
         ]);
 
         if ($recordExists) {

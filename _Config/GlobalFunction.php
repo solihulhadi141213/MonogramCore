@@ -1091,32 +1091,29 @@
 
     //Untuk Mendapatkan Pengaturan Auto Jurnal SHU
     function getAutoJurnalSHU($Conn, $komponen) {
-        $query = "SELECT id_setting_autojurnal_shu, id_perkiraan_debet, id_perkiraan_kredit FROM setting_autojurnal_shu WHERE komponen = ?";
-        
-        if ($stmt = $Conn->prepare($query)) {
-            $stmt->bind_param("s", $komponen);
-            $stmt->execute();
-            $stmt->bind_result($id_setting_autojurnal_shu, $id_perkiraan_debet, $id_perkiraan_kredit);
-            
-            if ($stmt->fetch()) {
-                $result = [
-                    'id_setting_autojurnal_shu' => $id_setting_autojurnal_shu,
-                    'id_perkiraan_debet' => $id_perkiraan_debet,
-                    'id_perkiraan_kredit' => $id_perkiraan_kredit
-                ];
-            } else {
-                $result = [
-                    'id_setting_autojurnal_shu' => "",
-                    'id_perkiraan_debet' => "",
-                    'id_perkiraan_kredit' => ""
-                ];
+        $result = [
+            'id_setting_autojurnal_shu' => "",
+            'id_perkiraan_debet' => "",
+            'id_perkiraan_kredit' => ""
+        ];
+        try {
+            $query = "SELECT id_setting_autojurnal_shu, id_perkiraan_debet, id_perkiraan_kredit FROM setting_autojurnal_shu WHERE komponen = ?";
+            if ($stmt = $Conn->prepare($query)) {
+                $stmt->bind_param("s", $komponen);
+                $stmt->execute();
+                $stmt->bind_result($id_setting_autojurnal_shu, $id_perkiraan_debet, $id_perkiraan_kredit);
+                if ($stmt->fetch()) {
+                    $result = [
+                        'id_setting_autojurnal_shu' => $id_setting_autojurnal_shu,
+                        'id_perkiraan_debet' => $id_perkiraan_debet,
+                        'id_perkiraan_kredit' => $id_perkiraan_kredit
+                    ];
+                }
+                $stmt->close();
             }
-            
-            $stmt->close();
-        } else {
-            die("Query gagal: " . $Conn->error);
+        } catch (Throwable $e) {
+            // Tabel setting_autojurnal_shu tidak tersedia pada mode butik
         }
-        
         return $result;
     }
 

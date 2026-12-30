@@ -1,6 +1,7 @@
-<div class="d-flex align-items-center justify-content-between">
-    <a href="" class="logo d-flex align-items-center">
-        <img src="assets/img/Ui/logo.png" alt="Logo" class="dashboard-logo-image" width="150" height="50">
-    </a>
-    <i class="bi bi-list toggle-sidebar-btn text-white"></i>
-</div>
+<a href="index.php" class="header-brand" aria-label="Dashboard Monogram">
+    <img src="assets/img/Ui/logo.png" alt="Monogram" class="dashboard-logo-image">
+</a>
+<button class="toggle-sidebar-btn" type="button" aria-label="Buka atau tutup menu">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+    <span class="toggle-sidebar-divider" aria-hidden="true"></span>
+</button>

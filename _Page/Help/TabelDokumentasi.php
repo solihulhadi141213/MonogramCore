@@ -5,9 +5,9 @@
     include "../../_Config/Session.php";
 
     //Cek Izin Akses
-    $IjinEditDokumentasi=IjinAksesSaya($Conn,$SessionIdAkses,'GA4iqizxbIlTU5mMo0W');
-    $IjinHapusDokumentasi=IjinAksesSaya($Conn,$SessionIdAkses,'xMAQQmh4DYnyd3JG26J');
-    $IjinDetailDokumentasi=IjinAksesSaya($Conn,$SessionIdAkses,'MqOJHVudKBTAhgjU0xl');
+    $IjinEditDokumentasi=IjinAksesSaya($Conn,$SessionIdAkses,'Dokumentasi Sistem');
+    $IjinHapusDokumentasi=IjinAksesSaya($Conn,$SessionIdAkses,'Dokumentasi Sistem');
+    $IjinDetailDokumentasi=IjinAksesSaya($Conn,$SessionIdAkses,'Dokumentasi Sistem');
     //inisiasi Variabe;
     $JmlHalaman=0;
     $page=1;

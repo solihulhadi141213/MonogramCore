@@ -1,6 +1,6 @@
 <?php
     //Cek Aksesibilitas ke halaman ini
-    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'gw5VTLLVsrfg63nfEWX');
+    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'Daftar Utang Piutang');
     if($IjinAksesSaya!=="Ada"){
         include "_Page/Error/NoAccess.php";
     }else{

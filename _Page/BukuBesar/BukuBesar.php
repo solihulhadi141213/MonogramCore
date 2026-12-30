@@ -1,6 +1,6 @@
 <?php
     //Cek Aksesibilitas ke halaman ini
-    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'n6quFiiDojCgimfkCT7');
+    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'Laporan Buku Besar');
     if($IjinAksesSaya!=="Ada"){
         include "_Page/Error/NoAccess.php";
     }else{

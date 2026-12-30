@@ -1,88 +1,57 @@
 <?php
-    //Koneksi
     include "../../_Config/Connection.php";
     include "../../_Config/GlobalFunction.php";
     include "../../_Config/Session.php";
     date_default_timezone_set('Asia/Jakarta');
-    //Time Now Tmp
-    $now=date('Y-m-d H:i:s');
-    if(empty($SessionIdAkses)){
-        echo '<small class="text-danger">Sesi Akses Sudah Berakhir, Silahkan Login Ulang</small>';
-    }else{
-        //Validasi id_anggota tidak boleh kosong
-        if(empty($_POST['id_anggota'])){
-            echo '<code class="text-danger">ID Anggota Tidak Boleh Kosong</code>';
-        }else{
-            //Validasi hapus_relasi_anggota tidak boleh kosong
-            if(empty($_POST['hapus_relasi_anggota'])){
-                $hapus_relasi_anggota="Tidak";
-            }else{
-                $hapus_relasi_anggota=$_POST['hapus_relasi_anggota'];
-            }
-            $id_anggota=$_POST['id_anggota'];
-            //Bersihkan Variabel
-            $hapus_relasi_anggota=validateAndSanitizeInput($hapus_relasi_anggota);
-            $id_anggota=validateAndSanitizeInput($id_anggota);
-            //Validasi ID Anggota
-            $id_anggota=GetDetailData($Conn,'anggota','id_anggota',$id_anggota,'id_anggota');
-            if(empty($id_anggota)){
-                echo '<code class="text-danger">ID Anggota Tidak Tidak Valid Atau Tidak Ditemukan Pada Database</code>';
-            }else{
-                $FotoLama=GetDetailData($Conn,'anggota','id_anggota',$id_anggota,'foto');
-                $LokasiFotoLama = "../../assets/img/Anggota/".$FotoLama;
-                //Hapud Data Anggota
-                $HapusAnggota = mysqli_query($Conn, "DELETE FROM anggota WHERE id_anggota='$id_anggota'") or die(mysqli_error($Conn));
-                if($HapusAnggota) {
-                    //Apabila Ada File Foto Maka Di Hapus
-                    if(!empty($FotoLama)){
-                        if (file_exists($LokasiFotoLama)) {
-                            if (unlink($LokasiFotoLama)) {
-                                $ValidasiGambar="Valid";
-                            } else {
-                                $ValidasiGambar="Terjadi Kesalahan Pada Saat Menghapus File Foto Sebelumnya";
-                            }
-                        }else{
-                            $ValidasiGambar="Valid";
-                        }
-                    }else{
-                        $ValidasiGambar="Valid";
-                    }
-                    if($hapus_relasi_anggota=="Ya"){
-                        $HapusSimpanan = mysqli_query($Conn, "DELETE FROM simpanan WHERE id_anggota='$id_anggota'") or die(mysqli_error($Conn));
-                        if($HapusSimpanan) {
-                            $HapusPinjaman = mysqli_query($Conn, "DELETE FROM pinjaman WHERE id_anggota='$id_anggota'") or die(mysqli_error($Conn));
-                            if($HapusPinjaman) {
-                                $HapusAngsuran = mysqli_query($Conn, "DELETE FROM pinjaman_angsuran WHERE id_anggota='$id_anggota'") or die(mysqli_error($Conn));
-                                if($HapusAngsuran) {
-                                    $ValidasiHapusRelasi="Valid";
-                                }else{
-                                    $ValidasiHapusRelasi="Terjadi Kesalahan Pada Saat Menghapus Data Anggota Pada Tabel Pinjaman";
-                                }
-                            }else{
-                                $ValidasiHapusRelasi="Terjadi Kesalahan Pada Saat Menghapus Data Anggota Pada Tabel Pinjaman";
-                            }
-                        }else{
-                            $ValidasiHapusRelasi="Terjadi Kesalahan Pada Saat Menghapus Data Anggota Pada Tabel Simpanan";
-                        }
-                    }else{
-                        $ValidasiHapusRelasi="Valid";
-                    }
-                    if($ValidasiGambar=="Valid"){
-                        if($ValidasiHapusRelasi=="Valid"){
-                            $KategoriLog="Angggota";
-                            $KeteranganLog="Hapus Anggota";
-                            include "../../_Config/InputLog.php";
-                            echo '<small class="text-success" id="NotifikasiHapusAnggotaBerhasil">Success</small>';
-                        }else{
-                            echo '<code class="text-danger">'.$ValidasiHapusRelasi.'</code>';
-                        }
-                    }else{
-                        echo '<code class="text-danger">'.$ValidasiGambar.'</code>';
-                    }
-                }else{
-                    $ValidasiHapusRelasi="Terjadi Kesalahan Pada Saat Menghapus Data Anggota Pada Tabel Anggota";
-                }
+
+    $now = date('Y-m-d H:i:s');
+    if (empty($SessionIdAkses)) {
+        echo '<small class="text-danger">Sesi Akses Sudah Berakhir, Silakan Login Ulang</small>';
+        exit;
+    }
+    if (empty($_POST['id_anggota'])) {
+        echo '<code class="text-danger">ID Member Tidak Boleh Kosong</code>';
+        exit;
+    }
+
+    $id_anggota = (int)validateAndSanitizeInput($_POST['id_anggota']);
+
+    // Cek keberadaan data dan foto lama
+    $stmtCek = $Conn->prepare("SELECT id_anggota, foto FROM anggota WHERE id_anggota = ? LIMIT 1");
+    $Data = null;
+    if ($stmtCek !== false) {
+        $stmtCek->bind_param("i", $id_anggota);
+        $stmtCek->execute();
+        $Data = $stmtCek->get_result()->fetch_assoc();
+        $stmtCek->close();
+    }
+
+    if (empty($Data)) {
+        echo '<code class="text-danger">ID Member Tidak Valid Atau Tidak Ditemukan Pada Database</code>';
+        exit;
+    }
+
+    $FotoLama = $Data['foto'] ?? '';
+    $stmtDel = $Conn->prepare("DELETE FROM anggota WHERE id_anggota = ?");
+    if ($stmtDel === false) {
+        echo '<code class="text-danger">Gagal menyiapkan query hapus member</code>';
+        exit;
+    }
+
+    $stmtDel->bind_param("i", $id_anggota);
+    $HapusAnggota = $stmtDel->execute();
+    $stmtDel->close();
+
+    if ($HapusAnggota) {
+        if (!empty($FotoLama) && $FotoLama !== 'No-Image.png') {
+            $LokasiFotoLama = "../../assets/img/Anggota/" . basename($FotoLama);
+            if (file_exists($LokasiFotoLama)) {
+                @unlink($LokasiFotoLama);
             }
         }
+        addLog($Conn, $SessionIdAkses, $now, "Member", "Hapus Member");
+        echo '<small class="text-success" id="NotifikasiHapusAnggotaBerhasil">Success</small>';
+    } else {
+        echo '<code class="text-danger">Terjadi Kesalahan Pada Saat Menghapus Data Member</code>';
     }
 ?>

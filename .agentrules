@@ -1,204 +1,195 @@
-# Aturan Ai Agent
+# Aturan AI Agent - MonogramCore
 
-## Pendahuluan
+Dokumen ini adalah pedoman wajib bagi AI agent yang mengembangkan **MonogramCore**.
 
-**MonogramCore** adalah aplikasi web manajemen butik yang menyatukan kontrol akses pengguna, pengelolaan katalog dan stok barang, basis data member, pencatatan transaksi penjualan, pengeluaran operasional, serta pelaporan keuangan dalam satu alur kerja terpusat. Dirancang agar kasir, admin gudang, dan pemilik usaha bekerja sesuai batas wewenang masing-masing tanpa kehilangan jejak audit antara pergerakan barang dan arus kas.
+## 1. Konteks Aplikasi
 
-Perlu diketahui bahwa, awalnya ini adalah aplikasi koperasi yang saya clone untuk menjadi aplikasi baru untuk manajemen butik dan transaksi penjualan, pembelian, pencatatan biaya operasional dan laporan. Sehingga tidak jarang akan ada temuan fungsi, proses dan fitur yang tidak relevan. Anda bisa merekomendasikan kepada saya untuk melakukan penghapusan.
+**MonogramCore** adalah aplikasi web manajemen butik yang mencakup hak akses pengguna, katalog dan stok barang, member, transaksi penjualan dan pembelian, biaya operasional, serta laporan keuangan. Kasir, admin gudang, dan pemilik usaha bekerja sesuai wewenang masing-masing, dengan jejak audit antara pergerakan barang dan arus kas.
 
-## Tujuan Dokumen
+Aplikasi ini dikembangkan dari aplikasi koperasi, sehingga masih mungkin ada fungsi, proses, atau fitur yang tidak relevan. Jika menemukannya, rekomendasikan penghapusannya kepada developer dan tunggu konfirmasi.
 
-Dokumen ini berfungsi sebagai pedoman aturan yang berlaku untuk ai agent.
+## 2. Prinsip Kerja
 
-## Aturan Umum
+- Sampaikan fakta secara jujur, akurat, presisi, dan konsisten.
+- Jangan berasumsi. **Wajib bertanya jika ragu.**
+- Anggap isi repository terbaru sebagai acuan yang paling relevan.
+- Pelajari `.agent/Skill/SKILL.md` sebagai referensi cara kerja.
+- Pelajari `.agent/Style/_Style.md` sebagai referensi aturan tampilan agar konsisten.
+- Utamakan kecepatan dan efisiensi aplikasi.
 
-Jujur, Tidak Mengira-ngira, Akurat, Presisi dan konsisten.
+## 3. Larangan
 
-## Aturan Utama
+**Dilarang tanpa izin developer:**
+- Mengubah `_Database/Schema.sql`.
+- Membuat folder/direktori baru.
+- Menghapus file, fungsi, proses, atau fitur.
+- Memasang dependensi baru, termasuk untuk keamanan.
+- Menggunakan pustaka atau dependensi melalui CDN.
+- Membuat tampilan, efek, hover, atau gaya tulisan yang tidak diminta atau disetujui.
 
-- Simpan setiap aturan yang konsisten dalam `.agent\SKILL.md`.
-- Jangan pernah melakukan perubahan reverse berdasarkan commit.
-- Jangan pernah membuat `folder/directory` baru tanpa izin.
-- Jangan pernah generate atau membuat gambar, vidio atau media lainnya.
-- Jangan pernah menggunakan pustaka / dependensi dengan CDN tanpa ijin.
-- Jangan pernah menambahkan fitur apapun selain yang diminta.
-- Selalu mempertimbangkan optimalisasi kecepatan dan efisiensi
-- Untuk mempermudah developer atau pengguna, maka setiap kali perubahan perlu dokumentasi yang jelas dan tertulis pada `README.md`.
-- Jangan pernah membaca commit lebih dari 2 langkah terbaru pada repository. Anggap repository terbaru adalah perubahan yang paling relevan.
-- Menggunakan script PHP yang **Kompatibel** sesuai versi pemrograman yang tertulis pada `README.md`.
-- Jangan mengubah `_Database\Schema.sql` tanpa ijin
+**Dilarang sepenuhnya:**
+- Mengembalikan kode ke versi sebelumnya (_revert/reset_) berdasarkan commit.
+- Membaca lebih dari 2 commit terbaru.
+- Membuat gambar, video, atau media lainnya.
+- Menambahkan fitur selain yang diminta.
 
-## Aturan Penulisan `README.md`
+## 4. Kewenangan Agent
 
-- Setiap kali ada penambahan, perubahan, atau penghapusan fitur, Ai agent **wajib** memperbarui file `README.md`.
-- File `README.md` harus selalu memuat hal berikut :
-  - Daftar fitur aktif (_Active Features_) dan daftar kebutuhan (_Requirements_) yang selalu diperbaharui.
-  - Memuat pedoman cara instalasi aplikasi dan langkah-langkah cara untuk mempersiapkan aplikasi hingga siap digunakan
-  - deskripsi aplikasi yang mudah dipahami, terdiri dari fungsi dan kegunaan aplikasi serta gambaran umum urgensinya
-  - Memuat daftar dependensi dan pustaka yang digunakan.
-- File `README.md` menggunakan bahasa Indonesia yang mudah dipahami, sistematis dan berurutan.
+- Merekomendasikan penghapusan file, fungsi, proses, atau fitur yang tidak relevan dengan struktur database, fitur, dan konteks `README.md`. Penghapusan dilakukan setelah developer mengonfirmasi.
+- Memindahkan atau mengubah file yang sudah ada, dengan syarat dilakukan pengujian menyeluruh dan dipastikan tidak ada fitur yang rusak.
+- Menyarankan perbaikan istilah, nama variabel, atau penjelasan teknis.
+- Mengevaluasi dan memperbarui dokumen ini jika ada kesalahan yang tidak diketahui developer.
+- Berinisiatif dalam hal keamanan: merekomendasikan teknik dan dependensi yang terbukti meningkatkan keamanan, serta menerapkan praktik baik yang diperlukan. Pemasangan dependensi tetap memerlukan izin developer.
 
-## Batasan Teknis
+## 5. Penulisan Kode
 
-- Pustaka dan depedensi NPM selalu dimuat pada folder `node_modules` dan tidak dipanggil menggunakan CDN.
-- Pustaka dan depedensi composer dimuat pada folder `vendor` yang sudah disediakan.
-- Pustaka dan depedensi yang tidak diinstal melalui NPM atau composer akan disimpan pada folder `assets\lib`.
+### 5.1 Gaya dan Struktur
+- Gunakan `_Page/Anggota` sebagai acuan utama untuk dasar tampilan, pola coding dan alur sistem dasar.
+- Gunakan sintaks PHP yang **kompatibel** dengan versi pada `README.md`.
+- Tulis kode secara **prosedural**, bukan OOP secara keseluruhan. Alur berjalan dari **atas ke bawah** dengan pembagian proses yang jelas dan logis.
+- Rapikan indentasi, baris baru, dan spasi agar mudah dibaca. Aturan ini berlaku untuk semua bahasa pemrograman.
+- Beri komentar pada setiap blok yang menjelaskan fungsi dan tujuannya.
+- Gunakan helper yang tersedia, misalnya di `_Config/GlobalFunction.php`, sebelum menulis fungsi baru.
+- Hindari menyisipkan JavaScript/jQuery di dalam file PHP atau HTML.
 
-## Aturan Penulisan Kode
+### 5.2 Bahasa
+- Dokumentasi, komentar, dan catatan teknis: **Bahasa Indonesia**, kecuali istilah yang tidak dapat diterjemahkan.
+- Response API untuk penjelasan teknis dan kesalahan: **Bahasa Inggris**.
+- Pesan yang dilihat pengguna di antarmuka, termasuk hasil proses AJAX: **Bahasa Indonesia**.
 
-Patuhi aturan cara penulisan script untuk semua bahasa pemrograman.
+### 5.3 Lokasi Pustaka
+| Sumber | Lokasi |
+|---|---|
+| NPM | `node_modules` |
+| Composer | `vendor` |
+| Selain NPM dan Composer | `assets/lib` |
 
-- Gunakan fitur `_Page\Akses` sebagai pilot project penulisan script.
-- Gunakan gaya penulisan **indentation** atau **indentasi**
-- Code Formatting / Pretty-printing: Proses merapikan tata letak kode (termasuk indentasi, baris baru, dan spasi) agar mudah dibaca manusia.
-- Penulisan kode harus berbasis workflow yang dapat dijelaskan secara logis dan sesuai dengan tujuan dan fungsi.
-- Selalu menyertakan komentar pada setiap blok agar mudah dipahami dari segi fungsi dan tujuannya (Comment-Based Sectioning).
-- Script ditulis secara **PROSEDURAL**, bukan menggunakan pendekatan OOP secara keseluruhan.
-- Alur program berjalan dari **atas ke bawah** dengan pembagian proses yang jelas.
-- Memahami bagaimana gaya penulisan script secara dapat menggunakan **script yang sudah ada**.
-- Optimalisasikan Efisiensi baris kode dengan menggunakan helper yang sudah tersedia. Misalnya penggunaan `_Config\GlobalFunction.php`
-- Hindari penulisan code javascript/jquery yang disisipkan pada file PHP atau HTML.
+## 6. Database
 
-## Bahasa
+- Struktur database mengacu pada `_Database/Schema.sql`.
+- Selalu gunakan **Prepared Statement**. Jangan menjalankan query langsung.
+- Gunakan **JOIN** untuk mengambil data dari beberapa tabel yang berelasi.
+- Operasi yang mengubah lebih dari satu tabel (misalnya transaksi jual-beli, stok, dan jurnal) wajib memakai transaksi MySQLi: `begin_transaction()`, `commit()`, dan `rollback()`.
 
-- Dokumentasi, Komentar dan catatan teknis selalu menggunakan Basa Indonesia (Kecuali istilah tetap yang tidak bisa di terjemahkan)
-- Response API untuk penjelasan teknis dan kesalahan selalu menggunakan **Bahasa Inggris**
-- Agent AI dapat memberikan saran perbaikan istilah, nama variabel atau penjelasan teknis.
+## 7. Izin Akses Fitur
 
-## Penjelasan Fungsional
+Acuan utama izin akses adalah `_Database/feature_role.json`, yang diterapkan pada tabel `akses_fitur`. Validasi wajib dilakukan di tampilan **dan** di setiap proses backend (`IjinAksesSaya` / `akses_ijin`).
 
-### Script dan Dokumen Umum
+| Objek | Jika tidak diizinkan |
+|---|---|
+| Halaman utama | Tampilkan `_Page/Error/NoAccess.php` |
+| Tombol (Tambah, Edit, Hapus, dll.) | Jangan tampilkan tombol |
+| Proses backend (Tambah, Edit, Hapus, dll.) | Kembalikan pesan "Maaf anda tidak memiliki ijin melakukan proses ini" |
 
-- `.agentrules` : Menulis Aturan dasar untuk AI agent.
-- ` README.md` : Dokumentasi Aplikasi.
-- `.gitignore` : Kendali Version Control.
-- `package-lock.json` : Menjaga Konsistensi Lingkungan Dependensi dan Pustaka Javascript.
-- `package.json` : Daftar Dependensi dan Pustaka Javascript.
-- `package-lock.json` : Memastikan konsistensi versi, mempercepat proses instalasi dan Keamanan & Integritas
-- `_Database/feature_role.json` : Sebagai referensi awal tabel `akses_fitur`
+## 8. Keamanan
 
-### Database
+- **XSS**: escape setiap output HTML yang berasal dari input pengguna atau database dengan `htmlspecialchars(..., ENT_QUOTES, 'UTF-8')`.
+- **CSRF**: gunakan token CSRF pada form HTML dan request AJAX (`POST`, `PUT`, `DELETE`).
+- **Password**: sistem masih memakai `md5()` demi kompatibilitas data lama (`_Page/Login/ProsesLogin.php`, `install.php`). Perubahan ke `password_hash()` / `password_verify()` wajib disertai mekanisme migrasi agar pengguna lama tetap dapat login.
+- **Upload file**: validasi ukuran maksimal, ekstensi, dan MIME type (`mime_content_type`), lalu simpan dengan nama file yang aman.
+- **Pesan error**: jangan menampilkan error SQL mentah (`$Conn->error`, `die(mysqli_error(...))`) kepada pengguna di lingkungan produksi. Catat detailnya di log sistem dan tampilkan pesan yang aman.
+- **Environment**: `.env` menyimpan data sensitif dan tidak boleh terekspos. Perbarui `.env.example` setiap kali variabel environment berubah atau bertambah.
+- **Version control**: pastikan `.env`, file log, dan file unggahan pengguna tercantum dalam `.gitignore` dan tidak ikut ter-commit.
 
-Sturktur database ditulis di `_Database\Schema.sql`
+## 9. Logging
 
-### Config dan Helper
+Catat setiap proses pada tabel `log` menggunakan helper `addLog()` dari `_Config/GlobalFunction.php`.
 
-Direktori `_Config` berisi konfigurasi inti, manajemen sesi, serta fungsi helper yang digunakan secara global di seluruh aplikasi:
+| Kolom | Isi |
+|---|---|
+| `id_akses` | ID akses pengguna yang melakukan proses, diambil dari session |
+| `datetime_log` | Tanggal dan jam proses |
+| `kategori_log` | Nama subfitur, misalnya: Akses, Entitas Akses, Barang |
+| `deskripsi_log` | Proses yang dilakukan, misalnya: Tambah Akses, Edit Akses, Hapus Akses |
 
-- `_Config\Captcha.php` : Menghasilkan kode captcha secara acak dan menyimpannya ke database untuk validasi keamanan form.
-- `_Config\Connection.php` : Membaca konfigurasi dari file `.env` dan membangun koneksi database MySQL menggunakan `mysqli`.
-- `_Config\FungsiAkses.php` : Mengambil data profil dan informasi pengguna yang sedang login ke dalam variabel sesi global dalam satu query.
-- `_Config\GlobalFunction.php` : Kumpulan fungsi helper umum yang dipakai berulang di seluruh modul (validasi input, *prepared statement* helper, pencatatan log `addLog()`, auto-jurnal, format angka/tanggal, pengiriman email, dll.).
-- `_Config\Notifikasi.php` : Menghitung jumlah notifikasi sistem yang belum dibaca (`$JumlahNotifikasi`).
-- `_Config\Session.php` : Memvalidasi sesi dan token login pengguna dari tabel `akses_login`, serta memperpanjang masa aktif token secara otomatis.
-- `_Config\SettingEmail.php` : Memuat konfigurasi akun dan server *email gateway* dari database.
-- `_Config\SettingGeneral.php` : Memuat pengaturan umum aplikasi (identitas bisnis, kontak, logo, base URL, dan author) dari tabel `setting_general`.
+## 10. Tampilan
 
-### Partial
+- Ikuti panduan komponen agar tampilan konsisten antarfitur:
+  - Button: `.agent/Style/Button.md`
+- Halaman harus **kompatibel** dengan semua browser.
+- Metatag halaman tidak boleh mengizinkan **indexing** oleh mesin pencari.
+- Logo dan favicon aplikasi disimpan di `assets/img/Favicon`.
+- Form pencarian/filter:
+  - Kolom kata kunci selalu mendapat _auto focus_.
+  - Tipe input kata kunci menyesuaikan dasar pencarian (input text, select option, atau select2).
 
-Aplikasi ini tersusun dari komponen antarmuka yang terpisah pada direktori `_Partial` agar tata letak lebih modular dan mudah dikelola secara dinamis:
+## 11. Dokumentasi
 
-- `_Partial\Copyright.php` : Menampilkan bagian *footer copyright* aplikasi beserta nama author dan tahun.
-- `_Partial\DashboardLogo.php` : Menampilkan logo dan judul aplikasi pada pojok kiri atas header.
-- `_Partial\DashboardSearch.php` : Menampilkan form pencarian cepat pada bagian header aplikasi.
-- `_Partial\FooterJs.php` : Memuat pustaka JavaScript dependensi (Bootstrap, SweetAlert2, Chart, Mask, dll.) dan skrip utama di bagian bawah halaman.
-- `_Partial\Head.php` : Memuat metadata halaman (title, description, keywords, robots), favicon dari `assets/img/Favicon`, font lokal, serta stylesheet CSS dan jQuery.
-- `_Partial\IconSearch.php` : Menampilkan tombol pemicu form pencarian pada tampilan perangkat mobile.
-- `_Partial\Menu.php` : Menampilkan navigasi sidebar (menu kiri) beserta status *active* dan *collapse* sesuai halaman yang diakses.
-- `_Partial\Modal.php` : Melakukan *routing* dan pemuatan komponen modal sesuai halaman (`Page`) yang sedang aktif.
-- `_Partial\NotificationList.php` : Menampilkan daftar notifikasi terbaru pada dropdown lonceng notifikasi.
-- `_Partial\Notifikasi.php` : Menyediakan elemen wadah/indikator ikon lonceng notifikasi pada header global (`index.php`).
-- `_Partial\Profile.php` : Menampilkan menu dropdown profil pengguna yang sedang login di pojok kanan atas header.
-- `_Partial\ReloadBelNotification.php` : Memuat ulang dan menghitung jumlah notifikasi aktif untuk memperbarui indikator tanda bahaya (*badge/dot*) pada ikon lonceng.
-- `_Partial\RoutingJs.php` : Melakukan *routing* file JavaScript spesifik sesuai modul halaman (`Page`) yang sedang dibuka.
-- `_Partial\RoutingPage.php` : Melakukan *routing* konten halaman utama di dalam `<main>` berdasarkan parameter `$_GET['Page']`.
-- `_Partial\RoutingSwal.php` : Menampilkan notifikasi pop-up SweetAlert2 otomatis berdasarkan status pesan yang tersimpan di `$_SESSION`.
+### 11.1 `README.md`
+Wajib diperbarui pada setiap perubahan, termasuk penambahan, perubahan, dan penghapusan fitur. Gunakan Bahasa Indonesia yang mudah dipahami, sistematis, dan berurutan. Isi wajib:
+- Deskripsi aplikasi: fungsi, kegunaan, dan gambaran umum urgensinya.
+- Daftar fitur aktif (_Active Features_) dan kebutuhan (_Requirements_) terbaru.
+- Panduan instalasi dan persiapan hingga aplikasi siap digunakan.
+- Daftar dependensi dan pustaka.
 
-### assets
+### 11.2 `.agent/Skill/SKILL.md`
+- Simpan setiap aturan yang konsisten di file ini.
+- Setelah berhasil membuat atau mengubah sesuatu, agent boleh mencatat cara kerjanya (perubahan, pembuatan fitur, atau penyesuaian tampilan) untuk ditiru kembali.
+- Gunakan Bahasa Indonesia yang mudah dipahami manusia maupun AI agent.
 
-Direktori `assets` menyimpan seluruh aset statis lokal (CSS, font, gambar, dan JavaScript). Berikut penjelasan struktur dan fungsinya:
+## 12. Verifikasi Sebelum Selesai
 
-- `assets\css\style.css` : Stylesheet CSS utama yang mengatur tampilan aplikasi secara global.
-- `assets\css\login.css` : Stylesheet CSS khusus untuk mengatur tata letak dan tampilan halaman login (`Login.php`).
-- `assets\fonts\` : Menyimpan file font lokal (`.otf`, `.ttf`, `.woff`, `.woff2`) agar aplikasi tidak bergantung pada CDN eksternal.
-- `assets\fonts\fonts.css` : Deklarasi `@font-face` untuk memuat seluruh font lokal yang tersedia di `assets\fonts\`.
-- `assets\img\Anggota\` : Menyimpan file foto profil member/anggota (file bawaan: `No-Image.png`).
-- `assets\img\Company\` : Menyimpan file logo perusahaan/butik (file bawaan: `Default-Logo.png`).
-- `assets\img\Favicon\` : Menyimpan seluruh file favicon dan ikon aplikasi lintas perangkat (`favicon.ico`, `apple-touch-icon.png`, `site.webmanifest`, dll.).
-- `assets\img\Screenshot\` : Menyimpan gambar tangkapan layar aplikasi untuk keperluan dokumentasi.
-- `assets\img\Ui\` : Menyimpan aset gambar dan ilustrasi pendukung antarmuka aplikasi.
-- `assets\img\User\` : Menyimpan file foto profil pengguna/admin (file bawaan: `No-Image.png`).
-- `assets\js\` : Menyimpan file JavaScript kustom yang digunakan secara global.
-- `assets\js\jquery.session.js` : Plugin jQuery untuk membaca dan menyimpan data sesi sementara di sisi klien (*browser session*).
-- `assets\js\main.js` : Skrip JavaScript global untuk interaksi UI template (toggle sidebar, tombol *back-to-top*, inisialisasi komponen, dll.).
+- [ ] Setiap file PHP yang dibuat atau diubah lolos `php -l <nama_file>`.
+- [ ] File sensitif tetap berada dalam `.gitignore` (lihat bagian 8).
+- [ ] `README.md` sudah diperbarui (lihat bagian 11.1).
 
-### .env
+## 13. Peta File
 
-- `.env.example` : Digunakan sebagai template environment yang digunakan.
-- Perbaharui file ini jika terdapat perubahan atau penambahan variabel environment yang dibutuhkan.
-- `.env` : Menyimpan variabel informasi sensitif untuk dasar berjalannya aplikasi ini.
+### 13.1 Root dan Database
+- `.agentrules`: aturan dasar AI agent.
+- `README.md`: dokumentasi aplikasi.
+- `.gitignore`: daftar file yang dikecualikan dari version control.
+- `.env`: variabel environment yang sensitif.
+- `.env.example`: template environment.
+- `package.json`: daftar dependensi JavaScript.
+- `package-lock.json`: pengunci versi dan integritas dependensi JavaScript.
+- `_Database/Schema.sql`: struktur database.
+- `_Database/feature_role.json`: referensi awal tabel `akses_fitur`.
 
-## Pengaturan Metadata
+### 13.2 `_Config` - Konfigurasi, Sesi, dan Helper Global
+- `Captcha.php`: membuat kode captcha acak dan menyimpannya ke database untuk validasi form.
+- `Connection.php`: membaca `.env` dan membuka koneksi MySQL dengan `mysqli`.
+- `FungsiAkses.php`: memuat data profil pengguna yang login ke variabel sesi global dalam satu query.
+- `GlobalFunction.php`: helper umum (validasi input, _prepared statement_, `addLog()`, auto-jurnal, format angka/tanggal, pengiriman email, dll.).
+- `Notifikasi.php`: menghitung notifikasi yang belum dibaca (`$JumlahNotifikasi`).
+- `Session.php`: memvalidasi sesi dan token login dari tabel `akses_login`, serta memperpanjang masa aktif token secara otomatis.
+- `SettingEmail.php`: memuat konfigurasi akun dan server _email gateway_ dari database.
+- `SettingGeneral.php`: memuat pengaturan umum (identitas bisnis, kontak, logo, base URL, author) dari tabel `setting_general`.
 
-- Tidak mengijinkan melakukan **indexing** mesin pencari.
-- Halaman diharapkan **Kompatibel** untuk lingkungan browser apapun.
+### 13.3 `_Partial` - Komponen Antarmuka
+- `Copyright.php`: footer copyright, nama author, dan tahun.
+- `DashboardLogo.php`: logo dan judul aplikasi di kiri atas header.
+- `DashboardSearch.php`: form pencarian cepat pada header.
+- `FooterJs.php`: pustaka JavaScript (Bootstrap, SweetAlert2, Chart, Mask, dll.) dan skrip utama di bagian bawah halaman.
+- `Head.php`: metadata halaman (title, description, keywords, robots), favicon, font lokal, stylesheet, dan jQuery.
+- `IconSearch.php`: tombol pemicu form pencarian pada tampilan mobile.
+- `Menu.php`: sidebar kiri beserta status _active_ dan _collapse_ sesuai halaman.
+- `Modal.php`: routing modal sesuai `Page` yang aktif.
+- `NotificationList.php`: daftar notifikasi terbaru pada dropdown lonceng.
+- `Notifikasi.php`: wadah/indikator ikon lonceng pada header global (`index.php`).
+- `Profile.php`: dropdown profil pengguna di kanan atas header.
+- `ReloadBelNotification.php`: memuat ulang jumlah notifikasi aktif untuk _badge/dot_ pada ikon lonceng.
+- `RoutingJs.php`: routing file JavaScript sesuai `Page` yang dibuka.
+- `RoutingPage.php`: routing konten utama di dalam `<main>` berdasarkan `$_GET['Page']`.
+- `RoutingSwal.php`: pop-up SweetAlert2 otomatis berdasarkan status pesan di `$_SESSION`.
 
-## Query
+### 13.4 `assets` - Aset Statis Lokal
+- `css/style.css`: stylesheet utama aplikasi.
+- `css/login.css`: stylesheet khusus halaman login (`Login.php`).
+- `fonts/`: font lokal (`.otf`, `.ttf`, `.woff`, `.woff2`), tanpa CDN.
+- `fonts/fonts.css`: deklarasi `@font-face` untuk seluruh font lokal.
+- `img/Anggota/`: foto profil member (bawaan: `No-Image.png`).
+- `img/Company/`: logo perusahaan/butik (bawaan: `Default-Logo.png`).
+- `img/Favicon/`: favicon dan ikon lintas perangkat (`favicon.ico`, `apple-touch-icon.png`, `site.webmanifest`, dll.).
+- `img/Screenshot/`: tangkapan layar untuk dokumentasi.
+- `img/Ui/`: gambar dan ilustrasi pendukung antarmuka.
+- `img/User/`: foto profil pengguna/admin (bawaan: `No-Image.png`).
+- `js/`: JavaScript kustom global.
+- `js/jquery.session.js`: plugin jQuery untuk menyimpan dan membaca data sesi sementara di browser.
+- `js/main.js`: interaksi UI global (toggle sidebar, tombol _back-to-top_, inisialisasi komponen, dll.).
 
-- Jangan gunakan query langsung, selalu menggunakan **Prepared Statement**
-- Optimalkan penggunaan query untuk relasi beberapa tabel dengan menggunakan **JOIN**
-
-## Favicon
-
-Logo dan favicon disimpan di `assets/img/Favicon`
-
-## Logging
-
-- Setiap proses akan dicatat pada tabel `log`
-- Atribut `id_akses` diisi dengan id akses pengguna yang melakukan proses (berdasarkan session)
-- `datetime_log` diisi dengan tanggal dan jam melakukan proses.
-- `kategori_log` diisi dengan nama sub fitur (Misalnya : Akses, Entitas Akses, Barang Dll)
-- `deskripsi_log` diisi dengan gambaran proses yang dilakukan (Misalnya : Tambah Akses, Edit Akses, Hapus Akses Dll)
-- Agar logging dilakukan tanpa terlalu banyak script, maka dapat dilakukan dengan memanfaatkan function (helper) pada `_Config\GlobalFunction.php` dengan nama fungsi `addLog()`
-
-## Pencarian/Filter
-
-Setiap fitur yang menggunakan form filter data perlu memtuhi aturan ini :
-
-- Selalu auto focus pada form kata kunci pencarian.
-- Tipe form kata kunci selalu menyesuaikan dasar pencarian (Form input text, select option atau select2)
-
-## Default Features Permission
-
-Standar ijin akses pada setiap fitur dicatat pada `_Database\feature_role.json` sebagai dokumen utama acuan ijin akses.
-Pada database, ijin akses diterapkan pada tabel `akses_fitur`. Berikut ini adalah aturan penggunaan ijin akses sebuah fitur :
-
-- Halaman utama yang dilindungi oleh aturan ijin akses akan menggunakan 2 logika diijinkan atau tidak. Jika tidak diijinkan maka akan menampilkan `_Page\Error\NoAccess.php`.
-- Tombol yang dilindungi aturan ijin fitur (misalnya : Edit, Delete, Tambah DLL) ketika tidak mendapatkan ijin maka tombol tidak akan ditampilkan pada Interface.
-- Proses yang dilindungi aturan ijin fitur (Misalnya Proses Tambah, Edit, Delete) jika tidak diijinkan akan menampilkan response "Maaf anda tidak memiliki ijin melakukan proses ini".
-
-## Keamanan
-
-- Demi keamanan sistem, agent ai dapat secara inisiatif merekomendasikan, memasang atau mengimplementasikan teknik keamanan yang diperlukan.
-
-### Standar Keamanan Aplikasi Web
-
-- **Proteksi XSS**: Wajib melakukan escaping output HTML menggunakan `htmlspecialchars(..., ENT_QUOTES, 'UTF-8')` untuk data yang berasal dari input pengguna atau database.
-- **Proteksi CSRF**: Gunakan token CSRF pada form HTML dan request AJAX (`POST`, `PUT`, `DELETE`) untuk mencegah permintaan lintas situs yang tidak sah.
-- **Kontrol Akses Backend (RBAC)**: Validasi izin fitur (`IjinAksesSaya` / `akses_ijin`) wajib dilakukan tidak hanya pada tampilan UI/menu, tetapi juga di setiap endpoint/proses backend (mengarahkan ke `_Page\Error\NoAccess.php` atau mengembalikan pesan penolakan akses apabila tidak berhak).
-- **Kebijakan Password Hashing**: Sistem saat ini menggunakan `md5()` demi kompatibilitas data lama (`_Page\Login\ProsesLogin.php`, `install.php`). Perubahan ke `password_hash()` / `password_verify()` harus disertai mekanisme migrasi agar proses login pengguna lama tetap berjalan.
-- **Validasi Upload File**: Setiap unggahan file wajib divalidasi ukuran maksimalnya, ekstensi, dan MIME type-nya (`mime_content_type`), serta disimpan dengan nama file yang aman.
-
-## Transaksi Database & Penanganan Error
-
-- **Transaksi Database**: Operasi yang mengubah lebih dari satu tabel sekaligus (seperti transaksi jual-beli, pembaruan stok, dan pencatatan jurnal akuntansi) wajib menggunakan transaksi MySQLi (`begin_transaction()`, `commit()`, dan `rollback()`).
-- **Penanganan Error**: Jangan menampilkan detail error SQL mentah (`$Conn->error` atau `die(mysqli_error(...))`) ke antarmuka pengguna di lingkungan produksi. Catat detail error di log sistem dan tampilkan pesan kesalahan yang aman kepada pengguna.
-
-## Standar Verifikasi Sebelum Selesai
-
-- Setiap file PHP yang dibuat atau diubah wajib diperiksa sintaksnya menggunakan `php -l <nama_file>` dan dipastikan bebas dari error sintaks.
-- Pastikan file sensitif seperti `.env`, file log, dan file unggahan pengguna tetap berada dalam `.gitignore` dan tidak ikut ter-commit ke repositori.
-
-## Keterangan
-
-Dokumen `.agentrules` ini adalah acuan aturan yang sangat penting namun masih memungkinkan adanya kesalahan redaksi bahasa atau relevansi dengan konteks yang sedang dikerjakan. Jangan ragu untuk bertanya, melakukan evaluasi dan memperbaharui dokumen ini apabila terdapat kesalahan yang tidak diketahui developer (programer).
+## 14. Penghapusan Data Dan Block Script
+Anda diijinkan menghapus script atau file jika : 
+- File atau script tidak relevan dengan aplikasi (Karena project menggunakan struktur lama dari aplikasi lain).
+- File atau script tidak digunakan oleh fitur lain.
+- Dapat memastikan bahwa setelah proses penghapusan file atau block script tidak berpengaruh pada fitur lain.

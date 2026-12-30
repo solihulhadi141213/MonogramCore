@@ -268,7 +268,7 @@
     }
     $html = ob_get_contents();
     ob_end_clean();
-    $mpdf->WriteHTML(utf8_encode($html));
+    $mpdf->WriteHTML($html);
     $mpdf->Output($nama_dokumen.".pdf" ,'I');
     exit;
 ?>

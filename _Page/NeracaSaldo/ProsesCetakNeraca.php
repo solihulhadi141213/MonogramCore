@@ -1,41 +1,42 @@
 <?php
-    // Include PhpSpreadsheet Library
     require '../../vendor/autoload.php';
 
     use PhpOffice\PhpSpreadsheet\Spreadsheet;
     use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
-    // Include koneksi dan session
     include "../../_Config/Connection.php";
     include "../../_Config/GlobalFunction.php";
     include "../../_Config/SettingGeneral.php";
     include "../../_Config/Session.php";
 
     if (empty($SessionIdAkses)) {
-        echo '<div class="alert alert-danger text-center" role="alert">';
-        echo ' <b>Maaf!!</b><br>';
-        echo '  Sesi Akses Sudah Berakhir, Silahkan Login Ulang';
-        echo '</div>';
+        echo '<div class="alert alert-danger text-center" role="alert"><b>Maaf!!</b><br>Sesi Akses Sudah Berakhir, Silakan Login Ulang</div>';
         exit;
     }
 
-    // Mendapatkan data periode
     $periode1 = $_GET['periode1'] ?? '';
     $periode2 = $_GET['periode2'] ?? '';
 
-    if (empty($periode1) || empty($periode2)) {
-        echo '<div class="alert alert-danger text-center" role="alert">';
-        echo ' <b>Maaf!!</b><br>';
-        echo '  Periode Awal dan Akhir Laporan Tidak Boleh Kosong!';
-        echo '</div>';
+    if ($periode1 === '' || $periode2 === '') {
+        echo '<div class="alert alert-danger text-center" role="alert"><b>Maaf!!</b><br>Periode Awal dan Akhir Laporan Tidak Boleh Kosong!</div>';
         exit;
     }
 
-    // Membuat objek spreadsheet baru
+    $jml_data = 0;
+    $stmtCount = $Conn->prepare("SELECT COUNT(*) AS total FROM akun_perkiraan");
+    if ($stmtCount !== false && $stmtCount->execute()) {
+        $jml_data = (int)($stmtCount->get_result()->fetch_assoc()['total'] ?? 0);
+        $stmtCount->close();
+    }
+
+    if ($jml_data === 0) {
+        echo '<div class="alert alert-danger text-center" role="alert"><b>Maaf!!</b><br>Tidak ada akun perkiraan yang terdaftar pada database!</div>';
+        exit;
+    }
+
     $spreadsheet = new Spreadsheet();
     $sheet = $spreadsheet->getActiveSheet();
 
-    // Set header kolom
     $sheet->setCellValue('A1', 'No');
     $sheet->setCellValue('B1', 'Kode');
     $sheet->setCellValue('C1', 'Nama Akun');
@@ -44,57 +45,49 @@
     $sheet->setCellValue('F1', 'Kredit');
     $sheet->setCellValue('G1', 'Saldo');
 
-    // Query untuk akun level 1
-    $jml_data = mysqli_num_rows(mysqli_query($Conn, "SELECT * FROM akun_perkiraan"));
-    if (empty($jml_data)) {
-        echo '<div class="alert alert-danger text-center" role="alert">';
-        echo ' <b>Maaf!!</b><br>';
-        echo '  Tidak ada akun perkiraan yang terdaftar pada database!';
-        echo '</div>';
-        exit;
-    }
+    $stmtUtama = $Conn->prepare("SELECT kode, nama, saldo_normal FROM akun_perkiraan WHERE level = '1' ORDER BY nama");
+    $stmtAnak  = $Conn->prepare("SELECT kode, nama, saldo_normal FROM akun_perkiraan WHERE kode LIKE ? AND level != '1' ORDER BY nama");
+    $stmtJurnal = $Conn->prepare("SELECT 
+        COALESCE(SUM(CASE WHEN d_k = 'D' THEN nilai ELSE 0 END), 0) AS debet,
+        COALESCE(SUM(CASE WHEN d_k = 'K' THEN nilai ELSE 0 END), 0) AS kredit
+        FROM jurnal WHERE kode_perkiraan = ? AND tanggal >= ? AND tanggal <= ?");
 
-    // Inisialisasi no baris
-    $rowNumber = 2; // Mulai dari baris kedua setelah header
-
-    // Query akun level 1
+    $rowNumber = 2;
     $NoUtama = 1;
-    $QryGroupUtama = mysqli_query($Conn, "SELECT * FROM akun_perkiraan WHERE level='1' ORDER BY nama");
-    while ($GroupUtama = mysqli_fetch_array($QryGroupUtama)) {
-        $kode_utama = $GroupUtama['kode'];
-        $nama_utama = $GroupUtama['nama'];
-        $saldo_normal_utama = $GroupUtama['saldo_normal'];
 
-        // Set data untuk group utama
+    $stmtUtama->execute();
+    $resUtama = $stmtUtama->get_result();
+
+    while ($GroupUtama = $resUtama->fetch_assoc()) {
+        $kode_utama = $GroupUtama['kode'];
         $sheet->setCellValue('A' . $rowNumber, $NoUtama);
         $sheet->setCellValue('B' . $rowNumber, $kode_utama);
-        $sheet->setCellValue('C' . $rowNumber, $nama_utama);
-        $sheet->setCellValue('D' . $rowNumber, $saldo_normal_utama);
-        
+        $sheet->setCellValue('C' . $rowNumber, $GroupUtama['nama']);
+        $sheet->setCellValue('D' . $rowNumber, $GroupUtama['saldo_normal']);
+
         $rowNumber++;
         $NoAnak = 1;
 
-        // Query untuk mengambil anak group dari group utama
-        $QryAnakGroup = mysqli_query($Conn, "SELECT * FROM akun_perkiraan WHERE kode LIKE '$kode_utama%' AND level != '1' ORDER BY nama");
-        while ($AnakGroup = mysqli_fetch_array($QryAnakGroup)) {
+        $kodePattern = $kode_utama . '%';
+        $stmtAnak->bind_param("s", $kodePattern);
+        $stmtAnak->execute();
+        $resAnak = $stmtAnak->get_result();
+
+        while ($AnakGroup = $resAnak->fetch_assoc()) {
             $kode_anak = $AnakGroup['kode'];
-            $nama_anak = $AnakGroup['nama'];
             $saldo_normal_anak = $AnakGroup['saldo_normal'];
 
-            // Hitung Debet dan Kredit
-            $SumDebet = mysqli_fetch_array(mysqli_query($Conn, "SELECT SUM(nilai) AS nilai FROM jurnal WHERE kode_perkiraan='$kode_anak' AND d_k='D' AND tanggal>='$periode1' AND tanggal<='$periode2'"));
-            $JumlahDebet = $SumDebet['nilai'] ?? 0;
+            $stmtJurnal->bind_param("sss", $kode_anak, $periode1, $periode2);
+            $stmtJurnal->execute();
+            $rowJurnal = $stmtJurnal->get_result()->fetch_assoc();
 
-            $SumKredit = mysqli_fetch_array(mysqli_query($Conn, "SELECT SUM(nilai) AS nilai FROM jurnal WHERE kode_perkiraan='$kode_anak' AND d_k='K' AND tanggal>='$periode1' AND tanggal<='$periode2'"));
-            $JumlahKredit = $SumKredit['nilai'] ?? 0;
+            $JumlahDebet  = (float)($rowJurnal['debet'] ?? 0);
+            $JumlahKredit = (float)($rowJurnal['kredit'] ?? 0);
+            $JumlahSaldo  = ($saldo_normal_anak === "Debet") ? ($JumlahDebet - $JumlahKredit) : ($JumlahKredit - $JumlahDebet);
 
-            // Hitung Saldo Berdasarkan Saldo Normal
-            $JumlahSaldo = ($saldo_normal_anak == "Debet") ? ($JumlahDebet - $JumlahKredit) : ($JumlahKredit - $JumlahDebet);
-
-            // Set data anak group ke dalam sheet
             $sheet->setCellValue('A' . $rowNumber, $NoAnak);
             $sheet->setCellValue('B' . $rowNumber, $kode_anak);
-            $sheet->setCellValue('C' . $rowNumber, $nama_anak);
+            $sheet->setCellValue('C' . $rowNumber, $AnakGroup['nama']);
             $sheet->setCellValue('D' . $rowNumber, $saldo_normal_anak);
             $sheet->setCellValue('E' . $rowNumber, "Rp " . number_format($JumlahDebet, 0, ',', '.'));
             $sheet->setCellValue('F' . $rowNumber, "Rp " . number_format($JumlahKredit, 0, ',', '.'));
@@ -107,7 +100,10 @@
         $NoUtama++;
     }
 
-    // Buat file Excel
+    $stmtUtama->close();
+    $stmtAnak->close();
+    $stmtJurnal->close();
+
     $filename = 'Neraca_Saldo_' . date('Ymd') . '.xlsx';
     $writer = new Xlsx($spreadsheet);
     header('Content-Type: application/vnd.ms-excel');

@@ -42,7 +42,16 @@
    */
   if (select('.toggle-sidebar-btn')) {
     on('click', '.toggle-sidebar-btn', function(e) {
-      select('body').classList.toggle('toggle-sidebar')
+      const body = select('body')
+      const toggleIcon = e.currentTarget.querySelector('i')
+      body.classList.toggle('toggle-sidebar')
+
+      if (toggleIcon) {
+        const sidebarIsHidden = body.classList.contains('toggle-sidebar')
+        toggleIcon.classList.toggle('bi-arrow-left', !sidebarIsHidden)
+        toggleIcon.classList.toggle('bi-arrow-right', sidebarIsHidden)
+        e.currentTarget.setAttribute('aria-label', sidebarIsHidden ? 'Buka menu' : 'Tutup menu')
+      }
     })
   }
 

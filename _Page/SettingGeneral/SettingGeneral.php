@@ -1,6 +1,6 @@
 <?php
     //Cek Aksesibilitas ke halaman ini
-    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'qLECdqLVgBMjV0BXHUC');
+    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'Pengaturan Umum');
     if($IjinAksesSaya!=="Ada"){
         include "_Page/Error/NoAccess.php";
     }else{
@@ -26,14 +26,14 @@
                     <div class="card h-100">
                         <div class="card-header">
                             <b class="card-title">
-                                <i class="bi bi-info-circle"></i> Informasi Koperasi
+                                <i class="bi bi-info-circle"></i> Informasi Butik
                             </b>
                         </div>
                         <div class="card-body flex-grow-1">
                             <div class="row mb-3">
                                 <div class="col-md-12">
-                                    <label for="title_page">Nama Koperasi</label>
-                                    <input type="text" name="title_page" id="title_page" class="form-control" placeholder="Koperasi Andalan Jaya" value="<?php echo "$title_page"; ?>">
+                                    <label for="title_page">Nama Butik</label>
+                                    <input type="text" name="title_page" id="title_page" class="form-control" placeholder="Monogram Core" value="<?php echo htmlspecialchars($title_page ?? '', ENT_QUOTES, 'UTF-8'); ?>">
                                     <small>Maksimal 20 karakter</small>
                                 </div>
                             </div>
@@ -41,7 +41,7 @@
                                 <div class="col-md-12">
                                     <label for="deskripsi">Deskripsi</label>
                                     <input type="text" name="deskripsi" id="deskripsi" class="form-control" value="<?php echo "$deskripsi"; ?>">
-                                    <small>Deskripsikan Koperasi Anda</small>
+                                    <small>Deskripsikan Butik Anda</small>
                                 </div>
                             </div>
                             <div class="row mb-3">

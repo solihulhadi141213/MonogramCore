@@ -2,7 +2,7 @@
     <a class="nav-link nav-profile d-flex align-items-center pe-0" href="#" data-bs-toggle="dropdown">
         <?php
             echo '<img src="assets/img/User/'.$SessionGambar.'" alt="Profile" class="rounded-circle">';
-            echo '<span class="d-none d-md-block dropdown-toggle ps-2 text-white">'.$SessionNama.'</span>';
+            echo '<i class="bi bi-chevron-down text-light ms-2" aria-hidden="true"></i>';
         ?>
     </a>
     <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow profile">

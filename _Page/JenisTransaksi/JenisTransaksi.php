@@ -1,6 +1,6 @@
 <?php
     //Cek Aksesibilitas ke halaman ini
-    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'vC4W81sLCdsIGabUEMi');
+    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'Daftar Biaya Operasional');
     if($IjinAksesSaya!=="Ada"){
         include "_Page/Error/NoAccess.php";
     }else{
@@ -39,15 +39,12 @@
                     <div class="card-header">
                         <form action="javascript:void(0);" id="ProsesBatas">
                             <div class="row">
-                                <div class="col-md-8 mb-3"></div>
-                                <div class="col-md-2 mb-3">
-                                    <a class="btn btn-md btn-outline-dark btn-rounded btn-block" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#ModalFilter">
-                                        <i class="bi bi-filter"></i> Filter
-                                    </a>
-                                </div>
-                                <div class="col-md-2 mb-3">
-                                    <button type="button" class="btn btn-md btn-primary btn-block btn-rounded" data-bs-toggle="modal" data-bs-target="#ModalTambahJenisTransaksi" title="Tambah Data Jenis Transaksi Baru">
-                                        <i class="bi bi-plus-lg"></i> Tambah
+                                <div class="col-md-12 text-end mb-3">
+                                    <button type="button" class="btn btn-md btn-outline-dark btn-floating" data-bs-toggle="modal" data-bs-target="#ModalFilter" title="Filter Data Biaya Operasional">
+                                        <i class="bi bi-funnel"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-md btn-primary btn-floating" data-bs-toggle="modal" data-bs-target="#ModalTambahJenisTransaksi" title="Tambah Data Biaya Operasional Baru">
+                                        <i class="bi bi-plus"></i>
                                     </button>
                                 </div>
                             </div>

@@ -1,6 +1,6 @@
 <?php
     //Cek Aksesibilitas ke halaman ini
-    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'YyU3kA2xi9HqU1EMuTm');
+    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'Daftar Kode Batch');
     if($IjinAksesSaya!=="Ada"){
         include "_Page/Error/NoAccess.php";
     }else{

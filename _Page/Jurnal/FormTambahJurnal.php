@@ -1,6 +1,6 @@
 <?php
     //Cek Aksesibilitas ke halaman ini
-    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'a1nsbsSzX2L1LYHuVop');
+    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'Tambah Jurnal');
     if($IjinAksesSaya!=="Ada"){
         include "_Page/Error/NoAccess.php";
     }else{

@@ -20,6 +20,7 @@
 
         <!-- Master -->
         <li class="nav-heading">Master</li>
+        <hr>
         <li class="nav-item">
             <a class="nav-link <?php echo ($PageMenu === "Anggota") ? "" : "collapsed"; ?>" href="index.php?Page=Anggota">
                 <i class="bi bi-people"></i>
@@ -66,6 +67,7 @@
 
         <!-- Transaksi -->
         <li class="nav-heading">Transaksi</li>
+        <hr>
         <li class="nav-item">
             <a class="nav-link <?php echo ($PageMenu === "Pembelian") ? "" : "collapsed"; ?>" href="index.php?Page=Pembelian">
                 <i class="bi bi-bag-plus"></i>
@@ -93,6 +95,7 @@
 
         <!-- Laporan -->
         <li class="nav-heading">Laporan</li>
+        <hr>
         <li class="nav-item">
             <a class="nav-link <?php echo $isRekapitulasiActive ? "" : "collapsed"; ?>" data-bs-target="#rekapitulasi-nav" data-bs-toggle="collapse" href="javascript:void(0);">
                 <i class="bi bi-file-earmark-bar-graph"></i>
@@ -159,6 +162,7 @@
 
         <!-- Sistem -->
         <li class="nav-heading">Sistem</li>
+        <hr>
         <li class="nav-item">
             <a class="nav-link <?php echo $isPengaturanActive ? "" : "collapsed"; ?>" data-bs-target="#pengaturan-nav" data-bs-toggle="collapse" href="javascript:void(0);">
                 <i class="bi bi-gear"></i>
@@ -222,6 +226,7 @@
 
         <!-- Lainnya -->
         <li class="nav-heading">Lainnya</li>
+        <hr>
         <li class="nav-item">
             <a class="nav-link <?php echo ($PageMenu === "Help") ? "" : "collapsed"; ?>" href="index.php?Page=Help">
                 <i class="bi bi-question-circle"></i>

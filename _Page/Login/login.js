@@ -1,4 +1,18 @@
 $(document).ready(function () {
+    // Deteksi zona waktu perangkat pengguna
+    function getUserTimezone() {
+        try {
+            var tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            return tz ? tz : 'Asia/Jakarta';
+        } catch (err) {
+            return 'Asia/Jakarta';
+        }
+    }
+
+    if ($('#local_timezone_user').length) {
+        $('#local_timezone_user').val(getUserTimezone());
+    }
+
     // Tampilkan / sembunyikan password pada form login
     $('#TampilkanPassword2').on('click', function () {
         if ($(this).is(':checked')) {
@@ -11,6 +25,9 @@ $(document).ready(function () {
     // Submit Login
     $('#ProsesLogin').on('submit', function (e) {
         e.preventDefault();
+        if ($('#local_timezone_user').length) {
+            $('#local_timezone_user').val(getUserTimezone());
+        }
         var ProsesLogin = $('#ProsesLogin').serialize();
         var Loading = '<div class="d-flex justify-content-center my-2"><div class="spinner-border text-primary spinner-border-sm me-2" role="status"></div><span>Memproses login...</span></div>';
         $('#NotifikasiLogin').html(Loading);

@@ -1,7 +1,7 @@
 <?php
     //Cek Aksesibilitas ke halaman ini
-    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'5MH1cfu7LzOpalmhbT2');
-    $IjinTambahDokumentasi=IjinAksesSaya($Conn,$SessionIdAkses,'QbQ4qF57AzCEp5qG0KG');
+    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'Dokumentasi Sistem');
+    $IjinTambahDokumentasi=IjinAksesSaya($Conn,$SessionIdAkses,'Dokumentasi Sistem');
     if($IjinAksesSaya!=="Ada"){
         include "_Page/Error/NoAccess.php";
     }else{
@@ -45,16 +45,16 @@
                                 </b>
                             </div>
                             <div class="col-3 mb-3 mt-3 text-end">
-                                <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#ModalFilter" class="btn btn-md btn-outline-secondary btn-floating">
-                                    <i class="bi bi-search"></i>
-                                </a>
+                                <button type="button" class="btn btn-md btn-outline-dark btn-floating" data-bs-toggle="modal" data-bs-target="#ModalFilter" title="Filter Data Dokumentasi">
+                                    <i class="bi bi-funnel"></i>
+                                </button>
                                 <?php 
                                     //Apabila Memiliki Izin Untuk Tambah Dokumentasi
                                     if($IjinTambahDokumentasi=="Ada"){
                                         echo '
-                                            <a href="javascript:void(0);" id="tambah_data_dokumentasi" class="btn btn-md btn-primary btn-floating">
+                                            <button type="button" id="tambah_data_dokumentasi" class="btn btn-md btn-primary btn-floating" title="Tambah Dokumentasi">
                                                 <i class="bi bi-plus"></i>
-                                            </a>
+                                            </button>
                                         ';
                                     }
                                 ?>

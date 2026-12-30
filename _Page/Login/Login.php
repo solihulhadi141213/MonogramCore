@@ -4,6 +4,7 @@
         <p class="text-muted small mb-0">Masukkan Email dan Password untuk masuk ke sistem</p>
     </div>
     <form action="javascript:void(0);" class="row g-3" id="ProsesLogin">
+        <input type="hidden" name="local_timezone_user" id="local_timezone_user" value="">
         <div class="col-12">
             <label for="email" class="form-label">Email</label>
             <div class="input-group has-validation">

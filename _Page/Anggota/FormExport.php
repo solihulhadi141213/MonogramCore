@@ -14,25 +14,18 @@
     }else{
         //Menghitung Jumlah Data
         $JumlahTotal=mysqli_num_rows(mysqli_query($Conn, "SELECT id_anggota FROM anggota"));
-        $JumlahAnggtoaAktif=mysqli_num_rows(mysqli_query($Conn, "SELECT id_anggota FROM anggota WHERE status='Aktif'"));
-        $JumlahAnggtoaKeluar=mysqli_num_rows(mysqli_query($Conn, "SELECT id_anggota FROM anggota WHERE status='Keluar'"));
 ?>
     <div class="row mb-3">
-        <div class="col col-md-4">Jumlah Data</div>
-        <div class="col col-md-8">
-            <code class="text text-grayish"><?php echo "$JumlahTotal Record"; ?></code>
+        <div class="col col-md-12 text-center">
+            Jumlah Data <br>
+            <h2><?php echo "$JumlahTotal"; ?></h2>
         </div>
     </div>
-    <div class="row mb-3">
-        <div class="col col-md-4">Anggota Aktif</div>
-        <div class="col col-md-8">
-            <code class="text text-grayish"><?php echo "$JumlahAnggtoaAktif Record"; ?></code>
-        </div>
-    </div>
-    <div class="row mb-3">
-        <div class="col col-md-4">Anggota Keluar</div>
-        <div class="col col-md-8">
-            <code class="text text-grayish"><?php echo "$JumlahAnggtoaKeluar Record"; ?></code>
+    <div class="row 23">
+        <div class="col col-md-12">
+            <div class="alert alert-warning text-center">
+                <small>Semakin besar data, maka sistem akan membutuhkan waktu lebih lama.</small>
+            </div>
         </div>
     </div>
 <?php 

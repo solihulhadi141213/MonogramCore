@@ -31,15 +31,12 @@
             <div class="card">
                 <div class="card-header">
                     <div class="row">
-                        <div class="col-12 col-md-8"></div>
-                        <div class="col-6 col-md-2 mb-2">
-                            <button class="btn btn-md btn-outline-dark btn-rounded btn-block" type="button" data-bs-toggle="modal" data-bs-target="#ModalFilterSesi">
-                                <i class="bi bi-funnel"></i> Filter
+                        <div class="col-md-12 text-end mb-3">
+                            <button type="button" class="btn btn-md btn-outline-dark btn-floating" data-bs-toggle="modal" data-bs-target="#ModalFilterSesi" title="Filter Sesi Stock Opname">
+                                <i class="bi bi-funnel"></i>
                             </button>
-                        </div>
-                        <div class="col-6 col-md-2 mb-2">
-                            <button type="button" class="btn btn-md btn-primary btn-block btn-rounded" data-bs-toggle="modal" data-bs-target="#ModalTambahSesi" title="Tambah Sesi Stock Opname">
-                                <i class="bi bi-plus"></i> Tambah Sesi
+                            <button type="button" class="btn btn-md btn-primary btn-floating" data-bs-toggle="modal" data-bs-target="#ModalTambahSesi" title="Tambah Sesi Stock Opname">
+                                <i class="bi bi-plus"></i>
                             </button>
                         </div>
                     </div>

@@ -1,275 +1,183 @@
-// Fungsi Untuk Menampilkan Data Barang
+var dashboardAreaChart = null;
+
+// Mendapatkan zona waktu perangkat user
+function getUserTimezone() {
+    var timezoneFromLogin = $('#dashboard_timezone_label').data('timezone');
+    if (timezoneFromLogin) {
+        return timezoneFromLogin;
+    }
+
+    try {
+        var tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        return tz ? tz : 'Asia/Jakarta';
+    } catch (e) {
+        return 'Asia/Jakarta';
+    }
+}
+
+// Efek animasi counter angka pada stat card
+function animateCounter($el, targetValue, prefix, suffix) {
+    var startValue = parseFloat($el.attr('data-target')) || 0;
+    var endValue = parseFloat(targetValue) || 0;
+    $el.attr('data-target', endValue);
+
+    if (startValue === endValue && $el.text().trim() !== '') {
+        return;
+    }
+
+    $({ val: startValue }).stop(true, true).animate({ val: endValue }, {
+        duration: 800,
+        easing: 'swing',
+        step: function () {
+            var formatted = Math.round(this.val).toLocaleString('id-ID');
+            $el.text((prefix || '') + formatted + (suffix || ''));
+        },
+        complete: function () {
+            var formatted = Math.round(endValue).toLocaleString('id-ID');
+            $el.text((prefix || '') + formatted + (suffix || ''));
+        }
+    });
+}
+
+// Menampilkan Jumlah Jenis Item Barang
 function CountOfBarang() {
     $.ajax({
         type: 'POST',
         url: '_Page/Dashboard/CountOfBarang.php',
-        dataType: "json",
-        success: function(response) {
-            if (response.status == "Success") {
-                $('#put_count_rp_barang').hide().html(response.rp_barang).fadeIn(500);
-                $('#put_count_item_barang').hide().html(response.item_barang).fadeIn(500);
-                CountOfAnggota();
+        dataType: 'json',
+        success: function (response) {
+            if (response.status === 'Success') {
+                animateCounter($('#put_count_item_barang'), response.raw_item_barang, '', ' Item');
             } else {
-                $('#notifikasi_proses').hide().html('<div class="alert alert-danger"><small>' + response.message + '</small></div>').fadeIn(500);
+                $('#notifikasi_proses').html('<div class="alert alert-danger"><small>' + response.message + '</small></div>');
             }
-        },
-        error: function() {
-            $('#notifikasi_proses').hide().html('<div class="alert alert-danger"><small>Terjadi Kesalahan Pada Sistem Saat Menghitung Barang!</small></div>').fadeIn(500);
-        },
+        }
     });
 }
 
-// Fungsi Untuk Menampilkan Data Anggota
-function CountOfAnggota() {
-    $.ajax({
-        type: 'POST',
-        url: '_Page/Dashboard/CountOfAnggota.php',
-        dataType: "json",
-        success: function(response) {
-            if (response.status == "Success") {
-                $('#put_anggota_aktif').hide().html(response.anggota_aktif).fadeIn(500);
-                $('#put_anggota_keluar').hide().html(response.anggota_keluar).fadeIn(500);
-                CountOfSimpanan();
-            } else {
-                $('#notifikasi_proses').hide().html('<div class="alert alert-danger"><small>' + response.message + '</small></div>').fadeIn(500);
-            }
-        },
-        error: function() {
-            $('#notifikasi_proses').hide().html('<div class="alert alert-danger"><small>Terjadi Kesalahan Pada Sistem Saat Menghitung Anggota!</small></div>').fadeIn(500);
-        },
-    });
-}
-
-// Fungsi Untuk Menampilkan Data Simpanan Anggota
-function CountOfSimpanan() {
-    $.ajax({
-        type: 'POST',
-        url: '_Page/Dashboard/CountOfSimpanan.php',
-        dataType: "json",
-        success: function(response) {
-            if (response.status == "Success") {
-                $('#put_simpanan_anggota').hide().html('<i class="bi bi-plus"></i> '+response.put_simpanan_anggota+'').fadeIn(500);
-                $('#put_penarikan_dana').hide().html('- '+response.put_penarikan_dana+'').fadeIn(500);
-                CountOfPinjaman();
-            } else {
-                $('#notifikasi_proses').hide().html('<div class="alert alert-danger"><small>' + response.message + '</small></div>').fadeIn(500);
-            }
-        },
-        error: function() {
-            $('#notifikasi_proses').hide().html('<div class="alert alert-danger"><small>Terjadi Kesalahan Pada Sistem Saat Menghitung Simpanan!</small></div>').fadeIn(500);
-        },
-    });
-}
-// Fungsi Untuk Menampilkan Data Pinjaman Anggota
-function CountOfPinjaman() {
-    $.ajax({
-        type: 'POST',
-        url: '_Page/Dashboard/CountOfPinjaman.php',
-        dataType: "json",
-        success: function(response) {
-            if (response.status == "Success") {
-                $('#put_pinjaman_anggota').hide().html('<i class="bi bi-bank"></i> '+response.put_pinjaman_anggota+'').fadeIn(500);
-                $('#put_sesi_pinjaman').hide().html('<i class="bi bi-person-circle"></i> '+response.put_sesi_pinjaman+'').fadeIn(500);
-
-                CountOfAngsuran();
-            } else {
-                $('#notifikasi_proses').hide().html('<div class="alert alert-danger"><small>' + response.message + '</small></div>').fadeIn(500);
-            }
-        },
-        error: function() {
-            $('#notifikasi_proses').hide().html('<div class="alert alert-danger"><small>Terjadi Kesalahan Pada Sistem Saat Menghitung Pinjaman!</small></div>').fadeIn(500);
-        },
-    });
-}
-// Fungsi Untuk Menampilkan Data Angsuran
-function CountOfAngsuran() {
-    $.ajax({
-        type: 'POST',
-        url: '_Page/Dashboard/CountOfAngsuran.php',
-        dataType: "json",
-        success: function(response) {
-            if (response.status == "Success") {
-                $('#put_nominal_angsuran').hide().html('<i class="bi bi-coin"></i> '+response.put_nominal_angsuran+'').fadeIn(500);
-                $('#put_record_angsuran').hide().html('<i class="bi bi-table"></i> '+response.put_record_angsuran+'').fadeIn(500);
-                CountOfPenjualan();
-            } else {
-                $('#notifikasi_proses').hide().html('<div class="alert alert-danger"><small>' + response.message + '</small></div>').fadeIn(500);
-            }
-        },
-        error: function() {
-            $('#notifikasi_proses').hide().html('<div class="alert alert-danger"><small>Terjadi Kesalahan Pada Sistem Saat Menghitung Angsuran!</small></div>').fadeIn(500);
-        },
-    });
-}
-// Fungsi Untuk Menampilkan Data Penjualan
+// Menampilkan Jumlah Rupiah Penjualan
 function CountOfPenjualan() {
     $.ajax({
         type: 'POST',
         url: '_Page/Dashboard/CountOfPenjualan.php',
-        dataType: "json",
-        success: function(response) {
-            if (response.status == "Success") {
-                $('#put_nominal_penjualan').hide().html('<i class="bi bi-coin"></i> '+response.put_nominal_penjualan+'').fadeIn(500);
-                $('#put_record_penjualan').hide().html('<i class="bi bi-table"></i> ('+response.put_record_penjualan+')').fadeIn(500);
-                CountOfPembelian();
+        dataType: 'json',
+        success: function (response) {
+            if (response.status === 'Success') {
+                animateCounter($('#put_nominal_penjualan'), response.raw_nominal_penjualan, 'Rp ', '');
             } else {
-                $('#notifikasi_proses').hide().html('<div class="alert alert-danger"><small>' + response.message + '</small></div>').fadeIn(500);
+                $('#notifikasi_proses').html('<div class="alert alert-danger"><small>' + response.message + '</small></div>');
             }
-        },
-        error: function() {
-            $('#notifikasi_proses').hide().html('<div class="alert alert-danger"><small>Terjadi Kesalahan Pada Sistem Saat Menghitung Penjualan!</small></div>').fadeIn(500);
-        },
+        }
     });
 }
-// Fungsi Untuk Menampilkan Data Pembelan
+
+// Menampilkan Jumlah Rupiah Pembelian
 function CountOfPembelian() {
     $.ajax({
         type: 'POST',
         url: '_Page/Dashboard/CountOfPembelian.php',
-        dataType: "json",
-        success: function(response) {
-            if (response.status == "Success") {
-                $('#put_nominal_pembelian').hide().html('<i class="bi bi-coin"></i> '+response.put_nominal_pembelian+'').fadeIn(500);
-                $('#put_record_pembelian').hide().html('<i class="bi bi-table"></i> ('+response.put_record_pembelian+')').fadeIn(500);
-                CountOfBagiHasil();
+        dataType: 'json',
+        success: function (response) {
+            if (response.status === 'Success') {
+                animateCounter($('#put_nominal_pembelian'), response.raw_nominal_pembelian, 'Rp ', '');
             } else {
-                $('#notifikasi_proses').hide().html('<div class="alert alert-danger"><small>' + response.message + '</small></div>').fadeIn(500);
+                $('#notifikasi_proses').html('<div class="alert alert-danger"><small>' + response.message + '</small></div>');
             }
-        },
-        error: function() {
-            $('#notifikasi_proses').hide().html('<div class="alert alert-danger"><small>Terjadi Kesalahan Pada Sistem Saat Menghitung Penjualan!</small></div>').fadeIn(500);
-        },
+        }
     });
 }
-// Fungsi Untuk Menampilkan Data Bagi Hasil
-function CountOfBagiHasil() {
-    $.ajax({
-        type: 'POST',
-        url: '_Page/Dashboard/CountOfBagiHasil.php',
-        dataType: "json",
-        success: function(response) {
-            if (response.status == "Success") {
-                $('#put_nominal_bagi_hasil').hide().html('<i class="bi bi-coin"></i> '+response.put_nominal_bagi_hasil+'').fadeIn(500);
-                $('#put_record_bagii_hasil').hide().html('<i class="bi bi-table"></i> ('+response.put_record_bagii_hasil+')').fadeIn(500);
-                CountOfTransaksiOperasional();
-            } else {
-                $('#notifikasi_proses').hide().html('<div class="alert alert-danger"><small>' + response.message + '</small></div>').fadeIn(500);
-            }
-        },
-        error: function() {
-            $('#notifikasi_proses').hide().html('<div class="alert alert-danger"><small>Terjadi Kesalahan Pada Sistem Saat Menghitung Penjualan!</small></div>').fadeIn(500);
-        },
-    });
-}
-// Fungsi Untuk Menampilkan Data Transaksi Operasional
+
+// Menampilkan Jumlah Rupiah Biaya Operasional
 function CountOfTransaksiOperasional() {
     $.ajax({
         type: 'POST',
         url: '_Page/Dashboard/CountOfTransaksiOperasional.php',
-        dataType: "json",
-        success: function(response) {
-            if (response.status == "Success") {
-                $('#put_nominal_transaksi').hide().html('<i class="bi bi-coin"></i> '+response.put_nominal_transaksi+'').fadeIn(500);
-                $('#put_record_transaksi').hide().html('<i class="bi bi-table"></i> ('+response.put_record_transaksi+')').fadeIn(500);
-                ShowPemberitahuanSistem();
+        dataType: 'json',
+        success: function (response) {
+            if (response.status === 'Success') {
+                animateCounter($('#put_nominal_transaksi'), response.raw_nominal_transaksi, 'Rp ', '');
             } else {
-                $('#notifikasi_proses').hide().html('<div class="alert alert-danger"><small>' + response.message + '</small></div>').fadeIn(500);
+                $('#notifikasi_proses').html('<div class="alert alert-danger"><small>' + response.message + '</small></div>');
             }
-        },
-        error: function() {
-            $('#notifikasi_proses').hide().html('<div class="alert alert-danger"><small>Terjadi Kesalahan Pada Sistem Saat Menghitung Penjualan!</small></div>').fadeIn(500);
-        },
-    });
-}
-// Fungsi Untuk Menampilkan Pemberitahuan Sistem
-function ShowPemberitahuanSistem() {
-    $.ajax({
-        type: 'POST',
-        url: '_Page/Dashboard/ShowPemberitahuanSistem.php',
-        success: function(response) {
-            $('#ShowPemberitahuanSistem').hide().html(response).fadeIn(500);
-            ShowAnggotaTerbaru();
         }
     });
 }
-// Fungsi Untuk Menampilkan Anggota Terbaru
-function ShowAnggotaTerbaru() {
-    $.ajax({
-        type: 'POST',
-        url: '_Page/Dashboard/ShowAnggotaTerbaru.php',
-        success: function(response) {
-            $('#ShowAnggotaTerbaru').hide().html(response).fadeIn(500);
-            ShowSimpananTerbaru();
-        }
-    });
-}
-// Fungsi Untuk Menampilkan Simpanan Terbaru
-function ShowSimpananTerbaru() {
-    $.ajax({
-        type: 'POST',
-        url: '_Page/Dashboard/ShowSimpananTerbaru.php',
-        success: function(response) {
-            $('#ShowSimpananTerbaru').hide().html(response).fadeIn(500);
-            ShowPinjamanTerbaru();
-        }
-    });
-}
-// Fungsi Untuk Menampilkan Pinjaman Terbaru
-function ShowPinjamanTerbaru() {
-    $.ajax({
-        type: 'POST',
-        url: '_Page/Dashboard/ShowPinjamanTerbaru.php',
-        success: function(response) {
-            $('#ShowPinjamanTerbaru').hide().html(response).fadeIn(500);
-        }
-    });
-}
-// Fungsi Untuk Menampilkan Grafik
-function ShowGrafikSiimpanPinjam() {
-    const chartElement = document.querySelector("#chart");
+
+// Menampilkan Grafik Area Penjualan & Pembelian (Jan-Des tahun aktual user)
+function ShowGrafikJualBeli() {
+    var chartElement = document.querySelector('#chart');
     if (!chartElement) {
         return;
     }
 
+    var userTz = getUserTimezone();
     $.ajax({
         type: 'POST',
-        url: '_Page/Dashboard/ProsesHitungSimpanPinjam.php',
+        url: '_Page/Dashboard/ProsesHitungJualBeli.php',
+        data: { timezone: userTz },
         dataType: 'json',
         success: function (response) {
             if (response.status !== 'Success') {
-                $('#notifikasi_proses').hide().html('<div class="alert alert-danger"><small>' + response.message + '</small></div>').fadeIn(500);
+                $('#notifikasi_proses').html('<div class="alert alert-danger"><small>' + response.message + '</small></div>');
                 return;
             }
 
-            const options = {
+            if (response.tahun) {
+                $('#chart_tahun_label').text(response.tahun);
+            }
+            var newSeries = [
+                { name: 'Penjualan', data: response.penjualan },
+                { name: 'Pembelian', data: response.pembelian }
+            ];
+
+            if (dashboardAreaChart) {
+                dashboardAreaChart.updateSeries(newSeries);
+                return;
+            }
+
+            var options = {
                 chart: {
-                    type: 'bar',
-                    height: 400
+                    type: 'area',
+                    height: 350,
+                    toolbar: { show: false }
                 },
-                series: [
-                    {
-                        name: 'Simpanan',
-                        data: response.simpanan
-                    },
-                    {
-                        name: 'Pinjaman',
-                        data: response.pinjaman
+                colors: ['#285de8', '#07856f'],
+                stroke: {
+                    curve: 'smooth',
+                    width: 2
+                },
+                fill: {
+                    type: 'gradient',
+                    gradient: {
+                        shadeIntensity: 1,
+                        opacityFrom: 0.45,
+                        opacityTo: 0.08,
+                        stops: [0, 90, 100]
                     }
-                ],
+                },
+                series: newSeries,
                 xaxis: {
                     categories: response.categories
                 },
                 yaxis: {
                     labels: {
                         formatter: function (value) {
-                            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(value);
+                            return new Intl.NumberFormat('id-ID', {
+                                style: 'currency',
+                                currency: 'IDR',
+                                maximumFractionDigits: 0
+                            }).format(value);
                         }
                     }
                 },
                 tooltip: {
                     y: {
                         formatter: function (value) {
-                            return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR' }).format(value);
+                            return new Intl.NumberFormat('id-ID', {
+                                style: 'currency',
+                                currency: 'IDR',
+                                maximumFractionDigits: 0
+                            }).format(value);
                         }
                     }
                 },
@@ -278,52 +186,75 @@ function ShowGrafikSiimpanPinjam() {
                 }
             };
 
-            const chart = new ApexCharts(chartElement, options);
-            chart.render();
-        },
-        error: function () {
-            $('#notifikasi_proses').hide().html('<div class="alert alert-danger"><small>Terjadi kesalahan saat mengambil data grafik simpan pinjam.</small></div>').fadeIn(500);
+            dashboardAreaChart = new ApexCharts(chartElement, options);
+            dashboardAreaChart.render();
         }
     });
 }
 
-// Fungsi untuk menampilkan jam digital
-function tampilkanJam() {
-    const waktu = new Date();
-    let jam = waktu.getHours().toString().padStart(2, '0');
-    let menit = waktu.getMinutes().toString().padStart(2, '0');
-    let detik = waktu.getSeconds().toString().padStart(2, '0');
-
-    $('#jam_menarik').text(`${jam}:${menit}:${detik}`);
-}
-
-// Fungsi untuk menampilkan tanggal
-function tampilkanTanggal() {
-    const waktu = new Date();
-    const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-    const tanggal = waktu.toLocaleDateString('id-ID', options);
-    
-    $('#tanggal_menarik').text(tanggal);
-}
-// Fungsi Untuk Menampilkan Kalendaer
-function show_calendar() {
-    var calendarEl = document.getElementById('show_calendar');
-    if (!calendarEl) {
-        return;
-    }
-
-    var calendar = new FullCalendar.Calendar(calendarEl, {
-        initialView: 'dayGridMonth'
+// Menampilkan 10 Transaksi Terbaru dalam list group
+function ShowTransaksiTerbaru() {
+    $.ajax({
+        type: 'POST',
+        url: '_Page/Dashboard/ShowTransaksiTerbaru.php',
+        dataType: 'json',
+        success: function (response) {
+            $('#dashboard_penjualan').html(response.penjualan || '');
+            $('#dashboard_pembelian').html(response.pembelian || '');
+            $('#dashboard_operasional').html(response.operasional || '');
+            $('#dashboard_stok').html(response.stok || '');
+        },
+        error: function () {
+            $('.dashboard-activity-row .list-group').html('<li class="list-group-item text-danger small">Gagal memuat data dashboard.</li>');
+        }
     });
-    calendar.render();
 }
-$(document).ready(function () {
-    //Menampilkan Data Pertama Kali
+
+// Memuat seluruh data dashboard (realtime)
+function refreshDashboardData() {
     CountOfBarang();
-    show_calendar();
-    ShowGrafikSiimpanPinjam();
-    //Jam Menarik
-    tampilkanTanggal(); // Tampilkan tanggal saat halaman dimuat
-    tampilkanJam();     // Tampilkan jam pertama kali
-    setInterval(tampilkanJam, 1000); // Perbarui jam setiap detik
+    CountOfPenjualan();
+    CountOfPembelian();
+    CountOfTransaksiOperasional();
+    ShowGrafikJualBeli();
+    ShowTransaksiTerbaru();
+}
+
+// Menampilkan jam digital berdasarkan zona waktu saat user login
+function tampilkanJam() {
+    var waktu = new Date();
+    var jam = new Intl.DateTimeFormat('en-GB', {
+        timeZone: getUserTimezone(),
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hourCycle: 'h23'
+    }).format(waktu);
+    $('#jam_menarik').text(jam);
+}
+
+// Menampilkan tanggal berdasarkan zona waktu saat user login
+function tampilkanTanggal() {
+    var waktu = new Date();
+    var options = {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        timeZone: getUserTimezone()
+    };
+    $('#tanggal_menarik').text(waktu.toLocaleDateString('id-ID', options));
+}
+
+$(document).ready(function () {
+    tampilkanTanggal();
+    tampilkanJam();
+    setInterval(function () {
+        tampilkanTanggal();
+        tampilkanJam();
+    }, 1000);
+
+    refreshDashboardData();
+    // Pembaruan data dashboard secara realtime setiap 15 detik
+    setInterval(refreshDashboardData, 15000);
 });

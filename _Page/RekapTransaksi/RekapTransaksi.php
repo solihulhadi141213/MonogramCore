@@ -1,6 +1,6 @@
 <?php
     //Cek Aksesibilitas ke halaman ini
-    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'w8xdO79t7kdEeyBSxLJ');
+    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'Rekap Biaya Operasional');
     if($IjinAksesSaya!=="Ada"){
         include "_Page/Error/NoAccess.php";
     }else{

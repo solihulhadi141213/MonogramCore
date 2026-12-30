@@ -1,32 +1,27 @@
 <?php
-    // Koneksi dan library
     include "../../_Config/Connection.php";
     include "../../_Config/GlobalFunction.php";
     include "../../_Config/Session.php";
-    require '../../vendor/autoload.php'; // Pastikan path ke PhpOffice sesuai
+    require '../../vendor/autoload.php';
 
     use PhpOffice\PhpSpreadsheet\Spreadsheet;
     use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
-    // Time Zone
     date_default_timezone_set('Asia/Jakarta');
 
-    // Cek Akses
-    if(empty($SessionIdAkses)){
-        die('Sesi Akses Sudah Berakhir. Silahkan Login Ulang!');
+    if (empty($SessionIdAkses)) {
+        die('Sesi Akses Sudah Berakhir. Silakan Login Ulang!');
     }
 
-    // Tangkap input
-    $periode1 = $_GET['periode1'] ?? null;
-    $periode2 = $_GET['periode2'] ?? null;
-    $akun_pemasukan = $_GET['akun_pemasukan'] ?? null;
+    $periode1         = $_GET['periode1'] ?? null;
+    $periode2         = $_GET['periode2'] ?? null;
+    $akun_pemasukan   = $_GET['akun_pemasukan'] ?? null;
     $akun_pengeluaran = $_GET['akun_pengeluaran'] ?? null;
 
     if (!$periode1 || !$periode2 || !$akun_pemasukan || !$akun_pengeluaran) {
         die('Periode dan Akun Tidak Boleh Kosong');
     }
 
-    // Inisiasi spreadsheet
     $spreadsheet = new Spreadsheet();
     $sheet = $spreadsheet->getActiveSheet();
     $sheet->setCellValue('A1', 'No');
@@ -37,111 +32,80 @@
     $sheet->setCellValue('F1', 'Nominal');
     $sheet->setCellValue('G1', 'Saldo');
 
+    $stmtAkun = $Conn->prepare("SELECT kode, saldo_normal FROM akun_perkiraan WHERE kd1 = ? ORDER BY kode ASC");
+    $stmtJurnal = $Conn->prepare("SELECT tanggal, kategori, nama_perkiraan, d_k, nilai FROM jurnal WHERE kode_perkiraan = ? AND tanggal >= ? AND tanggal <= ? ORDER BY id_jurnal DESC");
+
+    if ($stmtAkun === false || $stmtJurnal === false) {
+        die('Gagal menyiapkan query laporan laba rugi.');
+    }
+
+    $isiBagianLabaRugi = function ($kodeKd1, $prefix, &$row, &$saldo) use ($sheet, $stmtAkun, $stmtJurnal, $periode1, $periode2) {
+        $no = 1;
+        $stmtAkun->bind_param("s", $kodeKd1);
+        $stmtAkun->execute();
+        $resAkun = $stmtAkun->get_result();
+
+        while ($dataAkun = $resAkun->fetch_assoc()) {
+            $kodeAkun = $dataAkun['kode'];
+            $saldoNormal = $dataAkun['saldo_normal'];
+
+            $stmtJurnal->bind_param("sss", $kodeAkun, $periode1, $periode2);
+            $stmtJurnal->execute();
+            $resJurnal = $stmtJurnal->get_result();
+
+            while ($jurnal = $resJurnal->fetch_assoc()) {
+                $nilai = (float)($jurnal['nilai'] ?? 0);
+                $debetKreditReal = ($jurnal['d_k'] === "D") ? 'Debet' : 'Kredit';
+
+                if ($debetKreditReal === $saldoNormal) {
+                    $saldo += $nilai;
+                } else {
+                    $saldo -= $nilai;
+                }
+
+                $sheet->setCellValue('A' . $row, $prefix . '.' . $no);
+                $sheet->setCellValue('B' . $row, $jurnal['tanggal']);
+                $sheet->setCellValue('C' . $row, $jurnal['kategori']);
+                $sheet->setCellValue('D' . $row, $kodeAkun . ' ' . $jurnal['nama_perkiraan']);
+                $sheet->setCellValue('E' . $row, $debetKreditReal);
+                $sheet->setCellValue('F' . $row, $nilai);
+                $sheet->setCellValue('G' . $row, $saldo);
+
+                $row++;
+                $no++;
+            }
+        }
+    };
+
     // Data pemasukan
     $row = 2;
-    $saldoPemasukan = 0;
-    $sheet->setCellValue('A'.$row, 'A');
-    $sheet->setCellValue('B'.$row, 'Transaksi Pemasukan');
+    $saldoPemasukan = 0.0;
+    $sheet->setCellValue('A' . $row, 'A');
+    $sheet->setCellValue('B' . $row, 'Transaksi Pemasukan');
     $row++;
-
-    $noPemasukan = 1;
-    $qryPemasukan = mysqli_query($Conn, "SELECT * FROM akun_perkiraan WHERE kd1='$akun_pemasukan' ORDER BY kode ASC");
-
-    while ($dataPemasukan = mysqli_fetch_array($qryPemasukan)) {
-        $kodeAkunPemasukan = $dataPemasukan['kode'];
-        $saldoNormal = $dataPemasukan['saldo_normal'];
-
-        $qryJurnalPemasukan = mysqli_query($Conn, "SELECT * FROM jurnal WHERE kode_perkiraan='$kodeAkunPemasukan' AND (tanggal>='$periode1') AND (tanggal<='$periode2') ORDER BY id_jurnal DESC");
-        while ($jurnalPemasukan = mysqli_fetch_array($qryJurnalPemasukan)) {
-            $tanggal = $jurnalPemasukan['tanggal'];
-            $kategori = $jurnalPemasukan['kategori'];
-            $namaAkun = $jurnalPemasukan['nama_perkiraan'];
-            $debetKredit = $jurnalPemasukan['d_k'];
-            $nilai = $jurnalPemasukan['nilai'];
-
-            if ($debetKredit == "D") {
-                $debetKreditReal = 'Debet';
-            } else {
-                $debetKreditReal = 'Kredit';
-            }
-
-            if ($debetKreditReal == $saldoNormal) {
-                $saldoPemasukan += $nilai;
-            } else {
-                $saldoPemasukan -= $nilai;
-            }
-
-            $sheet->setCellValue('A'.$row, 'A.'.$noPemasukan);
-            $sheet->setCellValue('B'.$row, $tanggal);
-            $sheet->setCellValue('C'.$row, $kategori);
-            $sheet->setCellValue('D'.$row, $kodeAkunPemasukan.' '.$namaAkun);
-            $sheet->setCellValue('E'.$row, $debetKreditReal);
-            $sheet->setCellValue('F'.$row, $nilai);
-            $sheet->setCellValue('G'.$row, $saldoPemasukan);
-
-            $row++;
-            $noPemasukan++;
-        }
-    }
+    $isiBagianLabaRugi($akun_pemasukan, 'A', $row, $saldoPemasukan);
 
     // Data pengeluaran
-    $saldoPengeluaran = 0;
-    $sheet->setCellValue('A'.$row, 'B');
-    $sheet->setCellValue('B'.$row, 'Transaksi Pengeluaran');
+    $saldoPengeluaran = 0.0;
+    $sheet->setCellValue('A' . $row, 'B');
+    $sheet->setCellValue('B' . $row, 'Transaksi Pengeluaran');
     $row++;
+    $isiBagianLabaRugi($akun_pengeluaran, 'B', $row, $saldoPengeluaran);
 
-    $noPengeluaran = 1;
-    $qryPengeluaran = mysqli_query($Conn, "SELECT * FROM akun_perkiraan WHERE kd1='$akun_pengeluaran' ORDER BY kode ASC");
-
-    while ($dataPengeluaran = mysqli_fetch_array($qryPengeluaran)) {
-        $kodeAkunPengeluaran = $dataPengeluaran['kode'];
-        $saldoNormal = $dataPengeluaran['saldo_normal'];
-
-        $qryJurnalPengeluaran = mysqli_query($Conn, "SELECT * FROM jurnal WHERE kode_perkiraan='$kodeAkunPengeluaran' AND (tanggal>='$periode1') AND (tanggal<='$periode2') ORDER BY id_jurnal DESC");
-        while ($jurnalPengeluaran = mysqli_fetch_array($qryJurnalPengeluaran)) {
-            $tanggal = $jurnalPengeluaran['tanggal'];
-            $kategori = $jurnalPengeluaran['kategori'];
-            $namaAkun = $jurnalPengeluaran['nama_perkiraan'];
-            $debetKredit = $jurnalPengeluaran['d_k'];
-            $nilai = $jurnalPengeluaran['nilai'];
-
-            if ($debetKredit == "D") {
-                $debetKreditReal = 'Debet';
-            } else {
-                $debetKreditReal = 'Kredit';
-            }
-
-            if ($debetKreditReal == $saldoNormal) {
-                $saldoPengeluaran += $nilai;
-            } else {
-                $saldoPengeluaran -= $nilai;
-            }
-
-            $sheet->setCellValue('A'.$row, 'B.'.$noPengeluaran);
-            $sheet->setCellValue('B'.$row, $tanggal);
-            $sheet->setCellValue('C'.$row, $kategori);
-            $sheet->setCellValue('D'.$row, $kodeAkunPengeluaran.' '.$namaAkun);
-            $sheet->setCellValue('E'.$row, $debetKreditReal);
-            $sheet->setCellValue('F'.$row, $nilai);
-            $sheet->setCellValue('G'.$row, $saldoPengeluaran);
-
-            $row++;
-            $noPengeluaran++;
-        }
-    }
+    $stmtAkun->close();
+    $stmtJurnal->close();
 
     // Estimasi Laba/Rugi
     $labaRugi = $saldoPemasukan - $saldoPengeluaran;
-    $sheet->setCellValue('A'.$row, '');
-    $sheet->setCellValue('B'.$row, 'Estimasi Laba/Rugi');
-    $sheet->setCellValue('G'.$row, $labaRugi);
+    $sheet->setCellValue('A' . $row, '');
+    $sheet->setCellValue('B' . $row, 'Estimasi Laba/Rugi');
+    $sheet->setCellValue('G' . $row, $labaRugi);
 
-    // Simpan file Excel
     $writer = new Xlsx($spreadsheet);
-    $filename = 'Laporan_Laba_Rugi_'.date('Y-m-d').'.xlsx';
+    $filename = 'Laporan_Laba_Rugi_' . date('Y-m-d') . '.xlsx';
 
     header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    header('Content-Disposition: attachment; filename="'.$filename.'"');
+    header('Content-Disposition: attachment; filename="' . $filename . '"');
     header('Cache-Control: max-age=0');
 
     $writer->save('php://output');

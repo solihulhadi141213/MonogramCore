@@ -1,6 +1,6 @@
 <?php
     //Cek Aksesibilitas ke halaman ini
-    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'RZufXfHVLW9f0EsjYSB');
+    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'Edit Transaksi Operasional');
     if($IjinAksesSaya!=="Ada"){
         include "_Page/Error/NoAccess.php";
     }else{

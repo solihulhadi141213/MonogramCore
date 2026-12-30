@@ -1,6 +1,6 @@
 <?php
     //Cek Aksesibilitas ke halaman ini
-    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'RZufXfHVLW9f0EsjYSB');
+    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'Daftar Transaksi Operasional');
     if($IjinAksesSaya!=="Ada"){
         include "_Page/Error/NoAccess.php";
     }else{
@@ -38,19 +38,13 @@
                 <div class="card">
                     <div class="card-header">
                         <div class="row">
-                            <div class="col-md-8 mb-3"></div>
-                            <div class="col-md-2 mb-3">
-                                <a class="btn btn-md btn-outline-dark btn-rounded btn-block" href="javascript:void(0);" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="bi bi-three-dots"></i> Opsi Lanjutan
+                            <div class="col-md-12 text-end mb-3">
+                                <a class="btn btn-md btn-outline-dark btn-floating" href="javascript:void(0);" data-bs-toggle="dropdown" aria-expanded="false" title="Opsi Lanjutan">
+                                    <i class="bi bi-three-dots"></i>
                                 </a>
-                                <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow" style="">
+                                <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
                                     <li class="dropdown-header text-start">
                                         <h6>Option</h6>
-                                    </li>
-                                    <li>
-                                        <a class="dropdown-item" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#ModalFilter">
-                                            <i class="bi bi-funnel"></i> Filter
-                                        </a>
                                     </li>
                                     <li>
                                         <a class="dropdown-item" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#ModalExport">
@@ -58,10 +52,11 @@
                                         </a>
                                     </li>
                                 </ul>
-                            </div>
-                            <div class="col-md-2 text-center mb-3">
-                                <a href="index.php?Page=Transaksi&Sub=TambahTransaksi" class="btn btn-md btn-primary btn-block btn-rounded">
-                                    <i class="bi bi-plus"></i> Tambah
+                                <button type="button" class="btn btn-md btn-outline-dark btn-floating" data-bs-toggle="modal" data-bs-target="#ModalFilter" title="Filter Transaksi Operasional">
+                                    <i class="bi bi-funnel"></i>
+                                </button>
+                                <a href="index.php?Page=Transaksi&Sub=TambahTransaksi" class="btn btn-md btn-primary btn-floating" title="Tambah Transaksi Operasional">
+                                    <i class="bi bi-plus"></i>
                                 </a>
                             </div>
                         </div>

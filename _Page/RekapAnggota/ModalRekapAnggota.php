@@ -4,7 +4,7 @@
             <form action="javascript:void(0);" id="ProsesFilter">
                 <div class="modal-header">
                     <h5 class="modal-title text-dark">
-                        <i class="bi bi-funnel"></i> Filter Rekapitulasi Simpanan
+                        <i class="bi bi-funnel"></i> Filter Rekapitulasi Member
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>

@@ -1,6 +1,6 @@
 <?php
     //Cek Aksesibilitas ke halaman ini
-    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'eQhEWIf1fV6xwMNr8J9');
+    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'Pengaturan Auto Jurnal');
     if($IjinAksesSaya!=="Ada"){
         include "_Page/Error/NoAccess.php";
     }else{
@@ -125,16 +125,6 @@
             $kredit_id5="";
             $kredit_name5="";
         }
-
-        // Mendapatkan data Pembagian SHU
-        $pembagianShu = getAutoJurnalSHU($Conn, 'Pembagian');
-        $id_perkiraan_debet_pembagian = $pembagianShu['id_perkiraan_debet'];
-        $id_perkiraan_kredit_pembagian = $pembagianShu['id_perkiraan_kredit'];
-
-        // Mendapatkan data Pembayaran SHU
-        $pembayaranShu = getAutoJurnalSHU($Conn, 'Pembayaran');
-        $id_perkiraan_debet_pembayaran = $pembayaranShu['id_perkiraan_debet'];
-        $id_perkiraan_kredit_pembayaran = $pembayaranShu['id_perkiraan_kredit'];
 ?>
     <div class="pagetitle">
         <h1>

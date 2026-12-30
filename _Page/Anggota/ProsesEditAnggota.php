@@ -1,185 +1,197 @@
 <?php
-    //Koneksi
     include "../../_Config/Connection.php";
     include "../../_Config/GlobalFunction.php";
     include "../../_Config/Session.php";
     date_default_timezone_set('Asia/Jakarta');
-    //Time Now Tmp
-    $now=date('Y-m-d H:i:s');
-    if(empty($SessionIdAkses)){
-        echo '<small class="text-danger">Sesi Akses Sudah Berakhir, Silahkan Login Ulang</small>';
-    }else{
-        //Validasi id_anggota tidak boleh kosong
-        if(empty($_POST['id_anggota'])){
-            echo '<code class="text-danger">ID Anggota Tidak Boleh Kosong</code>';
-        }else{
-            //Validasi nip tidak boleh kosong
-            if(empty($_POST['nip'])){
-                echo '<code class="text-danger">Nomor Induk Anggota Tidak Boleh Kosong</code>';
-            }else{
-                //Validasi nama tidak boleh kosong
-                if(empty($_POST['nama'])){
-                    echo '<code class="text-danger">Nama tidak boleh kosong</code>';
-                }else{
-                    //Validasi tanggal_masuk tidak boleh kosong
-                    if(empty($_POST['tanggal_masuk'])){
-                        echo '<code class="text-danger">Tanggal masuk anggota tidak boleh kosong</code>';
-                    }else{
-                        //Validasi lembaga tidak boleh kosong
-                        if(empty($_POST['lembaga'])){
-                            echo '<code class="text-danger">Nama lembaga anggota tidak boleh kosong</code>';
-                        }else{
-                            //Validasi ranking tidak boleh kosong
-                            if(empty($_POST['ranking'])){
-                                echo '<code class="text-danger">Ranking/Group anggota tidak boleh kosong</code>';
-                            }else{
-                                //Validasi status tidak boleh kosong
-                                if(empty($_POST['status'])){
-                                    echo '<code class="text-danger">Status anggota tidak boleh kosong</code>';
-                                }else{
-                                    //Buat Variabel
-                                    $id_anggota=$_POST['id_anggota'];
-                                    $nip=$_POST['nip'];
-                                    $nama=$_POST['nama'];
-                                    $tanggal_masuk=$_POST['tanggal_masuk'];
-                                    $lembaga=$_POST['lembaga'];
-                                    $ranking=$_POST['ranking'];
-                                    $status=$_POST['status'];
-                                    //Variabel Lain yang tidak wajib
-                                    if(!empty($_POST['kontak'])){
-                                        $kontak=$_POST['kontak'];
-                                    }else{
-                                        $kontak="";
-                                    }
-                                    if(!empty($_POST['email'])){
-                                        $email=$_POST['email'];
-                                    }else{
-                                        $email="";
-                                    }
-                                    if(!empty($_POST['password'])){
-                                        $password=$_POST['password'];
-                                    }else{
-                                        $password="";
-                                    }
-                                    if(!empty($_POST['tanggal_keluar'])){
-                                        $tanggal_keluar=$_POST['tanggal_keluar'];
-                                    }else{
-                                        $tanggal_keluar=date('Y-m-d');
-                                    }
-                                    if(!empty($_POST['akses_anggota'])){
-                                        $akses_anggota=1;
-                                    }else{
-                                        $akses_anggota=0;
-                                    }
-                                    if(!empty($_POST['alasan_keluar'])){
-                                        $alasan_keluar=$_POST['alasan_keluar'];
-                                    }else{
-                                        $alasan_keluar="";
-                                    }
-                                    //Bersihkan Variabel
-                                    $id_anggota=validateAndSanitizeInput($id_anggota);
-                                    $nip=validateAndSanitizeInput($nip);
-                                    $nama=validateAndSanitizeInput($nama);
-                                    $tanggal_masuk=validateAndSanitizeInput($tanggal_masuk);
-                                    $lembaga=validateAndSanitizeInput($lembaga);
-                                    $ranking=validateAndSanitizeInput($ranking);
-                                    $status=validateAndSanitizeInput($status);
-                                    $kontak=validateAndSanitizeInput($kontak);
-                                    $email=validateAndSanitizeInput($email);
-                                    $password=validateAndSanitizeInput($password);
-                                    $tanggal_keluar=validateAndSanitizeInput($tanggal_keluar);
-                                    $akses_anggota=validateAndSanitizeInput($akses_anggota);
-                                    //Hitung Karakter NIP
-                                    $JumlahKarakterNip=strlen($_POST['nip']);
-                                    //Membuka Data Lama
-                                    $EmailLama=GetDetailData($Conn,'anggota','id_anggota',$id_anggota,'email');
-                                    $KontakLama=GetDetailData($Conn,'anggota','id_anggota',$id_anggota,'kontak');
-                                    $NipLama=GetDetailData($Conn,'anggota','id_anggota',$id_anggota,'nip');
-                                    if(!empty($_POST['email'])){
-                                        if($EmailLama==$email){
-                                            $ValidasiEmailDuplikat=0;
-                                        }else{
-                                            $ValidasiEmailDuplikat=mysqli_num_rows(mysqli_query($Conn, "SELECT*FROM anggota WHERE email='$email'"));
-                                        }
-                                    }else{
-                                        $ValidasiEmailDuplikat="";
-                                    }
-                                    if(!empty($_POST['kontak'])){
-                                        if($KontakLama==$kontak){
-                                            $ValidasiKontakDuplikat=0;
-                                        }else{
-                                            $ValidasiKontakDuplikat=mysqli_num_rows(mysqli_query($Conn, "SELECT*FROM anggota WHERE kontak='$kontak'"));
-                                        }
-                                        $JumlahKarakterKontak=strlen($_POST['kontak']);
-                                    }else{
-                                        $ValidasiKontakDuplikat="";
-                                        $JumlahKarakterKontak=0;
-                                    }
-                                    //Validasi NIP
-                                    if($NipLama==$nip){
-                                        $ValidasiNip=0;
-                                    }else{
-                                        $ValidasiNip=mysqli_num_rows(mysqli_query($Conn, "SELECT*FROM anggota WHERE nip='$nip'"));
-                                    }
-                                    if(!empty($ValidasiNip)){
-                                        echo '<code class="text-danger">Nomor induk yang anda masukan sudah ada sebelumnya</code>';
-                                    }else{
-                                        if(!empty($ValidasiEmailDuplikat)){
-                                            echo '<code class="text-danger">Email anggota yang anda masukan sudah ada sebelumnya</code>';
-                                        }else{
-                                            if(!empty($ValidasiKontakDuplikat)){
-                                                echo '<code class="text-danger">Kontak anggota yang anda masukan sudah ada sebelumnya</code>';
-                                            }else{
-                                                //Validasi kontak tidak boleh lebih dari 20 karakter
-                                                if($JumlahKarakterKontak>20||!preg_match("/^[^a-zA-Z ]*$/", $_POST['kontak'])){
-                                                    echo '<small class="text-danger">Kontak maksimal 20 karakter numerik</small>';
-                                                }else{
-                                                    //Validasi NIP tidak boleh lebih dari 32 karakter
-                                                    if($JumlahKarakterNip>32){
-                                                        echo '<small class="text-danger">NIP maksimal 32 karakter</small>';
-                                                    }else{
-                                                        $UpdateAnggota = mysqli_query($Conn,"UPDATE anggota SET 
-                                                            tanggal_masuk='$tanggal_masuk',
-                                                            tanggal_keluar='$tanggal_keluar',
-                                                            nip='$nip',
-                                                            nama='$nama',
-                                                            email='$email',
-                                                            password='$password',
-                                                            kontak='$kontak',
-                                                            lembaga='$lembaga',
-                                                            ranking='$ranking',
-                                                            akses_anggota='$akses_anggota',
-                                                            status='$status',
-                                                            alasan_keluar='$alasan_keluar'
-                                                        WHERE id_anggota='$id_anggota'") or die(mysqli_error($Conn)); 
-                                                        if($UpdateAnggota){
-                                                            //Mengubah data simpanan
-                                                            $UpdateSimpanan = mysqli_query($Conn,"UPDATE simpanan SET 
-                                                                nip='$nip',
-                                                                nama='$nama',
-                                                                lembaga='$lembaga',
-                                                                ranking='$ranking'
-                                                            WHERE id_anggota='$id_anggota'") or die(mysqli_error($Conn)); 
-                                                            if($UpdateSimpanan){
-                                                                $KategoriLog="Angggota";
-                                                                $KeteranganLog="Edit Anggota Berhasil";
-                                                                include "../../_Config/InputLog.php";
-                                                                echo '<small class="text-success" id="NotifikasiEditAnggotaBerhasil">Success</small>';
-                                                            }
-                                                        }else{
-                                                            echo '<small class="text-danger">Terjadi kesalahan pada saat menyimpan data akses</small>';
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
+
+    // Validasi sesi dan nilai dasar sebelum mengambil atau mengubah data.
+    $now = date('Y-m-d H:i:s');
+    if (empty($SessionIdAkses)) {
+        echo '<small class="text-danger">Sesi Akses Sudah Berakhir, Silakan Login Ulang</small>';
+        exit;
+    }
+
+    $idAnggota = filter_var($_POST['id_anggota'] ?? null, FILTER_VALIDATE_INT);
+    if ($idAnggota === false || $idAnggota === null || $idAnggota < 1) {
+        echo '<small class="text-danger">ID member tidak valid</small>';
+        exit;
+    }
+
+    $nama = trim((string)($_POST['nama'] ?? ''));
+    $tanggalMasuk = trim((string)($_POST['tanggal_masuk'] ?? ''));
+    $email = trim((string)($_POST['email'] ?? ''));
+    $kontak = trim((string)($_POST['kontak'] ?? ''));
+    $status = trim((string)($_POST['status'] ?? ''));
+
+    if ($nama === '' || mb_strlen($nama, 'UTF-8') > 255) {
+        echo '<small class="text-danger">Nama member wajib diisi dan maksimal 255 karakter</small>';
+        exit;
+    }
+
+    // Pastikan tanggal yang diterima benar-benar tanggal kalender yang valid.
+    $tanggalValid = DateTime::createFromFormat('!Y-m-d', $tanggalMasuk);
+    if (!$tanggalValid || $tanggalValid->format('Y-m-d') !== $tanggalMasuk) {
+        echo '<small class="text-danger">Tanggal masuk member tidak valid</small>';
+        exit;
+    }
+
+    if (!in_array($status, ['Aktif', 'Keluar'], true)) {
+        echo '<small class="text-danger">Status member tidak valid</small>';
+        exit;
+    }
+
+    if ($email !== '' && (mb_strlen($email, 'UTF-8') > 255 || !filter_var($email, FILTER_VALIDATE_EMAIL))) {
+        echo '<small class="text-danger">Format email member tidak valid</small>';
+        exit;
+    }
+
+    if ($kontak !== '' && (strlen($kontak) > 20 || !preg_match('/^[0-9+\-\s]*$/', $kontak))) {
+        echo '<small class="text-danger">Kontak maksimal 20 karakter dan hanya boleh berisi angka, spasi, tanda tambah, atau tanda hubung</small>';
+        exit;
+    }
+
+    // Ambil data lama untuk memastikan member ada dan memeriksa duplikasi.
+    $stmtOld = $Conn->prepare("SELECT email, kontak, foto FROM anggota WHERE id_anggota = ? LIMIT 1");
+    if ($stmtOld === false) {
+        echo '<small class="text-danger">Gagal memeriksa data member</small>';
+        exit;
+    }
+    $stmtOld->bind_param('i', $idAnggota);
+    if (!$stmtOld->execute()) {
+        $stmtOld->close();
+        echo '<small class="text-danger">Gagal membaca data member</small>';
+        exit;
+    }
+    $oldData = $stmtOld->get_result()->fetch_assoc();
+    $stmtOld->close();
+
+    if (empty($oldData)) {
+        echo '<small class="text-danger">Data member tidak ditemukan</small>';
+        exit;
+    }
+
+    // Cegah email dan kontak dipakai oleh member lain.
+    if ($email !== '' && $email !== (string)($oldData['email'] ?? '')) {
+        $stmtEmail = $Conn->prepare("SELECT id_anggota FROM anggota WHERE email = ? AND id_anggota <> ? LIMIT 1");
+        if ($stmtEmail === false) {
+            echo '<small class="text-danger">Gagal memeriksa email member</small>';
+            exit;
+        }
+        $stmtEmail->bind_param('si', $email, $idAnggota);
+        if (!$stmtEmail->execute()) {
+            $stmtEmail->close();
+            echo '<small class="text-danger">Gagal memeriksa email member</small>';
+            exit;
+        }
+        $emailExists = $stmtEmail->get_result()->num_rows > 0;
+        $stmtEmail->close();
+        if ($emailExists) {
+            echo '<small class="text-danger">Email member yang anda masukan sudah digunakan</small>';
+            exit;
+        }
+    }
+
+    if ($kontak !== '' && $kontak !== (string)($oldData['kontak'] ?? '')) {
+        $stmtKontak = $Conn->prepare("SELECT id_anggota FROM anggota WHERE kontak = ? AND id_anggota <> ? LIMIT 1");
+        if ($stmtKontak === false) {
+            echo '<small class="text-danger">Gagal memeriksa kontak member</small>';
+            exit;
+        }
+        $stmtKontak->bind_param('si', $kontak, $idAnggota);
+        if (!$stmtKontak->execute()) {
+            $stmtKontak->close();
+            echo '<small class="text-danger">Gagal memeriksa kontak member</small>';
+            exit;
+        }
+        $kontakExists = $stmtKontak->get_result()->num_rows > 0;
+        $stmtKontak->close();
+        if ($kontakExists) {
+            echo '<small class="text-danger">Kontak member yang anda masukan sudah digunakan</small>';
+            exit;
+        }
+    }
+
+    // Validasi tipe, MIME, dan ukuran foto sebelum menyimpan upload.
+    $fotoBaru = '';
+    $fileFoto = $_FILES['foto'] ?? null;
+    if ($fileFoto !== null && $fileFoto['error'] !== UPLOAD_ERR_NO_FILE) {
+        if ($fileFoto['error'] !== UPLOAD_ERR_OK) {
+            echo '<small class="text-danger">Upload foto gagal</small>';
+            exit;
+        }
+
+        $ekstensi = strtolower(pathinfo($fileFoto['name'], PATHINFO_EXTENSION));
+        $mimeFoto = !empty($fileFoto['tmp_name']) ? mime_content_type($fileFoto['tmp_name']) : false;
+        $tipeFotoDiizinkan = [
+            'jpg' => 'image/jpeg',
+            'jpeg' => 'image/jpeg',
+            'png' => 'image/png',
+            'gif' => 'image/gif'
+        ];
+
+        if (!isset($tipeFotoDiizinkan[$ekstensi]) || $tipeFotoDiizinkan[$ekstensi] !== $mimeFoto) {
+            echo '<small class="text-danger">Tipe file hanya boleh JPG, JPEG, PNG, atau GIF</small>';
+            exit;
+        }
+        if ((int)$fileFoto['size'] > 2000000) {
+            echo '<small class="text-danger">File foto tidak boleh lebih dari 2 MB</small>';
+            exit;
+        }
+
+        $fotoBaru = bin2hex(random_bytes(12)) . '.' . $ekstensi;
+        $lokasiFotoBaru = '../../assets/img/Anggota/' . $fotoBaru;
+        if (!is_uploaded_file($fileFoto['tmp_name']) || !move_uploaded_file($fileFoto['tmp_name'], $lokasiFotoBaru)) {
+            echo '<small class="text-danger">Gagal menyimpan foto member</small>';
+            exit;
+        }
+    }
+
+    // Pertahankan foto lama bila pengguna tidak mengunggah foto baru.
+    $emailParam = ($email !== '') ? $email : null;
+    $kontakParam = ($kontak !== '') ? $kontak : null;
+    $fotoParam = ($fotoBaru !== '') ? $fotoBaru : ($oldData['foto'] ?? null);
+
+    $stmtUpdate = $Conn->prepare("UPDATE anggota SET tanggal_masuk = ?, nama = ?, email = ?, kontak = ?, foto = ?, status = ? WHERE id_anggota = ?");
+    if ($stmtUpdate === false) {
+        if ($fotoBaru !== '') {
+            @unlink($lokasiFotoBaru);
+        }
+        echo '<small class="text-danger">Gagal menyiapkan pembaruan data member</small>';
+        exit;
+    }
+
+    $stmtUpdate->bind_param('ssssssi', $tanggalMasuk, $nama, $emailParam, $kontakParam, $fotoParam, $status, $idAnggota);
+    $updateBerhasil = $stmtUpdate->execute();
+    $stmtUpdate->close();
+
+    if ($updateBerhasil) {
+        // Hapus file foto lama hanya setelah penggantian berhasil dan file tidak dipakai member lain.
+        if ($fotoBaru !== '') {
+            $fotoLama = basename((string)($oldData['foto'] ?? ''));
+            if ($fotoLama !== '' && $fotoLama !== 'No-Image.png' && $fotoLama !== $fotoBaru) {
+                $stmtCekFotoLama = $Conn->prepare("SELECT COUNT(*) AS jumlah_pemakai FROM anggota WHERE foto = ? AND id_anggota <> ?");
+                if ($stmtCekFotoLama !== false) {
+                    $stmtCekFotoLama->bind_param('si', $fotoLama, $idAnggota);
+                    if ($stmtCekFotoLama->execute()) {
+                        $jumlahPemakai = (int)($stmtCekFotoLama->get_result()->fetch_assoc()['jumlah_pemakai'] ?? 0);
+                        if ($jumlahPemakai === 0) {
+                            $lokasiFotoLama = '../../assets/img/Anggota/' . $fotoLama;
+                            if (is_file($lokasiFotoLama)) {
+                                @unlink($lokasiFotoLama);
                             }
                         }
                     }
+                    $stmtCekFotoLama->close();
                 }
             }
         }
+
+        addLog($Conn, $SessionIdAkses, $now, 'Member', 'Edit Member Berhasil');
+        echo '<small class="text-success" id="NotifikasiEditAnggotaBerhasil">Success</small>';
+    } else {
+        if ($fotoBaru !== '') {
+            @unlink($lokasiFotoBaru);
+        }
+        echo '<small class="text-danger">Terjadi kesalahan pada saat menyimpan perubahan data member</small>';
     }
 ?>

@@ -1,6 +1,6 @@
 <?php
     //Cek Aksesibilitas ke halaman ini
-    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'PLj70Mfj5dhUUvjZqnd');
+    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'Daftar Stok Opname');
     if($IjinAksesSaya!=="Ada"){
         include "_Page/Error/NoAccess.php";
     }else{

@@ -1,37 +1,28 @@
 <?php
-    // Koneksi
     include "../../_Config/Connection.php";
-    include "../../_Config/GlobalFunction.php";
-
-    // Time Zone
     date_default_timezone_set('Asia/Jakarta');
 
-    // Time Now Tmp
-    $now = date('Y-m-d H:i:s');
-
-    // Inisialisasi respons default
     $response = [
         "status" => "Error",
-        "message" => "Belum ada proses yang dilakukan pada sistem."
-    ];
-    //Jumlah Record Transaksi Operasional
-    $JumlahRecordTransaksi = mysqli_num_rows(mysqli_query($Conn, "SELECT id_transaksi FROM transaksi"));
-    $JumlahRecordTransaksiFormat = "" . number_format($JumlahRecordTransaksi,0,',','.');
-    
-    //Jumlah Nomiinal Transaksi Operasional
-    $SumNominalTransaksi = mysqli_fetch_array(mysqli_query($Conn, "SELECT SUM(jumlah) AS jumlah FROM transaksi"));
-    $JumlahNominalTransaksi = $SumNominalTransaksi['jumlah'];
-
-    //Jumlah Nomiinal Bagi Hasil Format
-    $JumlahNominalTransaksiFormat = "" . number_format($JumlahNominalTransaksi,0,',','.');
-
-    $response = [
-        "status" => "Success",
-        "message" => "Data Count Transaksi Operasional Berhasil",
-        "put_nominal_transaksi" => $JumlahNominalTransaksiFormat,
-        "put_record_transaksi" => "$JumlahRecordTransaksiFormat",
+        "message" => "Gagal menghitung transaksi operasional."
     ];
 
-    // Output response
+    $stmt = $Conn->prepare("SELECT COUNT(id_transaksi) AS jumlah_record, COALESCE(SUM(jumlah), 0) AS total_jumlah FROM transaksi");
+    if ($stmt !== false && $stmt->execute()) {
+        $result = $stmt->get_result();
+        $row = $result->fetch_assoc();
+        $jumlahRecord = (int)($row['jumlah_record'] ?? 0);
+        $totalJumlah = (float)($row['total_jumlah'] ?? 0);
+
+        $response = [
+            "status" => "Success",
+            "message" => "Data Count Transaksi Operasional Berhasil",
+            "raw_nominal_transaksi" => $totalJumlah,
+            "put_nominal_transaksi" => number_format($totalJumlah, 0, ',', '.'),
+            "put_record_transaksi" => number_format($jumlahRecord, 0, ',', '.')
+        ];
+        $stmt->close();
+    }
+
     echo json_encode($response);
 ?>

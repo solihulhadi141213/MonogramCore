@@ -19,22 +19,28 @@
             echo '  </div>';
             echo '</div>';
         }else{
-            $id_jurnal=$_POST['id_jurnal'];
-            //Bersihkan Variabe;
-            $id_jurnal=validateAndSanitizeInput($id_jurnal);
-            //Buka Detail Simpanan
-            $kategori=GetDetailData($Conn,'jurnal','id_jurnal',$id_jurnal,'kategori');
-            $uuid=GetDetailData($Conn,'jurnal','id_jurnal',$id_jurnal,'uuid');
-            $tanggal=GetDetailData($Conn,'jurnal','id_jurnal',$id_jurnal,'tanggal');
-            $kode_perkiraan=GetDetailData($Conn,'jurnal','id_jurnal',$id_jurnal,'kode_perkiraan');
-            $nama_perkiraan=GetDetailData($Conn,'jurnal','id_jurnal',$id_jurnal,'nama_perkiraan');
-            $d_k=GetDetailData($Conn,'jurnal','id_jurnal',$id_jurnal,'d_k');
-            $nilai=GetDetailData($Conn,'jurnal','id_jurnal',$id_jurnal,'nilai');
-            //Format tanggal
-            $strtotime=strtotime($tanggal);
-            $TanggalFormat=date('d/m/Y',$strtotime);
-            //Format Rupiah
-            $nilai = "Rp " . number_format($nilai,0,',','.');
+            $id_jurnal = validateAndSanitizeInput($_POST['id_jurnal']);
+            // Buka Detail Jurnal dalam 1 query prepared statement
+            $stmtJurnal = $Conn->prepare("SELECT kategori, uuid, tanggal, kode_perkiraan, nama_perkiraan, d_k, nilai FROM jurnal WHERE id_jurnal = ? LIMIT 1");
+            $dataJurnal = null;
+            if ($stmtJurnal !== false) {
+                $stmtJurnal->bind_param("s", $id_jurnal);
+                $stmtJurnal->execute();
+                $resJurnal = $stmtJurnal->get_result();
+                $dataJurnal = $resJurnal->fetch_assoc();
+                $stmtJurnal->close();
+            }
+            $kategori = htmlspecialchars($dataJurnal['kategori'] ?? '', ENT_QUOTES, 'UTF-8');
+            $uuid = htmlspecialchars($dataJurnal['uuid'] ?? '', ENT_QUOTES, 'UTF-8');
+            $tanggal = $dataJurnal['tanggal'] ?? '';
+            $kode_perkiraan = htmlspecialchars($dataJurnal['kode_perkiraan'] ?? '', ENT_QUOTES, 'UTF-8');
+            $nama_perkiraan = htmlspecialchars($dataJurnal['nama_perkiraan'] ?? '', ENT_QUOTES, 'UTF-8');
+            $d_k = htmlspecialchars($dataJurnal['d_k'] ?? '', ENT_QUOTES, 'UTF-8');
+            $nilai = (float)($dataJurnal['nilai'] ?? 0);
+            // Format tanggal
+            $TanggalFormat = !empty($tanggal) ? date('d/m/Y', strtotime($tanggal)) : '-';
+            // Format Rupiah
+            $nilai = "Rp " . number_format($nilai, 0, ',', '.');
 ?>
             <div class="row mb-3">
                 <div class="col-md-6">Kode Referensi</div>

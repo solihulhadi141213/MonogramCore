@@ -1,86 +1,531 @@
 [
     {
-        "kategori" : "Fitur Akses",
-        "fitur" : [
+        "kategori": "Fitur Akses",
+        "fitur": [
             {
-                "kode" : "Daftar Fitur Akses",
-                "nama" : "Daftar Fitur Akses",
-                "keterangan" : "Menampilkan daftar fitur akses"
+                "kode": "Daftar Fitur Akses",
+                "nama": "Daftar Fitur Akses",
+                "keterangan": "Menampilkan daftar fitur akses"
             },
             {
-                "kode" : "Creat Fitur Akses",
-                "nama" : "Creat Fitur Akses",
-                "keterangan" : "Membuat fitur akses"
+                "kode": "Creat Fitur Akses",
+                "nama": "Creat Fitur Akses",
+                "keterangan": "Membuat fitur akses"
             },
             {
-                "kode" : "Update Fitur Akses",
-                "nama" : "Update Fitur Akses",
-                "keterangan" : "Memperbaharui fitur akses"
+                "kode": "Update Fitur Akses",
+                "nama": "Update Fitur Akses",
+                "keterangan": "Memperbaharui fitur akses"
             },
             {
-                "kode" : "Delete Fitur Akses",
-                "nama" : "Delete Fitur Akses",
-                "keterangan" : "Menghapus fitur akses"
+                "kode": "Delete Fitur Akses",
+                "nama": "Delete Fitur Akses",
+                "keterangan": "Menghapus fitur akses"
             }
         ]
     },
     {
-        "kategori" : "Entitas Akses",
-        "fitur" : [
+        "kategori": "Entitas Akses",
+        "fitur": [
             {
-                "kode" : "Daftar Entitas Akses",
-                "nama" : "Daftar Entitas Akses",
-                "keterangan" : "Menampilkan daftar entitas akses"
+                "kode": "Daftar Entitas Akses",
+                "nama": "Daftar Entitas Akses",
+                "keterangan": "Menampilkan daftar entitas akses"
             },
             {
-                "kode" : "Creat Entitas Akses",
-                "nama" : "Creat Entitas Akses",
-                "keterangan" : "Membuat entitas akses"
+                "kode": "Creat Entitas Akses",
+                "nama": "Creat Entitas Akses",
+                "keterangan": "Membuat entitas akses"
             },
             {
-                "kode" : "Update Entitas Akses",
-                "nama" : "Update Entitas Akses",
-                "keterangan" : "Memperbaharui entitas akses"
+                "kode": "Update Entitas Akses",
+                "nama": "Update Entitas Akses",
+                "keterangan": "Memperbaharui entitas akses"
             },
             {
-                "kode" : "Delete Entitas Akses",
-                "nama" : "Delete Entitas Akses",
-                "keterangan" : "Menghapus entitas akses"
+                "kode": "Delete Entitas Akses",
+                "nama": "Delete Entitas Akses",
+                "keterangan": "Menghapus entitas akses"
             },
             {
-                "kode" : "Default Fitur Entitas Akses",
-                "nama" : "Default Fitur Entitas Akses",
-                "keterangan" : "Kelola Default Fitur Entitas Akses"
+                "kode": "Default Fitur Entitas Akses",
+                "nama": "Default Fitur Entitas Akses",
+                "keterangan": "Kelola Default Fitur Entitas Akses"
             }
         ]
     },
     {
-        "kategori" : "Akses",
-        "fitur" : [
+        "kategori": "Akses",
+        "fitur": [
             {
-                "kode" : "Daftar Akses Pengguna",
-                "nama" : "Daftar Akses Pengguna",
-                "keterangan" : "Menampilkan daftar akses pengguna"
+                "kode": "Daftar Akses Pengguna",
+                "nama": "Daftar Akses Pengguna",
+                "keterangan": "Menampilkan daftar akses pengguna"
             },
             {
-                "kode" : "Creat Akses Pengguna",
-                "nama" : "Creat Akses Pengguna",
-                "keterangan" : "Membuat record akses pengguna"
+                "kode": "Creat Akses Pengguna",
+                "nama": "Creat Akses Pengguna",
+                "keterangan": "Membuat record akses pengguna"
             },
             {
-                "kode" : "Update Akses Pengguna",
-                "nama" : "Update Akses Pengguna",
-                "keterangan" : "Memperbaharui record akses pengguna"
+                "kode": "Update Akses Pengguna",
+                "nama": "Update Akses Pengguna",
+                "keterangan": "Memperbaharui record akses pengguna"
             },
             {
-                "kode" : "Delete Akses Pengguna",
-                "nama" : "Delete Akses Pengguna",
-                "keterangan" : "Menghapus record akses pengguna"
+                "kode": "Delete Akses Pengguna",
+                "nama": "Delete Akses Pengguna",
+                "keterangan": "Menghapus record akses pengguna"
             },
             {
-                "kode" : "Ijin Akses Pengguna",
-                "nama" : "Ijin Akses Pengguna",
-                "keterangan" : "Mengelola ijin akses pengguna"
+                "kode": "Ijin Akses Pengguna",
+                "nama": "Ijin Akses Pengguna",
+                "keterangan": "Mengelola ijin akses pengguna"
+            }
+        ]
+    },
+    {
+        "kategori": "Member",
+        "fitur": [
+            {
+                "kode": "Daftar Member",
+                "nama": "Daftar Member",
+                "keterangan": "Menampilkan daftar member butik"
+            },
+            {
+                "kode": "Detail Member",
+                "nama": "Detail Member",
+                "keterangan": "Melihat detail informasi dan riwayat pembelian member"
+            },
+            {
+                "kode": "Tambah Member",
+                "nama": "Tambah Member",
+                "keterangan": "Menambahkan data member baru"
+            },
+            {
+                "kode": "Edit Member",
+                "nama": "Edit Member",
+                "keterangan": "Mengubah data dan foto member"
+            },
+            {
+                "kode": "Hapus Member",
+                "nama": "Hapus Member",
+                "keterangan": "Menghapus data member"
+            },
+            {
+                "kode": "Import Member",
+                "nama": "Import Member",
+                "keterangan": "Mengimpor data member dari file Excel"
+            },
+            {
+                "kode": "Export Member",
+                "nama": "Export Member",
+                "keterangan": "Mengekspor data member"
+            }
+        ]
+    },
+    {
+        "kategori": "Supplier",
+        "fitur": [
+            {
+                "kode": "Daftar Supplier",
+                "nama": "Daftar Supplier",
+                "keterangan": "Menampilkan daftar supplier"
+            },
+            {
+                "kode": "Detail Supplier",
+                "nama": "Detail Supplier",
+                "keterangan": "Melihat detail informasi supplier"
+            },
+            {
+                "kode": "Tambah Supplier",
+                "nama": "Tambah Supplier",
+                "keterangan": "Menambahkan data supplier baru"
+            },
+            {
+                "kode": "Edit Supplier",
+                "nama": "Edit Supplier",
+                "keterangan": "Mengubah data supplier"
+            },
+            {
+                "kode": "Hapus Supplier",
+                "nama": "Hapus Supplier",
+                "keterangan": "Menghapus data supplier"
+            },
+            {
+                "kode": "Export Supplier",
+                "nama": "Export Supplier",
+                "keterangan": "Mengekspor data supplier"
+            }
+        ]
+    },
+    {
+        "kategori": "Akun Perkiraan",
+        "fitur": [
+            {
+                "kode": "Daftar Akun Perkiraan",
+                "nama": "Daftar Akun Perkiraan",
+                "keterangan": "Menampilkan daftar akun perkiraan akuntansi"
+            },
+            {
+                "kode": "Tambah Akun Perkiraan",
+                "nama": "Tambah Akun Perkiraan",
+                "keterangan": "Menambahkan akun perkiraan baru"
+            },
+            {
+                "kode": "Edit Akun Perkiraan",
+                "nama": "Edit Akun Perkiraan",
+                "keterangan": "Mengubah data akun perkiraan"
+            },
+            {
+                "kode": "Hapus Akun Perkiraan",
+                "nama": "Hapus Akun Perkiraan",
+                "keterangan": "Menghapus akun perkiraan"
+            }
+        ]
+    },
+    {
+        "kategori": "Biaya Operasional",
+        "fitur": [
+            {
+                "kode": "Daftar Biaya Operasional",
+                "nama": "Daftar Biaya Operasional",
+                "keterangan": "Menampilkan daftar kategori biaya operasional"
+            },
+            {
+                "kode": "Tambah Biaya Operasional",
+                "nama": "Tambah Biaya Operasional",
+                "keterangan": "Menambahkan kategori biaya operasional"
+            },
+            {
+                "kode": "Edit Biaya Operasional",
+                "nama": "Edit Biaya Operasional",
+                "keterangan": "Mengubah kategori biaya operasional"
+            },
+            {
+                "kode": "Hapus Biaya Operasional",
+                "nama": "Hapus Biaya Operasional",
+                "keterangan": "Menghapus kategori biaya operasional"
+            }
+        ]
+    },
+    {
+        "kategori": "Barang",
+        "fitur": [
+            {
+                "kode": "Daftar Master Barang",
+                "nama": "Daftar Master Barang",
+                "keterangan": "Menampilkan daftar master barang butik"
+            },
+            {
+                "kode": "Detail Barang",
+                "nama": "Detail Barang",
+                "keterangan": "Melihat detail informasi dan riwayat barang"
+            },
+            {
+                "kode": "Tambah Barang",
+                "nama": "Tambah Barang",
+                "keterangan": "Menambahkan data barang baru"
+            },
+            {
+                "kode": "Edit Barang",
+                "nama": "Edit Barang",
+                "keterangan": "Mengubah data barang"
+            },
+            {
+                "kode": "Hapus Barang",
+                "nama": "Hapus Barang",
+                "keterangan": "Menghapus data barang"
+            },
+            {
+                "kode": "Import Barang",
+                "nama": "Import Barang",
+                "keterangan": "Mengimpor data barang dari file Excel"
+            },
+            {
+                "kode": "Export Barang",
+                "nama": "Export Barang",
+                "keterangan": "Mengekspor data barang"
+            },
+            {
+                "kode": "Daftar Kode Batch",
+                "nama": "Daftar Kode Batch",
+                "keterangan": "Menampilkan daftar kode batch barang"
+            },
+            {
+                "kode": "Tambah Kode Batch",
+                "nama": "Tambah Kode Batch",
+                "keterangan": "Menambahkan kode batch barang"
+            },
+            {
+                "kode": "Edit Kode Batch",
+                "nama": "Edit Kode Batch",
+                "keterangan": "Mengubah kode batch barang"
+            },
+            {
+                "kode": "Hapus Kode Batch",
+                "nama": "Hapus Kode Batch",
+                "keterangan": "Menghapus kode batch barang"
+            }
+        ]
+    },
+    {
+        "kategori": "Pembelian",
+        "fitur": [
+            {
+                "kode": "Daftar Pembelian",
+                "nama": "Daftar Pembelian",
+                "keterangan": "Menampilkan daftar transaksi pembelian"
+            },
+            {
+                "kode": "Detail Pembelian",
+                "nama": "Detail Pembelian",
+                "keterangan": "Melihat detail transaksi pembelian"
+            },
+            {
+                "kode": "Tambah Pembelian",
+                "nama": "Tambah Pembelian",
+                "keterangan": "Mencatat transaksi pembelian baru"
+            },
+            {
+                "kode": "Edit Pembelian",
+                "nama": "Edit Pembelian",
+                "keterangan": "Mengubah transaksi pembelian"
+            },
+            {
+                "kode": "Hapus Pembelian",
+                "nama": "Hapus Pembelian",
+                "keterangan": "Menghapus transaksi pembelian"
+            },
+            {
+                "kode": "Retur Pembelian",
+                "nama": "Retur Pembelian",
+                "keterangan": "Mencatat retur pembelian barang"
+            },
+            {
+                "kode": "Export Pembelian",
+                "nama": "Export Pembelian",
+                "keterangan": "Mengekspor data transaksi pembelian"
+            }
+        ]
+    },
+    {
+        "kategori": "Penjualan",
+        "fitur": [
+            {
+                "kode": "Daftar Penjualan",
+                "nama": "Daftar Penjualan",
+                "keterangan": "Menampilkan daftar transaksi penjualan"
+            },
+            {
+                "kode": "Detail Penjualan",
+                "nama": "Detail Penjualan",
+                "keterangan": "Melihat detail transaksi penjualan"
+            },
+            {
+                "kode": "Tambah Penjualan",
+                "nama": "Tambah Penjualan",
+                "keterangan": "Mencatat transaksi penjualan baru (POS)"
+            },
+            {
+                "kode": "Edit Penjualan",
+                "nama": "Edit Penjualan",
+                "keterangan": "Mengubah transaksi penjualan"
+            },
+            {
+                "kode": "Hapus Penjualan",
+                "nama": "Hapus Penjualan",
+                "keterangan": "Menghapus transaksi penjualan"
+            },
+            {
+                "kode": "Retur Penjualan",
+                "nama": "Retur Penjualan",
+                "keterangan": "Mencatat retur penjualan barang"
+            },
+            {
+                "kode": "Export Penjualan",
+                "nama": "Export Penjualan",
+                "keterangan": "Mengekspor data transaksi penjualan"
+            },
+            {
+                "kode": "Cetak Invoice",
+                "nama": "Cetak Invoice",
+                "keterangan": "Mencetak struk atau invoice penjualan"
+            }
+        ]
+    },
+    {
+        "kategori": "Transaksi Operasional",
+        "fitur": [
+            {
+                "kode": "Daftar Transaksi Operasional",
+                "nama": "Daftar Transaksi Operasional",
+                "keterangan": "Menampilkan daftar transaksi biaya operasional"
+            },
+            {
+                "kode": "Detail Transaksi Operasional",
+                "nama": "Detail Transaksi Operasional",
+                "keterangan": "Melihat detail transaksi operasional"
+            },
+            {
+                "kode": "Tambah Transaksi Operasional",
+                "nama": "Tambah Transaksi Operasional",
+                "keterangan": "Mencatat transaksi operasional baru"
+            },
+            {
+                "kode": "Edit Transaksi Operasional",
+                "nama": "Edit Transaksi Operasional",
+                "keterangan": "Mengubah transaksi operasional"
+            },
+            {
+                "kode": "Hapus Transaksi Operasional",
+                "nama": "Hapus Transaksi Operasional",
+                "keterangan": "Menghapus transaksi operasional"
+            },
+            {
+                "kode": "Export Transaksi Operasional",
+                "nama": "Export Transaksi Operasional",
+                "keterangan": "Mengekspor data transaksi operasional"
+            }
+        ]
+    },
+    {
+        "kategori": "Stok Opname",
+        "fitur": [
+            {
+                "kode": "Daftar Stok Opname",
+                "nama": "Daftar Stok Opname",
+                "keterangan": "Menampilkan daftar sesi stok opname"
+            },
+            {
+                "kode": "Detail Stok Opname",
+                "nama": "Detail Stok Opname",
+                "keterangan": "Melihat detail hasil stok opname"
+            },
+            {
+                "kode": "Tambah Stok Opname",
+                "nama": "Tambah Stok Opname",
+                "keterangan": "Membuat sesi stok opname baru"
+            },
+            {
+                "kode": "Edit Stok Opname",
+                "nama": "Edit Stok Opname",
+                "keterangan": "Mengubah data stok opname"
+            },
+            {
+                "kode": "Hapus Stok Opname",
+                "nama": "Hapus Stok Opname",
+                "keterangan": "Menghapus data stok opname"
+            }
+        ]
+    },
+    {
+        "kategori": "Laporan Rekapitulasi",
+        "fitur": [
+            {
+                "kode": "Rekap Member",
+                "nama": "Rekap Member",
+                "keterangan": "Menampilkan dan mencetak rekapitulasi data member"
+            },
+            {
+                "kode": "Rekap Stok Barang",
+                "nama": "Rekap Stok Barang",
+                "keterangan": "Menampilkan dan mencetak rekapitulasi stok barang"
+            },
+            {
+                "kode": "Rekap Biaya Operasional",
+                "nama": "Rekap Biaya Operasional",
+                "keterangan": "Menampilkan dan mencetak rekapitulasi biaya operasional"
+            },
+            {
+                "kode": "Rekap Penjualan Pembelian",
+                "nama": "Rekap Penjualan Pembelian",
+                "keterangan": "Menampilkan dan mencetak rekapitulasi penjualan dan pembelian"
+            }
+        ]
+    },
+    {
+        "kategori": "Laporan Keuangan",
+        "fitur": [
+            {
+                "kode": "Daftar Jurnal",
+                "nama": "Daftar Jurnal",
+                "keterangan": "Menampilkan daftar jurnal keuangan"
+            },
+            {
+                "kode": "Tambah Jurnal",
+                "nama": "Tambah Jurnal",
+                "keterangan": "Menambahkan entri jurnal manual"
+            },
+            {
+                "kode": "Edit Jurnal",
+                "nama": "Edit Jurnal",
+                "keterangan": "Mengubah entri jurnal"
+            },
+            {
+                "kode": "Hapus Jurnal",
+                "nama": "Hapus Jurnal",
+                "keterangan": "Menghapus entri jurnal"
+            },
+            {
+                "kode": "Laporan Buku Besar",
+                "nama": "Laporan Buku Besar",
+                "keterangan": "Menampilkan laporan buku besar per akun"
+            },
+            {
+                "kode": "Laporan Neraca Saldo",
+                "nama": "Laporan Neraca Saldo",
+                "keterangan": "Menampilkan dan mencetak laporan neraca saldo"
+            },
+            {
+                "kode": "Laporan Laba Rugi",
+                "nama": "Laporan Laba Rugi",
+                "keterangan": "Menampilkan dan mengekspor laporan laba rugi"
+            },
+            {
+                "kode": "Daftar Utang Piutang",
+                "nama": "Daftar Utang Piutang",
+                "keterangan": "Menampilkan daftar utang dan piutang"
+            },
+            {
+                "kode": "Bayar Utang Piutang",
+                "nama": "Bayar Utang Piutang",
+                "keterangan": "Mencatat pembayaran utang dan piutang"
+            }
+        ]
+    },
+    {
+        "kategori": "Pengaturan",
+        "fitur": [
+            {
+                "kode": "Pengaturan Umum",
+                "nama": "Pengaturan Umum",
+                "keterangan": "Mengelola identitas dan pengaturan umum aplikasi"
+            },
+            {
+                "kode": "Pengaturan Email Gateway",
+                "nama": "Pengaturan Email Gateway",
+                "keterangan": "Mengelola konfigurasi server email gateway"
+            },
+            {
+                "kode": "Pengaturan Auto Jurnal",
+                "nama": "Pengaturan Auto Jurnal",
+                "keterangan": "Mengelola pemetaan akun untuk jurnal otomatis"
+            }
+        ]
+    },
+    {
+        "kategori": "Log & Dokumentasi",
+        "fitur": [
+            {
+                "kode": "Log Aktivitas",
+                "nama": "Log Aktivitas",
+                "keterangan": "Menampilkan riwayat log aktivitas pengguna"
+            },
+            {
+                "kode": "Dokumentasi Sistem",
+                "nama": "Dokumentasi Sistem",
+                "keterangan": "Menampilkan halaman dokumentasi aplikasi"
             }
         ]
     }

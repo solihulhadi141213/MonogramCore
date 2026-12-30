@@ -1,6 +1,6 @@
 <?php
     //Cek Aksesibilitas ke halaman ini
-    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'HdQ2YaxtqY2JL5QnQdS');
+    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'Rekap Member');
     if($IjinAksesSaya!=="Ada"){
         include "_Page/Error/NoAccess.php";
     }else{

@@ -1,6 +1,6 @@
 <?php
     //Cek Aksesibilitas ke halaman ini
-    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'TiBoTS2YqPyx6IhtTKA');
+    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'Daftar Akun Perkiraan');
     if($IjinAksesSaya!=="Ada"){
         include "_Page/Error/NoAccess.php";
     }else{
@@ -38,11 +38,9 @@
                 <div class="card">
                     <div class="card-header">
                         <div class="row">
-                            <div class="col-md-10 mt-3">
-                            </div>
-                            <div class="col-md-2 text-center mt-3">
-                                <button type="button" class="btn btn-md btn-primary btn-block btn-rounded" data-bs-toggle="modal" data-bs-target="#ModalTambahAkunPerkiraan">
-                                    <i class="bi bi-plus"></i> Akun Utama
+                            <div class="col-md-12 text-end mb-3">
+                                <button type="button" class="btn btn-md btn-primary btn-floating" data-bs-toggle="modal" data-bs-target="#ModalTambahAkunPerkiraan" title="Tambah Akun Utama">
+                                    <i class="bi bi-plus"></i>
                                 </button>
                             </div>
                         </div>

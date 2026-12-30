@@ -11,9 +11,10 @@
     //Tanggal Sekarang
     $tanggal=date('Y-m-d');
     
-    //Menangkap mode_akses
-    if(empty($_POST['mode_akses'])){
-        echo '<div class="alert alert-danger"><small>Mode akses tidak boleh kosong!</small></div>';
+    //Menangkap mode_akses (opsional, default Pengurus)
+    $mode_akses = !empty($_POST['mode_akses']) ? validateAndSanitizeInput($_POST['mode_akses']) : 'Pengurus';
+    if(false){
+        echo '';
     }else{
 
         //Menangkap email
@@ -22,7 +23,6 @@
         }else{
 
             //Buat Variabel Dan Bersihkan
-            $mode_akses=validateAndSanitizeInput($_POST['mode_akses']);
             $email=validateAndSanitizeInput($_POST['email']);
 
             //Validasi Email Berdassarkan 'mode_akses'
@@ -66,56 +66,45 @@
                 }
 
                 //Cek apakah ada data lupa_password yang belum digunakan dan masih aktif?
+                $statusCheck = '0';
                 if($mode_akses=="Anggota"){
-                    $QryLupaPassword=mysqli_query($Conn,"SELECT*FROM lupa_password WHERE id_anggota='$id_anggota' AND tanggal_expired>'$tanggal' AND status='0'")or die(mysqli_error($Conn));
+                    $stmtCek = $Conn->prepare("SELECT id_lupa_password FROM lupa_password WHERE id_anggota = ? AND tanggal_expired > ? AND status = ? LIMIT 1");
+                    $stmtCek->bind_param("sss", $id_anggota, $tanggal, $statusCheck);
                 }else{
-                    $QryLupaPassword=mysqli_query($Conn,"SELECT*FROM lupa_password WHERE id_akses='$id_akses' AND tanggal_expired>'$tanggal' AND status='0'")or die(mysqli_error($Conn));
+                    $stmtCek = $Conn->prepare("SELECT id_lupa_password FROM lupa_password WHERE id_akses = ? AND tanggal_expired > ? AND status = ? LIMIT 1");
+                    $stmtCek->bind_param("sss", $id_akses, $tanggal, $statusCheck);
                 }
-                $DataLupaPassword = mysqli_fetch_array($QryLupaPassword);
-                if(empty($DataLupaPassword["id_lupa_password"])){
+                $DataLupaPassword = null;
+                if ($stmtCek !== false) {
+                    $stmtCek->execute();
+                    $resCek = $stmtCek->get_result();
+                    $DataLupaPassword = $resCek->fetch_assoc();
+                    $stmtCek->close();
+                }
 
+                if(empty($DataLupaPassword["id_lupa_password"])){
                     //Apabila Belum Ada Maka Lakukan Insert
-                    $entry="INSERT INTO lupa_password (
-                        id_akses,
-                        id_anggota,
-                        email,
-                        tanggal_dibuat,
-                        tanggal_expired,
-                        code_unik,
-                        status
-                    ) VALUES (
-                        " . ($id_akses !== null ? "'$id_akses'" : "NULL") . ",
-                        " . ($id_anggota !== null ? "'$id_anggota'" : "NULL") . ",
-                        '$email',
-                        '$tanggal',
-                        '$tanggal_expired',
-                        '$code_unik_hash',
-                        null
-                    )";
-                    $Input=mysqli_query($Conn, $entry);
-                    if($Input){
-                        $validasi_proses="Berhasil";
-                    }else{
-                        $validasi_proses="Terjadi kesalahan pada saat insert data lupa password";
+                    $stmtIns = $Conn->prepare("INSERT INTO lupa_password (id_akses, id_anggota, email, tanggal_dibuat, tanggal_expired, code_unik, status) VALUES (?, ?, ?, ?, ?, ?, NULL)");
+                    if ($stmtIns !== false) {
+                        $stmtIns->bind_param("ssssss", $id_akses, $id_anggota, $email, $tanggal, $tanggal_expired, $code_unik_hash);
+                        $Input = $stmtIns->execute();
+                        $stmtIns->close();
+                    } else {
+                        $Input = false;
                     }
+                    $validasi_proses = $Input ? "Berhasil" : "Terjadi kesalahan pada saat insert data lupa password";
                 }else{
-                    $id_lupa_password=$DataLupaPassword["id_lupa_password"];
+                    $id_lupa_password = $DataLupaPassword["id_lupa_password"];
                     //Apabila sudah ada maka lakukan update
-                    $Update = mysqli_query($Conn,"UPDATE lupa_password SET 
-                        id_akses=" . ($id_akses !== null ? "'$id_akses'" : "NULL") . ",
-                        id_anggota=" . ($id_anggota !== null ? "'$id_anggota'" : "NULL") . ",
-                        email='$email',
-                        tanggal_dibuat='$tanggal',
-                        tanggal_expired='$tanggal_expired',
-                        code_unik='$code_unik_hash',
-                        code_unik='$code_unik_hash',
-                        status=null
-                    WHERE id_lupa_password='$id_lupa_password'") or die(mysqli_error($Conn)); 
-                    if($Update){
-                        $validasi_proses="Berhasil";
-                    }else{
-                        $validasi_proses="Terjadi kesalahan pada saat update data lupa password";
+                    $stmtUpd = $Conn->prepare("UPDATE lupa_password SET id_akses = ?, id_anggota = ?, email = ?, tanggal_dibuat = ?, tanggal_expired = ?, code_unik = ?, status = NULL WHERE id_lupa_password = ?");
+                    if ($stmtUpd !== false) {
+                        $stmtUpd->bind_param("sssssss", $id_akses, $id_anggota, $email, $tanggal, $tanggal_expired, $code_unik_hash, $id_lupa_password);
+                        $Update = $stmtUpd->execute();
+                        $stmtUpd->close();
+                    } else {
+                        $Update = false;
                     }
+                    $validasi_proses = $Update ? "Berhasil" : "Terjadi kesalahan pada saat update data lupa password";
                 }
 
                 //Apabila Prosses Berhasil Kirim Email

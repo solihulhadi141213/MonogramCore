@@ -1,192 +1,274 @@
 <?php
+    use PhpOffice\PhpSpreadsheet\IOFactory;
+    use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
+
     require '../../vendor/autoload.php';
-    use PhpOffice\PhpSpreadsheet\Spreadsheet;
-    use PhpOffice\PhpSpreadsheet\Reader\Csv;
-    use PhpOffice\PhpSpreadsheet\Reader\Xlsx;
-    include "../../_Config/Connection.php";
-    include "../../_Config/GlobalFunction.php";
-    include "../../_Config/Session.php";
-    //Time Zone
+    include '../../_Config/Connection.php';
+    include '../../_Config/GlobalFunction.php';
+    include '../../_Config/Session.php';
     date_default_timezone_set('Asia/Jakarta');
-    //Time Now Tmp
-    $now=date('Y-m-d H:i:s');
-    //Validasi File
-    if(empty($SessionIdAkses)){
-        echo '<small class="text-danger">Sesi Akses Sudah Berakhir, Silahkan Login Ulang</small>';
-    }else{
-        if(empty($_FILES['file_excel']['name'])){
-            echo '<code class="text-danger">File tidak boleh kosong</code>';
-        }else{
-            $nama_file=$_FILES['file_excel']['name'];
-            $file_mimes = array('application/octet-stream', 'application/vnd.ms-excel', 'application/x-csv', 'text/x-csv', 'text/csv', 'application/csv', 'application/excel', 'application/vnd.msexcel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-            if(isset($_FILES['file_excel']['name']) && in_array($_FILES['file_excel']['type'], $file_mimes)) {
-                $arr_file = explode('.', $_FILES['file_excel']['name']);
-                $extension = end($arr_file);
-                if('csv' == $extension) {
-                    $reader = new \PhpOffice\PhpSpreadsheet\Reader\Csv();
-                } else {
-                    $reader = new \PhpOffice\PhpSpreadsheet\Reader\Xlsx();
-                }
-                $spreadsheet = $reader->load($_FILES['file_excel']['tmp_name']);
-                $sheetData = $spreadsheet->getActiveSheet()->toArray();
-                $JumlahBaris=count($sheetData);
-                $JumlahValidator=$JumlahBaris-1;
-                if(empty($JumlahValidator)){
-                    echo '<code class="text-danger">Tidak ada data pada file excel yang anda upload</code>';
-                }else{
-                    echo '<ol class="scroll_div">';
-                    $JumlahKodeValid=0;
-                    for($i=1; $i<$JumlahBaris; $i++){
-                        if(empty($sheetData[$i]['1'])){
-                            echo '<li class="text-danger">Baris ke '.$i.' NIP tidak boleh kosong</li>';
-                        }else{
-                            if(empty($sheetData[$i]['2'])){
-                                echo '<li class="text-danger">Baris ke '.$i.' : Nama anggota tidak boleh kosong</li>';
-                            }else{
-                                if(empty($sheetData[$i]['6'])){
-                                    echo '<li class="text-danger">Baris ke '.$i.' : Lembaga tidak boleh kosong</li>';
-                                }else{
-                                    if(empty($sheetData[$i]['7'])){
-                                        echo '<li class="text-danger">Baris ke '.$i.' : Ranking tidak boleh kosong</li>';
-                                    }else{
-                                        if(empty($sheetData[$i]['8'])){
-                                            echo '<li class="text-danger">Baris ke '.$i.' : Status tidak boleh kosong</li>';
-                                        }else{
-                                            if(empty($sheetData[$i]['9'])){
-                                                echo '<li class="text-danger">Baris ke '.$i.' : Tanggal Masuk tidak boleh kosong</li>';
-                                            }else{
-                                                if(empty($sheetData[$i]['0'])){
-                                                    $no ="";
-                                                }else{
-                                                    $no = $sheetData[$i]['0'];
-                                                }
-                                                $nip = $sheetData[$i]['1'];
-                                                $nama = $sheetData[$i]['2'];
-                                                $lembaga = $sheetData[$i]['6'];
-                                                $ranking = $sheetData[$i]['7'];
-                                                $status = $sheetData[$i]['8'];
-                                                $tanggal_masuk = $sheetData[$i]['9'];
-                                                if(empty($sheetData[$i]['3'])){
-                                                    $email ="";
-                                                    $ValidasiEmailDuplikat="";
-                                                }else{
-                                                    $email = $sheetData[$i]['3'];
-                                                    $ValidasiEmailDuplikat=mysqli_num_rows(mysqli_query($Conn, "SELECT*FROM anggota WHERE email='$email'"));
-                                                }
-                                                if(empty($sheetData[$i]['4'])){
-                                                    $password ="";
-                                                    $akses_anggota=0;
-                                                }else{
-                                                    $password = $sheetData[$i]['4'];
-                                                    $akses_anggota=1;
-                                                }
-                                                if(empty($sheetData[$i]['5'])){
-                                                    $kontak =0;
-                                                    $ValidasiKontakDuplikat=0;
-                                                    $JumlahKarakterKontak=0;
-                                                }else{
-                                                    $kontak = $sheetData[$i]['5'];
-                                                    $ValidasiKontakDuplikat=mysqli_num_rows(mysqli_query($Conn, "SELECT*FROM anggota WHERE kontak='$kontak'"));
-                                                    $JumlahKarakterKontak=strlen($kontak);
-                                                }
-                                                if(empty($sheetData[$i]['10'])){
-                                                    $tanggal_keluar =date('Y-m-d');
-                                                }else{
-                                                    $tanggal_keluar = $sheetData[$i]['10'];
-                                                }
-                                                $nip=validateAndSanitizeInput($nip);
-                                                $nama=validateAndSanitizeInput($nama);
-                                                $tanggal_masuk=validateAndSanitizeInput($tanggal_masuk);
-                                                $tanggal_keluar=validateAndSanitizeInput($tanggal_keluar);
-                                                $lembaga=validateAndSanitizeInput($lembaga);
-                                                $ranking=validateAndSanitizeInput($ranking);
-                                                $status=validateAndSanitizeInput($status);
-                                                $kontak=validateAndSanitizeInput($kontak);
-                                                $email=validateAndSanitizeInput($email);
-                                                $password=validateAndSanitizeInput($password);
-                                                //Format Tanggal
-                                                $strtotime1=strtotime($tanggal_masuk);
-                                                $strtotime2=strtotime($tanggal_keluar);
-                                                //Buat Tanggal
-                                                $tanggal_masuk=date('Y-m-d',$strtotime1);
-                                                $tanggal_keluar=date('Y-m-d',$strtotime2);
-                                                $JumlahKarakterNip=strlen($nip);
-                                                $ValidasiNip=mysqli_num_rows(mysqli_query($Conn, "SELECT*FROM anggota WHERE nip='$nip'"));
-                                                //Validasi Jumlah Karakter
-                                                if($JumlahKarakterKontak>20){
-                                                    echo '<li class="text-danger">Baris ke '.$i.' : Kontak Tidak boleh lebih dari 20 karakter</li>';
-                                                }else{
-                                                    if(!preg_match("/^[^a-zA-Z ]*$/", $kontak)){
-                                                        echo '<li class="text-danger">Baris ke '.$i.' : Kontak hanya boleh diisi angka</li>';
-                                                    }else{
-                                                        if($JumlahKarakterNip>32){
-                                                            echo '<li class="text-danger">Baris ke '.$i.' : NIP maksimal 32 karakter</li>';
-                                                        }else{
-                                                            if(!empty($ValidasiNip)){
-                                                                echo '<li class="text-danger">Baris ke '.$i.' : NIP Tersebut Sudah Terdaftar</li>';
-                                                            }else{
-                                                                if(!empty($ValidasiEmailDuplikat)){
-                                                                    echo '<li class="text-danger">Baris ke '.$i.' : Email Tersebut Sudah Terdaftar</li>';
-                                                                }else{
-                                                                    if(!empty($ValidasiKontakDuplikat)){
-                                                                        echo '<li class="text-danger">Baris ke '.$i.' : Kontak Tersebut Sudah Terdaftar</li>';
-                                                                    }else{
-                                                                        //Simpan Data
-                                                                        $EntryAnggota="INSERT INTO anggota (
-                                                                            tanggal_masuk,
-                                                                            tanggal_keluar,
-                                                                            nip,
-                                                                            nama,
-                                                                            email,
-                                                                            password,
-                                                                            kontak,
-                                                                            lembaga,
-                                                                            ranking,
-                                                                            foto,
-                                                                            akses_anggota,
-                                                                            status
-                                                                        ) VALUES (
-                                                                            '$tanggal_masuk',
-                                                                            '$tanggal_keluar',
-                                                                            '$nip',
-                                                                            '$nama',
-                                                                            '$email',
-                                                                            '$password',
-                                                                            '$kontak',
-                                                                            '$lembaga',
-                                                                            '$ranking',
-                                                                            '',
-                                                                            '$akses_anggota',
-                                                                            '$status'
-                                                                        )";
-                                                                        $InputAnggota=mysqli_query($Conn, $EntryAnggota);
-                                                                        if($InputAnggota){
-                                                                            $JumlahKodeValid=$JumlahKodeValid+1;
-                                                                            echo '<li class="text-success">Baris ke '.$i.' : Data Valid</li>';
-                                                                        }else{
-                                                                            echo '<li class="text-danger">Baris ke '.$i.' : Terjadi kesalahan pada saat menyimpan data</li>';
-                                                                        }
-                                                                    }
-                                                                }
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    echo '</ol>';
-                    if($JumlahKodeValid!==$JumlahValidator){
-                        echo '<code class="text-danger">Data yang diimport ada yang tidak valid. Silahkan periksa dan perbaiki terlebih dulu</code>';
-                    }else{
-                        echo '<small class="text-success">Semua data yang diimport berhasil disimpan</small>';
-                    }
+
+    // Ubah tanggal dari serial Excel atau format tanggal umum ke format database.
+    function parseTanggalImportAnggota($nilaiTanggal) {
+        if ($nilaiTanggal instanceof DateTimeInterface) {
+            return $nilaiTanggal->format('Y-m-d');
+        }
+
+        if (is_numeric($nilaiTanggal) && (float)$nilaiTanggal > 0 && (float)$nilaiTanggal < 100000) {
+            try {
+                return ExcelDate::excelToDateTimeObject((float)$nilaiTanggal)->format('Y-m-d');
+            } catch (Throwable $error) {
+                return null;
+            }
+        }
+
+        $tanggalTeks = trim((string)$nilaiTanggal);
+        if ($tanggalTeks === '') {
+            return null;
+        }
+
+        // Utamakan format Indonesia untuk tanggal numerik yang ambigu.
+        $formatTanggal = [
+            'Y-m-d', 'Y/m/d', 'Y.m.d', 'Ymd',
+            'd/m/Y', 'd-m-Y', 'd.m.Y',
+            'd/m/y', 'd-m-y', 'd.m.y',
+            'm/d/Y', 'm-d-Y', 'm.d.Y',
+            'm/d/y', 'm-d-y', 'm.d.y',
+            'Y-m-d\\TH:i:sP', 'Y-m-d\\TH:i:s\\Z'
+        ];
+        $formatWaktu = ['', ' H:i', ' H:i:s', '\\TH:i', '\\TH:i:s'];
+        foreach ($formatTanggal as $formatDasar) {
+            foreach ($formatWaktu as $tambahanWaktu) {
+                $tanggalValid = DateTime::createFromFormat('!' . $formatDasar . $tambahanWaktu, $tanggalTeks);
+                $statusParse = DateTime::getLastErrors();
+                if ($tanggalValid !== false && ($statusParse === false || ($statusParse['warning_count'] === 0 && $statusParse['error_count'] === 0))) {
+                    return $tanggalValid->format('Y-m-d');
                 }
             }
         }
+
+        // Dukung nama bulan Indonesia dan Inggris, termasuk tanggal bertimestamp.
+        $namaBulan = [
+            'januari' => 'January', 'februari' => 'February', 'maret' => 'March',
+            'april' => 'April', 'mei' => 'May', 'juni' => 'June', 'juli' => 'July',
+            'agustus' => 'August', 'september' => 'September', 'oktober' => 'October',
+            'november' => 'November', 'desember' => 'December', 'agu' => 'Aug',
+            'okt' => 'Oct', 'des' => 'Dec'
+        ];
+        $tanggalTeks = str_ireplace(array_keys($namaBulan), array_values($namaBulan), $tanggalTeks);
+        if (preg_match('/[a-z]/i', $tanggalTeks) && preg_match('/jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec/i', $tanggalTeks)) {
+            $timestamp = strtotime($tanggalTeks);
+            if ($timestamp !== false) {
+                return date('Y-m-d', $timestamp);
+            }
+        }
+
+        return null;
+    }
+
+    // Pastikan request berasal dari pengguna dengan sesi aktif.
+    if (empty($SessionIdAkses)) {
+        http_response_code(401);
+        echo '<div class="alert alert-danger">Sesi akses sudah berakhir. Silakan login ulang.</div>';
+        exit;
+    }
+
+    // Validasi upload XLSX sebelum workbook dibaca.
+    $fileExcel = $_FILES['file_excel'] ?? null;
+    if ($fileExcel === null || $fileExcel['error'] === UPLOAD_ERR_NO_FILE) {
+        echo '<div class="alert alert-danger">Pilih file template XLSX yang akan diimpor.</div>';
+        exit;
+    }
+    if ($fileExcel['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($fileExcel['tmp_name'])) {
+        echo '<div class="alert alert-danger">File gagal diunggah. Silakan coba kembali.</div>';
+        exit;
+    }
+
+    $ekstensi = strtolower(pathinfo($fileExcel['name'], PATHINFO_EXTENSION));
+    $mimeFile = mime_content_type($fileExcel['tmp_name']);
+    $mimeDiizinkan = [
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        'application/zip',
+        'application/octet-stream'
+    ];
+    if ($ekstensi !== 'xlsx' || !in_array($mimeFile, $mimeDiizinkan, true)) {
+        echo '<div class="alert alert-danger">File harus berupa workbook XLSX yang valid.</div>';
+        exit;
+    }
+    if ((int)$fileExcel['size'] > 10000000) {
+        echo '<div class="alert alert-danger">Ukuran file maksimal 10 MB.</div>';
+        exit;
+    }
+
+    // Baca sheet data dan pastikan header mengikuti template aplikasi.
+    try {
+        $reader = IOFactory::createReader('Xlsx');
+        $reader->setReadDataOnly(true);
+        $spreadsheet = $reader->load($fileExcel['tmp_name']);
+        $sheet = $spreadsheet->getSheetByName('Data Member') ?? $spreadsheet->getActiveSheet();
+    } catch (Throwable $error) {
+        echo '<div class="alert alert-danger">File XLSX tidak dapat dibaca. Gunakan template import member yang disediakan.</div>';
+        exit;
+    }
+
+    $headerWajib = ['Tanggal Masuk', 'Nama Member', 'Email', 'Kontak'];
+    foreach ($headerWajib as $index => $judul) {
+        $kolom = chr(65 + $index);
+        $headerAktual = trim((string)$sheet->getCell($kolom . '1')->getFormattedValue());
+        if (mb_strtolower($headerAktual, 'UTF-8') !== mb_strtolower($judul, 'UTF-8')) {
+            echo '<div class="alert alert-danger">Header template tidak sesuai. Unduh template terbaru dan jangan mengubah nama atau urutan kolom.</div>';
+            exit;
+        }
+    }
+
+    // Muat nilai email dan kontak yang sudah terpakai untuk validasi duplikasi.
+    $emailTerpakai = [];
+    $kontakTerpakai = [];
+    $stmtExisting = $Conn->prepare("SELECT email, kontak FROM anggota");
+    if ($stmtExisting === false || !$stmtExisting->execute()) {
+        if ($stmtExisting !== false) {
+            $stmtExisting->close();
+        }
+        echo '<div class="alert alert-danger">Gagal memeriksa data member yang sudah ada.</div>';
+        exit;
+    }
+    $existingResult = $stmtExisting->get_result();
+    while ($existing = $existingResult->fetch_assoc()) {
+        $existingEmail = strtolower(trim((string)($existing['email'] ?? '')));
+        $existingKontak = trim((string)($existing['kontak'] ?? ''));
+        if ($existingEmail !== '') {
+            $emailTerpakai[$existingEmail] = true;
+        }
+        if ($existingKontak !== '') {
+            $kontakTerpakai[$existingKontak] = true;
+        }
+    }
+    $stmtExisting->close();
+
+    // Validasi setiap baris; baris kosong dan data duplikat dilewati.
+    $barisSiapSimpan = [];
+    $catatanBaris = [];
+    $barisTerakhir = $sheet->getHighestDataRow();
+    for ($nomorBaris = 2; $nomorBaris <= $barisTerakhir; $nomorBaris++) {
+        $nilaiBaris = [];
+        for ($indexKolom = 0; $indexKolom < 4; $indexKolom++) {
+            $kolom = chr(65 + $indexKolom);
+            $nilaiBaris[$kolom] = $sheet->getCell($kolom . $nomorBaris)->getValue();
+        }
+
+        $barisKosong = true;
+        foreach ($nilaiBaris as $nilai) {
+            if ($nilai !== null && trim((string)$nilai) !== '') {
+                $barisKosong = false;
+                break;
+            }
+        }
+        if ($barisKosong) {
+            continue;
+        }
+
+        // Terima tanggal Excel asli dan berbagai format teks yang umum.
+        $selTanggal = $sheet->getCell('A' . $nomorBaris);
+        $tanggalMasuk = parseTanggalImportAnggota($selTanggal->getValue());
+
+        $namaMember = trim((string)($nilaiBaris['B'] ?? ''));
+        $emailMember = trim((string)($nilaiBaris['C'] ?? ''));
+        $kontakMember = trim((string)($nilaiBaris['D'] ?? ''));
+        $errorBaris = [];
+
+        if ($tanggalMasuk === null) {
+            $errorBaris[] = 'Format Tanggal Masuk tidak dikenali atau tanggal tidak valid';
+        }
+        if ($namaMember === '' || mb_strlen($namaMember, 'UTF-8') > 255) {
+            $errorBaris[] = 'Nama Member wajib diisi dan maksimal 255 karakter';
+        }
+        if ($emailMember !== '' && (mb_strlen($emailMember, 'UTF-8') > 255 || !filter_var($emailMember, FILTER_VALIDATE_EMAIL))) {
+            $errorBaris[] = 'Format Email tidak valid';
+        }
+        if ($kontakMember !== '' && (strlen($kontakMember) > 20 || !preg_match('/^[0-9+\-\s]*$/', $kontakMember))) {
+            $errorBaris[] = 'Kontak maksimal 20 karakter dan hanya berisi angka, spasi, tanda tambah, atau tanda hubung';
+        }
+
+        $emailNormal = strtolower($emailMember);
+        if ($emailMember !== '' && isset($emailTerpakai[$emailNormal])) {
+            $errorBaris[] = 'Email sudah digunakan';
+        }
+        if ($kontakMember !== '' && isset($kontakTerpakai[$kontakMember])) {
+            $errorBaris[] = 'Kontak sudah digunakan';
+        }
+
+        if (!empty($errorBaris)) {
+            $catatanBaris[] = [
+                'nomor' => $nomorBaris,
+                'pesan' => implode('; ', $errorBaris)
+            ];
+            continue;
+        }
+
+        $barisSiapSimpan[] = [
+            'tanggal_masuk' => $tanggalMasuk,
+            'nama' => $namaMember,
+            'email' => $emailMember,
+            'kontak' => $kontakMember
+        ];
+        if ($emailMember !== '') {
+            $emailTerpakai[$emailNormal] = true;
+        }
+        if ($kontakMember !== '') {
+            $kontakTerpakai[$kontakMember] = true;
+        }
+    }
+
+    if (empty($barisSiapSimpan)) {
+        echo '<div class="alert alert-warning">Tidak ada baris valid untuk diimpor. Periksa tanggal, nama, email, kontak, dan duplikasi.</div>';
+    } else {
+        // Simpan seluruh baris valid dalam satu transaksi.
+        $stmtInsert = $Conn->prepare("INSERT INTO anggota (tanggal_masuk, nama, email, kontak, foto, status) VALUES (?, ?, ?, ?, NULL, 'Aktif')");
+        if ($stmtInsert === false || !$Conn->begin_transaction()) {
+            if ($stmtInsert !== false) {
+                $stmtInsert->close();
+            }
+            echo '<div class="alert alert-danger">Gagal menyiapkan proses penyimpanan data member.</div>';
+            exit;
+        }
+
+        $jumlahTersimpan = 0;
+        $gagalSimpan = false;
+        foreach ($barisSiapSimpan as $baris) {
+            $tanggalMasuk = $baris['tanggal_masuk'];
+            $namaMember = $baris['nama'];
+            $emailParam = ($baris['email'] !== '') ? $baris['email'] : null;
+            $kontakParam = ($baris['kontak'] !== '') ? $baris['kontak'] : null;
+            $stmtInsert->bind_param('ssss', $tanggalMasuk, $namaMember, $emailParam, $kontakParam);
+            if (!$stmtInsert->execute()) {
+                $gagalSimpan = true;
+                break;
+            }
+            $jumlahTersimpan++;
+        }
+        $stmtInsert->close();
+
+        if ($gagalSimpan) {
+            $Conn->rollback();
+            echo '<div class="alert alert-danger">Penyimpanan gagal. Tidak ada data dari proses ini yang disimpan.</div>';
+            exit;
+        }
+        if (!$Conn->commit()) {
+            $Conn->rollback();
+            echo '<div class="alert alert-danger">Penyimpanan gagal. Tidak ada data dari proses ini yang disimpan.</div>';
+            exit;
+        }
+        addLog($Conn, $SessionIdAkses, date('Y-m-d H:i:s'), 'Member', 'Import Member');
+
+        echo '<div class="alert alert-success">Berhasil menyimpan ' . $jumlahTersimpan . ' data member. Status seluruh data baru ditetapkan Aktif.</div>';
+    }
+
+    // Tampilkan detail baris yang dilewati agar dapat diperbaiki di file sumber.
+    if (!empty($catatanBaris)) {
+        echo '<div class="alert alert-warning mb-0"><strong>Baris yang dilewati:</strong><ul class="mb-0 mt-2">';
+        foreach ($catatanBaris as $catatan) {
+            echo '<li>Baris ' . (int)$catatan['nomor'] . ': ' . htmlspecialchars($catatan['pesan'], ENT_QUOTES, 'UTF-8') . '</li>';
+        }
+        echo '</ul></div>';
     }
 ?>

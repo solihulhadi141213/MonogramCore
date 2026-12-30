@@ -1,6 +1,6 @@
 <?php
     //Cek Aksesibilitas ke halaman ini
-    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'Ay1ssiaoRqiK70E9HM6');
+    $IjinAksesSaya=IjinAksesSaya($Conn,$SessionIdAkses,'Detail Penjualan');
     if($IjinAksesSaya!=="Ada"){
         include "_Page/Error/NoAccess.php";
     }else{
