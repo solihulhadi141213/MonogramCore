@@ -16,7 +16,7 @@
             "Supplier"        => "_Page/Supplier/ModalSupplier.php",
             "Kas"             => "_Page/Kas/ModalKas.php",
             "AkunPerkiraan"   => "_Page/AkunPerkiraan/ModalAkunPerkiraan.php",
-            "JenisTransaksi"  => "_Page/JenisTransaksi/ModalJenisTransaksi.php",
+            "BiayaOperasional" => "_Page/BiayaOperasional/ModalBiayaOperasional.php",
             "KategoriHarga"   => "_Page/KategoriHarga/ModalKategoriHarga.php",
             "Barang"          => "_Page/Barang/ModalBarang.php",
             "BarangExpired"   => "_Page/BarangExpired/ModalBarangExpired.php",

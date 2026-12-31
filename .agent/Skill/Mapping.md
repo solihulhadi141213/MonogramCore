@@ -28,7 +28,7 @@ Dokumen ini memetakan direktori dan berkas berdasarkan fungsi aktualnya. Daftar 
 | Kode batch | `_Page/BarangExpired/BarangExpired.php` | Pencatatan batch dan tanggal kedaluwarsa barang. |
 | Diskon | `_Page/Diskon/Diskon.php` | Diskon barang per periode, untuk semua pembeli atau khusus member. |
 | Buku besar | `_Page/BukuBesar/BukuBesar.php` | Rincian mutasi akun dan cetak buku besar. |
-| Biaya operasional | `_Page/JenisTransaksi/JenisTransaksi.php` | Master jenis transaksi operasional. |
+| Biaya operasional | `_Page/BiayaOperasional/BiayaOperasional.php` | Master jenis biaya operasional. |
 | Cetak invoice | `_Page/CetakInvoice/CetakInvoice.php` | Render invoice langsung atau berdasarkan transaksi. |
 | Error | `_Page/Error` | Halaman error, akses ditolak, halaman tidak ditemukan, dan status belum tersedia. |
 | Bantuan | `_Page/Help/Help.php` | Pengelolaan dan tampilan dokumentasi bantuan. |
@@ -131,7 +131,7 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 
 ### `_Page/Dashboard` — ringkasan utama
 
-- `Dashboard.php` merender dashboard; `Dashboard.js` memuat data dan memperbarui tampilan. Angka penjualan, pembelian, dan biaya operasional berasal dari tabel `transaksi`.
+- `Dashboard.php` merender dashboard; `Dashboard.js` memuat data dan memperbarui tampilan. `_ValidasiSesi.php` mewajibkan login pada semua berkas data. Angka penjualan, pembelian, dan biaya operasional berasal dari tabel `transaksi`.
 - `CountOfBarang.php`, `CountOfPembelian.php`, `CountOfPenjualan.php`, `CountOfTransaksiOperasional.php` mengirim angka ringkasan.
 - `ProsesHitungJualBeli.php` menyediakan agregasi penjualan/pembelian; `ShowTransaksiTerbaru.php` menampilkan aktivitas transaksi terbaru.
 
@@ -152,16 +152,18 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - `FormFilter.php`, `_detail_dokumentasi.php`, `TabelDokumentasi.php` menangani pencarian, detail, dan daftar dokumen.
 - `ProsesTambahDokumentasi.php`, `ProsesEditDokumentasi.php`, `ProsesHapus.php` mengelola dokumen.
 
-### `_Page/JenisTransaksi` — kategori transaksi operasional
-
-- `JenisTransaksi.php`, `JenisTransaksi.js`, `ModalJenisTransaksi.php` adalah halaman, handler, dan modal.
-- `FormDetail.php`, `FormEdit.php`, `FormFilter.php`, `FormHapus.php`, `ProsesEdit.php`, `ProsesHapus.php`, `ProsesTambahJenisTransaksi.php`, `TabelJenisTransaksi.php` menangani form dan CRUD kategori.
-
 ### `_Page/Jurnal` — jurnal umum
 
 - **Halaman dan UI:** `Jurnal.php`, `Jurnal.js`, `ModalJurnal.php`, `FormDetailJurnal.php`, `FormEditJurnal.php`, `FormEditJurnalManual.php`, `FormFilter.php`, `FormHapusJurnal.php`, `FormTambahJurnal.php`.
 - **Proses:** `ProsesEditJurnal.php`, `ProsesEditJurnal_v3.php`, `ProsesExport.php`, `ProsesHapusJurnal.php`, `ProsesHapusJurnal_v3.php`, `ProsesTambahJurnal.php`.
 - **Data:** `TabelJurnal.php` menampilkan daftar jurnal. Berkas dengan akhiran `_v3` adalah versi proses yang masih tersimpan terpisah; rujuk router/handler sebelum mengubahnya.
+
+### `_Page/BiayaOperasional` — jenis biaya operasional
+
+- **Halaman dan handler:** `BiayaOperasional.php`, `BiayaOperasional.js`, `ModalBiayaOperasional.php`.
+- **Pendukung:** `_FungsiBiayaOperasional.php` (penguncian data dan salin nama ke transaksi), `_FieldBiayaOperasional.php`, `_InputBiayaOperasional.php`, `_RingkasanBiayaOperasional.php`. Memakai juga `_Page/Akses/_ValidasiRequest.php` dan `_FungsiAkses.php`.
+- **Form:** `FormTambahBiayaOperasional.php`, `FormDetailBiayaOperasional.php`, `FormEditBiayaOperasional.php`, `FormHapusBiayaOperasional.php`.
+- **Proses dan tabel:** `ProsesTambahBiayaOperasional.php`, `ProsesEditBiayaOperasional.php`, `ProsesHapusBiayaOperasional.php`, `TabelBiayaOperasional.php`.
 
 ### `_Page/KategoriHarga` — kategori harga jual
 

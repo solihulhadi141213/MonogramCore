@@ -1,6 +1,6 @@
 <?php
-    session_start();
-    include "../../_Config/Connection.php";
+    // Hanya untuk pengguna yang sudah login
+    include "_ValidasiSesi.php";
 
     // Tentukan zona waktu dari sudut pandang user (session atau request)
     $rawTimezone = $_POST['timezone'] ?? ($_SESSION['local_timezone_user'] ?? 'Asia/Jakarta');

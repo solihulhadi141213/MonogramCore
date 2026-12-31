@@ -13,7 +13,7 @@
             "Supplier"        => "_Page/Supplier/Supplier.php",
             "Kas"             => "_Page/Kas/Kas.php",
             "AkunPerkiraan"   => "_Page/AkunPerkiraan/AkunPerkiraan.php",
-            "JenisTransaksi"  => "_Page/JenisTransaksi/JenisTransaksi.php",
+            "BiayaOperasional" => "_Page/BiayaOperasional/BiayaOperasional.php",
             "KategoriHarga"   => "_Page/KategoriHarga/KategoriHarga.php",
             "Barang"          => "_Page/Barang/Barang.php",
             "BarangExpired"   => "_Page/BarangExpired/BarangExpired.php",

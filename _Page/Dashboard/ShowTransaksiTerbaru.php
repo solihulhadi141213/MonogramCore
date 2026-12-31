@@ -1,7 +1,6 @@
 <?php
-    session_start();
-    include "../../_Config/Connection.php";
-    include "../../_Config/GlobalFunction.php";
+    // Hanya untuk pengguna yang sudah login
+    include "_ValidasiSesi.php";
 
     // Render daftar ringkas transaksi terbaru berdasarkan jenisnya.
     function renderDashboardTransactions($Conn, $sql, $emptyMessage) {

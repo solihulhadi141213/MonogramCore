@@ -34,7 +34,7 @@ Setelah menghapus data biaya operasional, pastikan `nama_biaya_operasional` pada
 
 # Rencana Pengembangan
 
-Status: **disetujui**. Tahap 1 selesai; tahap 2 dan 3 belum dikerjakan. Keputusan akhir ada pada bagian Jawaban Atas Keputusan.
+Status: **disetujui**. Tahap 1 dan 2 selesai; tahap 3 belum dikerjakan. Keputusan akhir ada pada bagian Jawaban Atas Keputusan.
 
 ## 1. Kondisi saat ini
 - Tabel `biaya_operasional` sudah ada di database dan masih kosong.

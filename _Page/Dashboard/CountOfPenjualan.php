@@ -1,6 +1,6 @@
 <?php
-    include "../../_Config/Connection.php";
-    date_default_timezone_set('Asia/Jakarta');
+    // Hanya untuk pengguna yang sudah login
+    include "_ValidasiSesi.php";
 
     $response = [
         "status" => "Error",

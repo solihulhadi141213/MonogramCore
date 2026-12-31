@@ -54,8 +54,8 @@ Seluruh pustaka dimuat secara lokal pada direktori `vendor/` (Composer) dan `nod
 
 - **Autentikasi & Keamanan**: `Login`, `Logout`, `ResetPassword`, `MyProfile`
 - **Kontrol Akses (RBAC)**: `Akses`, `AksesEntitas`, `AksesFitur`, `Aktivitas`
-- **Master Data & Inventori**: `KategoriHarga`, `Barang`, `BarangExpired`, `Diskon`, `StockOpename`, `Supplier`, `Kas`, `Anggota`, `AnggotaKeluarMasuk`, `RiwayatAnggota`, `RekapAnggota`
-- **Transaksi Operasional**: `Penjualan`, `Pembelian`, `Transaksi`, `TransaksiJualBeli`, `Pembayaran`, `JenisTransaksi`, `UtangPiutang`, `CetakInvoice`, `RekapTransaksi`, `RekapJualBeli`, `RekapitulasiTransaksi`
+- **Master Data & Inventori**: `KategoriHarga`, `Barang`, `BarangExpired`, `Diskon`, `StockOpename`, `Supplier`, `Kas`, `BiayaOperasional`, `Anggota`, `AnggotaKeluarMasuk`, `RiwayatAnggota`, `RekapAnggota`
+- **Transaksi Operasional**: `Penjualan`, `Pembelian`, `Transaksi`, `TransaksiJualBeli`, `Pembayaran`, `UtangPiutang`, `CetakInvoice`, `RekapTransaksi`, `RekapJualBeli`, `RekapitulasiTransaksi`
 - **Akuntansi & Laporan Keuangan**: `AkunPerkiraan`, `AutoJurnal`, `Jurnal`, `BukuBesar`, `NeracaSaldo`, `LabaRugi`
 - **Pengaturan & Utilitas**: `Dashboard`, `SettingGeneral`, `SettingService`, `Help`, `Version`, `Error`
 
@@ -174,9 +174,19 @@ Fitur `Kas` (`index.php?Page=Kas`) mengelola data pada tabel `kas`: nama kas, na
 - **Export:** file XLSX berisi seluruh kolom kas dan memerlukan izin `Export Kas`.
 - **Izin:** `Daftar Kas`, `Detail Kas`, `Tambah Kas`, `Edit Kas`, `Hapus Kas`, dan `Export Kas`.
 
+### Biaya Operasional
+
+Fitur `BiayaOperasional` (`index.php?Page=BiayaOperasional`) mengelola daftar jenis biaya pada tabel `biaya_operasional`, misalnya Sewa Toko, Listrik, atau Gaji.
+
+- **Nama biaya** tidak boleh duplikat, tanpa membedakan huruf besar dan kecil.
+- **Kategori** memakai Select2 dengan pilihan dari kategori yang sudah dipakai; kategori baru dapat diketik langsung.
+- **Jumlah** adalah total `transaksi.jumlah` untuk biaya tersebut, termasuk transaksi yang belum lunas.
+- **Edit dan hapus:** `transaksi.nama_biaya_operasional` ikut diperbarui dengan nama terakhir dalam satu proses. Menghapus biaya tidak menghapus transaksinya.
+- **Izin:** `Daftar Biaya Operasional`, `Detail Biaya Operasional`, `Tambah Biaya Operasional`, `Edit Biaya Operasional`, dan `Hapus Biaya Operasional`.
+
 ### Ringkasan Dashboard
 
-Dashboard menampilkan ringkasan Barang, Penjualan, Pembelian, dan Operasional dengan animasi angka. Grafik area merangkum penjualan dan pembelian per bulan pada tahun berjalan berdasarkan zona waktu yang tercatat saat user login pada `akses_login.local_timezone_user`. Kartu profil menampilkan tanggal, jam digital 24 jam, dan zona waktu dalam satu panel. Dashboard juga menampilkan identitas serta kontak perusahaan dari pengaturan umum, sepuluh transaksi terbaru untuk tiap kelompok penjualan, pembelian, dan operasional, serta hingga sepuluh barang yang stoknya sudah mencapai batas minimum. Data ringkasan diperbarui otomatis setiap 15 detik.
+Dashboard menampilkan ringkasan Barang, Penjualan, Pembelian, dan Operasional dengan animasi angka. Grafik area merangkum penjualan dan pembelian per bulan pada tahun berjalan berdasarkan zona waktu yang tercatat saat user login pada `akses_login.local_timezone_user`. Kartu profil menampilkan tanggal, jam digital 24 jam, dan zona waktu dalam satu panel. Dashboard juga menampilkan identitas serta kontak perusahaan dari pengaturan umum, sepuluh transaksi terbaru untuk tiap kelompok penjualan, pembelian, dan operasional, serta hingga sepuluh barang yang stoknya sudah mencapai batas minimum. Data ringkasan diperbarui otomatis setiap 15 detik dan hanya diberikan kepada pengguna yang sudah login; pembaruan otomatis ini tidak memperpanjang masa berlaku login.
 
 Susunan menu samping mengikuti `.agent/Prompt/Menu.md`. Halaman `AkunPerkiraan` tidak ditampilkan pada menu, sedangkan `MutasiKas`, `RekapStok`, dan `Dokumentasi` sudah ada di menu tetapi halamannya belum dibuat sehingga masih menampilkan Dashboard. Menu samping memakai latar `#134848`, logo pada bagian atas, teks putih, heading segmen `#4FA2A2`, dan penanda menu aktif berwarna `#FFF9F2` dengan teks `#134848`. Navbar memakai latar `#0C2C2C`, tombol toggle bundar di tepi sidebar, pencarian, ikon lonceng notifikasi, dan avatar profil tanpa nama pada baris navbar. Saat sidebar ditutup di desktop, ikon toggle berubah arah dan logo bergeser keluar dari layar.
 
