@@ -259,10 +259,11 @@
 
     // Mengunci kas, transaksi, barang, lalu batch, dan memastikan datanya masih sama dengan saat form dibuka.
     // Dipanggil sebelum pembacaan lain di dalam transaksi database agar semua angka yang dibaca sesudahnya terbaru.
-    function KunciPenjualan($Conn, $id_transaksi, $daftarKas, $rincian = []) {
+    // $id_terkait mengunci transaksi kedua, yaitu penjualan asal saat menghapus retur.
+    function KunciPenjualan($Conn, $id_transaksi, $daftarKas, $rincian = [], $id_terkait = 0) {
         $kas  = KunciKas($Conn, array_filter($daftarKas));
-        $stmt = $Conn->prepare("SELECT id_transaksi FROM transaksi WHERE id_transaksi = ? FOR UPDATE");
-        $stmt->bind_param("i", $id_transaksi);
+        $stmt = $Conn->prepare("SELECT id_transaksi FROM transaksi WHERE id_transaksi IN (?, ?) ORDER BY id_transaksi ASC FOR UPDATE");
+        $stmt->bind_param("ii", $id_transaksi, $id_terkait);
         $stmt->execute();
         $stmt->get_result();
         $stmt->close();
@@ -289,6 +290,39 @@
     function PeriksaKasBerkurang($Conn, $kas, $sebelum) {
         $sesudah = JumlahSetiapKas($Conn, $kas);
         MintaPersetujuanMinus($Conn, $kas, array_filter($sesudah, fn($jumlah, $id_kas) => $jumlah < 0 && $jumlah < $sebelum[$id_kas], ARRAY_FILTER_USE_BOTH));
+    }
+
+    // Membaca rincian dan QTY yang diretur lalu menghitung nilainya.
+    // Mengembalikan [penjualan, rincian, hitungan]; hitungan memuat potongan piutang dan uang yang harus dikembalikan.
+    function AmbilInputRetur($Conn) {
+        $rincian   = AmbilDataWajib($Conn, 'transaksi_rincian', 'id_transaksi_rincian', 'Rincian penjualan');
+        $penjualan = AmbilPenjualan($Conn, (int)$rincian['id_transaksi']);
+        if (empty($penjualan) || $penjualan['kategori_transaksi'] !== 'Penjualan') {
+            PesanGagal('Transaksi penjualan tidak ditemukan.');
+        }
+        $qty = BacaDesimal($_POST['qty'] ?? null);
+        if ($qty === null || $qty <= 0) {
+            PesanGagal('QTY retur harus lebih dari 0 dengan maksimal 2 angka desimal.');
+        }
+        $sudah  = SudahDiretur($Conn, (int)$rincian['id_transaksi_rincian']);
+        $hitung = HitungRetur($rincian, $sudah, $qty);
+        if ($hitung === null) {
+            PesanGagal('QTY retur melebihi yang dapat diretur, yaitu ' . FormatAngka(round((float)$rincian['qty'] - $sudah['qty'], 2)) . ' ' . $rincian['satuan'] . '.');
+        }
+        $hitung['qty']     = $qty;
+        $hitung['potong']  = min($hitung['jumlah'], max(0, (int)$penjualan['selisih']));
+        $hitung['kembali'] = $hitung['jumlah'] - $hitung['potong'];
+        return [$penjualan, $rincian, $hitung];
+    }
+
+    // Mengambil retur dari ID yang dikirim beserta penghubung dan penjualan asalnya: [retur, penghubung, penjualan]
+    function AmbilReturWajib($Conn) {
+        $transaksi = AmbilPenjualanWajib($Conn);
+        $retur     = AmbilBaris($Conn, 'transaksi_retur', 'id_transaksi_retur', (string)$transaksi['id_transaksi']);
+        if ($transaksi['kategori_transaksi'] !== 'Retur Penjualan' || empty($retur)) {
+            PesanGagal('Retur penjualan tidak ditemukan.');
+        }
+        return [$transaksi, $retur, AmbilPenjualan($Conn, (int)$retur['id_transaksi_referensi_retur'])];
     }
 
     // Menghentikan proses jika transaksi tidak dapat dihapus sebagai penjualan

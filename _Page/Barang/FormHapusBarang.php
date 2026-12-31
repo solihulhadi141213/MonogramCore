@@ -23,8 +23,13 @@
             $turunan[] = FormatAngka($jumlah) . ' ' . $label;
         }
     }
-    // Jumlah rincian transaksi ditampilkan kembali setelah tabel rincian penjualan dirancang
     BarisDetail('Ikut Terhapus', $turunan ? implode('<br>', $turunan) : '-');
+
+    // Rincian transaksi menyimpan salinan kode dan nama barang sehingga riwayatnya tetap terbaca
+    $rincian = $hitung('transaksi_rincian');
+    if ($rincian > 0) {
+        BarisDetail('Tetap Tersimpan', FormatAngka($rincian) . ' rincian transaksi');
+    }
 ?>
 <div class="alert alert-danger text-center mt-3">
     <b>Penting!</b><br>

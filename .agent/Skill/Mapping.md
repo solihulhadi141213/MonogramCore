@@ -235,6 +235,7 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Edit penjualan:** memakai halaman dan berkas tambah di atas dengan `id_transaksi`; rincian disalin ke `transaksi_bulk` milik transaksi tersebut lalu disimpan `ProsesEditPenjualan.php`.
 - **Hapus penjualan:** `FormHapusPenjualan.php`, `ProsesHapusPenjualan.php`.
 - **Pembayaran penjualan dan retur:** `FormPembayaranPenjualan.php` (daftar), `_FieldPembayaranPenjualan.php`, `FormTambahPembayaranPenjualan.php`, `FormEditPembayaranPenjualan.php`, `FormHapusPembayaranPenjualan.php`, `ProsesTambahPembayaranPenjualan.php`, `ProsesEditPembayaranPenjualan.php`, `ProsesHapusPembayaranPenjualan.php`. Tanggal tempo memakai `_FieldTempoOperasional.php` dari `_Page/TransaksiOperasional`.
+- **Retur penjualan:** `FormReturPenjualan.php`, `PilihanReturPenjualan.php` (Select2 penjualan), `IsianReturPenjualan.php` (rincian dan isian), `HitungReturPenjualan.php` (JSON nilai retur), `ProsesReturPenjualan.php`, `FormHapusReturPenjualan.php`, `ProsesHapusReturPenjualan.php`.
 - **Pengaturan PPN:** `FormPengaturanPenjualan.php`, `ProsesPengaturanPenjualan.php`.
 
 ### `_Page/RekapAnggota` — laporan member

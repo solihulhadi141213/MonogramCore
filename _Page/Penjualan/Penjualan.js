@@ -454,12 +454,123 @@ $(document).ready(function () {
             });
         }
     });
-    $(document).on('change', '.form-pembayaran-penjualan .tanggal-tempo', function () {
+    $(document).on('change', '.form-pembayaran-penjualan .tanggal-tempo, #ProsesReturPenjualan .tanggal-tempo', function () {
         var peringatan = $(this).closest('form').find('.tanggal-peringatan').attr('max', this.value);
         if (!peringatan.val() || peringatan.val() > this.value) {
             peringatan.val(this.value);
         }
     });
+
+    // ---- Retur penjualan ----
+    $('#PilihTambahRetur').on('click', function () {
+        $('#ModalPilihPenjualan').one('hidden.bs.modal', function () {
+            $('#ModalReturPenjualan').modal('show');
+        }).modal('hide');
+    });
+    FormAjax.modal({ modal: '#ModalReturPenjualan', target: '#FormReturPenjualan', url: folder + 'FormReturPenjualan.php', notifikasi: '#NotifikasiReturPenjualan' });
+    FormAjax.modal({ modal: '#ModalHapusReturPenjualan', target: '#FormHapusReturPenjualan', url: folder + 'FormHapusReturPenjualan.php', kunci: 'id_transaksi', notifikasi: '#NotifikasiHapusReturPenjualan' });
+
+    // Hasil hitungan server untuk rincian dan QTY yang sedang diisi; null selama belum siap disimpan
+    var retur = null;
+    var permintaanRetur = null;
+    var tundaRetur = null;
+    function batalHitungRetur() {
+        clearTimeout(tundaRetur);
+        if (permintaanRetur) {
+            permintaanRetur.abort();
+        }
+        retur = null;
+        $('#SimpanReturPenjualan').prop('disabled', true);
+    }
+    $('#ModalReturPenjualan').on('show.bs.modal hidden.bs.modal', batalHitungRetur);
+    $(document).on('change', '#PenjualanRetur', function () {
+        batalHitungRetur();
+        $('#NotifikasiReturPenjualan').html('');
+        var target = $('#IsianReturPenjualan').html(this.value ? 'Loading...' : '');
+        if (!this.value) {
+            return;
+        }
+        permintaanRetur = $.post(folder + 'IsianReturPenjualan.php', { id_transaksi: this.value }).done(function (data) {
+            target.html(data);
+            // Rincian tunggal langsung dipilih
+            var pilihan = target.find('[name="id_transaksi_rincian"]:enabled');
+            if (pilihan.length === 1) {
+                pilihan.prop('checked', true).trigger('change');
+            }
+        }).fail(function (xhr, status) {
+            if (status !== 'abort') {
+                target.html(xhr.responseText || gagalKoneksi);
+            }
+        });
+    });
+    $(document).on('change', '#IsianReturPenjualan [name="id_transaksi_rincian"]', function () {
+        $('#BagianReturPenjualan').removeClass('d-none');
+        var sisa = $(this).data('sisa');
+        $('#QtyRetur').attr('max', sisa).val(Math.min(1, sisa));
+        infoStokRetur();
+        hitungRetur();
+    });
+    $(document).on('change', '#KondisiRetur', infoStokRetur);
+    function infoStokRetur() {
+        var kondisi = $('#KondisiRetur').val();
+        var adaStok = $('#IsianReturPenjualan [name="id_transaksi_rincian"]:checked').data('stok') === 1;
+        var info = kondisi === 'Rusak' ? 'Barang rusak hanya dicatat dan tidak menambah stok.' : 'Barang kembali ke stok beserta batch asalnya.';
+        $('#InfoStokRetur').text(!kondisi ? '' : (adaStok ? info : 'Data barang sudah dihapus, sehingga stok tidak berubah.'));
+    }
+    $(document).on('input', '#QtyRetur', function () {
+        batalHitungRetur();
+        tundaRetur = setTimeout(hitungRetur, 300);
+    });
+    function hitungRetur() {
+        batalHitungRetur();
+        $('#NotifikasiReturPenjualan').html('');
+        permintaanRetur = $.ajax({ type: 'POST', url: folder + 'HitungReturPenjualan.php', dataType: 'json', data: {
+            id_transaksi_rincian: $('#IsianReturPenjualan [name="id_transaksi_rincian"]:checked').val(),
+            qty: $('#QtyRetur').val()
+        } }).done(function (data) {
+            retur = data;
+            $('#NilaiTampilRetur').val(data.jumlah);
+            $('#NilaiRetur').text(rupiah(data.jumlah));
+            $('#InfoPpnRetur').text(data.ppn > 0 ? '(termasuk PPN ' + rupiah(data.ppn) + ')' : '');
+            $('#PotongRetur').text(rupiah(data.potong));
+            $('#BarisPotongRetur').toggleClass('d-none', data.potong === 0);
+            $('#KembaliRetur').text(rupiah(data.kembali));
+            $('#UangRetur').val(data.kembali > 0 ? titik(data.kembali) : '');
+            hitungUangRetur();
+        }).fail(function (xhr, status) {
+            if (status !== 'abort') {
+                $('#NilaiTampilRetur').val('');
+                $('#NilaiRetur, #PotongRetur, #KembaliRetur').text('Rp 0');
+                $('#BagianUangRetur').addClass('d-none');
+                $('#NotifikasiReturPenjualan').html(xhr.responseText || gagalKoneksi);
+            }
+        });
+    }
+
+    // Uang yang kurang dari nilai kembali menjadi utang sehingga membutuhkan tanggal tempo
+    function hitungUangRetur() {
+        if (!retur) {
+            return;
+        }
+        var uang = angka($('#UangRetur').val());
+        var kurang = retur.kembali - uang;
+        $('#BagianUangRetur').toggleClass('d-none', retur.kembali === 0);
+        $('.bagian-kas-retur').toggleClass('d-none', uang === 0).find('select').prop('disabled', uang === 0);
+        $('#ProsesReturPenjualan .bagian-tempo').toggleClass('d-none', kurang <= 0).find('input').prop('disabled', kurang <= 0);
+        $('#InfoUangRetur').text(kurang > 0 ? 'Sisa ' + rupiah(kurang) + ' menjadi utang' : (kurang < 0 ? 'Melebihi uang yang harus dikembalikan' : '')).toggleClass('text-danger', kurang < 0);
+        $('#SimpanReturPenjualan').prop('disabled', kurang < 0);
+    }
+    $(document).on('input', '#UangRetur', hitungUangRetur);
+    FormAjax.form({ form: '#ProsesReturPenjualan', url: folder + 'ProsesReturPenjualan.php', notifikasi: '#NotifikasiReturPenjualan', berhasil: function (kode) {
+        $('#ModalReturPenjualan').modal('hide');
+        FormAjax.toast('Retur penjualan ' + kode + ' berhasil disimpan.');
+        muatTabel(1);
+    } });
+    FormAjax.form({ form: '#ProsesHapusReturPenjualan', url: folder + 'ProsesHapusReturPenjualan.php', notifikasi: '#NotifikasiHapusReturPenjualan', berhasil: function () {
+        $('#ModalHapusReturPenjualan').modal('hide');
+        FormAjax.toast('Retur penjualan berhasil dihapus.');
+        muatTabel();
+    } });
 
     // Sub modal ditempatkan di atas modal pemanggil, lalu gulir modal pemanggil dipulihkan setelah ditutup
     $('.sub-modal').on('show.bs.modal', function () {

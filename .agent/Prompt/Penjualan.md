@@ -103,7 +103,7 @@ Tabel pada halaman ini menampilkan transaksi
 
 
 # Rencana Pengembangan
-Status: **disetujui**. Tahap 1 sampai 4 selesai. Keputusan akhir ada pada bagian Jawaban Atas Keputusan.
+Status: **disetujui**. Tahap 1 sampai 5 selesai. Keputusan akhir ada pada bagian Jawaban Atas Keputusan.
 
 ## 1. Kondisi saat ini
 - Database lebih baru daripada `_Database/Schema.sql`: `transaksi_rincian` sudah memakai struktur baru dan `transaksi_retur` sudah ada, tetapi keduanya belum tercatat di `Schema.sql`. Tabel lain sama nama kolom dan tipenya.
@@ -175,7 +175,7 @@ Aturan berikut menjadi bagian dari pengerjaan, bukan fitur tambahan.
 - **Satu proses:** transaksi, rincian, stok, batch, PPN, pembayaran, kas, tempo, dan retur disimpan bersama. Jika satu gagal, semuanya dibatalkan.
 - **Penguncian berurutan:** urutannya selalu kas, transaksi, barang, lalu batch, masing-masing dari ID terkecil. Dua kasir tidak dapat menjual stok terakhir yang sama dan tidak saling mengunci.
 - **Hitungan dari server:** harga, diskon, PPN, total, dan batas retur tidak pernah diambil dari browser.
-- **Simpan ganda:** klik dua kali atau koneksi lambat tidak membuat dua transaksi. Pada penjualan, isi `transaksi_bulk` dikunci dan dihapus dalam proses simpan yang sama; form lain memakai token sekali pakai.
+- **Simpan ganda:** klik dua kali atau koneksi lambat tidak membuat dua transaksi. Pada penjualan, isi `transaksi_bulk` dikunci dan dihapus dalam proses simpan yang sama; edit, pembayaran, retur, dan hapus memakai penanda versi data yang berubah setelah penyimpanan pertama.
 - **Data berubah:** edit, hapus, bayar, dan retur ditolak jika data sudah diubah pengguna lain sejak form dibuka.
 - **Rumus yang selalu berlaku:**
   - `total rincian = harga x qty - diskon`
@@ -216,7 +216,7 @@ Aturan berikut menjadi bagian dari pengerjaan, bukan fitur tambahan.
 - Harga dan harga beli barang yang tidak diganti saat edit tetap memakai nilai saat transaksi dibuat; diskon dihitung ulang hanya jika member atau waktunya diganti.
 - Cicilan piutang, edit dengan draft terpisah, dan hapus dengan pengembalian stok serta kas.
 
-### Tahap 5 - Retur penjualan
+### Tahap 5 - Retur penjualan (selesai)
 - Pencarian transaksi berdasarkan kode, nama barang, atau member, lalu pilih rincian dan QTY.
 - Pemotongan piutang, pengembalian uang, utang retur, kondisi barang, dan hapus retur.
 

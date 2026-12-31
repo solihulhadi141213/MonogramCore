@@ -10,6 +10,7 @@
     $IjinAnggota = IjinAksesSaya($Conn, $SessionIdAkses, 'Detail Member') === 'Ada';
     $IjinBayar   = IjinAksesSaya($Conn, $SessionIdAkses, 'Pembayaran Penjualan') === 'Ada';
     $IjinEdit    = IjinAksesSaya($Conn, $SessionIdAkses, 'Edit Penjualan') === 'Ada';
+    $IjinRetur   = IjinAksesSaya($Conn, $SessionIdAkses, 'Retur Penjualan') === 'Ada';
     $IjinHapus   = IjinAksesSaya($Conn, $SessionIdAkses, 'Hapus Penjualan') === 'Ada';
 
     // Teks yang dapat diklik untuk membuka modal detail
@@ -24,7 +25,8 @@
             $IjinDetail ? ['ModalDetailPenjualan', 'bi-info-circle', 'Detail'] : null,
             $IjinBayar ? ['ModalPembayaranPenjualan', 'bi-cash-stack', 'Pembayaran'] : null,
             $IjinEdit && $penjualan ? ['.buka-edit-penjualan', 'bi-pencil', 'Edit'] : null,
-            $IjinHapus && $penjualan ? ['ModalHapusPenjualan', 'bi-trash', 'Hapus'] : null
+            $IjinHapus && $penjualan ? ['ModalHapusPenjualan', 'bi-trash', 'Hapus'] : null,
+            $IjinRetur && !$penjualan ? ['ModalHapusReturPenjualan', 'bi-trash', 'Hapus'] : null
         ]));
         if ($IjinAnggota && !empty($data['id_anggota'])) {
             $member = $tautan('ModalDetailAnggota', $data['id_anggota'], $member);

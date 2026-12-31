@@ -11,6 +11,7 @@
     $IjinDetail     = IjinAksesSaya($Conn, $SessionIdAkses, 'Detail Penjualan') === 'Ada';
     $IjinTambah     = IjinAksesSaya($Conn, $SessionIdAkses, 'Tambah Penjualan') === 'Ada';
     $IjinEdit       = IjinAksesSaya($Conn, $SessionIdAkses, 'Edit Penjualan') === 'Ada';
+    $IjinRetur      = IjinAksesSaya($Conn, $SessionIdAkses, 'Retur Penjualan') === 'Ada';
     $IjinPengaturan = IjinAksesSaya($Conn, $SessionIdAkses, 'Pengaturan Penjualan') === 'Ada';
 ?>
     <div class="pagetitle">
@@ -52,7 +53,7 @@
                                 <button type="button" class="btn btn-md btn-outline-dark btn-floating" data-bs-toggle="modal" data-bs-target="#ModalFilter" title="Filter Data Penjualan">
                                     <i class="bi bi-search"></i>
                                 </button>
-                                <?php if ($IjinTambah) { ?>
+                                <?php if ($IjinTambah || $IjinRetur) { ?>
                                     <button type="button" class="btn btn-md btn-primary btn-floating" data-bs-toggle="modal" data-bs-target="#ModalPilihPenjualan" title="Tambah Transaksi">
                                         <i class="bi bi-plus"></i>
                                     </button>
