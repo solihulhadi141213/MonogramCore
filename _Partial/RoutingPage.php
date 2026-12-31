@@ -22,7 +22,6 @@
             "Diskon"          => "_Page/Diskon/Diskon.php",
             "Pembelian"       => "_Page/Pembelian/Pembelian.php",
             "Penjualan"       => "_Page/Penjualan/Penjualan.php",
-            "Transaksi"       => "_Page/Transaksi/Transaksi.php",
             "TransaksiJualBeli" => "_Page/TransaksiJualBeli/TransaksiJualBeli.php",
             "StockOpename"    => "_Page/StockOpename/StockOpename.php",
             "Pembayaran"      => "_Page/Pembayaran/Pembayaran.php",

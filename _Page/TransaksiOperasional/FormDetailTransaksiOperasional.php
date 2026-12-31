@@ -8,6 +8,12 @@
     $waktu         = fn($nilai) => Esc(UtcKeLokal($nilai, 'd/m/Y H:i T'));
     $keterangan    = trim((string)$DataTransaksi['keterangan']);
 
+    // Form ini dikirim oleh tombol Cetak pada bagian bawah modal
+    echo '<form action="_Page/TransaksiOperasional/ProsesCetakTransaksiOperasional.php" method="POST" target="_blank" id="CetakTransaksiOperasional">
+        <input type="hidden" name="csrf_token" value="' . TokenCsrf() . '">
+        <input type="hidden" name="id_transaksi" value="' . $id_transaksi . '">
+    </form>';
+
     // Segmen 1: informasi transaksi
     echo '<h6 class="mb-3"><b>Informasi Transaksi</b></h6>';
     BarisDetail('Kode', Esc($DataTransaksi['kode_transaksi']));

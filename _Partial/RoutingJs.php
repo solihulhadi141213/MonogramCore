@@ -26,7 +26,6 @@
             "Diskon"            => "_Page/Diskon/Diskon.js",
             "Pembelian"         => "_Page/Pembelian/Pembelian.js",
             "Penjualan"         => "_Page/Penjualan/Penjualan.js",
-            "Transaksi"         => "_Page/Transaksi/Transaksi.js",
             "TransaksiJualBeli" => "_Page/TransaksiJualBeli/Transaksi.js",
             "StockOpename"      => "_Page/StockOpename/StockOpename.js",
             "Pembayaran"        => "_Page/Pembayaran/Pembayaran.js",

@@ -25,7 +25,6 @@
             "Diskon"          => "_Page/Diskon/ModalDiskon.php",
             "Pembelian"       => "_Page/Pembelian/ModalPembelian.php",
             "Penjualan"       => "_Page/Penjualan/ModalPenjualan.php",
-            "Transaksi"       => "_Page/Transaksi/ModalTransaksi.php",
             "StockOpename"    => "_Page/StockOpename/ModalStockOpename.php",
             "Pembayaran"      => "_Page/Pembayaran/ModalPembayaran.php",
             "RekapTransaksi"  => "_Page/RekapTransaksi/ModalRekapTransaksi.php",

@@ -53,7 +53,6 @@ Dokumen ini memetakan direktori dan berkas berdasarkan fungsi aktualnya. Daftar 
 | Email gateway | `_Page/SettingService/SettingService.php` | Daftar profil email gateway, profil aktif, password terenkripsi, dan uji kirim email (`Page=SettingEmail`). |
 | Stok opname | `_Page/StockOpename/StockOpename.php` | Sesi stok opname, hasil hitung per barang, scan kode, export, lembar hitung, dan import. |
 | Supplier | `_Page/Supplier/Supplier.php` | Data supplier, import/export, riwayat transaksi dan rincian barang. |
-| Transaksi operasional | `_Page/Transaksi/Transaksi.php` | Transaksi operasional beserta jurnal terkait. |
 | Transaksi jual beli | `_Page/TransaksiJualBeli/TransaksiJualBeli.php` | Alur transaksi gabungan penjualan/pembelian, pembayaran, rincian, jurnal, dan hitungan. |
 | Utang/piutang | `_Page/UtangPiutang/UtangPiutang.php` | Pemantauan transaksi kredit dan pencatatan pembayaran piutang/utang. |
 
@@ -187,6 +186,7 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Halaman dan handler:** `TransaksiOperasional.php`, `TransaksiOperasional.js` (perhitungan form dan sub modal rincian), `ModalTransaksiOperasional.php`.
 - **Pendukung:** `_FungsiTransaksiOperasional.php` (sumber data, validasi, dan penyimpanan), `_FieldTransaksiOperasional.php`, `PilihanOperasional.php` (Select2 supplier dan rincian), `DetailKasOperasional.php`. Memakai juga `_Page/Kas/_FungsiKas.php`, `_Page/Kas/_FungsiTransaksi.php`, dan `_Page/BiayaOperasional/FormDetailBiayaOperasional.php`.
 - **Form, proses, dan tabel:** `FormDetailTransaksiOperasional.php`, `TabelTransaksiOperasional.php`, serta `Form` dan `Proses` untuk `TambahTransaksiOperasional.php`, `EditTransaksiOperasional.php`, dan `HapusTransaksiOperasional.php`.
+- **Export dan cetak:** `FormExportTransaksiOperasional.php`, `ProsesExportTransaksiOperasional.php` (Excel dua sheet), `ProsesCetakTransaksiOperasional.php` (PDF).
 - **Pembayaran:** `FormPembayaranOperasional.php` (daftar), `_FieldPembayaranOperasional.php`, `_FieldTempoOperasional.php`, serta `Form` dan `Proses` untuk `TambahPembayaranOperasional.php`, `EditPembayaranOperasional.php`, dan `HapusPembayaranOperasional.php`.
 
 ### `_Page/LabaRugi` — laporan laba rugi
@@ -282,13 +282,6 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Form:** `FormTambahSupplier.php`, `FormDetailSupplier.php`, `FormEditSupplier.php`, `FormHapusSupplier.php`, `FormExportSupplier.php`, `FormFilterKeywordRiwayatRincianTransaksi.php`, `FormFilterKeywordRiwayatTransaksi.php`.
 - **Proses:** `ProsesTambahSupplier.php`, `ProsesEditSupplier.php`, `ProsesHapusSupplier.php`, `ProsesImportSupplier.php`, `ProsesExportSupplier.php`, `ProsesExportRiwayatRincianTransaksi.php`, `ProsesExportRiwayatTransaksi.php`.
 - **Tabel, data, dan berkas:** `TabelSupplier.php`, `TabelRiwayatRincianTransaksi.php` (menunggu modul transaksi baru), `TabelRiwayatTransaksi.php`, `_detail_supplier.php`, `Template-Supplier.xlsx`.
-
-### `_Page/Transaksi` — transaksi operasional
-
-- **Halaman/UI:** `Transaksi.php`, `TransaksiHome.php`, `Transaksi.js`, `ModalTransaksi.php`, `TambahTransaksi.php`, `EditTransaksi.php`, `DetailTransaksi.php`.
-- **Form:** `FormDetail.php`, `FormEditJurnal.php`, `FormFilter.php`, `FormHapus.php`, `FormHapusJurnal.php`, `FormTambahJurnal.php`.
-- **Proses:** `ProsesEditJurnal.php`, `ProsesEditTransaksi.php`, `ProsesExportTransaksi.php`, `ProsesHapus.php`, `ProsesHapusJurnal.php`, `ProsesTambahJurnal.php`, `ProsesTambahTransaksi.php`.
-- **Tabel:** `TabelJenisTransaksi.php`, `TabelJurnalTransaksi.php`, `TabelTransaksi.php`.
 
 ### `_Page/TransaksiJualBeli` — transaksi gabungan
 

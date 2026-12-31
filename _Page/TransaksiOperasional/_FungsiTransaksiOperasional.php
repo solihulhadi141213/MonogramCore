@@ -72,6 +72,19 @@
         return implode(' AND ', $syarat);
     }
 
+    // Menyusun lanjutan query export sesuai filter tabel tanpa batas halaman; $gabung menambahkan tabel lain sebelum syarat
+    function QueryExportOperasional($Conn, $gabung = '') {
+        $syarat  = array_filter([SyaratOperasional($Conn)]);
+        $keyword = is_string($_POST['keyword'] ?? null) ? trim($_POST['keyword']) : '';
+        if ($keyword !== '') {
+            $cari     = $Conn->real_escape_string(addcslashes($keyword, '%_\\'));
+            $syarat[] = '(' . implode(' OR ', array_map(fn($kolom) => "t.{$kolom} LIKE '%{$cari}%'", CARI_OPERASIONAL)) . ')';
+        }
+        $urutan = in_array($_POST['OrderBy'] ?? '', array_merge(CARI_OPERASIONAL, URUTAN_OPERASIONAL), true) ? $_POST['OrderBy'] : 'id_transaksi';
+        $arah   = ($_POST['ShortBy'] ?? '') === 'ASC' ? 'ASC' : 'DESC';
+        return 'FROM ' . SUMBER_OPERASIONAL . " t {$gabung} " . ($syarat ? 'WHERE ' . implode(' AND ', $syarat) : '') . " ORDER BY t.{$urutan} {$arah}, t.id_transaksi DESC";
+    }
+
     // Menampilkan status sebagai badge; utang diberi penanda jika mendekati atau melewati tempo
     function LabelStatusOperasional($data) {
         if ($data['status'] === 'Lunas') {

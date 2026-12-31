@@ -103,6 +103,39 @@
         }
     }
 
+    // Menulis satu sheet beserta nomor urut. $kolom berisi [nama => [judul, lebar, format]];
+    // format kosong berarti teks, dan kolom tanggal berisi teks Y-m-d atau Y-m-d H:i:s yang diubah menjadi tanggal Excel.
+    function TulisSheet($sheet, $judul, $kolom, $daftar) {
+        $sheet->setTitle($judul);
+        $sheet->fromArray(array_merge(['No'], array_column($kolom, 0)), null, 'A1');
+        $sheet->getStyle('1:1')->getFont()->setBold(true);
+        $sheet->freezePane('A2');
+        $baris = 2;
+        foreach ($daftar as $data) {
+            $sheet->setCellValue([1, $baris], $baris - 1);
+            $nomor = 2;
+            foreach ($kolom as $nama => [, , $format]) {
+                $nilai = $data[$nama];
+                $sel   = [$nomor++, $baris];
+                if ($format === '') {
+                    // Teks ditulis eksplisit agar isi sel tidak dijalankan sebagai rumus
+                    $sheet->setCellValueExplicit($sel, (string)$nilai, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_STRING);
+                } elseif ($nilai !== null && $nilai !== '') {
+                    $angka = str_contains($format, 'yyyy') ? \PhpOffice\PhpSpreadsheet\Shared\Date::stringToExcel($nilai) : (float)$nilai;
+                    $sheet->setCellValueExplicit($sel, $angka, \PhpOffice\PhpSpreadsheet\Cell\DataType::TYPE_NUMERIC);
+                }
+            }
+            $baris++;
+        }
+        $nomor = 2;
+        foreach ($kolom as [, $lebar, $format]) {
+            if ($format !== '' && $baris > 2) {
+                $sheet->getStyle([$nomor, 2, $nomor, $baris - 1])->getNumberFormat()->setFormatCode($format);
+            }
+            $sheet->getColumnDimensionByColumn($nomor++)->setWidth($lebar);
+        }
+    }
+
     // Menyusun file Excel di memori agar kegagalan tidak menghasilkan unduhan rusak
     function SusunExcel($spreadsheet) {
         ob_start();

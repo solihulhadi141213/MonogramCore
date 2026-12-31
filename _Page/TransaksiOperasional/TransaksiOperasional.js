@@ -20,6 +20,21 @@ $(document).ready(function () {
         } });
     });
 
+    // Ringkasan export mengikuti filter tabel; tombol export aktif setelah datanya tersedia
+    $('#ModalExportTransaksiOperasional').on('show.bs.modal', function () {
+        var target = $('#FormExportTransaksiOperasional').html('Loading...');
+        var tombol = $('#ProsesExportTransaksiOperasional button[type="submit"]').prop('disabled', true);
+        $.post(folder + 'FormExportTransaksiOperasional.php', $('#ProsesFilter').serialize()).done(function (data) {
+            target.html(data);
+            tombol.prop('disabled', !target.find('input').length);
+        }).fail(function (xhr) {
+            target.html(xhr.responseText || '<div class="alert alert-danger mb-0"><small>Terjadi kesalahan koneksi ke server.</small></div>');
+        });
+    });
+    $('#ProsesExportTransaksiOperasional').on('submit', function () {
+        $('#ModalExportTransaksiOperasional').modal('hide');
+    });
+
     // Pembayaran: daftar pada modal utama, form pada sub modal yang dibuka di atasnya
     FormAjax.modal({ modal: '#ModalPembayaranOperasional', target: '#FormPembayaranOperasional', url: folder + 'FormPembayaranOperasional.php', kunci: 'id_transaksi' });
     $.each({ Tambah: ['id_transaksi', 'disimpan'], Edit: ['id_transaksi_pembayaran', 'diperbarui'], Hapus: ['id_transaksi_pembayaran', 'dihapus'] }, function (aksi, isi) {

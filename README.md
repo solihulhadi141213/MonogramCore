@@ -55,7 +55,7 @@ Seluruh pustaka dimuat secara lokal pada direktori `vendor/` (Composer) dan `nod
 - **Autentikasi & Keamanan**: `Login`, `Logout`, `ResetPassword`, `MyProfile`
 - **Kontrol Akses (RBAC)**: `Akses`, `AksesEntitas`, `AksesFitur`, `Aktivitas`
 - **Master Data & Inventori**: `KategoriHarga`, `Barang`, `BarangExpired`, `Diskon`, `StockOpename`, `Supplier`, `Kas`, `BiayaOperasional`, `Anggota`, `AnggotaKeluarMasuk`, `RiwayatAnggota`, `RekapAnggota`
-- **Transaksi Operasional**: `Penjualan`, `Pembelian`, `MutasiKas`, `TransaksiOperasional`, `Transaksi`, `TransaksiJualBeli`, `Pembayaran`, `UtangPiutang`, `CetakInvoice`, `RekapTransaksi`, `RekapJualBeli`, `RekapitulasiTransaksi`
+- **Transaksi Operasional**: `Penjualan`, `Pembelian`, `MutasiKas`, `TransaksiOperasional`, `TransaksiJualBeli`, `Pembayaran`, `UtangPiutang`, `CetakInvoice`, `RekapTransaksi`, `RekapJualBeli`, `RekapitulasiTransaksi`
 - **Akuntansi & Laporan Keuangan**: `AkunPerkiraan`, `Jurnal`, `BukuBesar`, `NeracaSaldo`, `LabaRugi`
 - **Pengaturan & Utilitas**: `Dashboard`, `SettingGeneral`, `SettingService`, `Help`, `Version`, `Error`
 
@@ -205,6 +205,7 @@ Fitur `TransaksiOperasional` (`index.php?Page=TransaksiOperasional`) mencatat pe
 - **Tempo:** utang ditandai Mendekati Tempo sejak tanggal peringatan dan Lewat Tempo setelah tanggal tempo. Keduanya tersedia pada filter status.
 - **Edit** mengubah seluruh data transaksi dalam satu proses. Jika pembayarannya lebih dari satu, pembayaran hanya diubah melalui modal Pembayaran dan total tidak boleh kurang dari jumlah terbayar.
 - **Hapus** ikut menghapus rincian, pembayaran, catatan kas, dan tempo. Konfirmasinya menampilkan jumlah kas setelah dihapus.
+- **Export Excel** berisi dua sheet, yaitu transaksi dan rinciannya, sesuai filter tabel. **Cetak PDF** satu transaksi tersedia pada modal detail dan memakai izin `Detail`.
 - **Modal Pembayaran** menampilkan riwayat pembayaran serta menambah cicilan, mengedit, dan menghapus pembayaran. Status, sisa utang, dan kas ikut menyesuaikan. Nominal tidak boleh melebihi sisa utang, dan tanggal tempo diminta jika transaksi kembali menjadi utang tetapi belum memiliki tempo.
 - **Izin:** `Daftar`, `Detail`, `Tambah`, `Edit`, `Hapus`, `Export`, dan `Pembayaran Transaksi Operasional`. Detail biaya dari tabel memakai izin `Detail Biaya Operasional`.
 
