@@ -1,8 +1,9 @@
+// Dipakai bersama oleh halaman Log Aktivitas dan Profil Saya; alamat datanya ada pada atribut #GrafikAktivitas
 $(function () {
     if (!$('#GrafikAktivitas').length) {
         return;
     }
-    var folder = '_Page/Aktivitas/';
+    var alamat = $('#GrafikAktivitas').data();
     var gagalKoneksi = '<div class="alert alert-danger mb-0"><small>Terjadi kesalahan koneksi ke server.</small></div>';
     var angka = new Intl.NumberFormat('id-ID');
     var grafik = null;
@@ -45,11 +46,11 @@ $(function () {
             return $('<button type="button" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center px-1"></button>')
                 .data('syarat', data.syarat)
                 .append(
-                    $('<span class="me-2 text-break"></span>').append($('<span class="d-block"></span>').text(data.judul), $('<small class="text-muted"></small>').text(data.keterangan)),
+                    $('<span class="me-2 text-break"></span>').append($('<span class="d-block"></span>').text(data.judul), data.keterangan ? $('<small class="text-muted"></small>').text(data.keterangan) : ''),
                     $('<b></b>').text(angka.format(baris.jumlah))
                 );
         });
-        $(target).empty().append(isi.length ? isi : '<div class="text-center text-muted p-3"><small>Tidak ada aktivitas pada periode ini.</small></div>').scrollTop(0);
+        $(target).empty().append(isi.length ? isi : '<div class="text-center text-muted p-3"><small>Tidak ada aktivitas pada periode ini.</small></div>').add($(target).parent()).scrollTop(0);
     }
 
     // Memuat grafik dan ketiga card; permintaan lama dibatalkan jika periode diganti lagi
@@ -59,14 +60,18 @@ $(function () {
             permintaanData.abort();
         }
         $('.label-periode').text('Loading...');
-        permintaanData = $.ajax({ type: 'POST', url: folder + 'DataAktivitas.php', data: { waktu: waktu }, dataType: 'json' }).done(function (hasil) {
+        permintaanData = $.ajax({ type: 'POST', url: alamat.urlData, data: { waktu: waktu }, dataType: 'json' }).done(function (hasil) {
             labelPeriode = hasil.label;
             $('#NotifikasiAktivitas').empty();
             $('.label-periode').text(hasil.label);
+            $('.jumlah-log').text(angka.format(hasil.jumlah) + ' aktivitas');
             tampilkanGrafik(hasil.periode);
             tampilkanDaftar('#DaftarPeriode', hasil.periode, function (baris) {
-                return { judul: baris.label, keterangan: angka.format(baris.user) + ' User', syarat: { waktu: baris.waktu, judul: baris.label } };
+                return { judul: baris.label, keterangan: hasil.user ? angka.format(baris.user) + ' User' : '', syarat: { waktu: baris.waktu, judul: baris.label } };
             });
+            if (!hasil.user) {
+                return;
+            }
             tampilkanDaftar('#DaftarUser', hasil.user, function (baris) {
                 return { judul: baris.nama, keterangan: baris.email, syarat: { waktu: hasil.waktu, id_akses: baris.id, judul: baris.nama } };
             });
@@ -104,7 +109,7 @@ $(function () {
             return;
         }
         statusTabel.html('<small class="text-muted">Loading...</small>');
-        permintaanTabel = $.ajax({ type: 'POST', url: folder + 'TabelAktivitas.php', data: formTabel.serialize() + '&' + $.param({ posisi: posisi, nomor: nomor }), dataType: 'json' }).done(function (hasil) {
+        permintaanTabel = $.ajax({ type: 'POST', url: alamat.urlTabel, data: formTabel.serialize() + '&' + $.param({ posisi: posisi, nomor: nomor }), dataType: 'json' }).done(function (hasil) {
             permintaanTabel = null;
             $('#TabelDaftarAktivitas').append(hasil.html);
             if (hasil.jumlah !== undefined) {

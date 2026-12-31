@@ -38,7 +38,7 @@
                         <small class="text-muted label-periode">Loading...</small>
                     </div>
                     <div class="card-body">
-                        <div id="GrafikAktivitas"></div>
+                        <div id="GrafikAktivitas" data-url-data="_Page/Aktivitas/DataAktivitas.php" data-url-tabel="_Page/Aktivitas/TabelAktivitas.php"></div>
                     </div>
                 </div>
             </div>

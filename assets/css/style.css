@@ -2182,7 +2182,7 @@ body .title_page_app {
   opacity: 0.55;
 }
 
-/* Profil: card izin akses dapat digulir dan tingginya mengikuti card informasi pengguna */
+/* Profil: isi card izin akses dan daftar aktivitas digulir, tingginya mengikuti card di sebelahnya */
 .profil-izin__card {
   display: flex;
   flex-direction: column;
@@ -2230,6 +2230,13 @@ body .title_page_app {
   overflow-y: auto;
   padding-right: 0.75rem;
   scrollbar-width: thin;
+}
+
+/* Pada Profil Saya, yang digulir adalah isi card-nya */
+.profil-izin__isi .daftar-aktivitas {
+  max-height: none;
+  overflow: visible;
+  padding-right: 0;
 }
 
 /* Select2 disamakan dengan form-control */

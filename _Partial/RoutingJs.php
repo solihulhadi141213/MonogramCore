@@ -8,7 +8,7 @@
         $Page = $_GET['Page'];
         // Routing Javascript Berdasarkan Halaman
         $scripts = [
-            "MyProfile"         => "_Page/MyProfile/MyProfile.js",
+            "MyProfile"         => ["_Page/MyProfile/MyProfile.js", "_Page/Aktivitas/Aktivitas.js"],
             "AksesFitur"        => "_Page/AksesFitur/AksesFitur.js",
             "AksesEntitas"      => "_Page/AksesEntitas/AksesEntitas.js",
             "Akses"             => "_Page/Akses/Akses.js",
@@ -42,8 +42,11 @@
             "Help"              => "_Page/Help/Help.js"
         ];
 
-        if (isset($scripts[$Page]) && file_exists($scripts[$Page])) {
-            echo '<script type="text/javascript" src="' . $scripts[$Page] . '?V=' . $date_version . '"></script>';
+        // Satu halaman dapat memakai lebih dari satu file
+        foreach ((array)($scripts[$Page] ?? []) as $script) {
+            if (file_exists($script)) {
+                echo '<script type="text/javascript" src="' . $script . '?V=' . $date_version . '"></script>';
+            }
         }
     }
 ?>

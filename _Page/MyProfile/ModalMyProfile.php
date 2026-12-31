@@ -2,6 +2,11 @@
     // Menyiapkan token CSRF untuk form perubahan profil
     include_once "_Page/Akses/_FungsiAkses.php";
     $csrfToken = TokenCsrf();
+
+    // Modal periode dan tabel aktivitas milik pengguna yang sedang login
+    $MilikLog     = (int)$SessionIdAkses;
+    $UrlExportLog = '_Page/MyProfile/ProsesExportAktivitasProfil.php';
+    include "_Page/Aktivitas/_ModalAktivitas.php";
 ?>
 <!-- Modal ubah identitas profil. -->
 <div class="modal fade" id="ModalUbahIdentitasProfil" tabindex="-1">

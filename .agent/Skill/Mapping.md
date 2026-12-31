@@ -84,7 +84,7 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Halaman dan modal:** `Aktivitas.php` (grafik dan tiga card daftar), `ModalAktivitas.php` (pilihan periode dan tabel log), `Aktivitas.js`.
 - **Data:** `DataAktivitas.php` (JSON grafik, periode, user, dan kategori), `TabelAktivitas.php` (JSON 10 baris setiap gulir).
 - **Export:** `ProsesExportAktivitas.php` (Excel, atau CSV jika lebih dari 5.000 baris).
-- **Pendukung:** `_FungsiAktivitas.php` (validasi periode dan syarat pencarian yang dipakai bersama).
+- **Pendukung, dipakai juga oleh MyProfile:** `_FungsiAktivitas.php` (data, tabel, dan export log), `_ModalAktivitas.php` (modal periode dan tabel log), serta `Aktivitas.js`.
 
 ### `_Page/AkunPerkiraan` — chart of accounts
 
@@ -206,6 +206,7 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 ### `_Page/MyProfile` — profil dan kredensial
 
 - **Halaman, handler, dan modal:** `MyProfile.php`, `DetailProfile.php`, `MyProfile.js`, `ModalMyProfile.php`.
+- **Aktivitas sendiri:** `DataAktivitasProfil.php`, `TabelAktivitasProfil.php`, `ProsesExportAktivitasProfil.php`, memakai berkas pendukung `_Page/Aktivitas`.
 - **Form:** `FormUbahFotoProfil.php`, `FormUbahIdentitasProfil.php`, `FormUbahPasswordProfil.php`.
 - **Proses:** `ProsesUbahFotoProfil.php`, `ProsesUbahIdentitasProfil.php`, `ProsesUbahPasswordProfil.php`.
 

@@ -71,6 +71,8 @@ Member (tabel `anggota`) adalah pelanggan tetap butik yang dapat memperoleh disk
 
 Password akun pada tabel `akses` disimpan sebagai hash satu arah menggunakan `password_hash()` bawaan PHP (bcrypt) dengan salt acak untuk setiap akun. Aturan ini berlaku pada installer, tambah akses, ubah password akses, ubah password profil, dan reset password. Akun lama yang masih memakai hash MD5 tetap dapat login dengan password yang sama, lalu hash-nya diperbarui otomatis saat login pertama yang berhasil.
 
+Password baru terdiri dari 6-64 karakter berupa huruf, angka, atau simbol tanpa spasi. Aturannya ada pada `PeriksaPasswordBaru()` di `_Config/GlobalFunction.php` dan dipakai oleh Akun Akses, Profil Saya, dan reset password. Mengubah password melalui Profil Saya memerlukan password lama.
+
 Lupa password memerlukan satu profil email gateway aktif dan **Base URL** yang terisi di Pengaturan Umum. Permintaan dibatasi satu email per menit untuk setiap akun, dan jawaban di layar selalu sama untuk email terdaftar maupun tidak agar keberadaan akun tidak bocor. Kegagalan pengiriman dicatat pada log aktivitas. Kedua form memakai token CSRF, dan setelah password diganti semua sesi login lama akun tersebut dikeluarkan.
 
 Tautan reset password berlaku satu hari dan hanya dapat digunakan satu kali. Database hanya menyimpan hash dari token tautan tersebut. Tambah akses memerlukan izin `Creat Akses Pengguna`, sedangkan mengubah password akun lain memerlukan izin `Update Akses Pengguna`.
@@ -265,6 +267,12 @@ Halaman Log Aktivitas menampilkan aktivitas user dari tabel `log` dengan izin `L
 - **Tabel:** klik salah satu baris card untuk melihat lognya, dimuat 10 baris setiap kali digulir.
 - **Export:** seluruh log pada tabel tersebut. Sampai 5.000 baris berupa Excel, selebihnya berupa CSV dengan pemisah titik koma.
 - **Login dan logout** dicatat pada kategori `Akses`, bersama reset password. Log ikut terhapus jika akun user dihapus.
+
+### Profil Saya
+
+Halaman Profil Saya menampilkan identitas, total aktivitas, dan izin akses pengguna yang sedang login. Identitas, foto, dan password diubah melalui tombol pada footer card.
+
+Setiap pengguna juga dapat melihat grafik, daftar, tabel, dan export aktivitasnya sendiri tanpa izin `Log Aktivitas`. Datanya selalu dibatasi pada akun yang sedang login. Kodenya dipakai bersama halaman Log Aktivitas, sehingga aturan periode dan exportnya sama.
 
 ### Ringkasan Dashboard
 
