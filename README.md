@@ -280,5 +280,6 @@ Fitur `Akses`, `AksesEntitas`, `AksesFitur`, dan `MyProfile` memakai fungsi bers
 - **Export rincian stok opname:** file Excel berisi barang yang sudah dihitung. Kolom harga pokok dan jumlah hanya disertakan untuk pengguna dengan izin `Lihat Harga Pokok`.
 - **Lembar hitung stok opname:** PDF A4 untuk diisi tangan, tanpa stok sistem. Memakai izin `Export Stok Opname` dan hanya tersedia untuk sesi yang berjalan.
 - **Import hasil hitung:** template berisi barang yang belum dihitung pada sesi (maksimal 5.000 baris). Stock Akhir yang kosong dianggap belum dihitung, dan baris bermasalah dilewati beserta alasannya. Aturan perhitungan sama dengan form, tetapi import tidak dapat mendeteksi transaksi yang terjadi setelah barang dihitung, sehingga lakukan sebelum ada transaksi baru. Memakai izin `Edit Stok Opname`.
+- **Menghapus barang** ikut menghapus rincian stok opname barang tersebut, sehingga jumlah item serta nilai kelebihan dan kekurangan pada sesi lama ikut berubah.
 - **Scan barcode stok opname:** arahkan kursor ke kolom scan pada halaman rincian, lalu pindai label dengan alat scan (yang mengirim Enter) atau ketik kodenya. Kamera tidak didukung.
 - **JavaScript umum:** `FormAjax` di `assets/js/main.js` menyediakan `tabel`, `modal`, `form`, `reset`, `select2`, dan `toast` untuk dipakai fitur lain.

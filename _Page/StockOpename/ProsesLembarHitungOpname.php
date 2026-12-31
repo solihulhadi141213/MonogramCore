@@ -44,7 +44,7 @@
             }
             return mb_substr($teks, 0, $bawah, 'UTF-8') . '...';
         };
-        $kolom = ['No' => 12, 'Kode' => 36, 'Barang' => 62, 'Satuan' => 18, 'Stok Fisik' => 22, 'Keterangan' => 40];
+        $kolom = ['No' => 12, 'Kode' => 36, 'Barang' => 62, 'Satuan' => 18, 'Stock Akhir' => 22, 'Keterangan' => 40];
         $judul = function () use ($mpdf, $kolom) {
             $mpdf->SetFont('dejavusanscondensed', 'B', 9);
             foreach ($kolom as $nama => $lebar) {
