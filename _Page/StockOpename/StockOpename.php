@@ -9,6 +9,7 @@
     $IjinTambah  = IjinAksesSaya($Conn, $SessionIdAkses, 'Tambah Stok Opname') === 'Ada';
     $IjinEdit    = IjinAksesSaya($Conn, $SessionIdAkses, 'Edit Stok Opname') === 'Ada';
     $IjinSelesai = IjinAksesSaya($Conn, $SessionIdAkses, 'Selesaikan Stok Opname') === 'Ada';
+    $IjinExport  = IjinAksesSaya($Conn, $SessionIdAkses, 'Export Stok Opname') === 'Ada';
 
     // Harga pokok dan nilai selisih memerlukan izin khusus
     $IjinHarga   = IjinAksesSaya($Conn, $SessionIdAkses, 'Lihat Harga Pokok') === 'Ada';
@@ -115,7 +116,7 @@
                             </div>
                             <div class="col-4 text-end mb-2">
                                 <?php if ($IjinSelesai) { ?>
-                                    <button type="button" class="btn btn-md btn-success btn-floating d-none" id="SelesaikanSesi" data-bs-toggle="modal" data-bs-target="#ModalSelesaikanSesiOpname" title="Selesaikan Sesi">
+                                    <button type="button" class="btn btn-md btn-success btn-floating pilih-sesi sesi-berjalan d-none" id="SelesaikanSesi" data-bs-toggle="modal" data-bs-target="#ModalSelesaikanSesiOpname" title="Selesaikan Sesi">
                                         <i class="bi bi-check-lg"></i>
                                     </button>
                                 <?php } ?>
@@ -136,9 +137,9 @@
                 <div class="card">
                     <div class="card-header">
                         <div class="row">
-                            <div class="col-8 col-md-6 mb-2">
+                            <div class="col-7 col-md-6 mb-2">
                                 <?php if ($IjinEdit) { ?>
-                                    <form action="javascript:void(0);" id="ScanBarangOpname" class="d-none" autocomplete="off">
+                                    <form action="javascript:void(0);" id="ScanBarangOpname" class="sesi-berjalan d-none" autocomplete="off">
                                         <div class="input-group">
                                             <input type="text" class="form-control" name="kode_barang" id="ScanKodeBarang" maxlength="100" placeholder="Scan / Ketik Kode Barang" aria-label="Scan atau ketik kode barang" required>
                                             <button type="submit" class="btn btn-outline-dark" title="Buka Form Hasil Hitung">
@@ -151,10 +152,39 @@
                                     </form>
                                 <?php } ?>
                             </div>
-                            <div class="col-4 col-md-6 text-end mb-2">
+                            <div class="col-5 col-md-6 text-end mb-2">
                                 <button type="button" class="btn btn-md btn-outline-dark btn-floating" data-bs-toggle="modal" data-bs-target="#ModalFilterRincian" title="Filter Rincian Stok Opname">
                                     <i class="bi bi-search"></i>
                                 </button>
+                                <?php if ($IjinExport || $IjinEdit) { ?>
+                                    <button type="button" class="btn btn-md btn-outline-secondary btn-floating<?php echo $IjinExport ? '' : ' sesi-berjalan d-none'; ?>" data-bs-toggle="dropdown" aria-expanded="false" title="Opsi Lainnya">
+                                        <i class="bi bi-three-dots-vertical"></i>
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+                                        <li class="dropdown-header text-start">
+                                            <h6>Option</h6>
+                                        </li>
+                                        <?php if ($IjinExport) { ?>
+                                            <li>
+                                                <a class="dropdown-item pilih-sesi" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#ModalExportRincianOpname">
+                                                    <i class="bi bi-cloud-arrow-down"></i> Export
+                                                </a>
+                                            </li>
+                                            <li class="sesi-berjalan d-none">
+                                                <a class="dropdown-item pilih-sesi" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#ModalLembarHitungOpname">
+                                                    <i class="bi bi-printer"></i> Lembar Hitung
+                                                </a>
+                                            </li>
+                                        <?php } ?>
+                                        <?php if ($IjinEdit) { ?>
+                                            <li class="sesi-berjalan d-none">
+                                                <a class="dropdown-item" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#ModalImportHitungOpname">
+                                                    <i class="bi bi-download"></i> Import
+                                                </a>
+                                            </li>
+                                        <?php } ?>
+                                    </ul>
+                                <?php } ?>
                             </div>
                         </div>
                     </div>

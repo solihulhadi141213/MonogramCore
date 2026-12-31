@@ -48,8 +48,8 @@ $(document).ready(function () {
         }
         permintaanDetail = $.post(folder + 'DetailSesiOpname.php', { id_stok_opename: $('#IdSesiRincian').val() }).done(function (data) {
             $('#DetailSesiOpname').html(data);
-            // Sesi yang sudah selesai terkunci sehingga scan dan tombol selesaikan tidak ditampilkan
-            $('#ScanBarangOpname, #SelesaikanSesi').toggleClass('d-none', $('#StatusSesiRincian').val() !== '0');
+            // Sesi yang sudah selesai terkunci sehingga scan, import, lembar hitung, dan tombol selesaikan tidak ditampilkan
+            $('.sesi-berjalan').toggleClass('d-none', $('#StatusSesiRincian').val() !== '0');
             if (berhasil) {
                 berhasil();
             }
@@ -74,12 +74,12 @@ $(document).ready(function () {
         }
         $('#ModalDetailSesiOpname').modal('hide');
         FormAjax.reset('#ProsesFilterRincian');
-        $('#IdSesiRincian').val(id);
+        $('.id-sesi-rincian').val(id);
         $('#DetailSesiOpname').html('Loading...');
         $('#TabelRincianOpname, #NotifikasiScanBarang').html('');
         $('#ScanKodeBarang').val('');
-        $('#ScanBarangOpname, #SelesaikanSesi').addClass('d-none');
-        $('#SelesaikanSesi').data('id', id);
+        $('.sesi-berjalan').addClass('d-none');
+        $('.pilih-sesi').data('id', id);
         tampilkanBagian('#HalamanRincianOpname');
         muatDetailSesi(tampilkanRincian);
     });
@@ -91,6 +91,23 @@ $(document).ready(function () {
         FormAjax.toast('Sesi stok opname berhasil diselesaikan.');
         muatDetailSesi(tampilkanRincian);
     } });
+
+    // Export dan lembar hitung dikirim pada tab baru, lalu modal ditutup
+    $.each(['ExportRincianOpname', 'LembarHitungOpname'], function (i, nama) {
+        FormAjax.modal({ modal: '#Modal' + nama, target: '#Form' + nama, url: folder + 'Form' + nama + '.php', kunci: 'id_stok_opename' });
+        $('#Proses' + nama).on('submit', function () {
+            $('#Modal' + nama).modal('hide');
+        });
+    });
+
+    // Hasil import tetap tampil pada modal; rincian dimuat ulang setelah modal ditutup
+    FormAjax.form({ form: '#ProsesImportHitungOpname', url: folder + 'ProsesImportHitungOpname.php', notifikasi: '#NotifikasiImportHitungOpname', berhasil: $.noop });
+    $('#ModalImportHitungOpname').on('hidden.bs.modal', function () {
+        FormAjax.reset('#ProsesImportHitungOpname');
+        $('#NotifikasiImportHitungOpname').html('');
+        muatRincian();
+        muatDetailSesi();
+    });
 
     // Hubungkan modal rincian dengan isinya
     FormAjax.modal({ modal: '#ModalDetailRincianOpname', target: '#FormDetailRincianOpname', url: folder + 'FormDetailRincianOpname.php', kunci: 'id_rincian' });

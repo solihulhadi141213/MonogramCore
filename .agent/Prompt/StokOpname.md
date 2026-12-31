@@ -77,7 +77,7 @@ Pada halaman ini menampilkan detail informasi sesi stock opename.
 
 # Rencana Pengembangan
 
-Status: **disetujui**. Tahap 1 sampai 4 selesai. Berikutnya tahap 5.
+Status: **disetujui**. Tahap 1 sampai 5 selesai. Berikutnya tahap 6.
 
 ## 1. Kondisi saat ini
 - Folder `_Page/StockOpename` (16 berkas) sudah ada, tetapi masih memakai pola lama: izin hanya diperiksa di halaman utama, prosesnya tidak memeriksa izin maupun CSRF, dan nilai filter langsung masuk ke query (rawan SQL injection).

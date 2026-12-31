@@ -49,7 +49,7 @@ Dokumen ini memetakan direktori dan berkas berdasarkan fungsi aktualnya. Daftar 
 | Reset password | `_Page/ResetPassword` | Permintaan lupa password dan penyimpanan password baru. |
 | Pengaturan umum | `_Page/SettingGeneral/SettingGeneral.php` | Identitas perusahaan/butik dan logo. |
 | Email gateway | `_Page/SettingService/SettingService.php` | Daftar profil email gateway, profil aktif, password terenkripsi, dan uji kirim email (`Page=SettingEmail`). |
-| Stok opname | `_Page/StockOpename/StockOpename.php` | Sesi stok opname, hasil hitung per barang, dan scan kode barang. |
+| Stok opname | `_Page/StockOpename/StockOpename.php` | Sesi stok opname, hasil hitung per barang, scan kode, export, lembar hitung, dan import. |
 | Supplier | `_Page/Supplier/Supplier.php` | Data supplier, import/export, riwayat transaksi dan rincian barang. |
 | Transaksi operasional | `_Page/Transaksi/Transaksi.php` | Transaksi operasional beserta jurnal terkait. |
 | Transaksi jual beli | `_Page/TransaksiJualBeli/TransaksiJualBeli.php` | Alur transaksi gabungan penjualan/pembelian, pembayaran, rincian, jurnal, dan hitungan. |
@@ -260,7 +260,8 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Form sesi:** `FormTambahSesiOpname.php`, `FormDetailSesiOpname.php`, `FormEditSesiOpname.php`, `FormHapusSesiOpname.php`.
 - **Proses, tabel, dan detail sesi:** `ProsesTambahSesiOpname.php`, `ProsesEditSesiOpname.php`, `ProsesHapusSesiOpname.php`, `TabelSesiOpname.php`, `DetailSesiOpname.php`.
 - **Selesaikan sesi:** `FormSelesaikanSesiOpname.php`, `ProsesSelesaikanSesiOpname.php` (memakai `SimpanSesi()` yang sama dengan form edit).
-- **Rincian barang:** `TabelRincianOpname.php`, `FormDetailRincianOpname.php`, `FormEditRincianOpname.php` (isi hasil hitung), `FormHapusRincianOpname.php`, `ProsesEditRincianOpname.php` (insert atau update beserta stok barang), `ProsesHapusRincianOpname.php`, `CariBarangOpname.php` (scan kode).
+- **Rincian barang:** `TabelRincianOpname.php`, `FormDetailRincianOpname.php`, `FormEditRincianOpname.php` (isi hasil hitung), `FormHapusRincianOpname.php`, `ProsesEditRincianOpname.php` (insert atau update beserta stok barang), `ProsesHapusRincianOpname.php`, `CariBarangOpname.php` (scan kode). Form dan import memakai `SimpanHasilHitung()` yang sama.
+- **Export, lembar hitung, dan import:** `FormExportRincianOpname.php`, `ProsesExportRincianOpname.php`, `FormLembarHitungOpname.php`, `ProsesLembarHitungOpname.php` (PDF), `ProsesTemplateHitungOpname.php`, `ProsesImportHitungOpname.php`. Memakai juga `_Page/Barang/_FungsiExcel.php`.
 
 ### `_Page/Supplier` — data supplier dan riwayat
 

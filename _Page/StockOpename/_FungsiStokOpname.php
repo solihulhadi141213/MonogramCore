@@ -9,6 +9,9 @@
     // Pilihan status sesuai kolom stok_opename.status
     const STATUS_SESI = [0 => 'Dalam Pengerjaan', 1 => 'Selesai'];
 
+    // Judul kolom file import hasil hitung, berurutan sesuai template
+    const KOLOM_IMPORT_HITUNG = ['Kode Barang', 'Nama Barang', 'Satuan', 'Stock Akhir', 'Keterangan'];
+
     // Sesi beserta jumlah item, total selisih positif (kelebihan), dan total selisih negatif (kekurangan)
     const SUMBER_SESI = '(SELECT s.id_stok_opename, s.tanggal, s.status, COUNT(r.id_stok_opename_barang) AS jumlah_item,
         COALESCE(SUM(IF(r.jumlah > 0, r.jumlah, 0)), 0) AS kelebihan, COALESCE(SUM(IF(r.jumlah < 0, r.jumlah, 0)), 0) AS kekurangan
@@ -140,5 +143,54 @@
             PesanErrorServer('Simpan sesi stok opname', $e);
         }
         addLog($Conn, $SessionIdAkses, WaktuUtc(), 'Stok Opname', $status === 1 ? 'Selesaikan Sesi Stok Opname' : 'Edit Sesi Stok Opname');
+    }
+
+    // Menyimpan hasil hitung satu barang beserta stoknya; dipakai form dan import di dalam transaksi
+    // $barang dan $lama berasal dari KunciRincian(); mengembalikan alasan penolakan atau teks kosong jika tersimpan
+    function SimpanHasilHitung($Conn, $id_stok_opename, $id_barang, $barang, $lama, $stok_akhir, $keterangan) {
+        $PesanKeterangan = 'Keterangan wajib diisi karena terdapat selisih stok.';
+
+        // Jika stok akhir sama dengan catatan sebelumnya, hanya keterangan yang diubah
+        if (HitunganSama($lama, $stok_akhir)) {
+            if ((float)$lama['stok_gap'] != 0 && $keterangan === null) {
+                return $PesanKeterangan;
+            }
+            JalankanQuery($Conn, "UPDATE stok_opename_barang SET keterangan = ? WHERE id_stok_opename_barang = ?", [$keterangan, $lama['id_stok_opename_barang']]);
+            return '';
+        }
+
+        // Selisih lama dikeluarkan agar perbaikan hitungan tetap dibandingkan dengan stok sebelum opname
+        $harga     = (float)$barang['harga_beli'];
+        $stok_awal = round((float)$barang['stok_barang'] - (float)($lama['stok_gap'] ?? 0), 2);
+        $stok_gap  = round($stok_akhir - $stok_awal, 2);
+        $jumlah    = round($harga * $stok_gap, 2);
+        if (abs($jumlah) > BATAS_ANGKA_BARANG || abs($stok_gap) > BATAS_ANGKA_BARANG) {
+            return 'Selisih stok terlalu besar. Periksa kembali stock akhir.';
+        }
+        if ($stok_gap != 0 && $keterangan === null) {
+            return $PesanKeterangan;
+        }
+
+        // Insert jika barang belum dihitung, update jika sudah
+        if (empty($lama)) {
+            JalankanQuery(
+                $Conn,
+                "INSERT INTO stok_opename_barang (id_stok_opename, id_barang, stok_awal, stok_akhir, stok_gap, harga_beli, jumlah, keterangan) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                [$id_stok_opename, $id_barang, $stok_awal, $stok_akhir, $stok_gap, $harga, $jumlah, $keterangan]
+            );
+        } else {
+            JalankanQuery(
+                $Conn,
+                "UPDATE stok_opename_barang SET stok_awal = ?, stok_akhir = ?, stok_gap = ?, harga_beli = ?, jumlah = ?, keterangan = ? WHERE id_stok_opename_barang = ?",
+                [$stok_awal, $stok_akhir, $stok_gap, $harga, $jumlah, $keterangan, $lama['id_stok_opename_barang']]
+            );
+        }
+        JalankanQuery($Conn, "UPDATE barang SET stok_barang = ? WHERE id_barang = ?", [$stok_akhir, $id_barang]);
+        return '';
+    }
+
+    // Memeriksa apakah stok akhir sama dengan hasil hitung yang sudah tercatat
+    function HitunganSama($lama, $stok_akhir) {
+        return !empty($lama) && round((float)$lama['stok_akhir'], 2) === round($stok_akhir, 2);
     }
 ?>

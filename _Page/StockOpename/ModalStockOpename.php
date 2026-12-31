@@ -3,7 +3,7 @@
     include_once "_Page/Akses/_FungsiAkses.php";
     $csrfToken = TokenCsrf();
     $Ijin = [];
-    foreach (['daftar' => 'Daftar Stok Opname', 'detail' => 'Detail Stok Opname', 'tambah' => 'Tambah Stok Opname', 'edit' => 'Edit Stok Opname', 'hapus' => 'Hapus Stok Opname', 'selesai' => 'Selesaikan Stok Opname'] as $kunci => $kode) {
+    foreach (['daftar' => 'Daftar Stok Opname', 'detail' => 'Detail Stok Opname', 'tambah' => 'Tambah Stok Opname', 'edit' => 'Edit Stok Opname', 'hapus' => 'Hapus Stok Opname', 'selesai' => 'Selesaikan Stok Opname', 'export' => 'Export Stok Opname'] as $kunci => $kode) {
         $Ijin[$kunci] = IjinAksesSaya($Conn, $SessionIdAkses, $kode) === 'Ada';
     }
     if ($Ijin['daftar']) {
@@ -226,7 +226,7 @@
         <div class="modal-content">
             <form action="javascript:void(0);" id="ProsesFilterRincian" autocomplete="off">
                 <input type="hidden" name="page" id="page_rincian" value="1">
-                <input type="hidden" name="id_stok_opename" id="IdSesiRincian" value="">
+                <input type="hidden" name="id_stok_opename" id="IdSesiRincian" class="id-sesi-rincian" value="">
                 <div class="modal-header">
                     <h5 class="modal-title text-dark"><i class="bi bi-funnel"></i> Filter Rincian Stok Opname</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -437,6 +437,123 @@
         </div>
     </div>
 </div>
+<?php } ?>
+
+<?php if ($Ijin['export']) { ?>
+<!-- Modal export rincian sesi. -->
+<div class="modal fade" id="ModalExportRincianOpname" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="_Page/StockOpename/ProsesExportRincianOpname.php" method="POST" target="_blank" id="ProsesExportRincianOpname">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-cloud-arrow-down"></i> Export Rincian Stok Opname</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="FormExportRincianOpname">
+                    <!-- Isi modal dimuat melalui AJAX -->
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check"></i> Mulai Export
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal cetak lembar hitung. -->
+<div class="modal fade" id="ModalLembarHitungOpname" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="_Page/StockOpename/ProsesLembarHitungOpname.php" method="POST" target="_blank" id="ProsesLembarHitungOpname">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-printer"></i> Lembar Hitung Stok Opname</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="FormLembarHitungOpname">
+                    <!-- Isi modal dimuat melalui AJAX -->
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check"></i> Cetak
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<?php } ?>
+
+<?php if ($Ijin['edit']) { ?>
+<!-- Modal import hasil hitung. -->
+<div class="modal fade" id="ModalImportHitungOpname" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form action="javascript:void(0);" id="ProsesImportHitungOpname" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <input type="hidden" name="id_stok_opename" class="id-sesi-rincian" value="">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-download"></i> Import Hasil Hitung</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info mb-3">
+                        <strong>Petunjuk import hasil hitung</strong>
+                        <ol class="mb-0 mt-2 ps-3">
+                            <li>Unduh template melalui tombol di bawah. Isinya adalah barang yang belum dihitung pada sesi ini.</li>
+                            <li>Isi Stock Akhir dengan jumlah fisik barang. Baris dengan Stock Akhir kosong dianggap belum dihitung.</li>
+                            <li>Isi Keterangan jika terdapat selisih, dan jangan mengubah nama atau urutan judul kolom.</li>
+                            <li>Stok barang langsung diganti dengan Stock Akhir. Lakukan import sebelum ada transaksi baru agar stok tidak tertimpa.</li>
+                            <li>Baris yang tidak valid akan dilewati, dan alasannya ditampilkan setelah proses selesai.</li>
+                        </ol>
+                        <button type="submit" form="ProsesTemplateHitungOpname" class="btn btn-sm btn-primary mt-3">
+                            <i class="bi bi-file-earmark-excel text-white"></i> Unduh Template
+                        </button>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label for="file_hitung">File Hasil Hitung</label>
+                            <label class="upload-dropzone" for="file_hitung">
+                                <input type="file" name="file_hitung" id="file_hitung" class="upload-dropzone__input" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+                                <i class="bi bi-cloud-arrow-up upload-dropzone__icon" aria-hidden="true"></i>
+                                <span class="upload-dropzone__title">Seret file Excel ke sini atau klik untuk memilih</span>
+                                <small class="upload-dropzone__description">Format .xlsx, maksimal 5 MB dan 5.000 baris</small>
+                                <small class="upload-dropzone__filename">Belum ada file dipilih</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12" id="NotifikasiImportHitungOpname">
+                            <!-- Hasil import muncul disini -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check"></i> Mulai Import
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!-- Form unduh template dipisahkan karena form tidak boleh bersarang -->
+<form action="_Page/StockOpename/ProsesTemplateHitungOpname.php" method="POST" target="_blank" id="ProsesTemplateHitungOpname">
+    <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+    <input type="hidden" name="id_stok_opename" class="id-sesi-rincian" value="">
+</form>
 <?php } ?>
 
 <?php } ?>
