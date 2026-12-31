@@ -22,8 +22,8 @@
                 </ol>
             </nav>
         </div>
-        <button type="button" class="btn btn-md btn-outline-dark btn-floating" data-bs-toggle="modal" data-bs-target="#ModalFilter" title="Pilih Periode Log Aktivitas">
-            <i class="bi bi-search"></i>
+        <button type="button" class="btn btn-md btn-primary text-nowrap" data-bs-toggle="modal" data-bs-target="#ModalFilter" title="Pilih Periode Log Aktivitas">
+            <i class="bi bi-calendar"></i> Periode
         </button>
     </div>
     <section class="section dashboard">

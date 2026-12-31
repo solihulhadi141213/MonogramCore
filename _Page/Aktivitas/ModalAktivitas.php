@@ -16,7 +16,7 @@
         <div class="modal-content">
             <form action="javascript:void(0);" id="ProsesFilterAktivitas">
                 <div class="modal-header">
-                    <h5 class="modal-title text-dark"><i class="bi bi-search"></i> Periode Log Aktivitas</h5>
+                    <h5 class="modal-title text-dark"><i class="bi bi-calendar"></i> Periode Log Aktivitas</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">

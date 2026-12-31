@@ -2228,6 +2228,8 @@ body .title_page_app {
 .daftar-aktivitas {
   max-height: 46rem;
   overflow-y: auto;
+  padding-right: 0.75rem;
+  scrollbar-width: thin;
 }
 
 /* Select2 disamakan dengan form-control */
