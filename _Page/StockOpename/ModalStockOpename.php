@@ -102,9 +102,9 @@
                 <!-- Isi modal dimuat melalui AJAX -->
             </div>
             <div class="modal-footer">
-                    <button type="button" class="btn btn-primary" id="LihatSelengkapnya">
-                        <i class="bi bi-list-check"></i> Lihat Selengkapnya
-                    </button>
+                <button type="button" class="btn btn-primary" id="LihatSelengkapnya">
+                    <i class="bi bi-list-check"></i> Lihat Selengkapnya
+                </button>
                 <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
                     <i class="bi bi-x-circle"></i> Tutup
                 </button>
@@ -201,6 +201,191 @@
                     </div>
                     <div class="row">
                         <div class="col-md-12" id="NotifikasiHapusSesiOpname">
+                            <!-- Notifikasi proses muncul disini -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-check"></i> Ya, Hapus
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<?php } ?>
+
+<?php if ($Ijin['detail']) { ?>
+<!-- Modal batas, urutan, dan kata kunci rincian barang. -->
+<div class="modal fade" id="ModalFilterRincian" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="javascript:void(0);" id="ProsesFilterRincian" autocomplete="off">
+                <input type="hidden" name="page" id="page_rincian" value="1">
+                <input type="hidden" name="id_stok_opename" id="IdSesiRincian" value="">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-funnel"></i> Filter Rincian Stok Opname</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label for="batas_rincian">Batas/Limit</label>
+                            <select name="batas" id="batas_rincian" class="form-control">
+                                <option value="10">10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                                <option value="250">250</option>
+                                <option value="500">500</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label for="OrderBy_rincian">Mode Urutan</label>
+                            <select name="OrderBy" id="OrderBy_rincian" class="form-control">
+                                <option value="kode_barang">Kode Barang</option>
+                                <option value="nama_barang" selected>Nama Barang</option>
+                                <option value="stok_awal">Stock Awal</option>
+                                <option value="stok_akhir">Stock Akhir</option>
+                                <option value="stok_gap">Selisih</option>
+                                <?php if (IjinAksesSaya($Conn, $SessionIdAkses, 'Lihat Harga Pokok') === 'Ada') { ?>
+                                    <option value="harga">Harga</option>
+                                    <option value="jumlah">Jumlah</option>
+                                <?php } ?>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label for="ShortBy_rincian">Tipe Urutan</label>
+                            <select name="ShortBy" id="ShortBy_rincian" class="form-control">
+                                <option value="DESC">Z To A</option>
+                                <option value="ASC" selected>A To Z</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label for="kondisi_rincian">Kondisi</label>
+                            <select name="kondisi" id="kondisi_rincian" class="form-control">
+                                <option value="">Tampilkan Semua</option>
+                                <option value="belum">Belum Dihitung</option>
+                                <option value="sudah">Sudah Dihitung</option>
+                                <option value="selisih">Ada Selisih</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label for="keyword_by_rincian">Dasar Pencarian</label>
+                            <select name="keyword_by" id="keyword_by_rincian" class="form-control">
+                                <option value="">Semua</option>
+                                <option value="kode_barang">Kode Barang</option>
+                                <option value="nama_barang">Nama Barang</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label for="keyword_rincian">Kata Kunci</label>
+                            <input type="text" name="keyword" id="keyword_rincian" class="form-control">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search"></i> Filter
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<?php } ?>
+
+<?php if ($Ijin['detail']) { ?>
+<!-- Modal detail rincian stok opname. -->
+<div class="modal fade" id="ModalDetailRincianOpname" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-dark"><i class="bi bi-info-circle"></i> Detail Rincian Stok Opname</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="FormDetailRincianOpname">
+                <!-- Isi modal dimuat melalui AJAX -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle"></i> Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<?php } ?>
+
+<?php if ($Ijin['edit']) { ?>
+<!-- Modal hasil hitung barang (tambah atau ubah rincian). -->
+<div class="modal fade" id="ModalEditRincianOpname" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="javascript:void(0);" id="ProsesEditRincianOpname" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-pencil"></i> Hasil Hitung Barang</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="FormEditRincianOpname">
+                        <!-- Isi form dimuat melalui AJAX -->
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12" id="NotifikasiEditRincianOpname">
+                            <!-- Notifikasi proses muncul disini -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Simpan
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<?php } ?>
+
+<?php if ($Ijin['edit']) { ?>
+<!-- Modal konfirmasi hapus rincian stok opname. -->
+<div class="modal fade" id="ModalHapusRincianOpname" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="javascript:void(0);" id="ProsesHapusRincianOpname" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-trash"></i> Hapus Rincian Stok Opname</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="FormHapusRincianOpname">
+                        <!-- Isi form dimuat melalui AJAX -->
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12" id="NotifikasiHapusRincianOpname">
                             <!-- Notifikasi proses muncul disini -->
                         </div>
                     </div>

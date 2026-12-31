@@ -7,8 +7,9 @@
 
     // Tombol tindakan hanya tampil untuk pengguna yang berizin
     $IjinTambah = IjinAksesSaya($Conn, $SessionIdAkses, 'Tambah Stok Opname') === 'Ada';
+    $IjinEdit   = IjinAksesSaya($Conn, $SessionIdAkses, 'Edit Stok Opname') === 'Ada';
 
-    // Kolom kelebihan dan kekurangan berasal dari harga pokok sehingga memerlukan izin khusus
+    // Harga pokok dan nilai selisih memerlukan izin khusus
     $IjinHarga  = IjinAksesSaya($Conn, $SessionIdAkses, 'Lihat Harga Pokok') === 'Ada';
 ?>
     <div class="pagetitle">
@@ -122,6 +123,75 @@
                         <div class="row mb-3">
                             <div class="col-md-12" id="DetailSesiOpname">
                                 <!-- Informasi sesi dimuat melalui AJAX -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="row">
+                            <div class="col-8 col-md-6 mb-2">
+                                <?php if ($IjinEdit) { ?>
+                                    <form action="javascript:void(0);" id="ScanBarangOpname" class="d-none" autocomplete="off">
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" name="kode_barang" id="ScanKodeBarang" maxlength="100" placeholder="Scan / Ketik Kode Barang" aria-label="Scan atau ketik kode barang" required>
+                                            <button type="submit" class="btn btn-outline-dark" title="Buka Form Hasil Hitung">
+                                                <i class="bi bi-upc-scan"></i>
+                                            </button>
+                                        </div>
+                                        <div id="NotifikasiScanBarang">
+                                            <!-- Pesan kode tidak ditemukan muncul disini -->
+                                        </div>
+                                    </form>
+                                <?php } ?>
+                            </div>
+                            <div class="col-4 col-md-6 text-end mb-2">
+                                <button type="button" class="btn btn-md btn-outline-dark btn-floating" data-bs-toggle="modal" data-bs-target="#ModalFilterRincian" title="Filter Rincian Stok Opname">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <td align="center"><b>No</b></td>
+                                            <td align="left"><b>Kode</b></td>
+                                            <td align="left"><b>Barang</b></td>
+                                            <?php if ($IjinHarga) { ?>
+                                                <td align="right"><b>Harga</b></td>
+                                            <?php } ?>
+                                            <td align="right"><b>Stock Awal</b></td>
+                                            <td align="right"><b>Stock Akhir</b></td>
+                                            <td align="right"><b>Selisih</b></td>
+                                            <?php if ($IjinHarga) { ?>
+                                                <td align="right"><b>Jumlah</b></td>
+                                            <?php } ?>
+                                            <td align="center"><b>Opsi</b></td>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="TabelRincianOpname">
+                                        <!-- Rincian barang dimuat melalui AJAX saat sesi dibuka -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="row">
+                            <div class="col-6">
+                                <small id="page_info_rincian">Page 1 Of 1</small>
+                            </div>
+                            <div class="col-6 text-end">
+                                <button type="button" class="btn btn-md btn-info btn-floating" id="prev_button_rincian" title="Halaman Sebelumnya" disabled>
+                                    <i class="bi bi-chevron-left"></i>
+                                </button>
+                                <button type="button" class="btn btn-md btn-info btn-floating" id="next_button_rincian" title="Halaman Berikutnya" disabled>
+                                    <i class="bi bi-chevron-right"></i>
+                                </button>
                             </div>
                         </div>
                     </div>
