@@ -6,13 +6,13 @@
     echo '<input type="hidden" name="id_supplier" value="' . (int)$DataSupplier['id_supplier'] . '">';
     include "_RingkasanSupplier.php";
 
-    // Hitung transaksi yang akan kehilangan keterangan supplier
-    $JumlahTransaksi = (int)$Conn->query("SELECT COUNT(*) AS jumlah FROM transaksi_jual_beli WHERE id_supplier = " . (int)$DataSupplier['id_supplier'])->fetch_assoc()['jumlah'];
+    // Hitung transaksi yang tidak lagi terhubung ke data supplier
+    $JumlahTransaksi = (int)$Conn->query("SELECT COUNT(*) AS jumlah FROM transaksi WHERE id_supplier = " . (int)$DataSupplier['id_supplier'])->fetch_assoc()['jumlah'];
 ?>
 <div class="alert alert-danger text-center mt-3">
     <b>Penting!</b><br>
     <?php if ($JumlahTransaksi > 0) { ?>
-        <?php echo $JumlahTransaksi; ?> transaksi dari supplier ini tetap tersimpan, tetapi keterangan suppliernya akan kosong.<br>
+        <?php echo $JumlahTransaksi; ?> transaksi dari supplier ini tetap tersimpan, tetapi tidak lagi terhubung ke data supplier.<br>
     <?php } ?>
     Data yang dihapus tidak dapat dikembalikan lagi.<br>
     Apakah anda yakin akan menghapus supplier tersebut?

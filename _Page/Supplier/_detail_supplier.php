@@ -4,9 +4,9 @@
     include "../Akses/_ValidasiRequest.php";
     include "_FungsiSupplier.php";
 
-    // Menghitung total transaksi supplier; $syarat hanya berasal dari kode program
-    function TotalTransaksiSupplier($Conn, $id_supplier, $syarat = '') {
-        $stmt = $Conn->prepare("SELECT COALESCE(SUM(total), 0) AS total FROM transaksi_jual_beli WHERE id_supplier = ? " . $syarat);
+    // Menghitung total transaksi supplier; $kolom dan $syarat hanya berasal dari kode program
+    function TotalTransaksiSupplier($Conn, $id_supplier, $kolom, $syarat) {
+        $stmt = $Conn->prepare("SELECT COALESCE(SUM({$kolom}), 0) AS total FROM transaksi WHERE id_supplier = ? " . $syarat);
         $stmt->bind_param("i", $id_supplier);
         $stmt->execute();
         $total = (float)$stmt->get_result()->fetch_assoc()['total'];
@@ -29,9 +29,9 @@
     // Rekening diringkas dalam satu baris: bank, nomor, dan nama pemilik
     $dataset['rekening'] = $dataset['rekening_nomor'] === '-' ? '-' : $dataset['rekening_bank'] . ' ' . $dataset['rekening_nomor'] . ($dataset['rekening_an'] === '-' ? '' : ' a.n. ' . $dataset['rekening_an']);
     $total = [
-        "jumlah_transaksi"        => TotalTransaksiSupplier($Conn, $id_supplier),
-        "jumlah_transaksi_kredit" => TotalTransaksiSupplier($Conn, $id_supplier, "AND status = 'Kredit'"),
-        "jumlah_transaksi_retur"  => TotalTransaksiSupplier($Conn, $id_supplier, "AND kategori = 'Retur Pembelian'")
+        "jumlah_transaksi"        => TotalTransaksiSupplier($Conn, $id_supplier, 'jumlah', "AND kategori_transaksi = 'Pembelian'"),
+        "jumlah_transaksi_kredit" => TotalTransaksiSupplier($Conn, $id_supplier, 'selisih', "AND status = 'Utang'"),
+        "jumlah_transaksi_retur"  => TotalTransaksiSupplier($Conn, $id_supplier, 'jumlah', "AND kategori_transaksi = 'Retur Pembelian'")
     ];
     foreach ($total as $kunci => $nilai) {
         $dataset[$kunci] = $nilai;

@@ -7,7 +7,7 @@
         "message" => "Gagal menghitung transaksi operasional."
     ];
 
-    $stmt = $Conn->prepare("SELECT COUNT(id_transaksi) AS jumlah_record, COALESCE(SUM(jumlah), 0) AS total_jumlah FROM transaksi");
+    $stmt = $Conn->prepare("SELECT COUNT(id_transaksi) AS jumlah_record, COALESCE(SUM(jumlah), 0) AS total_jumlah FROM transaksi WHERE kategori_transaksi = 'Biaya Operasional'");
     if ($stmt !== false && $stmt->execute()) {
         $result = $stmt->get_result();
         $row = $result->fetch_assoc();

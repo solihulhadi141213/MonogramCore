@@ -1,179 +1,79 @@
 <?php
-    //koneksi dan session
+    // Tampilkan riwayat transaksi satu supplier dari tabel transaksi
     $KolomTabel = 8;
     include "_ValidasiRiwayat.php";
-    //inisiasi Variabe;
-    $JmlHalaman=0;
-    $page=1;
-    if(empty($SessionIdAkses)){
-        echo '
-            <tr>
-                <td colspan="8" class="text-center text-danger">
-                    <small>Sesi Akses Sudah Berakhir! Silahkan Login Ulang</small>
-                </td>
-            </tr>
-        ';
-    }else{
-        if(empty($_POST['id_supplier'])){
-            echo '
-                <tr>
-                    <td colspan="8" class="text-center text-danger">
-                        <small>ID Supplier Tidak Boleh Kosong</small>
-                    </td>
-                </tr>
-            ';
-        }else{
-            $id_supplier=$_POST['id_supplier'];
-        
-            //Keyword_by
-            if(!empty($_POST['keyword_by'])){
-                $keyword_by=$_POST['keyword_by'];
-            }else{
-                $keyword_by="";
-            }
-            //keyword
-            if(!empty($_POST['keyword'])){
-                $keyword=mysqli_real_escape_string($Conn, $_POST['keyword']);
-            }else{
-                $keyword="";
-            }
-            //batas
-            if(!empty($_POST['batas'])){
-                $batas=$_POST['batas'];
-            }else{
-                $batas="10";
-            }
-            //ShortBy
-            if(!empty($_POST['ShortBy'])){
-                $ShortBy=$_POST['ShortBy'];
-            }else{
-                $ShortBy="DESC";
-            }
-            //OrderBy
-            if(!empty($_POST['OrderBy'])){
-                $OrderBy=$_POST['OrderBy'];
-            }else{
-                $OrderBy="tanggal";
-            }
-            //Atur Page
-            if(!empty($_POST['page'])){
-                $page=$_POST['page'];
-                $posisi = ( $page - 1 ) * $batas;
-            }else{
-                $page="1";
-                $posisi = 0;
-            }
-            if(empty($keyword_by)){
-                if(empty($keyword)){
-                    $jml_data = mysqli_num_rows(mysqli_query($Conn, "SELECT id_transaksi_jual_beli FROM transaksi_jual_beli WHERE id_supplier='$id_supplier'"));
-                }else{
-                    $jml_data = mysqli_num_rows(mysqli_query($Conn, "SELECT id_transaksi_jual_beli FROM transaksi_jual_beli WHERE (id_supplier='$id_supplier') AND (kategori like '%$keyword%' OR tanggal like '%$keyword%' OR status like '%$keyword%')"));
-                }
-            }else{
-                if(empty($keyword)){
-                    $jml_data = mysqli_num_rows(mysqli_query($Conn, "SELECT id_transaksi_jual_beli FROM transaksi_jual_beli WHERE id_supplier='$id_supplier'"));
-                }else{
-                    $jml_data = mysqli_num_rows(mysqli_query($Conn, "SELECT id_transaksi_jual_beli FROM transaksi_jual_beli WHERE (id_supplier='$id_supplier') AND ($keyword_by like '%$keyword%')"));
-                }
-            }
-            if(empty($jml_data)){
-                echo '
-                    <tr>
-                        <td colspan="8" class="text-center text-danger">
-                            Tidak Ada Data Yang Ditampilkan.
-                        </td>
-                    </tr>
-                ';
-            }else{
-                $no = 1+$posisi;
-                //KONDISI PENGATURAN MASING FILTER
-                if(empty($keyword_by)){
-                    if(empty($keyword)){
-                        $query = mysqli_query($Conn, "SELECT*FROM transaksi_jual_beli WHERE id_supplier='$id_supplier' ORDER BY $OrderBy $ShortBy LIMIT $posisi, $batas");
-                    }else{
-                        $query = mysqli_query($Conn, "SELECT*FROM transaksi_jual_beli WHERE (id_supplier='$id_supplier') AND (kategori like '%$keyword%' OR tanggal like '%$keyword%' OR status like '%$keyword%') ORDER BY $OrderBy $ShortBy LIMIT $posisi, $batas");
-                    }
-                }else{
-                    if(empty($keyword)){
-                        $query = mysqli_query($Conn, "SELECT*FROM transaksi_jual_beli WHERE id_supplier='$id_supplier' ORDER BY $OrderBy $ShortBy LIMIT $posisi, $batas");
-                    }else{
-                        $query = mysqli_query($Conn, "SELECT*FROM transaksi_jual_beli WHERE (id_supplier='$id_supplier') AND ($keyword_by like '%$keyword%') ORDER BY $OrderBy $ShortBy LIMIT $posisi, $batas");
-                    }
-                }
-                while ($data = mysqli_fetch_array($query)) {
-                    $id_transaksi_jual_beli= $data['id_transaksi_jual_beli'];
-                    $kategori= $data['kategori'];
-                    $tanggal= $data['tanggal'];
-                    $subtotal= $data['subtotal'];
-                    $diskon= $data['diskon'];
-                    $ppn= $data['ppn'];
-                    $total= $data['total'];
-                    $status= $data['status'];
-                    
-                    //Format tanggal
-                    $tanggal=date('d/m/Y',strtotime($tanggal));
-                    
-                    //Label Kategori
-                    if($kategori=="Retur Pembelian"){
-                        $label_kategori='<span class="badge badge-secondary">Retur</span>';
-                    }else{
-                        $label_kategori='<span class="badge badge-primary">Pembelian</span>';
-                    }
 
-                    //Label Status
-                    if($status=="Lunas"){
-                        $label_status='<span class="badge badge-success">Lunas</span>';
-                    }else{
-                        $label_status='<span class="badge badge-warning">Kredit</span>';
-                    }
+    // Kolom yang boleh dipakai untuk mengurutkan dan mencari
+    $petaKolom   = ['tanggal' => 'datetime_transaksi', 'kategori' => 'kategori_transaksi', 'status' => 'status'];
+    $id_supplier = (int)$_POST['id_supplier'];
+    $page        = (int)$_POST['page'];
+    $batas       = (int)$_POST['batas'];
+    $urut        = $petaKolom[$_POST['OrderBy'] ?? ''] ?? 'datetime_transaksi';
+    $arah        = $_POST['ShortBy'];
+    $keyword_by  = $petaKolom[$_POST['keyword_by'] ?? ''] ?? '';
+    $keyword     = trim($_POST['keyword'] ?? '');
 
-                    //Format Rp
-                    $subtotal_format = "" . number_format($subtotal,0,',','.');
-                    $diskon_format = "" . number_format($diskon,0,',','.');
-                    $ppn_format = "" . number_format($ppn,0,',','.');
-                    $total_format = "" . number_format($total,0,',','.');
-                    
-                    echo '
-                        <tr>
-                            <td><small>'.$no.'</small></td>
-                            <td>
-                                <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#ModalDetailTransaksi" data-id="'.$id_transaksi_jual_beli.'">
-                                    <small>'.$tanggal.'</small>
-                                </a>
-                            </td>
-                            <td><small>'.$label_kategori.'</small></td>
-                            <td><small>'.$subtotal_format.'</small></td>
-                            <td><small>'.$ppn_format.'</small></td>
-                            <td><small>'.$diskon_format.'</small></td>
-                            <td><small>'.$total_format.'</small></td>
-                            <td><small>'.$label_status.'</small></td>
-                        </tr>
-                    ';
-                    $no++;
-                }
-                $JmlHalaman = ceil($jml_data/$batas); 
+    // Susun syarat pencarian; tanggal lokal pengguna diubah menjadi rentang UTC
+    $syarat    = "id_supplier = ?";
+    $tipe      = "i";
+    $parameter = [$id_supplier];
+    if ($keyword !== '') {
+        if ($keyword_by === 'datetime_transaksi') {
+            $awal    = LokalKeUtc($keyword);
+            $akhir   = $awal === '' ? '' : LokalKeUtc(date('Y-m-d', strtotime($keyword . ' +1 day')));
+            $syarat .= " AND datetime_transaksi >= ? AND datetime_transaksi < ?";
+            $tipe   .= "ss";
+            array_push($parameter, $awal ?: '9999-12-31 00:00:00', $akhir ?: '9999-12-31 00:00:00');
+        } else {
+            $kolomCari = $keyword_by === '' ? ['kode_transaksi', 'kategori_transaksi', 'status'] : [$keyword_by];
+            $syarat   .= " AND (" . implode(' OR ', array_map(fn($kolom) => "$kolom LIKE ?", $kolomCari)) . ")";
+            foreach ($kolomCari as $kolom) {
+                $tipe       .= "s";
+                $parameter[] = '%' . addcslashes($keyword, '%_\\') . '%';
             }
         }
     }
-?>
 
-<script>
-    //Creat Javascript Variabel
-    var page_count=<?php echo $JmlHalaman; ?>;
-    var curent_page=<?php echo $page; ?>;
-    
-    //Put Into Pagging Element
-    $('#page_info_transaksi').html('Page '+curent_page+' Of '+page_count+'');
-    
-    //Set Pagging Button
-    if(curent_page==1){
-        $('#prev_button_transaksi').prop('disabled', true);
-    }else{
-        $('#prev_button_transaksi').prop('disabled', false);
+    // Hitung jumlah halaman lalu ambil data pada halaman yang diminta
+    try {
+        $stmt = $Conn->prepare("SELECT COUNT(*) AS jumlah FROM transaksi WHERE $syarat");
+        $stmt->bind_param($tipe, ...$parameter);
+        $stmt->execute();
+        $jumlahData = (int)$stmt->get_result()->fetch_assoc()['jumlah'];
+        $stmt->close();
+        $jumlahHalaman = max(1, (int)ceil($jumlahData / $batas));
+        $page   = min($page, $jumlahHalaman);
+        $posisi = ($page - 1) * $batas;
+        $stmt = $Conn->prepare("SELECT kode_transaksi, kategori_transaksi, datetime_transaksi, jumlah, pembayaran, selisih, status FROM transaksi WHERE $syarat ORDER BY $urut $arah, id_transaksi $arah LIMIT $posisi, $batas");
+        $stmt->bind_param($tipe, ...$parameter);
+        $stmt->execute();
+        $daftar = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        $stmt->close();
+    } catch (Throwable $e) {
+        error_log('Riwayat transaksi supplier: ' . $e->getMessage());
+        echo '<tr><td colspan="8" class="text-center"><small class="text-danger">Riwayat transaksi gagal dimuat.</small></td></tr>';
+        exit;
     }
-    if(page_count<=curent_page){
-        $('#next_button_transaksi').prop('disabled', true);
-    }else{
-        $('#next_button_transaksi').prop('disabled', false);
+
+    // Tampilkan baris; informasi halaman dibaca oleh Supplier.js dari baris pertama
+    $halaman = ' data-halaman="' . $page . '" data-jumlah-halaman="' . $jumlahHalaman . '"';
+    if (empty($daftar)) {
+        echo '<tr' . $halaman . '><td colspan="8" class="text-center"><small class="text-danger">Tidak ada data transaksi yang ditemukan</small></td></tr>';
+        exit;
     }
-</script>
+    foreach ($daftar as $urutan => $data) {
+        $rupiah        = fn($nilai) => number_format((float)$nilai, 0, ',', '.');
+        $labelKategori = $data['kategori_transaksi'] === 'Pembelian' ? 'badge-primary' : 'badge-secondary';
+        $labelStatus   = $data['status'] === 'Lunas' ? 'badge-success' : 'badge-warning';
+        echo '<tr' . ($urutan === 0 ? $halaman : '') . '>
+            <td><small>' . ($posisi + $urutan + 1) . '</small></td>
+            <td><small>' . UtcKeLokal($data['datetime_transaksi'], 'd/m/Y') . '</small></td>
+            <td><small>' . Esc($data['kode_transaksi']) . '</small></td>
+            <td><small><span class="badge ' . $labelKategori . '">' . Esc($data['kategori_transaksi']) . '</span></small></td>
+            <td><small>' . $rupiah($data['jumlah']) . '</small></td>
+            <td><small>' . $rupiah($data['pembayaran']) . '</small></td>
+            <td><small>' . $rupiah($data['selisih']) . '</small></td>
+            <td><small><span class="badge ' . $labelStatus . '">' . Esc($data['status']) . '</span></small></td>
+        </tr>';
+    }
+?>

@@ -1,6 +1,7 @@
 <?php
+    session_start();
     include "../../_Config/Connection.php";
-    date_default_timezone_set('Asia/Jakarta');
+    include "../../_Config/GlobalFunction.php";
 
     // Render daftar ringkas transaksi terbaru berdasarkan jenisnya.
     function renderDashboardTransactions($Conn, $sql, $emptyMessage) {
@@ -20,7 +21,7 @@
             while ($row = $result->fetch_assoc()) {
                 $kode = htmlspecialchars($row['kode'] ?? '-', ENT_QUOTES, 'UTF-8');
                 $nama = htmlspecialchars($row['nama'] ?? '', ENT_QUOTES, 'UTF-8');
-                $tanggal = !empty($row['tanggal']) ? date('d/m/Y H:i', strtotime($row['tanggal'])) : '-';
+                $tanggal = UtcKeLokal($row['tanggal'] ?? '', 'd/m/Y H:i');
                 $nominal = 'Rp ' . number_format((float)($row['nominal'] ?? 0), 0, ',', '.');
                 echo '<li class="list-group-item dashboard-activity-item">';
                 echo '<div class="dashboard-activity-copy"><span class="dashboard-activity-name" title="' . $kode . '">' . ($nama !== '' ? $nama : $kode) . '</span><small>' . $kode . ' · ' . $tanggal . '</small></div>';
@@ -32,15 +33,15 @@
 
     // Ambil maksimal sepuluh transaksi untuk setiap daftar aktivitas.
     ob_start();
-    renderDashboardTransactions($Conn, "SELECT id_transaksi_jual_beli AS kode, kategori AS nama, tanggal, COALESCE(total, 0) AS nominal FROM transaksi_jual_beli WHERE kategori = 'Penjualan' ORDER BY tanggal DESC LIMIT 10", 'Belum ada penjualan.');
+    renderDashboardTransactions($Conn, "SELECT kode_transaksi AS kode, kategori_transaksi AS nama, datetime_transaksi AS tanggal, COALESCE(jumlah, 0) AS nominal FROM transaksi WHERE kategori_transaksi = 'Penjualan' ORDER BY datetime_transaksi DESC LIMIT 10", 'Belum ada penjualan.');
     $penjualan = ob_get_clean();
 
     ob_start();
-    renderDashboardTransactions($Conn, "SELECT id_transaksi_jual_beli AS kode, kategori AS nama, tanggal, COALESCE(total, 0) AS nominal FROM transaksi_jual_beli WHERE kategori = 'Pembelian' ORDER BY tanggal DESC LIMIT 10", 'Belum ada pembelian.');
+    renderDashboardTransactions($Conn, "SELECT kode_transaksi AS kode, kategori_transaksi AS nama, datetime_transaksi AS tanggal, COALESCE(jumlah, 0) AS nominal FROM transaksi WHERE kategori_transaksi = 'Pembelian' ORDER BY datetime_transaksi DESC LIMIT 10", 'Belum ada pembelian.');
     $pembelian = ob_get_clean();
 
     ob_start();
-    renderDashboardTransactions($Conn, "SELECT uuid_transaksi AS kode, nama_transaksi AS nama, tanggal, COALESCE(jumlah, 0) AS nominal FROM transaksi ORDER BY tanggal DESC LIMIT 10", 'Belum ada transaksi operasional.');
+    renderDashboardTransactions($Conn, "SELECT kode_transaksi AS kode, nama_biaya_operasional AS nama, datetime_transaksi AS tanggal, COALESCE(jumlah, 0) AS nominal FROM transaksi WHERE kategori_transaksi = 'Biaya Operasional' ORDER BY datetime_transaksi DESC LIMIT 10", 'Belum ada transaksi operasional.');
     $operasional = ob_get_clean();
 
     // Peringatkan stok yang sudah menyentuh batas minimum.

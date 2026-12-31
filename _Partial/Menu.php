@@ -40,7 +40,7 @@
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link <?php echo ($PageMenu === "JenisTransaksi") ? "" : "collapsed"; ?>" href="index.php?Page=JenisTransaksi">
+            <a class="nav-link <?php echo ($PageMenu === "BiayaOperasional") ? "" : "collapsed"; ?>" href="index.php?Page=BiayaOperasional">
                 <i class="bi bi-tags"></i>
                 <span>Biaya Operasional</span>
             </a>

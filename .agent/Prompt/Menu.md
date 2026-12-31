@@ -13,7 +13,7 @@ Ubah/sesuaikan menu berdasarkan rancangan berikut ini :
 - "Member" : `index.php?Page=Anggota`
 - "Supplier" : `index.php?Page=Supplier`
 - "Kas" : `index.php?Page=Kas`
-- "Biaya Operasional" : `index.php?Page=JenisTransaksi`
+- "Biaya Operasional" : `index.php?Page=BiayaOperasional`
 - "Barang" :
   - "Kategori Harga" : `index.php?Page=KategoriHarga`
   - "Master Barang" : `index.php?Page=Barang`

@@ -27,12 +27,14 @@
     $supplier = mysqli_fetch_assoc($querySupplier);
     $nama_supplier = $supplier['nama_supplier'] ?? 'Tidak Diketahui';
 
-    // Ambil data transaksi
-    $queryTransaksi = "SELECT tanggal, kategori, subtotal, ppn, diskon, total, status 
-                    FROM transaksi_jual_beli 
+    // Ubah periode lokal pengguna menjadi rentang UTC lalu ambil data transaksi
+    $awal_utc  = LokalKeUtc($periode_awal);
+    $akhir_utc = LokalKeUtc(date('Y-m-d', strtotime($periode_akhir . ' +1 day')));
+    $queryTransaksi = "SELECT datetime_transaksi, kode_transaksi, kategori_transaksi, jumlah, pembayaran, selisih, status
+                    FROM transaksi
                     WHERE id_supplier = '$id_supplier' 
-                    AND DATE(tanggal) BETWEEN '$periode_awal' AND '$periode_akhir'
-                    ORDER BY tanggal ASC";
+                    AND datetime_transaksi >= '$awal_utc' AND datetime_transaksi < '$akhir_utc'
+                    ORDER BY datetime_transaksi ASC";
     $resultTransaksi = mysqli_query($Conn, $queryTransaksi);
     $jumlahData = mysqli_num_rows($resultTransaksi);
 
@@ -53,7 +55,7 @@
     $sheet->getStyle('A1')->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
     // Header Kolom
-    $headers = ['No', 'Tanggal', 'Kategori', 'Subtotal', 'PPN', 'Diskon', 'Total', 'Status'];
+    $headers = ['No', 'Tanggal', 'Kode', 'Kategori', 'Jumlah', 'Dibayar', 'Sisa', 'Status'];
 
     foreach ($headers as $urutan => $header) {
         $sheet->setCellValue(chr(65 + $urutan) . '3', $header);
@@ -69,12 +71,12 @@
 
     while ($data = mysqli_fetch_assoc($resultTransaksi)) {
         $sheet->setCellValueExplicit('A' . $row, $no, DataType::TYPE_STRING);
-        $sheet->setCellValueExplicit('B' . $row, date('d-m-Y', strtotime($data['tanggal'])), DataType::TYPE_STRING);
-        $sheet->setCellValueExplicit('C' . $row, $data['kategori'], DataType::TYPE_STRING);
-        $sheet->setCellValueExplicit('D' . $row, $data['subtotal'], DataType::TYPE_STRING);
-        $sheet->setCellValueExplicit('E' . $row, $data['ppn'], DataType::TYPE_STRING);
-        $sheet->setCellValueExplicit('F' . $row, $data['diskon'], DataType::TYPE_STRING);
-        $sheet->setCellValueExplicit('G' . $row, $data['total'], DataType::TYPE_STRING);
+        $sheet->setCellValueExplicit('B' . $row, UtcKeLokal($data['datetime_transaksi'], 'd-m-Y'), DataType::TYPE_STRING);
+        $sheet->setCellValueExplicit('C' . $row, $data['kode_transaksi'], DataType::TYPE_STRING);
+        $sheet->setCellValueExplicit('D' . $row, $data['kategori_transaksi'], DataType::TYPE_STRING);
+        $sheet->setCellValueExplicit('E' . $row, (float)$data['jumlah'], DataType::TYPE_NUMERIC);
+        $sheet->setCellValueExplicit('F' . $row, (float)$data['pembayaran'], DataType::TYPE_NUMERIC);
+        $sheet->setCellValueExplicit('G' . $row, (float)$data['selisih'], DataType::TYPE_NUMERIC);
         $sheet->setCellValueExplicit('H' . $row, $data['status'], DataType::TYPE_STRING);
 
         $row++;

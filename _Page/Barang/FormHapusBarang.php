@@ -23,14 +23,11 @@
             $turunan[] = FormatAngka($jumlah) . ' ' . $label;
         }
     }
-    $jumlahTransaksi = $hitung('transaksi_jual_beli_rincian');
+    // Jumlah rincian transaksi ditampilkan kembali setelah tabel rincian penjualan dirancang
     BarisDetail('Ikut Terhapus', $turunan ? implode('<br>', $turunan) : '-');
 ?>
 <div class="alert alert-danger text-center mt-3">
     <b>Penting!</b><br>
-    <?php if ($jumlahTransaksi > 0) { ?>
-        Barang ini tercatat pada <b><?php echo FormatAngka($jumlahTransaksi); ?> rincian transaksi</b>. Riwayat transaksinya tetap disimpan.<br>
-    <?php } ?>
     Data yang dihapus tidak dapat dikembalikan lagi.<br>
     Apakah anda yakin akan menghapus barang tersebut?
 </div>

@@ -84,6 +84,16 @@ function ShowDetailSupplier(id_supplier) {
     });
 }
 
+//Fungsi mengatur informasi dan tombol halaman dari baris pertama tabel riwayat
+function AturHalamanRiwayat(tabel, nama) {
+    var baris   = $(tabel).find('tr').first();
+    var halaman = parseInt(baris.data('halaman'), 10) || 1;
+    var jumlah  = parseInt(baris.data('jumlah-halaman'), 10) || 1;
+    $('#page_info_' + nama).text('Page ' + halaman + ' Of ' + jumlah);
+    $('#prev_button_' + nama).prop('disabled', halaman <= 1);
+    $('#next_button_' + nama).prop('disabled', halaman >= jumlah);
+}
+
 //Fungsi Menampilkan Riwayat Transaksi
 function ShowRiwayatTransaksi(id_supplier) {
     //Tempelkan id_supplier ke form filter
@@ -101,6 +111,7 @@ function ShowRiwayatTransaksi(id_supplier) {
         data    : ProsesFilterriwayatTransaksi,
         success: function(data) {
             $('#TabelTransaksiSupplier').html(data);
+            AturHalamanRiwayat('#TabelTransaksiSupplier', 'transaksi');
         }
     });
 }
@@ -122,6 +133,7 @@ function ShowRiwayatRincianTransaksi(id_supplier) {
         data    : ProsesFilterRincian,
         success: function(data) {
             $('#TabelRincianTransaksiSupplier').html(data);
+            AturHalamanRiwayat('#TabelRincianTransaksiSupplier', 'rincian_transaksi');
         }
     });
 }

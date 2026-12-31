@@ -104,7 +104,8 @@ Fitur `Supplier` mengelola data pada tabel `supplier`: nama, kontak, email, alam
 - **Nama bank:** form tambah dan edit memakai Select2 dengan pilihan dari bank yang sudah dipakai supplier; nama bank baru dapat diketik langsung.
 - **Import:** memakai `_Page/Supplier/Template-Supplier.xlsx`, maksimal 5 MB dan 5.000 baris. Baris yang tidak valid atau sudah terdaftar (nama, kontak, dan email sama) dilewati dan dilaporkan.
 - **Export:** file XLSX berisi seluruh kolom supplier dan memerlukan izin `Export Supplier`.
-- **Hapus:** transaksi milik supplier tetap tersimpan, tetapi keterangan suppliernya dikosongkan oleh relasi database.
+- **Hapus:** transaksi milik supplier tetap tersimpan, tetapi tidak lagi terhubung ke data supplier.
+- **Detail:** Jumlah Pembelian, Retur Pembelian, Utang Usaha (sisa yang belum dibayar), dan riwayat transaksi dibaca dari tabel `transaksi`. Riwayat rincian barang belum tersedia karena menunggu modul transaksi yang baru.
 - **Izin:** `Daftar Supplier`, `Detail Supplier` (termasuk riwayat transaksi), `Tambah Supplier`, `Edit Supplier`, `Hapus Supplier`, `Import Supplier`, dan `Export Supplier`.
 
 Pada instalasi yang sudah berjalan, izin baru `Import Supplier` ditambahkan dengan menjalankan kembali `php install.php`: gunakan `.env` yang ada (`y`), lewati impor skema (`n`), lalu lanjutkan inisialisasi (`y`).

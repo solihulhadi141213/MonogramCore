@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Dec 31, 2026 at 03:05 PM
+-- Generation Time: Dec 31, 2026 at 04:23 PM
 -- Server version: 8.4.7
 -- PHP Version: 8.5.0
 
@@ -321,6 +321,22 @@ CREATE TABLE IF NOT EXISTS `barang_satuan` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `biaya_operasional`
+--
+
+DROP TABLE IF EXISTS `biaya_operasional`;
+CREATE TABLE IF NOT EXISTS `biaya_operasional` (
+  `id_biaya_operasional` int NOT NULL AUTO_INCREMENT COMMENT 'ID Primary biaya operasional',
+  `nama_biaya_operasional` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'Nama Biaya Operasional (contoh: Sewa Toko, Listrik)',
+  `kategori_biaya_operasional` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'Kelompok jenis transaksi (contoh: Operasional, Gaji, Marketing)',
+  `deskripsi_biaya_operasional` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci COMMENT 'Penjelasan biaya operasional',
+  PRIMARY KEY (`id_biaya_operasional`),
+  UNIQUE KEY `uq_nama_biaya_operasional` (`nama_biaya_operasional`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Master jenis transaksi operasional';
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `captcha`
 --
 
@@ -353,34 +369,6 @@ CREATE TABLE IF NOT EXISTS `help` (
   PRIMARY KEY (`id_help`),
   KEY `idx_help_status_kategori` (`status`,`kategori`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Artikel bantuan/panduan penggunaan aplikasi';
-
--- --------------------------------------------------------
-
---
--- Table structure for table `jurnal`
---
-
-DROP TABLE IF EXISTS `jurnal`;
-CREATE TABLE IF NOT EXISTS `jurnal` (
-  `id_jurnal` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik baris jurnal',
-  `kategori` varchar(50) DEFAULT NULL COMMENT 'Sumber jurnal (contoh: Transaksi, Penjualan, Pembelian, Pembayaran)',
-  `uuid` char(36) NOT NULL COMMENT 'Kode pengelompok baris debet dan kredit dalam satu pencatatan',
-  `id_transaksi` int DEFAULT NULL COMMENT 'Sumber transaksi operasional, relasi ke transaksi.id_transaksi',
-  `id_transaksi_jual_beli` char(36) DEFAULT NULL COMMENT 'Sumber jual beli, relasi ke transaksi_jual_beli.id_transaksi_jual_beli',
-  `id_transaksi_pembayaran` char(36) DEFAULT NULL COMMENT 'Sumber pembayaran, relasi ke transaksi_pembayaran.id_transaksi_pembayaran',
-  `tanggal` date NOT NULL COMMENT 'Tanggal transaksi',
-  `kode_perkiraan` varchar(20) NOT NULL COMMENT 'Kode akun, merujuk akun_perkiraan.kode',
-  `nama_perkiraan` varchar(255) NOT NULL COMMENT 'Salinan nama akun saat jurnal dicatat',
-  `d_k` varchar(5) NOT NULL COMMENT 'Posisi jurnal: D = Debet, K = Kredit',
-  `nilai` bigint DEFAULT NULL COMMENT 'Nilai jurnal (Rp)',
-  PRIMARY KEY (`id_jurnal`),
-  KEY `id_transaksi_jual_beli` (`id_transaksi_jual_beli`),
-  KEY `id_transaksi` (`id_transaksi`),
-  KEY `id_transaksi_pembayaran` (`id_transaksi_pembayaran`),
-  KEY `idx_jurnal_uuid` (`uuid`),
-  KEY `idx_jurnal_tanggal` (`tanggal`),
-  KEY `idx_jurnal_akun_tanggal` (`kode_perkiraan`,`tanggal`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Jurnal umum, sumber data buku besar dan laporan keuangan';
 
 -- --------------------------------------------------------
 
@@ -583,20 +571,37 @@ CREATE TABLE IF NOT EXISTS `supplier` (
 DROP TABLE IF EXISTS `transaksi`;
 CREATE TABLE IF NOT EXISTS `transaksi` (
   `id_transaksi` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik transaksi operasional',
-  `uuid_transaksi` varchar(36) NOT NULL COMMENT 'Kode unik transaksi, penghubung ke transaksi_rincian',
-  `id_transaksi_jenis` int DEFAULT NULL COMMENT 'Jenis transaksi, merujuk transaksi_jenis.id_transaksi_jenis',
-  `nama_transaksi` varchar(255) NOT NULL COMMENT 'Salinan transaksi_jenis.nama saat transaksi dicatat',
-  `kategori` varchar(255) NOT NULL COMMENT 'Salinan transaksi_jenis.kategori saat transaksi dicatat',
-  `tanggal` datetime NOT NULL COMMENT 'Tanggal dan jam berlangsungnya transaksi',
-  `jumlah` bigint DEFAULT NULL COMMENT 'Total nilai transaksi (Rp)',
-  `pembayaran` bigint DEFAULT NULL COMMENT 'Nominal yang sudah dibayar (Rp)',
-  `status` varchar(20) DEFAULT NULL COMMENT 'Status pembayaran: Lunas, Utang, Piutang',
+  `kode_transaksi` varchar(255) NOT NULL COMMENT 'Kode Unik mempermudah user melakukan pencarian',
+  `kategori_transaksi` enum('Biaya Operasional','Pembelian','Penjualan','Retur Pembelian','Retur Penjualan','Mutasi Kas') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'Kelompok kategori, jenis transaksi',
+  `datetime_transaksi` datetime NOT NULL COMMENT 'Tanggal dan jam berlangsungnya transaksi',
+  `id_supplier` int DEFAULT NULL COMMENT 'Jika transaksi berkaitan dengan supplier tertentu',
+  `nama_supplier` varchar(255) DEFAULT NULL COMMENT 'Jika Berkaitan dengan supplier tertentu',
+  `id_anggota` int DEFAULT NULL COMMENT 'Jika transaksi berkaitan dengan anggota tertentu',
+  `nama_anggota` varchar(255) NOT NULL COMMENT 'Jika berkaitan dengan anggota tertentu',
+  `id_biaya_operasional` int DEFAULT NULL COMMENT 'Jika berkaitan dengan biaya_operasional',
+  `nama_biaya_operasional` varchar(255) DEFAULT NULL COMMENT 'Nama biaya operasional (jikaa berkaitan dengan biaya_operasional)',
+  `jumlah` bigint UNSIGNED DEFAULT NULL COMMENT 'Jumlah nominal transaksi (Rp)',
+  `pembayaran` bigint UNSIGNED DEFAULT NULL COMMENT 'Nominal yang sudah dibayar (Rp)',
+  `selisih` bigint UNSIGNED DEFAULT NULL COMMENT 'Jumlah selisih (Jumlah-Pembayaran)',
+  `cash` bigint UNSIGNED DEFAULT NULL COMMENT 'Uang yang dibayarkan (untuk penjualan, Pembelian)',
+  `kembalian` bigint UNSIGNED DEFAULT NULL COMMENT 'Nominal kembalian (untuk penjualan dan pembelian)',
+  `status` enum('Lunas','Utang','Piutang') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'Status pembayaran: Lunas, Utang, Piutang',
+  `keterangan` text COMMENT 'Keterangan lain ',
+  `CreateById` int DEFAULT NULL COMMENT 'ID Akses user Yang Membuat Transaksi',
+  `CreateByName` varchar(255) NOT NULL COMMENT 'Nama user yang membuat transaksi',
+  `CreateAt` datetime NOT NULL COMMENT 'Tanggal dan Jam transaksi diinput',
+  `UpdateById` int DEFAULT NULL COMMENT 'ID akses user yang mengubah transaksi terakhir kali',
+  `UpdateByName` varchar(255) DEFAULT NULL COMMENT 'Nama User yang mengubah transaksi',
   PRIMARY KEY (`id_transaksi`),
-  KEY `id_transaksi_jenis` (`id_transaksi_jenis`),
-  KEY `idx_transaksi_uuid` (`uuid_transaksi`),
-  KEY `idx_transaksi_tanggal` (`tanggal`),
-  KEY `idx_transaksi_status` (`status`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Header transaksi operasional di luar jual beli barang';
+  KEY `idx_transaksi_tanggal` (`datetime_transaksi`),
+  KEY `idx_transaksi_status` (`status`),
+  KEY `transaksi_to_akses_1` (`CreateById`),
+  KEY `transaksi_to_akses_2` (`UpdateById`),
+  KEY `transaksi_to_supplier` (`id_supplier`),
+  KEY `transaksi_to_anggota` (`id_anggota`),
+  KEY `transaksi_to_bo` (`id_biaya_operasional`),
+  KEY `kode_transaksi` (`kode_transaksi`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Tabel utama semua jenis tranasksi';
 
 -- --------------------------------------------------------
 
@@ -625,73 +630,20 @@ CREATE TABLE IF NOT EXISTS `transaksi_bulk` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `transaksi_jenis`
+-- Table structure for table `transaksi_kas`
 --
 
-DROP TABLE IF EXISTS `transaksi_jenis`;
-CREATE TABLE IF NOT EXISTS `transaksi_jenis` (
-  `id_transaksi_jenis` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik jenis transaksi',
-  `nama` varchar(255) NOT NULL COMMENT 'Nama jenis transaksi (contoh: Sewa Toko, Listrik)',
-  `kategori` varchar(255) NOT NULL COMMENT 'Kelompok jenis transaksi (contoh: Operasional, Gaji, Marketing)',
-  `deskripsi` text COMMENT 'Penjelasan jenis transaksi',
-  `id_akun_debet` int DEFAULT NULL COMMENT 'Akun sisi debet, merujuk akun_perkiraan.id_perkiraan',
-  `id_akun_kredit` int NOT NULL COMMENT 'Akun sisi kredit, merujuk akun_perkiraan.id_perkiraan',
-  PRIMARY KEY (`id_transaksi_jenis`),
-  KEY `idx_jenis_debet` (`id_akun_debet`),
-  KEY `idx_jenis_kredit` (`id_akun_kredit`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Master jenis transaksi operasional beserta akun jurnalnya';
-
--- --------------------------------------------------------
-
---
--- Table structure for table `transaksi_jual_beli`
---
-
-DROP TABLE IF EXISTS `transaksi_jual_beli`;
-CREATE TABLE IF NOT EXISTS `transaksi_jual_beli` (
-  `id_transaksi_jual_beli` char(36) NOT NULL COMMENT 'UUID transaksi jual beli',
-  `id_anggota` int DEFAULT NULL COMMENT 'Member pembeli, relasi ke anggota.id_anggota; NULL jika bukan member',
-  `id_supplier` int DEFAULT NULL COMMENT 'Supplier untuk pembelian, relasi ke supplier.id_supplier',
-  `kategori` varchar(30) NOT NULL COMMENT 'Jenis transaksi: Penjualan, Pembelian, Retur Penjualan, Retur Pembelian',
-  `tanggal` datetime NOT NULL COMMENT 'Tanggal dan jam transaksi',
-  `subtotal` decimal(15,2) DEFAULT NULL COMMENT 'Jumlah seluruh baris sebelum diskon dan PPN (Rp)',
-  `diskon` decimal(15,2) DEFAULT NULL COMMENT 'Total diskon (Rp)',
-  `ppn` decimal(15,2) DEFAULT NULL COMMENT 'Total PPN (Rp)',
-  `total` decimal(15,2) DEFAULT NULL COMMENT 'Total akhir yang harus dibayar (Rp)',
-  `cash` decimal(15,2) DEFAULT NULL COMMENT 'Uang yang diterima/dibayarkan (Rp)',
-  `kembalian` decimal(15,2) DEFAULT NULL COMMENT 'Uang kembalian (Rp)',
-  `status` varchar(20) NOT NULL COMMENT 'Status pembayaran: Lunas, Kredit',
-  PRIMARY KEY (`id_transaksi_jual_beli`),
-  KEY `id_anggota` (`id_anggota`),
-  KEY `id_supplier` (`id_supplier`),
-  KEY `idx_jual_beli_kategori_tanggal` (`kategori`,`tanggal`),
-  KEY `idx_jual_beli_tanggal` (`tanggal`),
-  KEY `idx_jual_beli_status` (`status`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Header transaksi penjualan, pembelian, dan retur barang';
-
--- --------------------------------------------------------
-
---
--- Table structure for table `transaksi_jual_beli_rincian`
---
-
-DROP TABLE IF EXISTS `transaksi_jual_beli_rincian`;
-CREATE TABLE IF NOT EXISTS `transaksi_jual_beli_rincian` (
-  `id_transaksi_jual_beli_rincian` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik rincian transaksi',
-  `id_transaksi_jual_beli` char(36) NOT NULL COMMENT 'Header transaksi, merujuk transaksi_jual_beli.id_transaksi_jual_beli',
-  `id_barang` int NOT NULL COMMENT 'Barang, merujuk barang.id_barang',
-  `nama_barang` varchar(255) NOT NULL COMMENT 'Salinan nama barang saat transaksi terjadi',
-  `satuan` varchar(30) NOT NULL COMMENT 'Satuan yang dipakai saat transaksi',
-  `qty` decimal(15,2) NOT NULL COMMENT 'Jumlah barang',
-  `hpp` decimal(15,2) DEFAULT NULL COMMENT 'Harga pokok saat transaksi (Rp), dasar perhitungan laba kotor',
-  `harga` decimal(15,2) DEFAULT NULL COMMENT 'Harga per satuan saat transaksi (Rp)',
-  `ppn` decimal(15,2) DEFAULT NULL COMMENT 'Nilai PPN baris',
-  `diskon` decimal(15,2) DEFAULT NULL COMMENT 'Nilai diskon baris',
-  `subtotal` decimal(15,2) DEFAULT NULL COMMENT 'Total baris (Rp)',
-  PRIMARY KEY (`id_transaksi_jual_beli_rincian`),
-  KEY `id_transaksi_jual_beli` (`id_transaksi_jual_beli`),
-  KEY `id_barang` (`id_barang`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Rincian barang pada setiap transaksi jual beli';
+DROP TABLE IF EXISTS `transaksi_kas`;
+CREATE TABLE IF NOT EXISTS `transaksi_kas` (
+  `id_transaksi_kas` int NOT NULL AUTO_INCREMENT COMMENT 'ID Primary Transaksi kas',
+  `id_transaksi` int NOT NULL COMMENT 'Id Transaksi yang terhubung',
+  `id_kas` int NOT NULL COMMENT 'ID Jenis kas yang digunakan',
+  `arah_kas` enum('Keluar','Masuk') NOT NULL COMMENT 'Arah Masuk/Keluar kas',
+  `nominal` bigint DEFAULT NULL COMMENT 'Jumlah Nominal',
+  PRIMARY KEY (`id_transaksi_kas`),
+  KEY `kas_to_transaksi` (`id_transaksi`),
+  KEY `kas_to_id_kas` (`id_kas`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Mencatat pemindahan, pengurangan, penambahan kas';
 
 -- --------------------------------------------------------
 
@@ -740,15 +692,13 @@ DROP TABLE IF EXISTS `transaksi_rincian`;
 CREATE TABLE IF NOT EXISTS `transaksi_rincian` (
   `id_transaksi_rincian` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik rincian transaksi',
   `id_transaksi` int DEFAULT NULL COMMENT 'Header transaksi, merujuk transaksi.id_transaksi',
-  `uuid_transaksi` varchar(36) DEFAULT NULL COMMENT 'Kode unik transaksi, merujuk transaksi.uuid_transaksi',
   `rincian_transaksi` text COMMENT 'Uraian item transaksi',
   `harga` bigint DEFAULT NULL COMMENT 'Harga per satuan (Rp)',
   `qty` int DEFAULT NULL COMMENT 'Jumlah item',
   `satuan` varchar(100) DEFAULT NULL COMMENT 'Satuan item',
   `jumlah` bigint DEFAULT NULL COMMENT 'Total baris: harga x qty (Rp)',
   PRIMARY KEY (`id_transaksi_rincian`),
-  KEY `id_transaksi` (`id_transaksi`),
-  KEY `idx_rincian_uuid` (`uuid_transaksi`)
+  KEY `id_transaksi` (`id_transaksi`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Rincian item pada transaksi operasional';
 
 -- --------------------------------------------------------
@@ -823,14 +773,6 @@ ALTER TABLE `barang_satuan`
   ADD CONSTRAINT `satuan_to_barang` FOREIGN KEY (`id_barang`) REFERENCES `barang` (`id_barang`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
--- Constraints for table `jurnal`
---
-ALTER TABLE `jurnal`
-  ADD CONSTRAINT `jurnal_to_jual_beli` FOREIGN KEY (`id_transaksi_jual_beli`) REFERENCES `transaksi_jual_beli` (`id_transaksi_jual_beli`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `jurnal_to_transaksi` FOREIGN KEY (`id_transaksi`) REFERENCES `transaksi` (`id_transaksi`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `jurnal_to_transaksi_pembayaran` FOREIGN KEY (`id_transaksi_pembayaran`) REFERENCES `transaksi_pembayaran` (`id_transaksi_pembayaran`) ON DELETE CASCADE ON UPDATE CASCADE;
-
---
 -- Constraints for table `log`
 --
 ALTER TABLE `log`
@@ -850,6 +792,16 @@ ALTER TABLE `stok_opename_barang`
   ADD CONSTRAINT `to_so` FOREIGN KEY (`id_stok_opename`) REFERENCES `stok_opename` (`id_stok_opename`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
+-- Constraints for table `transaksi`
+--
+ALTER TABLE `transaksi`
+  ADD CONSTRAINT `transaksi_to_akses_1` FOREIGN KEY (`CreateById`) REFERENCES `akses` (`id_akses`) ON DELETE SET NULL ON UPDATE RESTRICT,
+  ADD CONSTRAINT `transaksi_to_akses_2` FOREIGN KEY (`UpdateById`) REFERENCES `akses` (`id_akses`) ON DELETE SET NULL ON UPDATE RESTRICT,
+  ADD CONSTRAINT `transaksi_to_anggota` FOREIGN KEY (`id_anggota`) REFERENCES `anggota` (`id_anggota`) ON DELETE SET NULL ON UPDATE RESTRICT,
+  ADD CONSTRAINT `transaksi_to_bo` FOREIGN KEY (`id_biaya_operasional`) REFERENCES `biaya_operasional` (`id_biaya_operasional`) ON DELETE SET NULL ON UPDATE RESTRICT,
+  ADD CONSTRAINT `transaksi_to_supplier` FOREIGN KEY (`id_supplier`) REFERENCES `supplier` (`id_supplier`) ON DELETE SET NULL ON UPDATE RESTRICT;
+
+--
 -- Constraints for table `transaksi_bulk`
 --
 ALTER TABLE `transaksi_bulk`
@@ -857,17 +809,11 @@ ALTER TABLE `transaksi_bulk`
   ADD CONSTRAINT `bulk_to_barang` FOREIGN KEY (`id_barang`) REFERENCES `barang` (`id_barang`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
--- Constraints for table `transaksi_jual_beli`
+-- Constraints for table `transaksi_kas`
 --
-ALTER TABLE `transaksi_jual_beli`
-  ADD CONSTRAINT `transaksi_to_anggota` FOREIGN KEY (`id_anggota`) REFERENCES `anggota` (`id_anggota`) ON DELETE SET NULL ON UPDATE CASCADE,
-  ADD CONSTRAINT `transaksi_to_supplier` FOREIGN KEY (`id_supplier`) REFERENCES `supplier` (`id_supplier`) ON DELETE SET NULL ON UPDATE CASCADE;
-
---
--- Constraints for table `transaksi_pembayaran`
---
-ALTER TABLE `transaksi_pembayaran`
-  ADD CONSTRAINT `pembayaran_transaksi` FOREIGN KEY (`id_transaksi_jual_beli`) REFERENCES `transaksi_jual_beli` (`id_transaksi_jual_beli`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `transaksi_kas`
+  ADD CONSTRAINT `kas_to_id_kas` FOREIGN KEY (`id_kas`) REFERENCES `kas` (`id_kas`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `kas_to_transaksi` FOREIGN KEY (`id_transaksi`) REFERENCES `transaksi` (`id_transaksi`) ON DELETE CASCADE ON UPDATE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

@@ -13,13 +13,12 @@
     $penjualan = array_fill(0, 12, 0.0);
     $pembelian = array_fill(0, 12, 0.0);
 
+    // Waktu transaksi tersimpan dalam UTC, sehingga batas setiap bulan dihitung dari zona waktu user
     $stmt = $Conn->prepare("SELECT 
-        MONTH(tanggal) AS bulan,
-        COALESCE(SUM(CASE WHEN kategori = 'Penjualan' THEN total ELSE 0 END), 0) AS total_penjualan,
-        COALESCE(SUM(CASE WHEN kategori = 'Pembelian' THEN total ELSE 0 END), 0) AS total_pembelian
-        FROM transaksi_jual_beli
-        WHERE YEAR(tanggal) = ?
-        GROUP BY MONTH(tanggal)");
+        COALESCE(SUM(CASE WHEN kategori_transaksi = 'Penjualan' THEN jumlah ELSE 0 END), 0) AS total_penjualan,
+        COALESCE(SUM(CASE WHEN kategori_transaksi = 'Pembelian' THEN jumlah ELSE 0 END), 0) AS total_pembelian
+        FROM transaksi
+        WHERE datetime_transaksi >= ? AND datetime_transaksi < ?");
 
     if ($stmt === false) {
         echo json_encode([
@@ -29,16 +28,16 @@
         exit;
     }
 
-    $stmt->bind_param("s", $tahun);
-    $stmt->execute();
-    $result = $stmt->get_result();
-
-    while ($row = $result->fetch_assoc()) {
-        $idx = (int)$row['bulan'] - 1;
-        if ($idx >= 0 && $idx < 12) {
-            $penjualan[$idx] = (float)($row['total_penjualan'] ?? 0);
-            $pembelian[$idx] = (float)($row['total_pembelian'] ?? 0);
-        }
+    $utc = new DateTimeZone('UTC');
+    for ($idx = 0; $idx < 12; $idx++) {
+        $mulai = new DateTime(sprintf('%s-%02d-01 00:00:00', $tahun, $idx + 1), new DateTimeZone($userTimezone));
+        $awal  = (clone $mulai)->setTimezone($utc)->format('Y-m-d H:i:s');
+        $akhir = $mulai->modify('+1 month')->setTimezone($utc)->format('Y-m-d H:i:s');
+        $stmt->bind_param("ss", $awal, $akhir);
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+        $penjualan[$idx] = (float)$row['total_penjualan'];
+        $pembelian[$idx] = (float)$row['total_pembelian'];
     }
     $stmt->close();
 

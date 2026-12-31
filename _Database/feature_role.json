@@ -233,6 +233,11 @@
                 "keterangan": "Menampilkan daftar kategori biaya operasional"
             },
             {
+                "kode": "Detail Biaya Operasional",
+                "nama": "Detail Biaya Operasional",
+                "keterangan": "Menampilkan detail biaya operasional beserta jumlah transaksinya"
+            },
+            {
                 "kode": "Tambah Biaya Operasional",
                 "nama": "Tambah Biaya Operasional",
                 "keterangan": "Menambahkan kategori biaya operasional"

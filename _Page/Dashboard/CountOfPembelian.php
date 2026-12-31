@@ -8,10 +8,10 @@
     ];
 
     $stmt = $Conn->prepare("SELECT 
-        SUM(CASE WHEN kategori = 'Pembelian' THEN 1 ELSE 0 END) AS jumlah_record,
-        COALESCE(SUM(CASE WHEN kategori = 'Pembelian' THEN total ELSE 0 END), 0) AS total_pembelian,
-        COALESCE(SUM(CASE WHEN kategori = 'Retur Pembelian' THEN total ELSE 0 END), 0) AS total_retur
-        FROM transaksi_jual_beli");
+        SUM(CASE WHEN kategori_transaksi = 'Pembelian' THEN 1 ELSE 0 END) AS jumlah_record,
+        COALESCE(SUM(CASE WHEN kategori_transaksi = 'Pembelian' THEN jumlah ELSE 0 END), 0) AS total_pembelian,
+        COALESCE(SUM(CASE WHEN kategori_transaksi = 'Retur Pembelian' THEN jumlah ELSE 0 END), 0) AS total_retur
+        FROM transaksi");
     if ($stmt !== false && $stmt->execute()) {
         $result = $stmt->get_result();
         $row = $result->fetch_assoc();

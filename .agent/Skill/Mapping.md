@@ -131,7 +131,7 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 
 ### `_Page/Dashboard` — ringkasan utama
 
-- `Dashboard.php` merender dashboard; `Dashboard.js` memuat data dan memperbarui tampilan.
+- `Dashboard.php` merender dashboard; `Dashboard.js` memuat data dan memperbarui tampilan. Angka penjualan, pembelian, dan biaya operasional berasal dari tabel `transaksi`.
 - `CountOfBarang.php`, `CountOfPembelian.php`, `CountOfPenjualan.php`, `CountOfTransaksiOperasional.php` mengirim angka ringkasan.
 - `ProsesHitungJualBeli.php` menyediakan agregasi penjualan/pembelian; `ShowTransaksiTerbaru.php` menampilkan aktivitas transaksi terbaru.
 
@@ -269,7 +269,7 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Pendukung:** `_FungsiSupplier.php` (kolom dan validasi), `_InputSupplier.php`, `_FieldSupplier.php`, `_RingkasanSupplier.php`, `_ValidasiRiwayat.php` (izin dan parameter riwayat). Memakai juga `_Page/Akses/_ValidasiRequest.php` dan `_FungsiAkses.php`.
 - **Form:** `FormTambahSupplier.php`, `FormDetailSupplier.php`, `FormEditSupplier.php`, `FormHapusSupplier.php`, `FormExportSupplier.php`, `FormFilterKeywordRiwayatRincianTransaksi.php`, `FormFilterKeywordRiwayatTransaksi.php`.
 - **Proses:** `ProsesTambahSupplier.php`, `ProsesEditSupplier.php`, `ProsesHapusSupplier.php`, `ProsesImportSupplier.php`, `ProsesExportSupplier.php`, `ProsesExportRiwayatRincianTransaksi.php`, `ProsesExportRiwayatTransaksi.php`.
-- **Tabel, data, dan berkas:** `TabelSupplier.php`, `TabelRiwayatRincianTransaksi.php`, `TabelRiwayatTransaksi.php`, `_detail_supplier.php`, `Template-Supplier.xlsx`.
+- **Tabel, data, dan berkas:** `TabelSupplier.php`, `TabelRiwayatRincianTransaksi.php` (menunggu modul transaksi baru), `TabelRiwayatTransaksi.php`, `_detail_supplier.php`, `Template-Supplier.xlsx`.
 
 ### `_Page/Transaksi` — transaksi operasional
 
