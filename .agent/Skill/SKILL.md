@@ -118,7 +118,9 @@ Contoh penerapan ada di `_Page/SettingService`.
 - Validasi upload berdasarkan kebutuhan fitur: error unggah, ukuran, ekstensi, MIME, dan nama simpan yang aman.
 - Pada edit file, pertahankan file lama jika tidak ada file pengganti. Hapus file lama hanya setelah perubahan berhasil dan pastikan tidak sedang digunakan di tempat lain.
 - Validasi berkas import sebelum membaca isinya; cocokkan header/template, validasi setiap baris, cegah duplikasi, dan laporkan data yang dilewati.
-- Untuk import dan export Excel, pakai `_Page/Barang/_FungsiExcel.php`: `BukaFileImport()`, `NilaiSel()`, `TeksSel()`, `RupiahSel()`, `DesimalSel()`, `TampilHasilImport()`, `SusunExcel()`, dan `KirimExcel()`. Jika kolom template bergantung pada data, buat template saat diunduh seperti `ProsesTemplateBarang.php`.
+- Untuk import dan export Excel, pakai `_Page/Barang/_FungsiExcel.php`: `BukaFileImport()`, `NilaiSel()`, `TeksSel()`, `RupiahSel()`, `DesimalSel()`, `TanggalSel()`, `TampilHasilImport()`, `SusunExcel()`, dan `KirimExcel()`. Jika kolom template bergantung pada data, buat template saat diunduh seperti `ProsesTemplateBarang.php`.
+- Jika data tersimpan tetapi perlu peringatan, kirim pesannya sebagai argumen kedua `PesanBerhasil()`. Pesan itu diterima fungsi `berhasil(peringatan)` pada `FormAjax.form`.
+- Untuk tabel yang perlu mencari kolom dari tabel lain, isi parameter `$tabel` pada `DataTabel()` dengan subquery, seperti `SUMBER_BATCH` pada `_Page/BarangExpired/_FungsiKodeBatch.php`.
 - Export hanya atribut yang tersedia dan diizinkan. Escape atau tulis data sebagai teks agar konten pengguna tidak diperlakukan sebagai formula spreadsheet.
 
 ## Tampilan dan JavaScript

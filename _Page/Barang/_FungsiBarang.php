@@ -222,6 +222,14 @@
         return $batch['reminder_date'] <= $hariIni ? ' <span class="badge bg-warning text-dark">Segera Kedaluwarsa</span>' : '';
     }
 
+    // Membaca tanggal berformat Y-m-d; mengembalikan null jika tanggal tidak ada pada kalender
+    function BacaTanggal($teks) {
+        if (!is_string($teks) || !preg_match('/^(20\d{2})-(\d{2})-(\d{2})$/D', $teks, $bagian)) {
+            return null;
+        }
+        return checkdate((int)$bagian[2], (int)$bagian[3], (int)$bagian[1]) ? $teks : null;
+    }
+
     // Menampilkan kolom tanggal tanpa jam, contoh: 31/12/2026
     function TampilTanggal($tanggal) {
         return implode('/', array_reverse(explode('-', (string)$tanggal)));

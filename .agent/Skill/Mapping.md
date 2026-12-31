@@ -25,7 +25,7 @@ Dokumen ini memetakan direktori dan berkas berdasarkan fungsi aktualnya. Daftar 
 | Akun perkiraan | `_Page/AkunPerkiraan/AkunPerkiraan.php` | Pengelolaan akun utama dan akun anak. |
 | Member | `_Page/Anggota/Anggota.php` | Daftar, detail, tambah, edit, hapus, import, dan export member. |
 | Barang | `_Page/Barang/Barang.php` | Master barang, satuan multi, harga jual per kategori, stok, foto, dan cetak label barcode. |
-| Barang expired | `_Page/BarangExpired/BarangExpired.php` | Pencatatan batch dan tanggal kedaluwarsa barang. |
+| Kode batch | `_Page/BarangExpired/BarangExpired.php` | Pencatatan batch dan tanggal kedaluwarsa barang. |
 | Buku besar | `_Page/BukuBesar/BukuBesar.php` | Rincian mutasi akun dan cetak buku besar. |
 | Biaya operasional | `_Page/JenisTransaksi/JenisTransaksi.php` | Master jenis transaksi operasional. |
 | Cetak invoice | `_Page/CetakInvoice/CetakInvoice.php` | Render invoice langsung atau berdasarkan transaksi. |
@@ -112,11 +112,12 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Proses dan tabel:** `ProsesTambahBarang.php`, `ProsesEditBarang.php`, `ProsesHapusBarang.php`, `ProsesCetakLabel.php` (PDF), `TabelBarang.php`, `TabelBatchBarang.php` (kode batch satu barang).
 - **Export dan import:** `FormExportBarang.php`, `ProsesExportBarang.php`, `ProsesTemplateBarang.php` (template mengikuti kategori harga), `ProsesImportBarang.php`, `_KolomImport.php` (susunan kolom template dan import), `_FungsiExcel.php` (fungsi bersama membaca dan mengirim file Excel).
 
-### `_Page/BarangExpired` — batch dan tanggal kedaluwarsa
+### `_Page/BarangExpired` — kode batch dan tanggal kedaluwarsa
 
-- **Halaman dan handler:** `BarangExpired.php`, `BarangExpiredHome.php`, `BarangExpired.js`, `ModalBarangExpired.php`.
-- **Form dan proses:** `FormDetail.php`, `FormEditBarangExpired.php`, `FormFilterKeyword.php`, `FormHapusBarangExpired.php`, `FormTambahBarangExpired.php`, `ImportBarangExpired.php`, `ProsesEditBarangExpired.php`, `ProsesExport.php`, `ProsesHapus.php`, `ProsesImport.php`, `ProsesTambahBarangExpired.php`.
-- **Tabel dan berkas:** `TabelBarang.php`, `TabelBarangExpired.php`, `Template-Batch-Expired.xlsx`.
+- **Halaman dan handler:** `BarangExpired.php`, `BarangExpired.js`, `ModalBarangExpired.php`.
+- **Pendukung:** `_FungsiKodeBatch.php` (pilihan status, gabungan batch dan barang, peringatan stok), `_FieldKodeBatch.php`, `_InputKodeBatch.php`, `_RingkasanKodeBatch.php`, `_KolomImport.php`. Memakai juga `_FungsiBarang.php`, `_FungsiExcel.php`, dan `PilihanBarang.php` dari `_Page/Barang`.
+- **Form dan tabel:** `FormTambahKodeBatch.php`, `FormDetailKodeBatch.php`, `FormEditKodeBatch.php`, `FormHapusKodeBatch.php`, `FormExportKodeBatch.php`, `TabelKodeBatch.php`.
+- **Proses:** `ProsesTambahKodeBatch.php`, `ProsesEditKodeBatch.php`, `ProsesHapusKodeBatch.php`, `ProsesExportKodeBatch.php`, `ProsesTemplateKodeBatch.php`, `ProsesImportKodeBatch.php`.
 
 ### `_Page/BukuBesar` — buku besar
 

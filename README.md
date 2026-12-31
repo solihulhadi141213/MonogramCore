@@ -135,6 +135,17 @@ Fitur `Barang` (`index.php?Page=Barang`) mengelola tabel `barang` beserta `baran
 - **Import:** template dibuat saat diunduh, dengan satu kolom `Harga Jual` untuk setiap kategori harga. File maksimal 5 MB dan 5.000 baris. Baris yang tidak valid atau kode barangnya sudah terdaftar dilewati beserta alasannya.
 - **Izin:** `Daftar Master Barang`, `Export Barang`, `Import Barang`, `Detail Barang`, `Tambah Barang`, `Edit Barang`, `Hapus Barang`, `Lihat Harga Pokok`, `Cetak Label Barang`, dan `Daftar Kode Batch`.
 
+### Kode Batch
+
+Fitur `BarangExpired` (`index.php?Page=BarangExpired`) mengelola nomor batch, tanggal kedaluwarsa, dan tanggal pengingat barang pada tabel `barang_bacth`.
+
+- **No batch** harus unik pada barang yang sama dan dapat dibuat otomatis.
+- **Tanggal:** expired date dan reminder date wajib diisi, dan reminder date tidak boleh melewati expired date. Batch berstatus Terdaftar diberi penanda `Segera Kedaluwarsa` atau `Kedaluwarsa` menurut tanggal lokal pengguna. Kondisi ini dapat disaring melalui tombol filter.
+- **QTY** hanya rincian dan tidak mengubah stok. Jika total batch berstatus Terdaftar melebihi stok barang, data tetap disimpan dan pengguna diberi peringatan.
+- **Status:** Terdaftar, Terjual, Rusak, Hilang, atau Lainnya.
+- **Export dan import** memakai file Excel (`.xlsx`, maksimal 5 MB dan 5.000 baris). Baris yang tidak valid dilewati beserta alasannya.
+- **Izin:** `Daftar Kode Batch`, `Detail Kode Batch`, `Tambah Kode Batch`, `Edit Kode Batch`, `Hapus Kode Batch`, `Import Kode Batch`, dan `Export Kode Batch`.
+
 ### Kas
 
 Fitur `Kas` (`index.php?Page=Kas`) mengelola data pada tabel `kas`: nama kas, nama bank, nomor rekening, dan nama pemilik rekening. Data rekening boleh kosong untuk kas tunai; jika diisi, nama bank dan nomor rekening harus lengkap.

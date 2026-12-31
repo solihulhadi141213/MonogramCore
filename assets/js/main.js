@@ -534,8 +534,10 @@ window.FormAjax = (function ($) {
         success: function (data) {
           $(opsi.notifikasi).html(data);
           if ($(opsi.notifikasi).find('[id$="Berhasil"]').text() === 'Success') {
+            // Data sudah tersimpan; peringatan dari server diteruskan agar dapat ditampilkan
+            var peringatan = $(opsi.notifikasi).find('.pesan-peringatan').text();
             $(opsi.notifikasi).html('');
-            opsi.berhasil();
+            opsi.berhasil(peringatan);
           }
         },
         error: function (xhr) {

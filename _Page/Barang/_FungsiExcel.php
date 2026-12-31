@@ -74,6 +74,18 @@
         return BacaDesimal(str_replace(',', '.', TeksSel($nilai)));
     }
 
+    // Membaca tanggal dari sel menjadi Y-m-d; sel tanggal Excel berupa angka, sedangkan teks memakai DD/MM/YYYY atau YYYY-MM-DD
+    function TanggalSel($nilai) {
+        if (is_int($nilai) || is_float($nilai)) {
+            return $nilai >= 1 && $nilai < 2958466 ? BacaTanggal(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($nilai)->format('Y-m-d')) : null;
+        }
+        $teks = TeksSel($nilai);
+        if (preg_match('/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/D', $teks, $bagian)) {
+            $teks = sprintf('%s-%02d-%02d', $bagian[3], $bagian[2], $bagian[1]);
+        }
+        return BacaTanggal($teks);
+    }
+
     // Menampilkan hasil import beserta baris yang dilewati; $catatan berisi [nomor baris => alasan]
     function TampilHasilImport($jumlah, $label, $catatan) {
         if ($jumlah > 0) {

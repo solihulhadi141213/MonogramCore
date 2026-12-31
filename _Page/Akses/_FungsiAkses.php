@@ -25,8 +25,10 @@
     }
 
     // Menampilkan penanda berhasil yang dibaca oleh JavaScript
-    function PesanBerhasil($id) {
+    function PesanBerhasil($id, $peringatan = '') {
         echo '<small class="text-success" id="' . $id . 'Berhasil">Success</small>';
+        // Peringatan diteruskan ke fungsi berhasil pada FormAjax.form
+        echo $peringatan === '' ? '' : '<small class="pesan-peringatan">' . Esc($peringatan) . '</small>';
         exit;
     }
 
@@ -83,6 +85,7 @@
     }
 
     // Mengambil satu halaman data tabel sesuai filter dan mengirim metadata pagination melalui header
+    // $tabel juga menerima subquery dari kode program, contoh: (SELECT ... JOIN ...), agar kolom tabel lain ikut dicari
     // $kondisi adalah syarat SQL tambahan dari kode program; $kolomUrut adalah kolom yang boleh diurutkan tetapi tidak dicari
     function DataTabel($Conn, $select, $tabel, $kolomCari, $kolomId, $jumlahKolom, $kondisi = '', $kolomUrut = []) {
         // Normalisasi filter; kolom pencarian dan urutan dibatasi pada daftar yang diizinkan
@@ -94,6 +97,7 @@
         $page       = max(1, (int)($_POST['page'] ?? 1));
 
         // Susun kondisi pencarian
+        $sumber = $tabel[0] === '(' ? $tabel : "`{$tabel}`";
         $syarat = $kondisi === '' ? [] : [$kondisi];
         $params = [];
         if ($keyword !== '') {
@@ -105,7 +109,7 @@
         $types = str_repeat('s', count($params));
 
         // Hitung total data untuk pagination
-        $stmt = $Conn->prepare("SELECT COUNT(*) AS total FROM `{$tabel}` t {$where}");
+        $stmt = $Conn->prepare("SELECT COUNT(*) AS total FROM {$sumber} t {$where}");
         if ($types !== '') {
             $stmt->bind_param($types, ...$params);
         }
@@ -123,7 +127,7 @@
         }
 
         // Ambil data pada halaman aktif, setiap baris diberi nomor urut
-        $stmt = $Conn->prepare("SELECT {$select} FROM `{$tabel}` t {$where} ORDER BY t.`{$OrderBy}` {$ShortBy}, t.`{$kolomId}` DESC LIMIT ?, ?");
+        $stmt = $Conn->prepare("SELECT {$select} FROM {$sumber} t {$where} ORDER BY t.`{$OrderBy}` {$ShortBy}, t.`{$kolomId}` DESC LIMIT ?, ?");
         $params[] = $posisi;
         $params[] = $batas;
         $stmt->bind_param($types . 'ii', ...$params);
