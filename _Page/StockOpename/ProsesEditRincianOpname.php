@@ -25,7 +25,7 @@
             // Stok yang berubah setelah form dibuka (misalnya karena penjualan) perlu diperiksa ulang oleh pengguna
             $stok_sistem = round((float)$barang['stok_barang'], 2);
             if (!is_numeric($_POST['stok_sistem'] ?? null) || round((float)$_POST['stok_sistem'], 2) !== $stok_sistem) {
-                BatalkanRincian($Conn, 'Stok barang berubah sejak form ini dibuka. Tutup lalu buka kembali form, kemudian periksa hitungan anda.');
+                BatalkanTransaksi($Conn, 'Stok barang berubah sejak form ini dibuka. Tutup lalu buka kembali form, kemudian periksa hitungan anda.');
             }
 
             // Selisih lama dikeluarkan agar perbaikan hitungan tetap dibandingkan dengan stok sebelum opname
@@ -34,11 +34,11 @@
             $stok_gap  = round($stok_akhir - $stok_awal, 2);
             $jumlah    = round($harga * $stok_gap, 2);
             if (abs($jumlah) > BATAS_ANGKA_BARANG || abs($stok_gap) > BATAS_ANGKA_BARANG) {
-                BatalkanRincian($Conn, 'Selisih stok terlalu besar. Periksa kembali stock akhir.');
+                BatalkanTransaksi($Conn, 'Selisih stok terlalu besar. Periksa kembali stock akhir.');
             }
         }
         if ($stok_gap != 0 && $keterangan === null) {
-            BatalkanRincian($Conn, 'Keterangan wajib diisi karena terdapat selisih stok.');
+            BatalkanTransaksi($Conn, 'Keterangan wajib diisi karena terdapat selisih stok.');
         }
 
         // Insert jika barang belum dihitung, update jika sudah

@@ -3,7 +3,7 @@
     include_once "_Page/Akses/_FungsiAkses.php";
     $csrfToken = TokenCsrf();
     $Ijin = [];
-    foreach (['daftar' => 'Daftar Stok Opname', 'detail' => 'Detail Stok Opname', 'tambah' => 'Tambah Stok Opname', 'edit' => 'Edit Stok Opname', 'hapus' => 'Hapus Stok Opname'] as $kunci => $kode) {
+    foreach (['daftar' => 'Daftar Stok Opname', 'detail' => 'Detail Stok Opname', 'tambah' => 'Tambah Stok Opname', 'edit' => 'Edit Stok Opname', 'hapus' => 'Hapus Stok Opname', 'selesai' => 'Selesaikan Stok Opname'] as $kunci => $kode) {
         $Ijin[$kunci] = IjinAksesSaya($Conn, $SessionIdAkses, $kode) === 'Ada';
     }
     if ($Ijin['daftar']) {
@@ -393,6 +393,41 @@
                 <div class="modal-footer">
                     <button type="submit" class="btn btn-danger">
                         <i class="bi bi-check"></i> Ya, Hapus
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<?php } ?>
+
+<?php if ($Ijin['selesai']) { ?>
+<!-- Modal konfirmasi selesaikan sesi stok opname. -->
+<div class="modal fade" id="ModalSelesaikanSesiOpname" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="javascript:void(0);" id="ProsesSelesaikanSesiOpname" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-check-circle"></i> Selesaikan Sesi Stok Opname</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="FormSelesaikanSesiOpname">
+                        <!-- Isi form dimuat melalui AJAX -->
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12" id="NotifikasiSelesaikanSesiOpname">
+                            <!-- Notifikasi proses muncul disini -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check"></i> Ya, Selesaikan
                     </button>
                     <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
                         <i class="bi bi-x-circle"></i> Tutup

@@ -23,7 +23,10 @@
             <?php } ?>
         </select>
         <?php if (!empty($BolehSelesai)) { ?>
-            <small>Sesi yang sudah Selesai terkunci dan tidak dapat diubah lagi</small>
+            <small>
+                <?php echo FormatAngka($DataSesi['jumlah_item']); ?> barang sudah dihitung dan <?php echo FormatAngka(JumlahBelumDihitung($Conn, $DataSesi['id_stok_opename'])); ?> barang belum.
+                Sesi yang sudah Selesai terkunci dan tidak dapat diubah lagi.
+            </small>
         <?php } ?>
     </div>
 </div>

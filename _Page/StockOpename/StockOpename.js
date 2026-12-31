@@ -48,8 +48,8 @@ $(document).ready(function () {
         }
         permintaanDetail = $.post(folder + 'DetailSesiOpname.php', { id_stok_opename: $('#IdSesiRincian').val() }).done(function (data) {
             $('#DetailSesiOpname').html(data);
-            // Sesi yang sudah selesai terkunci sehingga scan tidak ditampilkan
-            $('#ScanBarangOpname').toggleClass('d-none', $('#StatusSesiRincian').val() !== '0');
+            // Sesi yang sudah selesai terkunci sehingga scan dan tombol selesaikan tidak ditampilkan
+            $('#ScanBarangOpname, #SelesaikanSesi').toggleClass('d-none', $('#StatusSesiRincian').val() !== '0');
             if (berhasil) {
                 berhasil();
             }
@@ -58,6 +58,12 @@ $(document).ready(function () {
                 $('#DetailSesiOpname').html('<div class="alert alert-danger mb-0"><small>Detail sesi gagal dimuat. Silakan coba kembali.</small></div>');
             }
         });
+    }
+
+    // Sesi yang sudah selesai awalnya hanya menampilkan barang yang sudah dihitung
+    function tampilkanRincian() {
+        $('#kondisi_rincian').val($('#StatusSesiRincian').val() === '1' ? 'sudah' : '');
+        muatRincian(1);
     }
 
     // Buka rincian sesi yang sedang tampil pada modal detail
@@ -72,14 +78,19 @@ $(document).ready(function () {
         $('#DetailSesiOpname').html('Loading...');
         $('#TabelRincianOpname, #NotifikasiScanBarang').html('');
         $('#ScanKodeBarang').val('');
-        $('#ScanBarangOpname').addClass('d-none');
+        $('#ScanBarangOpname, #SelesaikanSesi').addClass('d-none');
+        $('#SelesaikanSesi').data('id', id);
         tampilkanBagian('#HalamanRincianOpname');
-        muatDetailSesi(function () {
-            // Sesi yang sudah selesai awalnya hanya menampilkan barang yang sudah dihitung
-            $('#kondisi_rincian').val($('#StatusSesiRincian').val() === '1' ? 'sudah' : '');
-            muatRincian(1);
-        });
+        muatDetailSesi(tampilkanRincian);
     });
+
+    // Selesaikan sesi dari halaman rincian, lalu tampilkan rincian yang sudah terkunci
+    FormAjax.modal({ modal: '#ModalSelesaikanSesiOpname', target: '#FormSelesaikanSesiOpname', url: folder + 'FormSelesaikanSesiOpname.php', kunci: 'id_stok_opename', notifikasi: '#NotifikasiSelesaikanSesiOpname' });
+    FormAjax.form({ form: '#ProsesSelesaikanSesiOpname', url: folder + 'ProsesSelesaikanSesiOpname.php', notifikasi: '#NotifikasiSelesaikanSesiOpname', berhasil: function () {
+        $('#ModalSelesaikanSesiOpname').modal('hide');
+        FormAjax.toast('Sesi stok opname berhasil diselesaikan.');
+        muatDetailSesi(tampilkanRincian);
+    } });
 
     // Hubungkan modal rincian dengan isinya
     FormAjax.modal({ modal: '#ModalDetailRincianOpname', target: '#FormDetailRincianOpname', url: folder + 'FormDetailRincianOpname.php', kunci: 'id_rincian' });

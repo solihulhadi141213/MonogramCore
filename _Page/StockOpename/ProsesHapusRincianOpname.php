@@ -12,7 +12,7 @@
         $Conn->begin_transaction();
         [, $lama] = KunciRincian($Conn, $id_stok_opename, $id_barang);
         if (empty($lama)) {
-            BatalkanRincian($Conn, 'Barang ini belum dihitung pada sesi tersebut.');
+            BatalkanTransaksi($Conn, 'Barang ini belum dihitung pada sesi tersebut.');
         }
         JalankanQuery($Conn, "DELETE FROM stok_opename_barang WHERE id_stok_opename_barang = ?", [$lama['id_stok_opename_barang']]);
         $Conn->commit();

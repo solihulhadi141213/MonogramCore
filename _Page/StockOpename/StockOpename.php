@@ -6,11 +6,12 @@
     }
 
     // Tombol tindakan hanya tampil untuk pengguna yang berizin
-    $IjinTambah = IjinAksesSaya($Conn, $SessionIdAkses, 'Tambah Stok Opname') === 'Ada';
-    $IjinEdit   = IjinAksesSaya($Conn, $SessionIdAkses, 'Edit Stok Opname') === 'Ada';
+    $IjinTambah  = IjinAksesSaya($Conn, $SessionIdAkses, 'Tambah Stok Opname') === 'Ada';
+    $IjinEdit    = IjinAksesSaya($Conn, $SessionIdAkses, 'Edit Stok Opname') === 'Ada';
+    $IjinSelesai = IjinAksesSaya($Conn, $SessionIdAkses, 'Selesaikan Stok Opname') === 'Ada';
 
     // Harga pokok dan nilai selisih memerlukan izin khusus
-    $IjinHarga  = IjinAksesSaya($Conn, $SessionIdAkses, 'Lihat Harga Pokok') === 'Ada';
+    $IjinHarga   = IjinAksesSaya($Conn, $SessionIdAkses, 'Lihat Harga Pokok') === 'Ada';
 ?>
     <div class="pagetitle">
         <h1>
@@ -109,10 +110,15 @@
                 <div class="card">
                     <div class="card-header mb-3">
                         <div class="row">
-                            <div class="col-10 mb-2">
+                            <div class="col-8 mb-2">
                                 <b class="card-title"><i class="bi bi-info-circle"></i> Detail Sesi Stok Opname</b>
                             </div>
-                            <div class="col-2 text-end mb-2">
+                            <div class="col-4 text-end mb-2">
+                                <?php if ($IjinSelesai) { ?>
+                                    <button type="button" class="btn btn-md btn-success btn-floating d-none" id="SelesaikanSesi" data-bs-toggle="modal" data-bs-target="#ModalSelesaikanSesiOpname" title="Selesaikan Sesi">
+                                        <i class="bi bi-check-lg"></i>
+                                    </button>
+                                <?php } ?>
                                 <button type="button" class="btn btn-md btn-dark btn-floating" id="KembaliKeSesi" title="Kembali Ke Daftar Sesi">
                                     <i class="bi bi-chevron-left"></i>
                                 </button>

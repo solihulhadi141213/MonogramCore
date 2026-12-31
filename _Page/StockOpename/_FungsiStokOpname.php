@@ -91,22 +91,54 @@
     function KunciRincian($Conn, $id_stok_opename, $id_barang) {
         $status = JalankanQuery($Conn, "SELECT status FROM stok_opename WHERE id_stok_opename = ? FOR SHARE", [$id_stok_opename])->fetch_assoc();
         if (empty($status)) {
-            BatalkanRincian($Conn, 'Sesi stok opname tidak ditemukan.');
+            BatalkanTransaksi($Conn, 'Sesi stok opname tidak ditemukan.');
         }
         if ((int)$status['status'] === 1) {
-            BatalkanRincian($Conn, 'Sesi stok opname sudah selesai dan tidak dapat diubah.');
+            BatalkanTransaksi($Conn, 'Sesi stok opname sudah selesai dan tidak dapat diubah.');
         }
         $barang = JalankanQuery($Conn, "SELECT stok_barang, harga_beli FROM barang WHERE id_barang = ? FOR UPDATE", [$id_barang])->fetch_assoc();
         if (empty($barang)) {
-            BatalkanRincian($Conn, 'Barang tidak ditemukan.');
+            BatalkanTransaksi($Conn, 'Barang tidak ditemukan.');
         }
         $rincian = JalankanQuery($Conn, "SELECT * FROM stok_opename_barang WHERE id_stok_opename = ? AND id_barang = ?", [$id_stok_opename, $id_barang])->fetch_assoc();
         return [$barang, $rincian];
     }
 
     // Membatalkan transaksi lalu menampilkan alasannya
-    function BatalkanRincian($Conn, $pesan) {
+    function BatalkanTransaksi($Conn, $pesan) {
         $Conn->rollback();
         PesanGagal($pesan);
+    }
+
+    // Menghitung jumlah barang yang belum dihitung pada satu sesi
+    function JumlahBelumDihitung($Conn, $id_stok_opename) {
+        $sql = "SELECT COUNT(*) AS jumlah FROM barang b WHERE NOT EXISTS (SELECT 1 FROM stok_opename_barang r WHERE r.id_barang = b.id_barang AND r.id_stok_opename = ?)";
+        return (int)JalankanQuery($Conn, $sql, [$id_stok_opename])->fetch_assoc()['jumlah'];
+    }
+
+    // Menyimpan tanggal dan status sesi; dipakai form edit dan tombol Selesaikan Sesi
+    // Sesi berstatus Selesai terkunci, sehingga perlu izin khusus dan minimal satu barang yang sudah dihitung
+    function SimpanSesi($Conn, $SessionIdAkses, $id_stok_opename, $tanggal, $status) {
+        if ($status === 1 && IjinAksesSaya($Conn, $SessionIdAkses, 'Selesaikan Stok Opname') !== 'Ada') {
+            http_response_code(403);
+            PesanGagal('Maaf, anda tidak memiliki izin menyelesaikan sesi stok opname.');
+        }
+        try {
+            // Baris sesi dikunci agar penghitungan yang sedang disimpan selesai lebih dulu
+            $Conn->begin_transaction();
+            $sesi = JalankanQuery($Conn, "SELECT status FROM stok_opename WHERE id_stok_opename = ? FOR UPDATE", [$id_stok_opename])->fetch_assoc();
+            if (empty($sesi) || (int)$sesi['status'] === 1) {
+                BatalkanTransaksi($Conn, 'Sesi stok opname sudah selesai atau dihapus oleh pengguna lain.');
+            }
+            if ($status === 1 && empty(JalankanQuery($Conn, "SELECT 1 FROM stok_opename_barang WHERE id_stok_opename = ? LIMIT 1", [$id_stok_opename])->fetch_row())) {
+                BatalkanTransaksi($Conn, 'Belum ada barang yang dihitung pada sesi ini, sehingga sesi belum dapat diselesaikan.');
+            }
+            JalankanQuery($Conn, "UPDATE stok_opename SET tanggal = ?, status = ? WHERE id_stok_opename = ?", [$tanggal, $status, $id_stok_opename]);
+            $Conn->commit();
+        } catch (Throwable $e) {
+            $Conn->rollback();
+            PesanErrorServer('Simpan sesi stok opname', $e);
+        }
+        addLog($Conn, $SessionIdAkses, WaktuUtc(), 'Stok Opname', $status === 1 ? 'Selesaikan Sesi Stok Opname' : 'Edit Sesi Stok Opname');
     }
 ?>

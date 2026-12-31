@@ -259,6 +259,7 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Pendukung:** `_FungsiStokOpname.php` (sumber data sesi dan rincian, status, serta penguncian), `_FieldSesiOpname.php`, `_RingkasanSesiOpname.php`, `_RingkasanRincianOpname.php`. Memakai juga `_Page/Akses/_ValidasiRequest.php`, `_FungsiAkses.php`, dan `_Page/Barang/_FungsiBarang.php`.
 - **Form sesi:** `FormTambahSesiOpname.php`, `FormDetailSesiOpname.php`, `FormEditSesiOpname.php`, `FormHapusSesiOpname.php`.
 - **Proses, tabel, dan detail sesi:** `ProsesTambahSesiOpname.php`, `ProsesEditSesiOpname.php`, `ProsesHapusSesiOpname.php`, `TabelSesiOpname.php`, `DetailSesiOpname.php`.
+- **Selesaikan sesi:** `FormSelesaikanSesiOpname.php`, `ProsesSelesaikanSesiOpname.php` (memakai `SimpanSesi()` yang sama dengan form edit).
 - **Rincian barang:** `TabelRincianOpname.php`, `FormDetailRincianOpname.php`, `FormEditRincianOpname.php` (isi hasil hitung), `FormHapusRincianOpname.php`, `ProsesEditRincianOpname.php` (insert atau update beserta stok barang), `ProsesHapusRincianOpname.php`, `CariBarangOpname.php` (scan kode).
 
 ### `_Page/Supplier` — data supplier dan riwayat
