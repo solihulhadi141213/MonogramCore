@@ -1,72 +1,31 @@
 <?php
-    // Koneksi
-    include "../../_Config/Connection.php";
-    include "../../_Config/GlobalFunction.php";
-    include "../../_Config/Session.php";
+    // Validasi sesi, izin, token CSRF, dan keberadaan data
+    $KodeIzin  = 'Hapus Barang';
+    $WajibCsrf = true;
+    include "../Akses/_ValidasiRequest.php";
+    include "_FungsiBarang.php";
+    $DataBarang = AmbilDataWajib($Conn, 'barang', 'id_barang', 'Barang');
+    $id_barang  = (int)$DataBarang['id_barang'];
 
-    // Time Zone
-    date_default_timezone_set('Asia/Jakarta');
-
-    // Time Now Tmp
-    $now = date('Y-m-d H:i:s');
-
-    // Inisialisasi respons default
-    $response = [
-        "status" => "Error",
-        "message" => "Belum ada proses yang dilakukan pada sistem."
-    ];
-
-    // Validasi sesi login
-    if (empty($SessionIdAkses)) {
-        $response = [
-            "status" => "Error",
-            "message" => "Sesi Akses Sudah Berakhir, Silahkan Login Ulang"
-        ];
-    } else {
-        // Validasi Data Tidak Boleh Kosong
-        $requiredFields = [
-            'id_barang' => "ID Barang Tidak Boleh Kosong!"
-        ];
-
-        foreach ($requiredFields as $field => $errorMessage) {
-            if (empty($_POST[$field])) {
-                $response = [
-                    "status" => "Error",
-                    "message" => $errorMessage
-                ];
-                echo json_encode($response);
-                exit;
-            }
-        }
-        // Buat Variabel
-        $id_barang = validateAndSanitizeInput($_POST['id_barang']);
-        
-        //Hapus Barang
-        $hapus_barang = mysqli_query($Conn, "DELETE FROM barang WHERE id_barang='$id_barang'") or die(mysqli_error($Conn));
-        if ($hapus_barang) {
-            //Apabila Berhasil Simpan Log
-            $kategori_log="Barang";
-            $deskripsi_log="Hapus Barang";
-            $InputLog=addLog($Conn,$SessionIdAkses,$now,$kategori_log,$deskripsi_log);
-            if($InputLog=="Success"){
-                $response = [
-                    "status" => "Success",
-                    "message" => "Hapus Barang Berhasil!"
-                ];
-            }else{
-                $response = [
-                    "status" => "Error",
-                    "message" => "Terjadi kesalahan pada saat menyimpan log aktivitas"
-                ];
-            }
-        }else{
-            $response = [
-                "status" => "Error",
-                "message" => "Terjadi kesalahan pada saat hapus barang"
-            ];
-        }
+    // Hapus barang; data turunannya ikut terhapus oleh relasi database, rincian transaksi tetap disimpan
+    try {
+        $stmt = $Conn->prepare("SELECT file_foto FROM barang_foto WHERE id_barang = ?");
+        $stmt->bind_param("i", $id_barang);
+        $stmt->execute();
+        $daftarFoto = array_column($stmt->get_result()->fetch_all(MYSQLI_ASSOC), 'file_foto');
+        $stmt->close();
+        $stmt = $Conn->prepare("DELETE FROM barang WHERE id_barang = ?");
+        $stmt->bind_param("i", $id_barang);
+        $stmt->execute();
+        $stmt->close();
+    } catch (Throwable $e) {
+        PesanErrorServer('Hapus barang', $e);
     }
 
-    // Output response
-    echo json_encode($response);
+    // File foto dihapus setelah database berhasil diperbarui
+    foreach ($daftarFoto as $file) {
+        HapusFotoBarang($file);
+    }
+    addLog($Conn, $SessionIdAkses, WaktuUtc(), 'Barang', 'Hapus Barang');
+    PesanBerhasil('NotifikasiHapusBarang');
 ?>

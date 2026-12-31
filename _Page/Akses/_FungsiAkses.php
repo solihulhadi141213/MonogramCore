@@ -83,23 +83,25 @@
     }
 
     // Mengambil satu halaman data tabel sesuai filter dan mengirim metadata pagination melalui header
-    function DataTabel($Conn, $select, $tabel, $kolomCari, $kolomId, $jumlahKolom) {
+    // $kondisi adalah syarat SQL tambahan dari kode program; $kolomUrut adalah kolom yang boleh diurutkan tetapi tidak dicari
+    function DataTabel($Conn, $select, $tabel, $kolomCari, $kolomId, $jumlahKolom, $kondisi = '', $kolomUrut = []) {
         // Normalisasi filter; kolom pencarian dan urutan dibatasi pada daftar yang diizinkan
         $keyword    = is_string($_POST['keyword'] ?? null) ? trim($_POST['keyword']) : '';
         $keyword_by = in_array($_POST['keyword_by'] ?? '', $kolomCari, true) ? $_POST['keyword_by'] : '';
-        $OrderBy    = in_array($_POST['OrderBy'] ?? '', $kolomCari, true) ? $_POST['OrderBy'] : $kolomId;
+        $OrderBy    = in_array($_POST['OrderBy'] ?? '', array_merge($kolomCari, $kolomUrut), true) ? $_POST['OrderBy'] : $kolomId;
         $ShortBy    = ($_POST['ShortBy'] ?? '') === 'ASC' ? 'ASC' : 'DESC';
         $batas      = min(500, max(1, (int)($_POST['batas'] ?? 10)));
         $page       = max(1, (int)($_POST['page'] ?? 1));
 
         // Susun kondisi pencarian
-        $where  = '';
+        $syarat = $kondisi === '' ? [] : [$kondisi];
         $params = [];
         if ($keyword !== '') {
             $kolomDicari = $keyword_by !== '' ? [$keyword_by] : $kolomCari;
-            $where  = 'WHERE ' . implode(' OR ', array_map(fn($kolom) => "t.`{$kolom}` LIKE ?", $kolomDicari));
-            $params = array_fill(0, count($kolomDicari), '%' . addcslashes($keyword, '%_\\') . '%');
+            $syarat[] = '(' . implode(' OR ', array_map(fn($kolom) => "t.`{$kolom}` LIKE ?", $kolomDicari)) . ')';
+            $params   = array_fill(0, count($kolomDicari), '%' . addcslashes($keyword, '%_\\') . '%');
         }
+        $where = $syarat ? 'WHERE ' . implode(' AND ', $syarat) : '';
         $types = str_repeat('s', count($params));
 
         // Hitung total data untuk pagination

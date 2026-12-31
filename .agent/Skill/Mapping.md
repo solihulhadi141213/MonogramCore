@@ -24,7 +24,7 @@ Dokumen ini memetakan direktori dan berkas berdasarkan fungsi aktualnya. Daftar 
 | Aktivitas | `_Page/Aktivitas/Aktivitas.php` | Pemeriksaan log umum, API, dan email beserta rekap/grafik. |
 | Akun perkiraan | `_Page/AkunPerkiraan/AkunPerkiraan.php` | Pengelolaan akun utama dan akun anak. |
 | Member | `_Page/Anggota/Anggota.php` | Daftar, detail, tambah, edit, hapus, import, dan export member. |
-| Barang | `_Page/Barang/Barang.php` | Master barang, satuan, kategori harga, harga multi-satuan, stok, dan riwayat. |
+| Barang | `_Page/Barang/Barang.php` | Master barang, satuan multi, harga jual per kategori, dan stok. |
 | Barang expired | `_Page/BarangExpired/BarangExpired.php` | Pencatatan batch dan tanggal kedaluwarsa barang. |
 | Buku besar | `_Page/BukuBesar/BukuBesar.php` | Rincian mutasi akun dan cetak buku besar. |
 | Biaya operasional | `_Page/JenisTransaksi/JenisTransaksi.php` | Master jenis transaksi operasional. |
@@ -103,13 +103,13 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - `AutoJurnal.php` adalah halaman; `AutoJurnal.js` menangani interaksi; `ModalAutoJurnal.php` berisi modal konfigurasi.
 - `ProsesAutoJurnal.php`, `ProssesSimpanAutoJurnalJualBeli.php`, `ProssesSimpanAutoJurnalShu.php` memuat proses baca/simpan konfigurasi dan aturan jurnal otomatis.
 
-### `_Page/Barang` — master barang dan riwayat
+### `_Page/Barang` — master barang
 
-- **Halaman, handler, dan modal:** `Barang.php`, `BarangHome.php`, `Barang.js`, `ModalBarang.php`, `DetailBarang.php`, `RiwayatTransaksi.php`.
-- **Form:** `FormDetailTransaksi.php`, `FormEditExpiredDate.php`, `FormExportRiwayatTransaksi.php`, `FormFilterKeyword.php`, `FormFilterKeywordRiwayatTransaksi.php`, `FormHapusExpiredDate.php`, `FormTambahExpiredDate.php`.
-- **Proses:** `ProsesEditBarang.php`, `ProsesEditExpiredDate.php`, `ProsesEditKategoriHarga.php`, `ProsesEditSatuan.php`, `ProsesExport.php`, `ProsesExportRiwayatTransaksi.php`, `ProsesHapusBarang.php`, `ProsesHapusExpiredDate.php`, `ProsesHapusKategoriHarga.php`, `ProsesHapusSatuanMulti.php`, `ProsesImportBarang.php`, `ProsesTambahBarang.php`, `ProsesTambahExpiredDate.php`, `ProsesTambahKategoriHarga.php`, `ProsesTambahSatuan.php`.
-- **Tabel dan lookup:** `TabelBarang.php`, `TabelKategoriHarga.php`, `TabelRiwayatTransaksi.php`, `DatabaseBarang.php`, `detail_barang.php`, `detail_kategori_harga.php`, `detail_kode_barang.php`, `form_multi_harga.php`, `form_multi_harga_edit.php`, `list_kategori.php`, `list_satuan.php`, `list_satuan_multi.php`, `ListSatuanMulti.php` menyediakan data detail, pilihan, perhitungan, dan harga/satuan bertingkat.
+- **Halaman dan handler:** `Barang.php`, `Barang.js`, `ModalBarang.php`.
+- **Pendukung:** `_FieldBarang.php`, `_InputBarang.php`, `_RingkasanBarang.php`.
 - **Pendukung bersama** (untuk Kategori Harga, Master Barang, Kode Batch, dan Diskon): `_FungsiBarang.php` (format rupiah, stok satuan multi, harga per kategori), `PilihanBarang.php` (sumber Select2 barang, 10 data per halaman).
+- **Form:** `FormTambahBarang.php`, `FormDetailBarang.php`, `FormEditBarang.php`, `FormHapusBarang.php`.
+- **Proses dan tabel:** `ProsesTambahBarang.php`, `ProsesEditBarang.php`, `ProsesHapusBarang.php`, `TabelBarang.php`.
 
 ### `_Page/BarangExpired` — batch dan tanggal kedaluwarsa
 

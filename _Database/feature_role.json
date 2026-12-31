@@ -288,6 +288,11 @@
                 "keterangan": "Mengekspor data barang"
             },
             {
+                "kode": "Lihat Harga Pokok",
+                "nama": "Lihat Harga Pokok",
+                "keterangan": "Melihat dan mengubah harga pokok pada data barang"
+            },
+            {
                 "kode": "Daftar Kode Batch",
                 "nama": "Daftar Kode Batch",
                 "keterangan": "Menampilkan daftar kode batch barang"

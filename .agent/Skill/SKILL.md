@@ -77,6 +77,7 @@ Contoh penerapan ada di `_Page/Kas` (paling ringkas) dan `_Page/Supplier` (denga
 6. Fitur baru didaftarkan pada `Menu.php`, `RoutingPage.php`, `RoutingJs.php`, `Modal.php`, dan `_Database/feature_role.json`, lalu izinnya disinkronkan ke database.
 7. Jika sebuah kolom dijaga `UNIQUE` oleh database, tangani juga kode error 1062 pada proses simpan karena dua pengguna dapat menyimpan nilai yang sama bersamaan. Contoh: `_Page/KategoriHarga`.
 8. Jika penghapusan ikut menghapus data turunan, tampilkan jumlah data yang terdampak pada konfirmasi hapus.
+9. `DataTabel()` menerima `$kondisi` (syarat SQL tetap dari kode program, misalnya filter stok menipis) dan `$kolomUrut` (kolom yang boleh diurutkan tetapi tidak dicari). Jangan memasukkan input pengguna ke `$kondisi`. Contoh: `_Page/Barang/TabelBarang.php`.
 
 ## Komponen Form Bersama
 

@@ -118,6 +118,18 @@ Fitur `KategoriHarga` (`index.php?Page=KategoriHarga`) mengelola data pada tabel
 - **Hapus:** harga jual barang pada kategori tersebut ikut terhapus. Jumlah barang yang terdampak ditampilkan sebelum menghapus.
 - **Izin:** `Daftar Kategori Harga`, `Detail Kategori Harga`, `Tambah Kategori Harga`, `Edit Kategori Harga`, dan `Hapus Kategori Harga`.
 
+### Master Barang
+
+Fitur `Barang` (`index.php?Page=Barang`) mengelola tabel `barang` beserta `barang_harga` dan `barang_satuan`.
+
+- **Stok** hanya diisi saat tambah barang. Setelah itu stok berubah melalui transaksi dan stok opname, sehingga tidak ada pada form edit.
+- **Stok menipis:** barang diberi penanda jika stoknya sama dengan atau kurang dari stok minimum. Kondisi ini dapat disaring melalui tombol filter.
+- **Satuan multi:** konversi adalah isi satu satuan multi dalam satuan utama, sehingga stok satuan multi = stok / konversi. Contoh: 12 PCS dengan Box berkonversi 10 menjadi 1,2 Box. Konversi menerima maksimal dua angka desimal.
+- **Harga jual** diisi per kategori harga dan boleh kosong jika barang tidak dijual pada kategori tersebut.
+- **Harga pokok** pada detail dan form edit hanya tampil untuk pengguna dengan izin `Lihat Harga Pokok`.
+- **Hapus:** harga, satuan, foto, kode batch, diskon, dan rincian stok opname ikut terhapus. Rincian transaksi tetap disimpan karena memuat salinan nama barang.
+- **Izin:** `Daftar Master Barang`, `Detail Barang`, `Tambah Barang`, `Edit Barang`, `Hapus Barang`, dan `Lihat Harga Pokok`.
+
 ### Kas
 
 Fitur `Kas` (`index.php?Page=Kas`) mengelola data pada tabel `kas`: nama kas, nama bank, nomor rekening, dan nama pemilik rekening. Data rekening boleh kosong untuk kas tunai; jika diisi, nama bank dan nomor rekening harus lengkap.

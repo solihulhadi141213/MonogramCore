@@ -166,7 +166,7 @@ Setiap item barang dapat disertai dengan satuan multi.
 
 # Rencana Pengembangan
 
-Status: **disetujui**. Tahap 1 dan 2 selesai, tahap 3 belum dimulai.
+Status: **disetujui**. Tahap 1, 2, dan 3a selesai. Berikutnya tahap 3b.
 
 ## 1. Kondisi saat ini
 - Semua tabel `barang*` di database masih kosong, jadi struktur dapat diubah tanpa memindahkan data.
