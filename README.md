@@ -54,7 +54,7 @@ Seluruh pustaka dimuat secara lokal pada direktori `vendor/` (Composer) dan `nod
 
 - **Autentikasi & Keamanan**: `Login`, `Logout`, `ResetPassword`, `MyProfile`
 - **Kontrol Akses (RBAC)**: `Akses`, `AksesEntitas`, `AksesFitur`, `Aktivitas`
-- **Master Data & Inventori**: `KategoriHarga`, `Barang`, `BarangExpired`, `StockOpename`, `Supplier`, `Kas`, `Anggota`, `AnggotaKeluarMasuk`, `RiwayatAnggota`, `RekapAnggota`
+- **Master Data & Inventori**: `KategoriHarga`, `Barang`, `BarangExpired`, `Diskon`, `StockOpename`, `Supplier`, `Kas`, `Anggota`, `AnggotaKeluarMasuk`, `RiwayatAnggota`, `RekapAnggota`
 - **Transaksi Operasional**: `Penjualan`, `Pembelian`, `Transaksi`, `TransaksiJualBeli`, `Pembayaran`, `JenisTransaksi`, `UtangPiutang`, `CetakInvoice`, `RekapTransaksi`, `RekapJualBeli`, `RekapitulasiTransaksi`
 - **Akuntansi & Laporan Keuangan**: `AkunPerkiraan`, `AutoJurnal`, `Jurnal`, `BukuBesar`, `NeracaSaldo`, `LabaRugi`
 - **Pengaturan & Utilitas**: `Dashboard`, `SettingGeneral`, `SettingService`, `Help`, `Version`, `Error`
@@ -146,6 +146,17 @@ Fitur `BarangExpired` (`index.php?Page=BarangExpired`) mengelola nomor batch, ta
 - **Export dan import** memakai file Excel (`.xlsx`, maksimal 5 MB dan 5.000 baris). Baris yang tidak valid dilewati beserta alasannya.
 - **Izin:** `Daftar Kode Batch`, `Detail Kode Batch`, `Tambah Kode Batch`, `Edit Kode Batch`, `Hapus Kode Batch`, `Import Kode Batch`, dan `Export Kode Batch`.
 
+### Diskon
+
+Fitur `Diskon` (`index.php?Page=Diskon`) mengelola diskon barang per periode pada tabel `barang_diskon`.
+
+- **Besar diskon** adalah bilangan bulat 1 sampai 100 persen. Harga setelah diskon = harga jual - (harga jual x diskon / 100), dan ditampilkan untuk setiap kategori harga pada form serta detail.
+- **Berlaku untuk** semua pembeli atau khusus member.
+- **Periode** diisi dalam zona waktu pengguna dan disimpan dalam UTC. Waktu mulai termasuk periode, sedangkan waktu berakhir tidak. Periode untuk barang dan sasaran yang sama tidak boleh bertumpuk, tetapi diskon Semua dan Member boleh berjalan bersamaan.
+- **Status** dihitung dari periode: Akan Datang, Berlangsung, atau Berakhir.
+- Diskon **belum diterapkan** pada transaksi penjualan.
+- **Izin:** `Daftar Diskon`, `Detail Diskon`, `Tambah Diskon`, `Edit Diskon`, dan `Hapus Diskon`.
+
 ### Kas
 
 Fitur `Kas` (`index.php?Page=Kas`) mengelola data pada tabel `kas`: nama kas, nama bank, nomor rekening, dan nama pemilik rekening. Data rekening boleh kosong untuk kas tunai; jika diisi, nama bank dan nomor rekening harus lengkap.
@@ -159,7 +170,7 @@ Fitur `Kas` (`index.php?Page=Kas`) mengelola data pada tabel `kas`: nama kas, na
 
 Dashboard menampilkan ringkasan Barang, Penjualan, Pembelian, dan Operasional dengan animasi angka. Grafik area merangkum penjualan dan pembelian per bulan pada tahun berjalan berdasarkan zona waktu yang tercatat saat user login pada `akses_login.local_timezone_user`. Kartu profil menampilkan tanggal, jam digital 24 jam, dan zona waktu dalam satu panel. Dashboard juga menampilkan identitas serta kontak perusahaan dari pengaturan umum, sepuluh transaksi terbaru untuk tiap kelompok penjualan, pembelian, dan operasional, serta hingga sepuluh barang yang stoknya sudah mencapai batas minimum. Data ringkasan diperbarui otomatis setiap 15 detik.
 
-Susunan menu samping mengikuti `.agent/Prompt/Menu.md`. Halaman `AkunPerkiraan` tidak ditampilkan pada menu, sedangkan `Diskon`, `MutasiKas`, `RekapStok`, dan `Dokumentasi` sudah ada di menu tetapi halamannya belum dibuat sehingga masih menampilkan Dashboard. Menu samping memakai latar `#134848`, logo pada bagian atas, teks putih, heading segmen `#4FA2A2`, dan penanda menu aktif berwarna `#FFF9F2` dengan teks `#134848`. Navbar memakai latar `#0C2C2C`, tombol toggle bundar di tepi sidebar, pencarian, ikon lonceng notifikasi, dan avatar profil tanpa nama pada baris navbar. Saat sidebar ditutup di desktop, ikon toggle berubah arah dan logo bergeser keluar dari layar.
+Susunan menu samping mengikuti `.agent/Prompt/Menu.md`. Halaman `AkunPerkiraan` tidak ditampilkan pada menu, sedangkan `MutasiKas`, `RekapStok`, dan `Dokumentasi` sudah ada di menu tetapi halamannya belum dibuat sehingga masih menampilkan Dashboard. Menu samping memakai latar `#134848`, logo pada bagian atas, teks putih, heading segmen `#4FA2A2`, dan penanda menu aktif berwarna `#FFF9F2` dengan teks `#134848`. Navbar memakai latar `#0C2C2C`, tombol toggle bundar di tepi sidebar, pencarian, ikon lonceng notifikasi, dan avatar profil tanpa nama pada baris navbar. Saat sidebar ditutup di desktop, ikon toggle berubah arah dan logo bergeser keluar dari layar.
 
 Form tambah dan edit member memakai susunan field yang konsisten serta dropzone foto bergaris putus-putus biru. File dapat dipilih lewat dialog atau diseret ke area dropzone. Proses edit memvalidasi ID, nama, tanggal, status, format email, keunikan email/kontak, dan tipe MIME serta ukuran foto sebelum menyimpan perubahan. Jika foto baru berhasil disimpan, foto lama yang tidak digunakan member lain akan dihapus.
 

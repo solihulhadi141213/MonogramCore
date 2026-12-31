@@ -20,6 +20,7 @@
             "KategoriHarga"   => "_Page/KategoriHarga/ModalKategoriHarga.php",
             "Barang"          => "_Page/Barang/ModalBarang.php",
             "BarangExpired"   => "_Page/BarangExpired/ModalBarangExpired.php",
+            "Diskon"          => "_Page/Diskon/ModalDiskon.php",
             "Pembelian"       => "_Page/Pembelian/ModalPembelian.php",
             "Penjualan"       => "_Page/Penjualan/ModalPenjualan.php",
             "Transaksi"       => "_Page/Transaksi/ModalTransaksi.php",

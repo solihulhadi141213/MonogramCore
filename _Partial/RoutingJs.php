@@ -21,6 +21,7 @@
             "KategoriHarga"     => "_Page/KategoriHarga/KategoriHarga.js",
             "Barang"            => "_Page/Barang/Barang.js",
             "BarangExpired"     => "_Page/BarangExpired/BarangExpired.js",
+            "Diskon"            => "_Page/Diskon/Diskon.js",
             "Pembelian"         => "_Page/Pembelian/Pembelian.js",
             "Penjualan"         => "_Page/Penjualan/Penjualan.js",
             "Transaksi"         => "_Page/Transaksi/Transaksi.js",

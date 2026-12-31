@@ -26,6 +26,7 @@ Dokumen ini memetakan direktori dan berkas berdasarkan fungsi aktualnya. Daftar 
 | Member | `_Page/Anggota/Anggota.php` | Daftar, detail, tambah, edit, hapus, import, dan export member. |
 | Barang | `_Page/Barang/Barang.php` | Master barang, satuan multi, harga jual per kategori, stok, foto, dan cetak label barcode. |
 | Kode batch | `_Page/BarangExpired/BarangExpired.php` | Pencatatan batch dan tanggal kedaluwarsa barang. |
+| Diskon | `_Page/Diskon/Diskon.php` | Diskon barang per periode, untuk semua pembeli atau khusus member. |
 | Buku besar | `_Page/BukuBesar/BukuBesar.php` | Rincian mutasi akun dan cetak buku besar. |
 | Biaya operasional | `_Page/JenisTransaksi/JenisTransaksi.php` | Master jenis transaksi operasional. |
 | Cetak invoice | `_Page/CetakInvoice/CetakInvoice.php` | Render invoice langsung atau berdasarkan transaksi. |
@@ -133,6 +134,13 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - `Dashboard.php` merender dashboard; `Dashboard.js` memuat data dan memperbarui tampilan.
 - `CountOfBarang.php`, `CountOfPembelian.php`, `CountOfPenjualan.php`, `CountOfTransaksiOperasional.php` mengirim angka ringkasan.
 - `ProsesHitungJualBeli.php` menyediakan agregasi penjualan/pembelian; `ShowTransaksiTerbaru.php` menampilkan aktivitas transaksi terbaru.
+
+### `_Page/Diskon` — diskon barang per periode
+
+- **Halaman dan handler:** `Diskon.php`, `Diskon.js`, `ModalDiskon.php`.
+- **Pendukung:** `_FungsiDiskon.php` (sasaran, status, pembacaan waktu dan persen, tabel harga setelah diskon, penyimpanan dengan pemeriksaan periode), `_FieldDiskon.php`, `_InputDiskon.php`, `_RingkasanDiskon.php`. Memakai juga `_FungsiBarang.php` dan `PilihanBarang.php` dari `_Page/Barang`.
+- **Form dan tabel:** `FormTambahDiskon.php`, `FormDetailDiskon.php`, `FormEditDiskon.php`, `FormHapusDiskon.php`, `PratinjauDiskon.php` (harga setelah diskon pada form), `TabelDiskon.php`.
+- **Proses:** `ProsesTambahDiskon.php`, `ProsesEditDiskon.php`, `ProsesHapusDiskon.php`.
 
 ### `_Page/Error` — keadaan dan pesan error
 
