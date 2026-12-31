@@ -12,6 +12,7 @@
             "RekapAnggota"    => "_Page/RekapAnggota/RekapAnggota.php",
             "Supplier"        => "_Page/Supplier/Supplier.php",
             "Kas"             => "_Page/Kas/Kas.php",
+            "MutasiKas"       => "_Page/MutasiKas/MutasiKas.php",
             "AkunPerkiraan"   => "_Page/AkunPerkiraan/AkunPerkiraan.php",
             "BiayaOperasional" => "_Page/BiayaOperasional/BiayaOperasional.php",
             "KategoriHarga"   => "_Page/KategoriHarga/KategoriHarga.php",

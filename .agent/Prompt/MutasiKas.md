@@ -97,7 +97,7 @@ Terdapat tombol cetak, untuk export data transaksi mutasi ke PDF
 
 # Rencana Pengembangan
 
-Status: **disetujui**. Tahap 1 selesai; tahap 2 sampai 5 belum dikerjakan. Keputusan akhir ada pada bagian Jawaban Atas Pertimbangan.
+Status: **disetujui**. Tahap 1 dan 2 selesai; tahap 3 sampai 5 belum dikerjakan. Keputusan akhir ada pada bagian Jawaban Atas Pertimbangan.
 
 ## 1. Kondisi saat ini
 - Tabel `transaksi`, `transaksi_kas`, dan `transaksi_pembayaran` di database sudah mendukung mutasi. Kategori `Mutasi Kas` sudah tersedia, dan menghapus transaksi otomatis menghapus catatan kas serta pembayarannya.

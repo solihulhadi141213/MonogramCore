@@ -55,7 +55,7 @@ Seluruh pustaka dimuat secara lokal pada direktori `vendor/` (Composer) dan `nod
 - **Autentikasi & Keamanan**: `Login`, `Logout`, `ResetPassword`, `MyProfile`
 - **Kontrol Akses (RBAC)**: `Akses`, `AksesEntitas`, `AksesFitur`, `Aktivitas`
 - **Master Data & Inventori**: `KategoriHarga`, `Barang`, `BarangExpired`, `Diskon`, `StockOpename`, `Supplier`, `Kas`, `BiayaOperasional`, `Anggota`, `AnggotaKeluarMasuk`, `RiwayatAnggota`, `RekapAnggota`
-- **Transaksi Operasional**: `Penjualan`, `Pembelian`, `Transaksi`, `TransaksiJualBeli`, `Pembayaran`, `UtangPiutang`, `CetakInvoice`, `RekapTransaksi`, `RekapJualBeli`, `RekapitulasiTransaksi`
+- **Transaksi Operasional**: `Penjualan`, `Pembelian`, `MutasiKas`, `Transaksi`, `TransaksiJualBeli`, `Pembayaran`, `UtangPiutang`, `CetakInvoice`, `RekapTransaksi`, `RekapJualBeli`, `RekapitulasiTransaksi`
 - **Akuntansi & Laporan Keuangan**: `AkunPerkiraan`, `AutoJurnal`, `Jurnal`, `BukuBesar`, `NeracaSaldo`, `LabaRugi`
 - **Pengaturan & Utilitas**: `Dashboard`, `SettingGeneral`, `SettingService`, `Help`, `Version`, `Error`
 
@@ -176,6 +176,17 @@ Fitur `Kas` (`index.php?Page=Kas`) mengelola data pada tabel `kas`: nama kas, na
 - **Hapus:** kas yang sudah dipakai pada transaksi tidak dapat dihapus.
 - **Izin:** `Daftar Kas`, `Detail Kas`, `Tambah Kas`, `Edit Kas`, `Hapus Kas`, `Export Kas`, dan `Lihat Saldo Kas`.
 
+### Mutasi Kas
+
+Fitur `MutasiKas` (`index.php?Page=MutasiKas`) mencatat pemindahan uang antar kas pada tabel `transaksi`, `transaksi_kas`, dan `transaksi_pembayaran`.
+
+- **Kode** dibuat otomatis dan unik, contoh `MUT-20270101-A7K2M`.
+- **Kas asal** harus cukup untuk nominal ditambah biaya transfer. Pengecekan memakai jumlah kas saat ini, dan data kas dikunci selama proses simpan.
+- **Biaya transfer** hanya dicatat pada `transaksi_kas` dengan keterangan `Biaya Transfer`, tidak masuk ke jumlah transaksi maupun pembayaran.
+- **Saldo awal** diisi melalui checkbox pada form tambah, hanya untuk kas yang belum memiliki catatan. Dicatat dengan kategori `Saldo Awal` tanpa data pembayaran.
+- **Tanggal dan jam** mengikuti zona waktu pengguna, disimpan dalam UTC, dan tidak boleh melebihi waktu sekarang.
+- **Izin:** `Daftar Mutasi Kas`, `Detail Mutasi Kas`, `Tambah Mutasi Kas`, `Edit Mutasi Kas`, `Hapus Mutasi Kas`, `Export Mutasi Kas`, dan `Saldo Awal Kas`. Jumlah kas pada form tampil untuk pengguna yang boleh menambah atau mengubah mutasi.
+
 ### Biaya Operasional
 
 Fitur `BiayaOperasional` (`index.php?Page=BiayaOperasional`) mengelola daftar jenis biaya pada tabel `biaya_operasional`, misalnya Sewa Toko, Listrik, atau Gaji.
@@ -190,7 +201,7 @@ Fitur `BiayaOperasional` (`index.php?Page=BiayaOperasional`) mengelola daftar je
 
 Dashboard menampilkan ringkasan Barang, Penjualan, Pembelian, dan Operasional dengan animasi angka. Grafik area merangkum penjualan dan pembelian per bulan pada tahun berjalan berdasarkan zona waktu yang tercatat saat user login pada `akses_login.local_timezone_user`. Kartu profil menampilkan tanggal, jam digital 24 jam, dan zona waktu dalam satu panel. Dashboard juga menampilkan identitas serta kontak perusahaan dari pengaturan umum, sepuluh transaksi terbaru untuk tiap kelompok penjualan, pembelian, dan operasional, serta hingga sepuluh barang yang stoknya sudah mencapai batas minimum. Data ringkasan diperbarui otomatis setiap 15 detik dan hanya diberikan kepada pengguna yang sudah login; pembaruan otomatis ini tidak memperpanjang masa berlaku login.
 
-Susunan menu samping mengikuti `.agent/Prompt/Menu.md`. Menu Logout menampilkan modal konfirmasi yang sama dengan menu profil. Halaman `AkunPerkiraan` tidak ditampilkan pada menu, sedangkan `MutasiKas`, `RekapStok`, dan `Dokumentasi` sudah ada di menu tetapi halamannya belum dibuat sehingga masih menampilkan Dashboard. Menu samping memakai latar `#134848`, logo pada bagian atas, teks putih, heading segmen `#4FA2A2`, dan penanda menu aktif berwarna `#FFF9F2` dengan teks `#134848`. Navbar memakai latar `#0C2C2C`, tombol toggle bundar di tepi sidebar, pencarian, ikon lonceng notifikasi, dan avatar profil tanpa nama pada baris navbar. Saat sidebar ditutup di desktop, ikon toggle berubah arah dan logo bergeser keluar dari layar.
+Susunan menu samping mengikuti `.agent/Prompt/Menu.md`. Menu Logout menampilkan modal konfirmasi yang sama dengan menu profil. Halaman `AkunPerkiraan` tidak ditampilkan pada menu, sedangkan `RekapStok` dan `Dokumentasi` sudah ada di menu tetapi halamannya belum dibuat sehingga masih menampilkan Dashboard. Menu samping memakai latar `#134848`, logo pada bagian atas, teks putih, heading segmen `#4FA2A2`, dan penanda menu aktif berwarna `#FFF9F2` dengan teks `#134848`. Navbar memakai latar `#0C2C2C`, tombol toggle bundar di tepi sidebar, pencarian, ikon lonceng notifikasi, dan avatar profil tanpa nama pada baris navbar. Saat sidebar ditutup di desktop, ikon toggle berubah arah dan logo bergeser keluar dari layar.
 
 Form tambah dan edit member memakai susunan field yang konsisten serta dropzone foto bergaris putus-putus biru. File dapat dipilih lewat dialog atau diseret ke area dropzone. Proses edit memvalidasi ID, nama, tanggal, status, format email, keunikan email/kontak, dan tipe MIME serta ukuran foto sebelum menyimpan perubahan. Jika foto baru berhasil disimpan, foto lama yang tidak digunakan member lain akan dihapus.
 

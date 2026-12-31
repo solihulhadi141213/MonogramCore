@@ -16,6 +16,7 @@
             "RekapAnggota"      => "_Page/RekapAnggota/RekapAnggota.js",
             "Supplier"          => "_Page/Supplier/Supplier.js",
             "Kas"               => "_Page/Kas/Kas.js",
+            "MutasiKas"         => "_Page/MutasiKas/MutasiKas.js",
             "AkunPerkiraan"     => "_Page/AkunPerkiraan/AkunPerkiraan.js",
             "BiayaOperasional"  => "_Page/BiayaOperasional/BiayaOperasional.js",
             "KategoriHarga"     => "_Page/KategoriHarga/KategoriHarga.js",

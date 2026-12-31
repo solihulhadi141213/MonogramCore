@@ -40,6 +40,7 @@ Dokumen ini memetakan direktori dan berkas berdasarkan fungsi aktualnya. Daftar 
 | Neraca saldo | `_Page/NeracaSaldo/NeracaSaldo.php` | Laporan saldo akun dan cetak neraca. |
 | Kategori harga | `_Page/KategoriHarga/KategoriHarga.php` | Master kategori harga jual barang. |
 | Kas | `_Page/Kas/Kas.php` | Data kas tunai dan rekening bank perusahaan, export. |
+| Mutasi kas | `_Page/MutasiKas/MutasiKas.php` | Pemindahan uang antar kas dan saldo awal kas. |
 | Pembayaran | `_Page/Pembayaran/Pembayaran.php` | Pencatatan, konfirmasi, edit, hapus, dan export pembayaran. |
 | Pembelian | `_Page/Pembelian/Pembelian.php` | Transaksi pembelian, rincian barang, supplier, jurnal, dan dokumen transaksi. |
 | Penjualan | `_Page/Penjualan/Penjualan.php` | Transaksi penjualan, rincian barang/member, laba, jurnal, dan dokumen transaksi. |
@@ -178,6 +179,12 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Pendukung:** `_FungsiKas.php` (jumlah kas dan penguncian, dipakai juga oleh fitur lain), `_FieldKas.php`, `_InputKas.php`, `_RingkasanKas.php`. Memakai juga `_Page/Akses/_ValidasiRequest.php` dan `_FungsiAkses.php`.
 - **Form:** `FormTambahKas.php`, `FormDetailKas.php`, `FormEditKas.php`, `FormHapusKas.php`, `FormExportKas.php`.
 - **Proses dan tabel:** `ProsesTambahKas.php`, `ProsesEditKas.php`, `ProsesHapusKas.php`, `ProsesExportKas.php`, `TabelKas.php`.
+
+### `_Page/MutasiKas` — mutasi antar kas dan saldo awal
+
+- **Halaman dan handler:** `MutasiKas.php`, `MutasiKas.js`, `ModalMutasiKas.php`.
+- **Pendukung:** `_FungsiMutasiKas.php` (sumber data, validasi, dan pencatatan kas), `_FieldMutasiKas.php`, `DetailKasMutasi.php` (jumlah kas yang dipilih). Memakai juga `_Page/Kas/_FungsiKas.php`, `_Page/Barang/_FungsiBarang.php`, dan fungsi bersama di `_Page/Akses`.
+- **Form, proses, dan tabel:** `FormTambahMutasiKas.php`, `FormDetailMutasiKas.php`, `ProsesTambahMutasiKas.php`, `TabelMutasiKas.php`.
 
 ### `_Page/LabaRugi` — laporan laba rugi
 

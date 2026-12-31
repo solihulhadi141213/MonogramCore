@@ -15,6 +15,7 @@
             "RekapAnggota"    => "_Page/RekapAnggota/ModalRekapAnggota.php",
             "Supplier"        => "_Page/Supplier/ModalSupplier.php",
             "Kas"             => "_Page/Kas/ModalKas.php",
+            "MutasiKas"       => "_Page/MutasiKas/ModalMutasiKas.php",
             "AkunPerkiraan"   => "_Page/AkunPerkiraan/ModalAkunPerkiraan.php",
             "BiayaOperasional" => "_Page/BiayaOperasional/ModalBiayaOperasional.php",
             "KategoriHarga"   => "_Page/KategoriHarga/ModalKategoriHarga.php",
