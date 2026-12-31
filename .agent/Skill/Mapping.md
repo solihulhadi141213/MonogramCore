@@ -43,7 +43,7 @@ Dokumen ini memetakan direktori dan berkas berdasarkan fungsi aktualnya. Daftar 
 | Mutasi kas | `_Page/MutasiKas/MutasiKas.php` | Pemindahan uang antar kas dan saldo awal kas. |
 | Transaksi operasional | `_Page/TransaksiOperasional/TransaksiOperasional.php` | Pencatatan biaya operasional, rincian, pembayaran, dan utang. |
 | Pembayaran | `_Page/Pembayaran/Pembayaran.php` | Pencatatan, konfirmasi, edit, hapus, dan export pembayaran. |
-| Pembelian | `_Page/Pembelian/Pembelian.php` | Transaksi pembelian, rincian barang, supplier, jurnal, dan dokumen transaksi. |
+| Pembelian | `_Page/Pembelian/Pembelian.php` | Daftar dan detail pembelian serta retur pembelian. |
 | Penjualan | `_Page/Penjualan/Penjualan.php` | Daftar, detail, nota, dan export penjualan serta retur, dan pengaturan PPN bawaan. |
 | Rekap member | `_Page/RekapAnggota/RekapAnggota.php` | Rekap dan cetak data member. |
 | Rekap jual beli | `_Page/RekapJualBeli/RekapJualBeli.php` | Rekap dan grafik transaksi penjualan/pembelian, ekspor PDF/Excel. |
@@ -219,13 +219,11 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Proses dan lookup:** `ProsesEditPembayaran.php`, `ProsesHapusPembayaran.php`, `ProsesSimpanPembayaran.php`, `PutGetIdAnggota.php`, `PutGetIdSupplier.php`, `PutGetMetode.php`, `PutIdTransaksi.php`.
 - **Tabel:** `TabelPembayaran.php` menampilkan data pembayaran.
 
-### `_Page/Pembelian` — transaksi pembelian
+### `_Page/Pembelian` — pembelian dan retur pembelian
 
-- **Pendukung modul baru:** `_FungsiPembelian.php` (diskon persen atau rupiah, harga beli per satuan, batch baru). Berkas lain di bawah ini adalah modul lama yang diganti pada Tahap 2.
-- **Halaman dan UI:** `Pembelian.php`, `_PembelianHome.php`, `_TambahPembelian.php`, `_DetailPembelian.php`, `Pembelian.js`, `ModalPembelian.php`, `EditPembelian.php`, `PreviewCetak.php`.
-- **Form/lookup:** `detail_bulk.php`, `detail_pembelian.php`, `detail_rincian.php`, `FormEditBulk.php`, `FormEditSupplier.php`, `FormFilterKeyword.php`, `FormTambahBarang.php`, `FormTambahBarangEdit.php`, `FormTambahJurnal.php`.
-- **Proses transaksi:** `ProsesEdit.php`, `ProsesEditBulk.php`, `ProsesEditRincian.php`, `ProsesEditSupplier.php`, `ProsesHapus.php`, `ProsesHapusBulk.php`, `ProsesResetTransaksi.php`, `ProsesScanCode.php`, `ProsesSimpanTransaksiPembelian.php`, `ProsesSimulasiRincian.php`, `ProsesTambahBarang.php`, `ProsesTambahBarangEdit.php`, `ProsesTambahJurnal.php`, `ProssesHapusRincian.php`.
-- **Export dan tabel:** `ProsesExportRincian.php`, `ProsesExportTransaksi.php`, `TabelBarang.php`, `TabelBarangEdit.php`, `TabelPembelian.php`, `TabelPembelianBulk.php`, `TabelSupplier.php`, `TabelSupplierEdit.php`.
+- **Halaman dan modal:** `Pembelian.php` (halaman daftar dan detail yang ditampilkan bergantian), `ModalPembelian.php`, `Pembelian.js` (navigasi tanpa reload melalui parameter `detail` pada alamat).
+- **Pendukung:** `_FungsiPembelian.php` (sumber data, diskon persen atau rupiah, harga beli per satuan, batch baru), `_RingkasanPembelian.php` (isi bersama modal dan halaman detail). Memakai juga `_FungsiPenjualan.php`, `_FungsiStok.php`, dan `_FungsiTransaksiOperasional.php`.
+- **Tabel dan detail:** `TabelPembelian.php`, `FormDetailPembelian.php` (modal), `DetailPembelian.php` (halaman). Detail supplier memakai `FormDetailSupplier.php` dari `_Page/Supplier`.
 
 ### `_Page/Penjualan` — penjualan dan retur penjualan
 

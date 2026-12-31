@@ -41,11 +41,11 @@
         return $data;
     }
 
-    // Menyusun syarat dari filter kategori, status, dan tanggal lokal pengguna
-    function SyaratPenjualan() {
+    // Menyusun syarat dari filter kategori, status, dan tanggal lokal pengguna; dipakai juga oleh Pembelian dengan kategorinya sendiri
+    function SyaratPenjualan($pilihanKategori = KATEGORI_PENJUALAN) {
         $syarat   = [];
         $kategori = $_POST['kategori'] ?? '';
-        if (in_array($kategori, KATEGORI_PENJUALAN, true)) {
+        if (in_array($kategori, $pilihanKategori, true)) {
             $syarat[] = "t.kategori_transaksi = '{$kategori}'";
         }
         $hariIni = WaktuLokal('Y-m-d');
@@ -137,14 +137,14 @@
         return ['persen' => (float)($data['ppn_persen'] ?? 0), 'rp' => (int)($data['ppn_rp'] ?? 0)];
     }
 
-    // Mengambil retur yang terhubung: daftar retur dari sebuah penjualan, atau penjualan asal dari sebuah retur
+    // Mengambil retur yang terhubung: daftar retur dari sebuah penjualan atau pembelian, atau transaksi asal dari sebuah retur
     function AmbilReturTerkait($Conn, $transaksi) {
-        $penjualan = $transaksi['kategori_transaksi'] === 'Penjualan';
-        $stmt      = $Conn->prepare("SELECT tr.potong_piutang, tr.kondisi_barang, t.id_transaksi, t.kode_transaksi, t.datetime_transaksi, t.jumlah, r.nama_barang, r.qty, r.satuan
+        $asal = in_array($transaksi['kategori_transaksi'], ['Penjualan', 'Pembelian'], true);
+        $stmt = $Conn->prepare("SELECT tr.potong_piutang, tr.kondisi_barang, t.id_transaksi, t.kode_transaksi, t.datetime_transaksi, t.jumlah, r.nama_barang, r.qty, r.satuan
             FROM transaksi_retur tr
-            JOIN transaksi t ON t.id_transaksi = tr." . ($penjualan ? 'id_transaksi_retur' : 'id_transaksi_referensi_retur') . "
+            JOIN transaksi t ON t.id_transaksi = tr." . ($asal ? 'id_transaksi_retur' : 'id_transaksi_referensi_retur') . "
             JOIN transaksi_rincian r ON r.id_transaksi = tr.id_transaksi_retur
-            WHERE tr." . ($penjualan ? 'id_transaksi_referensi_retur' : 'id_transaksi_retur') . " = ? ORDER BY t.datetime_transaksi ASC, t.id_transaksi ASC");
+            WHERE tr." . ($asal ? 'id_transaksi_referensi_retur' : 'id_transaksi_retur') . " = ? ORDER BY t.datetime_transaksi ASC, t.id_transaksi ASC");
         $stmt->bind_param("i", $transaksi['id_transaksi']);
         $stmt->execute();
         $daftar = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);

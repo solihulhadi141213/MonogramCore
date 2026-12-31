@@ -24,7 +24,7 @@ Merupakan fitur untuk mencatat transaksi pembelian dari supplier
 
 
 # Rencana Pengembangan
-Status: **disetujui**. Tahap 1 selesai. Keputusan akhir ada pada bagian Jawaban Atas Keputusan.
+Status: **disetujui**. Tahap 1 dan 2 selesai. Keputusan akhir ada pada bagian Jawaban Atas Keputusan.
 
 ## 1. Kondisi saat ini
 - Database belum memiliki transaksi Pembelian maupun Retur Pembelian, sehingga struktur aman disesuaikan.
@@ -133,7 +133,7 @@ Mengikuti aturan yang sudah teruji pada Penjualan:
 - Tambah izin baru (L4) ke `feature_role.json` dan database.
 - Fungsi bersama untuk pembelian, harga pokok rata-rata, dan batch baru.
 
-### Tahap 2 - Halaman utama dan navigasi
+### Tahap 2 - Halaman utama dan navigasi (selesai)
 - Ganti modul lama. Tabel, filter, paging, modal detail pembelian, modal detail supplier, dan halaman detail.
 
 ### Tahap 3 - Tambah pembelian

@@ -8,6 +8,47 @@
     }
     include_once __DIR__ . "/../Penjualan/_FungsiPenjualan.php";
 
+    // Satu baris per transaksi pembelian atau retur pembelian beserta tanggal temponya
+    const SUMBER_PEMBELIAN = "(SELECT tr.*, tp.tanggal_tempo, tp.tanggal_peringatan
+        FROM transaksi tr
+        LEFT JOIN transaksi_tempo tp ON tp.id_transaksi = tr.id_transaksi
+        WHERE tr.kategori_transaksi IN ('Pembelian', 'Retur Pembelian'))";
+
+    // Kolom yang dicari, kolom tambahan untuk mengurutkan, dan pilihan kategori pada filter
+    const CARI_PEMBELIAN     = ['kode_transaksi', 'nama_supplier', 'nomor_faktur'];
+    const URUTAN_PEMBELIAN   = ['datetime_transaksi', 'jumlah', 'pembayaran', 'selisih', 'tanggal_tempo'];
+    const KATEGORI_PEMBELIAN = ['Pembelian', 'Retur Pembelian'];
+
+    // Mengambil satu transaksi pembelian atau retur; null jika tidak ditemukan
+    function AmbilPembelian($Conn, $id) {
+        $stmt = $Conn->prepare("SELECT t.* FROM " . SUMBER_PEMBELIAN . " t WHERE t.id_transaksi = ? LIMIT 1");
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        $data = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        return $data;
+    }
+
+    // Mengambil transaksi dari ID yang dikirim, proses berhenti jika tidak ditemukan
+    function AmbilPembelianWajib($Conn) {
+        $data = AmbilPembelian($Conn, is_string($_POST['id_transaksi'] ?? null) ? (int)$_POST['id_transaksi'] : 0);
+        if (empty($data)) {
+            PesanGagal('Transaksi pembelian tidak ditemukan.');
+        }
+        return $data;
+    }
+
+    // Menampilkan kategori transaksi sebagai badge
+    function LabelKategoriPembelian($kategori) {
+        return $kategori === 'Pembelian' ? '<span class="badge bg-primary">Pembelian</span>' : '<span class="badge bg-warning text-dark">Retur</span>';
+    }
+
+    // Menampilkan nama supplier beserta keterangan jika datanya sudah dihapus
+    function NamaSupplier($data) {
+        $nama = trim((string)$data['nama_supplier']);
+        return ($nama === '' ? '-' : Esc($nama)) . (empty($data['id_supplier']) ? '<br><small class="text-muted">Data supplier sudah dihapus</small>' : '');
+    }
+
     // Menghitung satu rincian pembelian dalam rupiah utuh. Diskon diisi dalam persen atau rupiah; keduanya tidak dijumlahkan.
     // Mengembalikan null jika diskon rupiah melebihi subtotal.
     function HitungRincianBeli($harga, $qty, $diskon_persen, $diskon_rp = 0) {
