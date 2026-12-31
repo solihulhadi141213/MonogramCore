@@ -1,69 +1,60 @@
-<div class="modal fade" id="ModalFilterAktivitasEmail" tabindex="-1">
+<?php
+    // Modal hanya disiapkan untuk pengguna yang boleh membuka halaman ini
+    include_once "_Page/Akses/_FungsiAkses.php";
+    include_once "_Page/Aktivitas/_FungsiAktivitas.php";
+    if (IjinAksesSaya($Conn, $SessionIdAkses, 'Log Aktivitas') === 'Ada') {
+        $csrfToken = TokenCsrf();
+
+        // Tahun yang dapat dipilih dimulai dari log pertama sampai tahun sekarang
+        $tahunSekarang = (int)WaktuLokal('Y');
+        $logPertama    = $Conn->query("SELECT MIN(datetime_log) AS waktu FROM log")->fetch_assoc()['waktu'];
+        $tahunPertama  = $logPertama === null ? $tahunSekarang : min($tahunSekarang, (int)UtcKeLokal($logPertama, 'Y'));
+?>
+<!-- Modal pilihan periode. -->
+<div class="modal fade" id="ModalFilter" tabindex="-1">
     <div class="modal-dialog modal-md">
         <div class="modal-content">
-            <form action="javascript:void(0);" id="ProsesFilterAktivitasEmail">
-                <div class="modal-header bg-info">
-                    <h5 class="modal-title text-light"><i class="bi bi-funnel"></i> Filter Aktivitas Email</h5>
+            <form action="javascript:void(0);" id="ProsesFilterAktivitas">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-search"></i> Periode Log Aktivitas</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="row">
-                        <div class="col-md-6 mt-3">
-                            <label for="FilterBatas">Data</label>
-                            <select name="FilterBatas" id="FilterBatas" class="form-control">
-                                <option value="5">5</option>
-                                <option value="10">10</option>
-                                <option value="25">25</option>
-                                <option value="50">50</option>
-                                <option value="100">100</option>
-                                <option value="250">250</option>
-                                <option value="500">500</option>
-                            </select>
-                        </div>
-                        <div class="col-md-6 mt-3">
-                            <label for="OrderBy">Mode Urutan</label>
-                            <select name="OrderBy" id="OrderBy" class="form-control">
-                                <option value="">Pilih</option>
-                                <option value="nama">Nama</option>
-                                <option value="email">Email</option>
-                                <option value="subjek">Subjek</option>
-                                <option value="pesan">Pesan</option>
-                                <option value="datetime">Tanggal</option>
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label for="FilterPeriode">Periode Data</label>
+                            <select id="FilterPeriode" class="form-control">
+                                <option value="Tahunan" selected>Tahunan</option>
+                                <option value="Bulanan">Bulanan</option>
                             </select>
                         </div>
                     </div>
-                    <div class="row">
-                        <div class="col-md-6 mt-3">
-                            <label for="ShortBy">Tipe Urutan</label>
-                            <select name="ShortBy" id="ShortBy" class="form-control">
-                                <option value="ASC">A To Z</option>
-                                <option value="DESC">Z To A</option>
-                            </select>
-                        </div>
-                        <div class="col-md-6 mt-3">
-                            <label for="KeywordBy">Pencarian</label>
-                            <select name="KeywordBy" id="KeywordBy" class="form-control">
-                                <option value="">Pilih</option>
-                                <option value="nama">Nama</option>
-                                <option value="email">Email</option>
-                                <option value="subjek">Subjek</option>
-                                <option value="pesan">Pesan</option>
-                                <option value="datetime">Tanggal</option>
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label for="FilterTahun">Tahun</label>
+                            <select id="FilterTahun" class="form-control">
+                                <?php for ($tahun = $tahunSekarang; $tahun >= $tahunPertama; $tahun--) { ?>
+                                    <option value="<?php echo $tahun; ?>"><?php echo $tahun; ?></option>
+                                <?php } ?>
                             </select>
                         </div>
                     </div>
-                    <div class="row">
-                        <div class="col-md-12 mt-3">
-                            <label for="FilterKeyword">Kata Kunci</label>
-                            <input type="text" name="FilterKeyword" id="FilterKeyword" class="form-control">
+                    <div class="row mb-3 d-none" id="BarisFilterBulan">
+                        <div class="col-md-12">
+                            <label for="FilterBulan">Bulan</label>
+                            <select id="FilterBulan" class="form-control">
+                                <?php foreach (NAMA_BULAN_LOG as $i => $bulan) { ?>
+                                    <option value="<?php echo sprintf('%02d', $i + 1); ?>"<?php echo $i + 1 === (int)WaktuLokal('n') ? ' selected' : ''; ?>><?php echo $bulan; ?></option>
+                                <?php } ?>
+                            </select>
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer bg-info">
-                    <button type="submit" class="btn btn-success btn-rounded">
-                        <i class="bi bi-save"></i> Filter
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check"></i> Tampilkan
                     </button>
-                    <button type="button" class="btn btn-dark btn-rounded" data-bs-dismiss="modal">
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
                         <i class="bi bi-x-circle"></i> Tutup
                     </button>
                 </div>
@@ -72,70 +63,42 @@
     </div>
 </div>
 
-<div class="modal fade" id="ModalFilterAktivitasApis" tabindex="-1">
-    <div class="modal-dialog modal-md">
+<!-- Modal tabel log; dipakai bersama oleh card periode, user, dan kategori. -->
+<div class="modal fade" id="ModalDaftarAktivitas" tabindex="-1">
+    <div class="modal-dialog modal-xl">
         <div class="modal-content">
-            <form action="javascript:void(0);" id="ProsesFilterAktivitasApis">
-                <div class="modal-header bg-info">
-                    <h5 class="modal-title text-light"><i class="bi bi-funnel"></i> Filter Aktivitas APIs</h5>
+            <form action="_Page/Aktivitas/ProsesExportAktivitas.php" method="POST" target="_blank" id="ProsesExportAktivitas">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <input type="hidden" name="waktu">
+                <input type="hidden" name="id_akses">
+                <input type="hidden" name="kategori">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-clock-history"></i> <span id="JudulDaftarAktivitas">Log Aktivitas</span></h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="row">
-                        <div class="col-md-6 mt-3">
-                            <label for="FilterBatas">Data</label>
-                            <select name="FilterBatas" id="FilterBatas" class="form-control">
-                                <option value="5">5</option>
-                                <option value="10">10</option>
-                                <option value="25">25</option>
-                                <option value="50">50</option>
-                                <option value="100">100</option>
-                                <option value="250">250</option>
-                                <option value="500">500</option>
-                            </select>
-                        </div>
-                        <div class="col-md-6 mt-3">
-                            <label for="OrderBy">Mode Urutan</label>
-                            <select name="OrderBy" id="OrderBy" class="form-control">
-                                <option value="">Pilih</option>
-                                <option value="api_key">API Key</option>
-                                <option value="service_name">Service Name</option>
-                                <option value="response">Response</option>
-                                <option value="datetime">Tanggal</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-6 mt-3">
-                            <label for="ShortBy">Tipe Urutan</label>
-                            <select name="ShortBy" id="ShortBy" class="form-control">
-                                <option value="ASC">A To Z</option>
-                                <option value="DESC">Z To A</option>
-                            </select>
-                        </div>
-                        <div class="col-md-6 mt-3">
-                            <label for="KeywordBy">Pencarian</label>
-                            <select name="KeywordBy" id="KeywordBy" class="form-control">
-                                <option value="">Pilih</option>
-                                <option value="api_key">API Key</option>
-                                <option value="service_name">Service Name</option>
-                                <option value="response">Response</option>
-                                <option value="datetime">Tanggal</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-12 mt-3">
-                            <label for="FilterKeyword">Kata Kunci</label>
-                            <input type="text" name="FilterKeyword" id="FilterKeyword" class="form-control">
-                        </div>
+                    <div class="mb-3"><small class="text-muted" id="InfoDaftarAktivitas"></small></div>
+                    <div class="area-gulir" id="AreaDaftarAktivitas" tabindex="0" role="region" aria-label="Tabel log aktivitas">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="text-center">No</th>
+                                    <th>Tanggal/Jam</th>
+                                    <th>User</th>
+                                    <th>Kategori</th>
+                                    <th>Deskripsi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="TabelDaftarAktivitas"></tbody>
+                        </table>
+                        <div class="text-center p-2" id="StatusDaftarAktivitas"></div>
                     </div>
                 </div>
-                <div class="modal-footer bg-info">
-                    <button type="submit" class="btn btn-success btn-rounded">
-                        <i class="bi bi-save"></i> Filter
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary" id="ButtonExportAktivitas" disabled>
+                        <i class="bi bi-cloud-arrow-down"></i> Export
                     </button>
-                    <button type="button" class="btn btn-dark btn-rounded" data-bs-dismiss="modal">
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
                         <i class="bi bi-x-circle"></i> Tutup
                     </button>
                 </div>
@@ -143,24 +106,4 @@
         </div>
     </div>
 </div>
-<div class="modal fade" id="ModalDeleteAkses" tabindex="-1">
-    <div class="modal-dialog modal-sm">
-        <div class="modal-content">
-            <div class="modal-header bg-danger">
-                <h5 class="modal-title text-light"><i class="bi bi-trash"></i> Hapus Akses</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body" id="FormDeleteAkses">
-                
-            </div>
-            <div class="modal-footer bg-danger">
-                <button type="button" class="btn btn-success btn-rounded" id="KonfirmasiHapusAkses">
-                    <i class="bi bi-check"></i> Ya
-                </button>
-                <button type="button" class="btn btn-dark btn-rounded" data-bs-dismiss="modal">
-                    <i class="bi bi-x-circle"></i> Tidak
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
+<?php } ?>

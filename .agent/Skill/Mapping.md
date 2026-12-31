@@ -21,7 +21,7 @@ Dokumen ini memetakan direktori dan berkas berdasarkan fungsi aktualnya. Daftar 
 |---|---|---|
 | Dashboard | `_Page/Dashboard/Dashboard.php` | Ringkasan butik, metrik, grafik, dan transaksi terbaru. |
 | Hak akses | `_Page/Akses`, `_Page/AksesEntitas`, `_Page/AksesFitur` | Pengelolaan akun akses, level/entitas, kode fitur, dan relasi akses. |
-| Aktivitas | `_Page/Aktivitas/Aktivitas.php` | Pemeriksaan log umum, API, dan email beserta rekap/grafik. |
+| Aktivitas | `_Page/Aktivitas/Aktivitas.php` | Laporan audit aktivitas user per tahun atau bulan: grafik, periode, user, kategori, dan export. |
 | Akun perkiraan | `_Page/AkunPerkiraan/AkunPerkiraan.php` | Pengelolaan akun utama dan akun anak. |
 | Member | `_Page/Anggota/Anggota.php` | Daftar, detail, tambah, edit, hapus, import, dan export member. |
 | Barang | `_Page/Barang/Barang.php` | Master barang, satuan multi, harga jual per kategori, stok, foto, dan cetak label barcode. |
@@ -81,9 +81,10 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 
 ### `_Page/Aktivitas` — log dan pemantauan aktivitas
 
-- **Halaman:** `Aktivitas.php` sebagai halaman/routing utama; `AktivitasApis.php`, `AktivitasEmail.php`, `AktivitasUmum.php`, `AktivitasUmumGrafik.php`, `AktivitasUmumRekapitulasi.php`, `AktivitasUmumTabel.php` sebagai tampilan kategori aktivitas.
-- **Handler dan modal:** `Aktivitas.js`, `ModalAktivitas.php`, `FormBulan.php`, `FormKeywordAktivitasUmum.php`, `DataValue.php`.
-- **Grafik, tabel, proses:** `GrafikAktivitas.json` sebagai data grafik; `ProsesDownloadAktivitas.php`, `ProsesTampilkanGrafikAktivitas.php`; `TabelAktivitasApis.php`, `TabelAktivitasEmail.php`, `TabelAktivitasUmum.php`, `TabelRekapAktivitasUmum.php`.
+- **Halaman dan modal:** `Aktivitas.php` (grafik dan tiga card daftar), `ModalAktivitas.php` (pilihan periode dan tabel log), `Aktivitas.js`.
+- **Data:** `DataAktivitas.php` (JSON grafik, periode, user, dan kategori), `TabelAktivitas.php` (JSON 10 baris setiap gulir).
+- **Export:** `ProsesExportAktivitas.php` (Excel, atau CSV jika lebih dari 5.000 baris).
+- **Pendukung:** `_FungsiAktivitas.php` (validasi periode dan syarat pencarian yang dipakai bersama).
 
 ### `_Page/AkunPerkiraan` — chart of accounts
 

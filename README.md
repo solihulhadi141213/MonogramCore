@@ -227,7 +227,7 @@ Tahap 7 menambahkan tombol Pemeriksaan Data dengan izin `Detail Penjualan`. Fitu
 
 Rencana lengkap ada di `.agent/Prompt/Penjualan.md`.
 
-### Pembelian dan Retur Pembelian (dalam pengembangan)
+### Pembelian dan Retur Pembelian
 
 Tahap 1 menambahkan kolom `nomor_faktur` pada `transaksi`, kolom batch baru pada `transaksi_bulk`, serta izin `Pembayaran Pembelian` dan `Cetak Pembelian`. Harga pokok barang dihitung dengan rata-rata tertimbang dari pembelian setelah diskon tanpa PPN.
 
@@ -256,6 +256,15 @@ Fitur `BiayaOperasional` (`index.php?Page=BiayaOperasional`) mengelola daftar je
 - **Jumlah** adalah total `transaksi.jumlah` untuk biaya tersebut, termasuk transaksi yang belum lunas.
 - **Edit dan hapus:** `transaksi.nama_biaya_operasional` ikut diperbarui dengan nama terakhir dalam satu proses. Menghapus biaya tidak menghapus transaksinya.
 - **Izin:** `Daftar Biaya Operasional`, `Detail Biaya Operasional`, `Tambah Biaya Operasional`, `Edit Biaya Operasional`, dan `Hapus Biaya Operasional`.
+
+### Log Aktivitas
+
+Halaman Log Aktivitas menampilkan aktivitas user dari tabel `log` dengan izin `Log Aktivitas`. Periodenya tahunan (default tahun sekarang) atau bulanan, dan mengikuti zona waktu user.
+
+- **Card:** grafik aktivitas, daftar per bulan (atau per tanggal pada periode bulanan), daftar user, dan daftar kategori.
+- **Tabel:** klik salah satu baris card untuk melihat lognya, dimuat 10 baris setiap kali digulir.
+- **Export:** seluruh log pada tabel tersebut. Sampai 5.000 baris berupa Excel, selebihnya berupa CSV dengan pemisah titik koma.
+- **Login dan logout** dicatat pada kategori `Akses`, bersama reset password. Log ikut terhapus jika akun user dihapus.
 
 ### Ringkasan Dashboard
 

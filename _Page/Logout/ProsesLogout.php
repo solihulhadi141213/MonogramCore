@@ -11,7 +11,13 @@
         if ($stmt !== false) {
             $stmt->bind_param("is", $SessionIdAkses, $SessionLoginToken);
             $stmt->execute();
+            $SesiDihapus = $stmt->affected_rows > 0;
             $stmt->close();
+
+            // Dicatat hanya jika sesinya masih berlaku, sehingga membuka ulang halaman ini tidak menambah log
+            if ($SesiDihapus) {
+                addLog($Conn, $SessionIdAkses, WaktuUtc(), 'Akses', 'Logout');
+            }
         }
     }
 

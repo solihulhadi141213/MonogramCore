@@ -80,6 +80,7 @@
     $insertTokenStmt->close();
 
     if ($InputAksesLogin) {
+        addLog($Conn, $id_akses, $date_creat, 'Akses', 'Login');
         echo '<span id="NotifikasiProsesLoginBerhasil">Success</span>';
         $_SESSION["mode_akses"] = $kategori;
         $_SESSION["id_akses"] = $id_akses;
