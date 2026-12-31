@@ -545,18 +545,26 @@ CREATE TABLE IF NOT EXISTS `transaksi` (
 CREATE TABLE IF NOT EXISTS `transaksi_bulk` (
   `id_transaksi_bulk` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik baris keranjang',
   `id_akses` int NOT NULL COMMENT 'Pengguna pemilik keranjang, relasi ke akses.id_akses',
+  `id_transaksi` int DEFAULT NULL COMMENT 'Diisi jika keranjang dipakai untuk mengedit transaksi, relasi ke transaksi.id_transaksi',
   `kategori` varchar(30) NOT NULL COMMENT 'Jenis transaksi: Penjualan, Pembelian, Retur Penjualan, Retur Pembelian',
   `id_barang` int NOT NULL COMMENT 'Barang, relasi ke barang.id_barang',
   `nama_barang` varchar(255) NOT NULL COMMENT 'Salinan nama barang saat dimasukkan ke keranjang',
+  `id_barang_bacth` int DEFAULT NULL COMMENT 'Batch yang dipilih, relasi ke barang_bacth.id_barang_bacth',
+  `id_barang_kategori_harga` int DEFAULT NULL COMMENT 'Kategori harga yang dipilih, relasi ke barang_kategori_harga.id_barang_kategori_harga',
   `satuan` varchar(30) NOT NULL COMMENT 'Satuan yang dipakai pada baris ini',
+  `konversi` decimal(15,2) NOT NULL DEFAULT '1.00' COMMENT 'Isi satuan yang dipilih dalam satuan utama',
   `qty` decimal(15,2) DEFAULT NULL COMMENT 'Jumlah barang',
   `harga` decimal(15,2) DEFAULT NULL COMMENT 'Harga per satuan (Rp)',
   `ppn` decimal(15,2) DEFAULT NULL COMMENT 'Nilai PPN baris',
+  `diskon_persen` int NOT NULL DEFAULT '0' COMMENT 'Diskon baris dalam persen',
   `diskon` decimal(15,2) DEFAULT NULL COMMENT 'Nilai diskon baris',
   `subtotal` decimal(15,2) DEFAULT NULL COMMENT 'Total baris (Rp)',
   PRIMARY KEY (`id_transaksi_bulk`),
   KEY `idx_bulk_akses_kategori` (`id_akses`,`kategori`),
-  KEY `id_barang` (`id_barang`)
+  KEY `id_barang` (`id_barang`),
+  KEY `bulk_to_transaksi` (`id_transaksi`),
+  KEY `bulk_to_batch` (`id_barang_bacth`),
+  KEY `bulk_to_kategori_harga` (`id_barang_kategori_harga`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Keranjang: rincian transaksi sementara sebelum disimpan';
 
 -- --------------------------------------------------------
@@ -621,19 +629,49 @@ CREATE TABLE IF NOT EXISTS `transaksi_ppn` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `transaksi_retur`
+--
+
+CREATE TABLE IF NOT EXISTS `transaksi_retur` (
+  `id_retur` int NOT NULL AUTO_INCREMENT COMMENT 'ID Primary Retur',
+  `id_transaksi_retur` int NOT NULL COMMENT 'Transaksi Retur',
+  `id_transaksi_referensi_retur` int NOT NULL COMMENT 'Transaksi yang diretur',
+  `id_transaksi_rincian` int NOT NULL COMMENT 'Rincian transaksi asal yang diretur, relasi ke transaksi_rincian.id_transaksi_rincian',
+  `potong_piutang` bigint UNSIGNED NOT NULL DEFAULT '0' COMMENT 'Bagian nilai retur yang memotong sisa piutang transaksi asal (Rp)',
+  `kondisi_barang` enum('Layak Jual','Rusak') NOT NULL COMMENT 'Layak Jual mengembalikan stok, Rusak hanya dicatat',
+  PRIMARY KEY (`id_retur`),
+  UNIQUE KEY `uq_transaksi_retur` (`id_transaksi_retur`),
+  KEY `retur_to_rincian` (`id_transaksi_rincian`),
+  KEY `retur_to_referensi` (`id_transaksi_referensi_retur`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Menghubungkan transaksi retur dengan transaksi penjualan ata';
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `transaksi_rincian`
 --
 
 CREATE TABLE IF NOT EXISTS `transaksi_rincian` (
   `id_transaksi_rincian` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik rincian transaksi',
   `id_transaksi` int DEFAULT NULL COMMENT 'Header transaksi, merujuk transaksi.id_transaksi',
-  `rincian_transaksi` text COMMENT 'Uraian item transaksi',
-  `harga` bigint DEFAULT NULL COMMENT 'Harga per satuan (Rp)',
-  `qty` int DEFAULT NULL COMMENT 'Jumlah item',
+  `id_barang` int DEFAULT NULL COMMENT 'dari tabel barang',
+  `kode_barang` varchar(50) DEFAULT NULL COMMENT 'Salinan kode barang saat transaksi',
+  `nama_barang` varchar(255) NOT NULL COMMENT 'Nama barang',
+  `id_barang_bacth` int DEFAULT NULL COMMENT 'Dari tabel barang_batch',
+  `harga_beli` decimal(15,2) DEFAULT NULL COMMENT 'Salinan harga beli per satuan utama saat transaksi (Rp), dasar perhitungan laba',
+  `harga` bigint DEFAULT NULL COMMENT 'Harga per satuan yang dipilih (Rp)',
+  `qty` decimal(15,2) DEFAULT NULL COMMENT 'Jumlah item dalam satuan yang dipilih',
   `satuan` varchar(100) DEFAULT NULL COMMENT 'Satuan item',
-  `sub_jumlah` bigint DEFAULT NULL COMMENT 'Harga * QTY',
+  `konversi` decimal(15,2) NOT NULL DEFAULT '1.00' COMMENT 'Isi satuan yang dipilih dalam satuan utama; perubahan stok = qty * konversi',
+  `sub_total` bigint DEFAULT NULL COMMENT 'Harga * QTY',
+  `diskon_persen` bigint DEFAULT NULL COMMENT 'diskon dalam persen',
+  `diskon_rp` bigint DEFAULT NULL COMMENT 'diskon dalam rp = Persen deikson * sub total',
+  `total` bigint DEFAULT NULL COMMENT 'Jumlah total = subtotal-diskon_rp',
+  `ppn_rp` bigint NOT NULL DEFAULT '0' COMMENT 'Bagian PPN rincian ini (Rp)',
   PRIMARY KEY (`id_transaksi_rincian`),
-  KEY `id_transaksi` (`id_transaksi`)
+  KEY `id_transaksi` (`id_transaksi`),
+  KEY `rincian_to_barang` (`id_barang`),
+  KEY `rincian_to_batch` (`id_barang_bacth`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Rincian transaksi';
 
 -- --------------------------------------------------------
@@ -772,7 +810,10 @@ ALTER TABLE `transaksi`
 --
 ALTER TABLE `transaksi_bulk`
   ADD CONSTRAINT `bulk_to_akses` FOREIGN KEY (`id_akses`) REFERENCES `akses` (`id_akses`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `bulk_to_barang` FOREIGN KEY (`id_barang`) REFERENCES `barang` (`id_barang`) ON DELETE CASCADE ON UPDATE CASCADE;
+  ADD CONSTRAINT `bulk_to_barang` FOREIGN KEY (`id_barang`) REFERENCES `barang` (`id_barang`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `bulk_to_batch` FOREIGN KEY (`id_barang_bacth`) REFERENCES `barang_bacth` (`id_barang_bacth`) ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD CONSTRAINT `bulk_to_kategori_harga` FOREIGN KEY (`id_barang_kategori_harga`) REFERENCES `barang_kategori_harga` (`id_barang_kategori_harga`) ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD CONSTRAINT `bulk_to_transaksi` FOREIGN KEY (`id_transaksi`) REFERENCES `transaksi` (`id_transaksi`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `transaksi_kas`
@@ -797,9 +838,19 @@ ALTER TABLE `transaksi_ppn`
   ADD CONSTRAINT `transaksi_ppn_to_transaksi` FOREIGN KEY (`id_transaksi`) REFERENCES `transaksi` (`id_transaksi`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
+-- Constraints for table `transaksi_retur`
+--
+ALTER TABLE `transaksi_retur`
+  ADD CONSTRAINT `retur_to_referensi` FOREIGN KEY (`id_transaksi_referensi_retur`) REFERENCES `transaksi` (`id_transaksi`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  ADD CONSTRAINT `retur_to_rincian` FOREIGN KEY (`id_transaksi_rincian`) REFERENCES `transaksi_rincian` (`id_transaksi_rincian`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  ADD CONSTRAINT `retur_to_transaksi_retur` FOREIGN KEY (`id_transaksi_retur`) REFERENCES `transaksi` (`id_transaksi`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
 -- Constraints for table `transaksi_rincian`
 --
 ALTER TABLE `transaksi_rincian`
+  ADD CONSTRAINT `rincian_to_barang` FOREIGN KEY (`id_barang`) REFERENCES `barang` (`id_barang`) ON DELETE SET NULL ON UPDATE RESTRICT,
+  ADD CONSTRAINT `rincian_to_batch` FOREIGN KEY (`id_barang_bacth`) REFERENCES `barang_bacth` (`id_barang_bacth`) ON DELETE SET NULL ON UPDATE RESTRICT,
   ADD CONSTRAINT `rincian_to_transaksi` FOREIGN KEY (`id_transaksi`) REFERENCES `transaksi` (`id_transaksi`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --

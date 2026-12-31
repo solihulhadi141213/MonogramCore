@@ -516,6 +516,16 @@
                 "kode": "Cetak Invoice",
                 "nama": "Cetak Invoice",
                 "keterangan": "Mencetak struk atau invoice penjualan"
+            },
+            {
+                "kode": "Pembayaran Penjualan",
+                "nama": "Pembayaran Penjualan",
+                "keterangan": "Melihat, menambah, mengubah, dan menghapus pembayaran penjualan dan retur penjualan"
+            },
+            {
+                "kode": "Pengaturan Penjualan",
+                "nama": "Pengaturan Penjualan",
+                "keterangan": "Mengatur PPN bawaan transaksi penjualan"
             }
         ]
     },

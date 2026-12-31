@@ -209,6 +209,10 @@ Fitur `TransaksiOperasional` (`index.php?Page=TransaksiOperasional`) mencatat pe
 - **Modal Pembayaran** menampilkan riwayat pembayaran serta menambah cicilan, mengedit, dan menghapus pembayaran. Status, sisa utang, dan kas ikut menyesuaikan. Nominal tidak boleh melebihi sisa utang, dan tanggal tempo diminta jika transaksi kembali menjadi utang tetapi belum memiliki tempo.
 - **Izin:** `Daftar`, `Detail`, `Tambah`, `Edit`, `Hapus`, `Export`, dan `Pembayaran Transaksi Operasional`. Detail biaya dari tabel memakai izin `Detail Biaya Operasional`.
 
+### Penjualan dan Retur Penjualan (dalam pengembangan)
+
+Tahap 1 menyiapkan struktur `transaksi_rincian`, `transaksi_bulk`, dan `transaksi_retur`, izin `Pembayaran Penjualan` dan `Pengaturan Penjualan`, serta fungsi hitung dan stok bersama. Rincian menyimpan salinan kode barang, harga beli, dan konversi satuan agar riwayat serta laba tidak berubah saat data barang diubah. Penjualan yang memiliki retur tidak dapat dihapus sebelum returnya dihapus. Halaman Penjualan masih memakai modul lama sampai Tahap 2 selesai. Rencana lengkap ada di `.agent/Prompt/Penjualan.md`.
+
 ### Biaya Operasional
 
 Fitur `BiayaOperasional` (`index.php?Page=BiayaOperasional`) mengelola daftar jenis biaya pada tabel `biaya_operasional`, misalnya Sewa Toko, Listrik, atau Gaji.

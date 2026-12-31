@@ -107,6 +107,7 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Pendukung bersama** (untuk Kategori Harga, Master Barang, Kode Batch, dan Diskon): `_FungsiBarang.php` (format rupiah, stok satuan multi, harga per kategori, foto, penanda kedaluwarsa), `PilihanBarang.php` (sumber Select2 barang, 10 data per halaman).
 - **Form:** `FormTambahBarang.php`, `FormDetailBarang.php`, `FormEditBarang.php`, `FormHapusBarang.php`, `FormCetakLabel.php`.
 - **Proses dan tabel:** `ProsesTambahBarang.php`, `ProsesEditBarang.php`, `ProsesHapusBarang.php`, `ProsesCetakLabel.php` (PDF), `TabelBarang.php`, `TabelBatchBarang.php` (kode batch satu barang).
+- **Stok bersama:** `_FungsiStok.php` (penguncian barang dan batch, perubahan stok beserta status batch, batch yang dapat dijual) untuk fitur yang mengubah stok lewat transaksi.
 - **Export dan import:** `FormExportBarang.php`, `ProsesExportBarang.php`, `ProsesTemplateBarang.php` (template mengikuti kategori harga), `ProsesImportBarang.php`, `_KolomImport.php` (susunan kolom template dan import), `_FungsiExcel.php` (fungsi bersama membaca dan mengirim file Excel).
 
 ### `_Page/BarangExpired` — kode batch dan tanggal kedaluwarsa
@@ -227,6 +228,7 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 
 ### `_Page/Penjualan` — transaksi penjualan
 
+- **Pendukung baru:** `_FungsiPenjualan.php` (hitung rincian, PPN, pembayaran, diskon berlaku, satuan dan harga jual, nominal retur, sisa piutang). Memakai juga `_FungsiStok.php` dari `_Page/Barang`. File lain di folder ini adalah modul lama yang diganti mulai Tahap 2.
 - **Halaman dan UI:** `Penjualan.php`, `_PenjualanHome.php`, `_TambahPenjualan.php`, `_DetailPenjualan.php`, `Penjualan.js`, `ModalPenjualan.php`, `PreviewCetak.php`.
 - **Form/lookup:** `detail_bulk.php`, `detail_penjualan.php`, `detail_rincian.php`, `FormEditAnggota.php`, `FormEditBulk.php`, `FormFilterKeyword.php`, `FormFilterKeywordLaba.php`, `FormTambahBarang.php`, `FormTambahBarangEdit.php`, `FormTambahJurnal.php`.
 - **Proses transaksi:** `ProsesEdit.php`, `ProsesEditAnggota.php`, `ProsesEditBulk.php`, `ProsesEditRincian.php`, `ProsesHapus.php`, `ProsesHapusBulk.php`, `ProsesResetTransaksi.php`, `ProsesScanCode.php`, `ProsesSimpanTransaksiPenjualan.php`, `ProsesSimulasiRincian.php`, `ProsesSimulasiRincianEdit.php`, `ProsesTambahBarang.php`, `ProsesTambahBarangEdit.php`, `ProsesTambahJurnal.php`, `ProssesHapusRincian.php`.
