@@ -2244,3 +2244,25 @@ body .title_page_app {
 .select2-container--default.select2-container--open .select2-selection--single {
   border-color: #86b7fe;
 }
+
+/* Foto barang: grid pada form dan detail, serta gambar kecil pada daftar */
+.foto-barang {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.foto-barang-kecil {
+  display: inline-flex;
+  flex: 0 0 40px;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #dee2e6;
+  border-radius: 6px;
+  color: #61738C;
+  object-fit: cover;
+}

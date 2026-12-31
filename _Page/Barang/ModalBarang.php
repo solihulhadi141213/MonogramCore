@@ -3,7 +3,7 @@
     include_once "_Page/Akses/_FungsiAkses.php";
     $csrfToken = TokenCsrf();
     $Ijin = [];
-    foreach (['daftar' => 'Daftar Master Barang', 'detail' => 'Detail Barang', 'tambah' => 'Tambah Barang', 'edit' => 'Edit Barang', 'hapus' => 'Hapus Barang'] as $kunci => $kode) {
+    foreach (['daftar' => 'Daftar Master Barang', 'detail' => 'Detail Barang', 'tambah' => 'Tambah Barang', 'edit' => 'Edit Barang', 'hapus' => 'Hapus Barang', 'label' => 'Cetak Label Barang', 'batch' => 'Daftar Kode Batch'] as $kunci => $kode) {
         $Ijin[$kunci] = IjinAksesSaya($Conn, $SessionIdAkses, $kode) === 'Ada';
     }
     if ($Ijin['daftar']) {
@@ -216,6 +216,56 @@
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+</div>
+<?php } ?>
+
+<?php if ($Ijin['label']) { ?>
+<!-- Modal cetak label barang. -->
+<div class="modal fade" id="ModalCetakLabel" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="_Page/Barang/ProsesCetakLabel.php" method="POST" target="_blank" id="ProsesCetakLabel">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-upc-scan"></i> Cetak Label Barang</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="FormCetakLabel">
+                    <!-- Isi modal dimuat melalui AJAX -->
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-printer"></i> Cetak
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<?php } ?>
+
+<?php if ($Ijin['batch']) { ?>
+<!-- Modal daftar kode batch barang. -->
+<div class="modal fade" id="ModalBatchBarang" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-dark"><i class="bi bi-calendar-check"></i> Kode Batch Barang</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="DaftarBatchBarang">
+                <!-- Isi modal dimuat melalui AJAX -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle"></i> Tutup
+                </button>
+            </div>
         </div>
     </div>
 </div>

@@ -24,7 +24,7 @@ Dokumen ini memetakan direktori dan berkas berdasarkan fungsi aktualnya. Daftar 
 | Aktivitas | `_Page/Aktivitas/Aktivitas.php` | Pemeriksaan log umum, API, dan email beserta rekap/grafik. |
 | Akun perkiraan | `_Page/AkunPerkiraan/AkunPerkiraan.php` | Pengelolaan akun utama dan akun anak. |
 | Member | `_Page/Anggota/Anggota.php` | Daftar, detail, tambah, edit, hapus, import, dan export member. |
-| Barang | `_Page/Barang/Barang.php` | Master barang, satuan multi, harga jual per kategori, dan stok. |
+| Barang | `_Page/Barang/Barang.php` | Master barang, satuan multi, harga jual per kategori, stok, foto, dan cetak label barcode. |
 | Barang expired | `_Page/BarangExpired/BarangExpired.php` | Pencatatan batch dan tanggal kedaluwarsa barang. |
 | Buku besar | `_Page/BukuBesar/BukuBesar.php` | Rincian mutasi akun dan cetak buku besar. |
 | Biaya operasional | `_Page/JenisTransaksi/JenisTransaksi.php` | Master jenis transaksi operasional. |
@@ -106,10 +106,10 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 ### `_Page/Barang` — master barang
 
 - **Halaman dan handler:** `Barang.php`, `Barang.js`, `ModalBarang.php`.
-- **Pendukung:** `_FieldBarang.php`, `_InputBarang.php`, `_RingkasanBarang.php`.
-- **Pendukung bersama** (untuk Kategori Harga, Master Barang, Kode Batch, dan Diskon): `_FungsiBarang.php` (format rupiah, stok satuan multi, harga per kategori), `PilihanBarang.php` (sumber Select2 barang, 10 data per halaman).
-- **Form:** `FormTambahBarang.php`, `FormDetailBarang.php`, `FormEditBarang.php`, `FormHapusBarang.php`.
-- **Proses dan tabel:** `ProsesTambahBarang.php`, `ProsesEditBarang.php`, `ProsesHapusBarang.php`, `TabelBarang.php`.
+- **Pendukung:** `_FieldBarang.php`, `_InputBarang.php`, `_RingkasanBarang.php`, `_UkuranLabel.php`.
+- **Pendukung bersama** (untuk Kategori Harga, Master Barang, Kode Batch, dan Diskon): `_FungsiBarang.php` (format rupiah, stok satuan multi, harga per kategori, foto, penanda kedaluwarsa), `PilihanBarang.php` (sumber Select2 barang, 10 data per halaman).
+- **Form:** `FormTambahBarang.php`, `FormDetailBarang.php`, `FormEditBarang.php`, `FormHapusBarang.php`, `FormCetakLabel.php`.
+- **Proses dan tabel:** `ProsesTambahBarang.php`, `ProsesEditBarang.php`, `ProsesHapusBarang.php`, `ProsesCetakLabel.php` (PDF), `TabelBarang.php`, `TabelBatchBarang.php` (kode batch satu barang).
 
 ### `_Page/BarangExpired` — batch dan tanggal kedaluwarsa
 

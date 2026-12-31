@@ -18,20 +18,31 @@
         $menu[] = ['ModalHapusBarang', 'bi-x', 'Hapus'];
     }
 
+    if (IjinAksesSaya($Conn, $SessionIdAkses, 'Cetak Label Barang') === 'Ada') {
+        $menu[] = ['ModalCetakLabel', 'bi-upc-scan', 'Cetak Label'];
+    }
+    if (IjinAksesSaya($Conn, $SessionIdAkses, 'Daftar Kode Batch') === 'Ada') {
+        $menu[] = ['ModalBatchBarang', 'bi-calendar-check', 'Kode Batch'];
+    }
+
     // Filter stok menipis memakai batas yang sama dengan ringkasan Dashboard
     $kondisi = ($_POST['stok'] ?? '') === 'menipis' ? 't.stok_barang <= t.stok_minimum' : '';
-    $select  = 't.id_barang, t.kode_barang, t.nama_barang, t.kategori_barang, t.satuan_barang, t.stok_barang, t.stok_minimum';
+    $select  = 't.id_barang, t.kode_barang, t.nama_barang, t.kategori_barang, t.satuan_barang, t.stok_barang, t.stok_minimum, '
+        . '(SELECT f.file_foto FROM barang_foto f WHERE f.id_barang = t.id_barang ORDER BY f.id_barang_foto ASC LIMIT 1) AS file_foto';
     foreach (DataTabel($Conn, $select, 'barang', ['kode_barang', 'nama_barang', 'kategori_barang', 'satuan_barang'], 'id_barang', 7, $kondisi, ['stok_barang']) as $data) {
         $id   = (int)$data['id_barang'];
         $nama = Esc($data['nama_barang']);
         if ($IjinDetail) {
             $nama = '<a href="javascript:void(0);" class="text text-decoration-underline fw-semibold" data-bs-toggle="modal" data-bs-target="#ModalDetailBarang" data-id="' . $id . '">' . $nama . '</a>';
         }
+        $foto = empty($data['file_foto'])
+            ? '<span class="foto-barang-kecil"><i class="bi bi-image" aria-hidden="true"></i></span>'
+            : '<img src="' . UrlFotoBarang($data['file_foto']) . '" alt="" loading="lazy" class="foto-barang-kecil">';
         echo '
             <tr>
                 <td align="center">' . $data['no'] . '</td>
                 <td align="left">' . Esc($data['kode_barang']) . '</td>
-                <td align="left">' . $nama . LabelStok($data) . '</td>
+                <td align="left"><div class="d-flex align-items-center gap-2">' . $foto . '<div>' . $nama . LabelStok($data) . '</div></div></td>
                 <td align="left">' . Esc($data['kategori_barang']) . '</td>
                 <td align="right">' . FormatAngka($data['stok_barang']) . '</td>
                 <td align="left">' . Esc($data['satuan_barang']) . '</td>

@@ -5,7 +5,7 @@
 
     // Cukup memiliki salah satu izin fitur yang membutuhkan pilihan barang
     $berizin = false;
-    foreach (['Tambah Kode Batch', 'Edit Kode Batch', 'Tambah Diskon', 'Edit Diskon'] as $kode) {
+    foreach (['Tambah Kode Batch', 'Edit Kode Batch', 'Tambah Diskon', 'Edit Diskon', 'Cetak Label Barang'] as $kode) {
         if (IjinAksesSaya($Conn, $SessionIdAkses, $kode) === 'Ada') {
             $berizin = true;
             break;

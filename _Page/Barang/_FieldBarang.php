@@ -9,6 +9,7 @@
     $Prefix      = $ModeEdit ? 'Edit' : 'Tambah';
     $DaftarHarga = HargaPerKategori($Conn, (int)($DataBarang['id_barang'] ?? 0));
     $DaftarMulti = $ModeEdit ? SatuanMultiBarang($Conn, (int)$DataBarang['id_barang']) : [];
+    $DaftarFoto  = $ModeEdit ? FotoBarang($Conn, (int)$DataBarang['id_barang']) : [];
 
     // Harga pokok pada form edit hanya tampil untuk pengguna yang boleh melihatnya
     $TampilHargaPokok = !$ModeEdit || IjinAksesSaya($Conn, $SessionIdAkses, 'Lihat Harga Pokok') === 'Ada';
@@ -130,6 +131,53 @@
             <template><?php echo $BarisSatuan('__NOMOR__'); ?></template>
             <button type="button" class="btn btn-sm btn-outline-primary tambah-baris">
                 <i class="bi bi-plus"></i> Tambah Satuan
+            </button>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-12">
+        <b>Foto Barang (opsional)</b><br>
+        <small>Maksimal <?php echo MAKSIMAL_FOTO_BARANG; ?> foto. Foto utama tampil pada daftar barang<?php echo $ModeEdit ? '' : ', yaitu foto yang pertama ditambahkan'; ?></small>
+        <?php if ($DaftarFoto) { ?>
+            <div class="row g-3 mt-1">
+                <?php foreach ($DaftarFoto as $i => $foto) { $idFoto = (int)$foto['id_barang_foto']; ?>
+                    <div class="col-6 col-md-4">
+                        <div class="border rounded p-2 h-100">
+                            <img src="<?php echo UrlFotoBarang($foto['file_foto']); ?>" alt="<?php echo Esc($foto['caption_foto'] ?: 'Foto barang'); ?>" class="foto-barang mb-2">
+                            <input type="text" class="form-control form-control-sm mb-2" name="caption_lama[<?php echo $idFoto; ?>]" maxlength="50" placeholder="Caption" aria-label="Caption foto <?php echo $i + 1; ?>" value="<?php echo Esc($foto['caption_foto'] ?? ''); ?>">
+                            <div class="form-check">
+                                <input type="radio" class="form-check-input" name="foto_utama" id="FotoUtama<?php echo $idFoto; ?>" value="<?php echo $idFoto; ?>"<?php echo $i === 0 ? ' checked' : ''; ?>>
+                                <label class="form-check-label" for="FotoUtama<?php echo $idFoto; ?>"><small>Foto utama</small></label>
+                            </div>
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" name="hapus_foto[]" id="HapusFoto<?php echo $idFoto; ?>" value="<?php echo $idFoto; ?>">
+                                <label class="form-check-label text-danger" for="HapusFoto<?php echo $idFoto; ?>"><small>Hapus foto</small></label>
+                            </div>
+                        </div>
+                    </div>
+                <?php } ?>
+            </div>
+        <?php } ?>
+        <div class="baris-berulang mt-3" data-maksimal="<?php echo MAKSIMAL_FOTO_BARANG; ?>">
+            <div class="baris-berulang__daftar"></div>
+            <template>
+                <div class="border rounded p-2 mb-3 baris-berulang__item">
+                    <label class="upload-dropzone" for="<?php echo $Prefix; ?>Foto__NOMOR__">
+                        <input type="file" name="foto[__NOMOR__]" id="<?php echo $Prefix; ?>Foto__NOMOR__" class="upload-dropzone__input" accept="image/jpeg,image/png,image/webp,image/gif">
+                        <i class="bi bi-cloud-arrow-up upload-dropzone__icon" aria-hidden="true"></i>
+                        <span class="upload-dropzone__title">Seret foto ke sini atau klik untuk memilih</span>
+                        <small class="upload-dropzone__description">File foto maksimal 2 MB (JPG, PNG, WEBP, dan GIF)</small>
+                        <small class="upload-dropzone__filename">Belum ada foto dipilih</small>
+                    </label>
+                    <div class="d-flex gap-2 mt-2 align-items-center">
+                        <input type="text" class="form-control" name="caption_foto[__NOMOR__]" maxlength="50" placeholder="Caption, contoh: Tampak Depan" aria-label="Caption foto baru">
+                        <button type="button" class="btn btn-md btn-outline-danger btn-floating flex-shrink-0 hapus-baris" title="Hapus Baris Foto"><i class="bi bi-x"></i></button>
+                    </div>
+                </div>
+            </template>
+            <button type="button" class="btn btn-sm btn-outline-primary tambah-baris">
+                <i class="bi bi-plus"></i> Tambah Foto
             </button>
         </div>
     </div>

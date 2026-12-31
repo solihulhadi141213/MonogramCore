@@ -28,4 +28,23 @@
         $daftarHarga[] = Esc($harga['kategori_harga']) . ': ' . ($harga['harga'] === null ? '-' : TampilRupiah($harga['harga']));
     }
     BarisDetail('Harga Jual', $daftarHarga ? implode('<br>', $daftarHarga) : '-');
+
+    // Foto ditampilkan dalam bentuk grid; klik foto untuk membuka ukuran asli
+    $daftarFoto = FotoBarang($Conn, $id_barang);
+    if ($daftarFoto) {
+        echo '<div class="row g-2">';
+        foreach ($daftarFoto as $foto) {
+            $caption = trim((string)$foto['caption_foto']);
+            $url     = UrlFotoBarang($foto['file_foto']);
+            echo '
+                <div class="col-6 col-sm-4 text-center">
+                    <a href="' . $url . '" target="_blank" rel="noopener" title="Buka ukuran asli">
+                        <img src="' . $url . '" alt="' . Esc($caption === '' ? 'Foto barang' : $caption) . '" class="foto-barang">
+                    </a>
+                    <small class="text-muted text-break">' . Esc($caption) . '</small>
+                </div>
+            ';
+        }
+        echo '</div>';
+    }
 ?>

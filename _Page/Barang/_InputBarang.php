@@ -75,4 +75,34 @@
         $NamaDipakai[]  = mb_strtolower($satuan, 'UTF-8');
         $DaftarSatuan[] = [$satuan, $konversi];
     }
+
+    // Caption foto boleh kosong dan disimpan sebagai NULL
+    $BacaCaption = function ($isi) {
+        $_POST['isi_caption'] = $isi;
+        return !is_string($isi) || trim($isi) === '' ? null : AmbilTeks('isi_caption', 'Caption foto', 50, 1, '<>');
+    };
+
+    // Perubahan foto yang sudah tersimpan
+    $FotoLama    = empty($DataBarang) ? [] : array_map('intval', array_column(FotoBarang($Conn, (int)$DataBarang['id_barang']), 'id_barang_foto'));
+    $InputHapus  = is_array($_POST['hapus_foto'] ?? null) ? array_map(fn($id) => is_scalar($id) ? (int)$id : 0, $_POST['hapus_foto']) : [];
+    $FotoDihapus = array_values(array_intersect($FotoLama, $InputHapus));
+    $FotoUtama   = is_string($_POST['foto_utama'] ?? null) ? $_POST['foto_utama'] : '';
+    $CaptionLama = [];
+    foreach (is_array($_POST['caption_lama'] ?? null) ? $_POST['caption_lama'] : [] as $id_foto => $isi) {
+        $CaptionLama[(int)$id_foto] = $BacaCaption($isi);
+    }
+
+    // Foto baru; seluruh file diperiksa lebih dulu sebelum ada yang dipindahkan
+    $FotoBaru     = [];
+    $InputCaption = is_array($_POST['caption_foto'] ?? null) ? $_POST['caption_foto'] : [];
+    foreach (is_array($_FILES['foto']['error'] ?? null) ? array_keys($_FILES['foto']['error']) : [] as $nomor) {
+        $File     = array_map(fn($isi) => $isi[$nomor] ?? null, $_FILES['foto']);
+        $ekstensi = PeriksaFileFoto($File, true);
+        if ($ekstensi !== '') {
+            $FotoBaru[] = ['tmp_name' => $File['tmp_name'], 'ekstensi' => $ekstensi, 'caption' => $BacaCaption($InputCaption[$nomor] ?? '')];
+        }
+    }
+    if (count($FotoLama) - count($FotoDihapus) + count($FotoBaru) > MAKSIMAL_FOTO_BARANG) {
+        PesanGagal('Foto barang maksimal ' . MAKSIMAL_FOTO_BARANG . ' file.');
+    }
 ?>

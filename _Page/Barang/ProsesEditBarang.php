@@ -9,7 +9,8 @@
     $UbahHargaPokok = IjinAksesSaya($Conn, $SessionIdAkses, 'Lihat Harga Pokok') === 'Ada';
     include "_InputBarang.php";
 
-    // Simpan barang, harga jual, dan satuan multi dalam satu transaksi lalu catat log
+    // Simpan barang, harga jual, satuan multi, dan foto dalam satu transaksi lalu catat log
+    $FotoBaru = PindahkanFotoBarang($FotoBaru);
     try {
         $Conn->begin_transaction();
         // Stok tidak ikut diperbarui karena hanya berubah melalui transaksi dan stok opname
@@ -19,14 +20,22 @@
         $stmt->close();
         GantiHargaBarang($Conn, $id_barang, $DaftarHarga);
         GantiSatuanBarang($Conn, $id_barang, $DaftarSatuan);
+        $FileDihapus = SimpanFotoBarang($Conn, $id_barang, $FotoBaru, $CaptionLama, $FotoDihapus, $FotoUtama);
         $Conn->commit();
     } catch (Throwable $e) {
         $Conn->rollback();
+        // File yang sudah dipindahkan tidak lagi diperlukan
+        foreach ($FotoBaru as $foto) {
+            HapusFotoBarang($foto['file']);
+        }
         // Kode 1062: kode barang yang sama baru saja disimpan pengguna lain
         if ($e->getCode() === 1062) {
             PesanGagal('Kode barang tersebut sudah terdaftar.');
         }
         PesanErrorServer('Edit barang', $e);
+    }
+    foreach ($FileDihapus as $file) {
+        HapusFotoBarang($file);
     }
     addLog($Conn, $SessionIdAkses, WaktuUtc(), 'Barang', 'Edit Barang');
     PesanBerhasil('NotifikasiEditBarang');

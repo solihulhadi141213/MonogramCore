@@ -12,6 +12,9 @@
     // Jumlah maksimal satuan multi pada satu barang
     const MAKSIMAL_SATUAN_MULTI = 10;
 
+    // Jumlah maksimal foto pada satu barang
+    const MAKSIMAL_FOTO_BARANG = 5;
+
     // Menampilkan angka format Indonesia tanpa nol berlebih, contoh: 1200.50 menjadi 1.200,5
     function FormatAngka($nilai) {
         $teks = number_format((float)$nilai, 2, ',', '.');
@@ -123,10 +126,108 @@
             : ' <span class="badge bg-warning text-dark">Stok Menipis</span>';
     }
 
+    // Lokasi penyimpanan foto barang
+    function FolderFotoBarang() {
+        return __DIR__ . '/../../assets/img/Barang/';
+    }
+
+    // Alamat foto barang untuk atribut src dan href
+    function UrlFotoBarang($nama) {
+        return 'assets/img/Barang/' . Esc(rawurlencode((string)$nama));
+    }
+
+    // Mengambil daftar foto barang; foto dengan ID terkecil adalah foto utama
+    function FotoBarang($Conn, $id_barang) {
+        $stmt = $Conn->prepare("SELECT id_barang_foto, caption_foto, file_foto FROM barang_foto WHERE id_barang = ? ORDER BY id_barang_foto ASC");
+        $stmt->bind_param("i", $id_barang);
+        $stmt->execute();
+        $daftar = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        $stmt->close();
+        return $daftar;
+    }
+
+    // Memindahkan file foto yang sudah diperiksa ke folder barang; mengembalikan daftar foto beserta nama file barunya
+    // Jika salah satu gagal, file yang sudah dipindahkan dihapus kembali
+    function PindahkanFotoBarang($daftarFoto) {
+        foreach ($daftarFoto as $i => $foto) {
+            $nama = bin2hex(random_bytes(16)) . '.' . $foto['ekstensi'];
+            if (!move_uploaded_file($foto['tmp_name'], FolderFotoBarang() . $nama)) {
+                foreach (array_slice($daftarFoto, 0, $i) as $terpindah) {
+                    HapusFotoBarang($terpindah['file']);
+                }
+                PesanGagal('Foto gagal disimpan pada server.');
+            }
+            $daftarFoto[$i]['file'] = $nama;
+        }
+        return $daftarFoto;
+    }
+
+    // Menyimpan foto baru, caption, penghapusan, dan foto utama; dijalankan di dalam transaksi oleh pemanggil
+    // Mengembalikan nama file yang boleh dihapus setelah transaksi berhasil
+    function SimpanFotoBarang($Conn, $id_barang, $fotoBaru, $captionLama = [], $dihapus = [], $utama = '') {
+        $fileDihapus = [];
+        foreach (FotoBarang($Conn, $id_barang) as $foto) {
+            $id_foto = (int)$foto['id_barang_foto'];
+            if (in_array($id_foto, $dihapus, true)) {
+                $stmt = $Conn->prepare("DELETE FROM barang_foto WHERE id_barang_foto = ?");
+                $stmt->bind_param("i", $id_foto);
+                $fileDihapus[] = $foto['file_foto'];
+            } elseif (array_key_exists($id_foto, $captionLama)) {
+                $stmt = $Conn->prepare("UPDATE barang_foto SET caption_foto = ? WHERE id_barang_foto = ?");
+                $stmt->bind_param("si", $captionLama[$id_foto], $id_foto);
+            } else {
+                continue;
+            }
+            $stmt->execute();
+            $stmt->close();
+        }
+        $stmt = $Conn->prepare("INSERT INTO barang_foto (id_barang, caption_foto, file_foto) VALUES (?, ?, ?)");
+        foreach ($fotoBaru as $foto) {
+            $stmt->bind_param("iss", $id_barang, $foto['caption'], $foto['file']);
+            $stmt->execute();
+        }
+        $stmt->close();
+
+        // Tukar isi foto terpilih dengan foto pertama agar menjadi foto utama
+        $daftar  = FotoBarang($Conn, $id_barang);
+        $pilihan = null;
+        foreach ($daftar as $foto) {
+            if ((string)$foto['id_barang_foto'] === $utama) {
+                $pilihan = $foto;
+            }
+        }
+        if ($pilihan !== null && $pilihan !== $daftar[0]) {
+            $stmt = $Conn->prepare("UPDATE barang_foto SET caption_foto = ?, file_foto = ? WHERE id_barang_foto = ?");
+            foreach ([[$pilihan, $daftar[0]], [$daftar[0], $pilihan]] as [$isi, $tujuan]) {
+                $stmt->bind_param("ssi", $isi['caption_foto'], $isi['file_foto'], $tujuan['id_barang_foto']);
+                $stmt->execute();
+            }
+            $stmt->close();
+        }
+        return $fileDihapus;
+    }
+
+    // Menampilkan penanda batch yang sudah kedaluwarsa atau memasuki masa pengingat, menurut tanggal lokal pengguna
+    function LabelKedaluwarsa($batch) {
+        if ($batch['status'] !== 'Terdaftar') {
+            return '';
+        }
+        $hariIni = WaktuLokal('Y-m-d');
+        if ($batch['expired_date'] <= $hariIni) {
+            return ' <span class="badge bg-danger">Kedaluwarsa</span>';
+        }
+        return $batch['reminder_date'] <= $hariIni ? ' <span class="badge bg-warning text-dark">Segera Kedaluwarsa</span>' : '';
+    }
+
+    // Menampilkan kolom tanggal tanpa jam, contoh: 31/12/2026
+    function TampilTanggal($tanggal) {
+        return implode('/', array_reverse(explode('-', (string)$tanggal)));
+    }
+
     // Menghapus file foto barang dari server
     function HapusFotoBarang($nama) {
         $nama = basename((string)$nama);
-        $file = __DIR__ . '/../../assets/img/Barang/' . $nama;
+        $file = FolderFotoBarang() . $nama;
         if ($nama !== '' && $nama[0] !== '.' && is_file($file)) {
             @unlink($file);
         }

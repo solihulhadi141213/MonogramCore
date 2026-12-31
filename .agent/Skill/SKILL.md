@@ -87,6 +87,8 @@ Skripnya ada di `assets/js/main.js` dan berlaku juga untuk form yang dimuat lewa
 2. **Tombol kode acak:** `<button type="button" class="tombol-kode-acak" data-target="#kode" data-awalan="BRG-" data-panjang="8">`. Keunikan tetap diperiksa di server.
 3. **Baris form berulang:** bungkus dengan `.baris-berulang` (`data-maksimal`), berisi `.baris-berulang__daftar`, satu `<template>` dengan elemen `.baris-berulang__item`, dan tombol `.tambah-baris`. Teks `__NOMOR__` pada template diganti nomor unik. Tombol hapus memakai class `.hapus-baris`.
 4. **Select2 dari server:** tambahkan `data-url` pada `select.select2-form`. Endpoint menerima `q` dan `page`, lalu mengembalikan JSON `results` dan `pagination.more`. Contoh: `_Page/Barang/PilihanBarang.php`.
+5. **Upload foto:** periksa setiap file dengan `PeriksaFileFoto()` dari `_Page/Akses/_FungsiAkses.php` (maksimal 2 MB, format ditentukan dari isi file). Untuk beberapa file, periksa semuanya lebih dulu, baru pindahkan, dan hapus file yang sudah dipindahkan jika penyimpanan database gagal. Contoh: `_Page/Barang`.
+6. **Tampilan foto:** gunakan class `foto-barang` untuk grid dan `foto-barang-kecil` untuk gambar kecil pada tabel.
 
 ## Pola Zona Waktu
 

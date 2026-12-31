@@ -364,9 +364,8 @@
         return __DIR__ . '/../../assets/img/User/';
     }
 
-    // Memvalidasi lalu menyimpan foto dengan nama acak; mengembalikan string kosong jika tidak ada file
-    function UploadFotoAkun() {
-        $File = $_FILES['image_akses'] ?? null;
+    // Memeriksa satu file foto kiriman (maksimal 2 MB) dan mengembalikan ekstensinya; string kosong jika tidak ada file
+    function PeriksaFileFoto($File, $terimaWebp = false) {
         if ($File === null || $File['error'] === UPLOAD_ERR_NO_FILE) {
             return '';
         }
@@ -386,12 +385,25 @@
             'image/png'  => ['png', IMAGETYPE_PNG],
             'image/gif'  => ['gif', IMAGETYPE_GIF]
         ];
+        if ($terimaWebp) {
+            $Format['image/webp'] = ['webp', IMAGETYPE_WEBP];
+        }
         $TipeMime = mime_content_type($File['tmp_name']);
         $Info     = @getimagesize($File['tmp_name']);
         if (!isset($Format[$TipeMime]) || $Info === false || $Info[2] !== $Format[$TipeMime][1]) {
-            PesanGagal('Format foto hanya boleh JPG, JPEG, PNG, atau GIF.');
+            PesanGagal('Format foto hanya boleh JPG, JPEG, PNG, ' . ($terimaWebp ? 'WEBP, ' : '') . 'atau GIF.');
         }
-        $nama = bin2hex(random_bytes(16)) . '.' . $Format[$TipeMime][0];
+        return $Format[$TipeMime][0];
+    }
+
+    // Memvalidasi lalu menyimpan foto dengan nama acak; mengembalikan string kosong jika tidak ada file
+    function UploadFotoAkun() {
+        $File     = $_FILES['image_akses'] ?? null;
+        $ekstensi = PeriksaFileFoto($File);
+        if ($ekstensi === '') {
+            return '';
+        }
+        $nama = bin2hex(random_bytes(16)) . '.' . $ekstensi;
         if (!move_uploaded_file($File['tmp_name'], FolderFotoAkun() . $nama)) {
             PesanGagal('Foto gagal disimpan pada server.');
         }

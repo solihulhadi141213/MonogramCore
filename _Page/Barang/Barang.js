@@ -9,6 +9,22 @@ $(document).ready(function () {
     FormAjax.modal({ modal: '#ModalTambahBarang', target: '#FormTambahBarang', url: folder + 'FormTambahBarang.php', notifikasi: '#NotifikasiTambahBarang' });
     FormAjax.modal({ modal: '#ModalEditBarang', target: '#FormEditBarang', url: folder + 'FormEditBarang.php', kunci: 'id_barang', notifikasi: '#NotifikasiEditBarang' });
     FormAjax.modal({ modal: '#ModalHapusBarang', target: '#FormHapusBarang', url: folder + 'FormHapusBarang.php', kunci: 'id_barang', notifikasi: '#NotifikasiHapusBarang' });
+    FormAjax.modal({ modal: '#ModalCetakLabel', target: '#FormCetakLabel', url: folder + 'FormCetakLabel.php', kunci: 'id_barang' });
+    FormAjax.modal({ modal: '#ModalBatchBarang', target: '#DaftarBatchBarang', url: folder + 'TabelBatchBarang.php', kunci: 'id_barang' });
+
+    // Pindah halaman pada daftar kode batch barang
+    $('#ModalBatchBarang').on('click', '.halaman-batch', function () {
+        $.post(folder + 'TabelBatchBarang.php', { id_barang: $(this).data('id'), page: $(this).data('page') }, function (data) {
+            $('#DaftarBatchBarang').html(data);
+        }).fail(function (xhr) {
+            $('#DaftarBatchBarang').html(xhr.responseText || '<div class="alert alert-danger mb-0"><small>Terjadi kesalahan koneksi ke server.</small></div>');
+        });
+    });
+
+    // Tutup modal cetak label setelah PDF dibuka pada tab baru
+    $('#ProsesCetakLabel').on('submit', function () {
+        $('#ModalCetakLabel').modal('hide');
+    });
 
     // Proses tambah, edit, dan hapus
     FormAjax.form({ form: '#ProsesTambahBarang', url: folder + 'ProsesTambahBarang.php', notifikasi: '#NotifikasiTambahBarang', berhasil: function () {
