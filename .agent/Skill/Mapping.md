@@ -138,9 +138,9 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 ### `_Page/Diskon` — diskon barang per periode
 
 - **Halaman dan handler:** `Diskon.php`, `Diskon.js`, `ModalDiskon.php`.
-- **Pendukung:** `_FungsiDiskon.php` (sasaran, status, pembacaan waktu dan persen, tabel harga setelah diskon, penyimpanan dengan pemeriksaan periode), `_FieldDiskon.php`, `_InputDiskon.php`, `_RingkasanDiskon.php`. Memakai juga `_FungsiBarang.php` dan `PilihanBarang.php` dari `_Page/Barang`.
-- **Form dan tabel:** `FormTambahDiskon.php`, `FormDetailDiskon.php`, `FormEditDiskon.php`, `FormHapusDiskon.php`, `PratinjauDiskon.php` (harga setelah diskon pada form), `TabelDiskon.php`.
-- **Proses:** `ProsesTambahDiskon.php`, `ProsesEditDiskon.php`, `ProsesHapusDiskon.php`.
+- **Pendukung:** `_FungsiDiskon.php` (sasaran, status, pembacaan waktu dan persen, tabel harga setelah diskon, penyimpanan dengan pemeriksaan periode), `_FieldDiskon.php`, `_FieldPeriodeDiskon.php` (persen, sasaran, dan periode, dipakai juga oleh diskon massal), `_InputDiskon.php`, `_RingkasanDiskon.php`. Memakai juga `_FungsiBarang.php` dan `PilihanBarang.php` dari `_Page/Barang`.
+- **Form dan tabel:** `FormTambahDiskon.php`, `FormDetailDiskon.php`, `FormEditDiskon.php`, `FormHapusDiskon.php`, `FormDiskonMassal.php`, `PratinjauDiskon.php` (harga setelah diskon pada form), `TabelDiskon.php`.
+- **Proses:** `ProsesTambahDiskon.php`, `ProsesEditDiskon.php`, `ProsesHapusDiskon.php`, `ProsesDiskonMassal.php`.
 
 ### `_Page/Error` — keadaan dan pesan error
 

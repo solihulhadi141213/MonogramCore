@@ -42,4 +42,20 @@ $(document).ready(function () {
         });
     }
     $('#ProsesTambahDiskon, #ProsesEditDiskon').on('change', '[name="id_barang"]', muatPratinjau).on('input', '[name="diskon"]', muatPratinjau);
+
+    // Diskon massal: hanya pilihan yang sedang tampil yang aktif dan ikut terkirim
+    FormAjax.modal({ modal: '#ModalDiskonMassal', target: '#FormDiskonMassal', url: folder + 'FormDiskonMassal.php', notifikasi: '#NotifikasiDiskonMassal' });
+    $('#ProsesDiskonMassal').on('change', '#SumberDiskon', function () {
+        var sumber = $(this).val();
+        $('#ProsesDiskonMassal .sumber-diskon').each(function () {
+            var aktif = $(this).data('sumber') === sumber;
+            $(this).toggleClass('d-none', !aktif).find('select').prop('disabled', !aktif);
+        });
+    });
+
+    // Hasil tetap tampil pada modal agar barang yang dilewati dapat dibaca; daftar dimuat ulang setelah modal ditutup
+    FormAjax.form({ form: '#ProsesDiskonMassal', url: folder + 'ProsesDiskonMassal.php', notifikasi: '#NotifikasiDiskonMassal', berhasil: $.noop });
+    $('#ModalDiskonMassal').on('hidden.bs.modal', function () {
+        muatTabel(1);
+    });
 });

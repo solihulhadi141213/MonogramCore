@@ -470,6 +470,8 @@ window.FormAjax = (function ($) {
         width: '100%',
         language: 'id',
         dropdownParent: modal.length ? modal : $(document.body),
+        // Pilihan ganda tetap terbuka agar beberapa data dapat dipilih berurutan
+        closeOnSelect: !this.multiple,
         // Pilihan baru diletakkan paling bawah agar data yang sudah ada didahulukan
         insertTag: function (data, tag) {
           data.push(tag);

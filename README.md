@@ -154,6 +154,7 @@ Fitur `Diskon` (`index.php?Page=Diskon`) mengelola diskon barang per periode pad
 - **Berlaku untuk** semua pembeli atau khusus member.
 - **Periode** diisi dalam zona waktu pengguna dan disimpan dalam UTC. Waktu mulai termasuk periode, sedangkan waktu berakhir tidak. Periode untuk barang dan sasaran yang sama tidak boleh bertumpuk, tetapi diskon Semua dan Member boleh berjalan bersamaan.
 - **Status** dihitung dari periode: Akan Datang, Berlangsung, atau Berakhir.
+- **Diskon massal** membuat diskon yang sama untuk beberapa barang (maksimal 100) atau semua barang dalam satu kategori. Barang yang periodenya bertumpuk dilewati dan ditampilkan. Setiap barang mendapat data diskon sendiri, sehingga barang yang ditambahkan ke kategori itu setelahnya tidak ikut didiskon.
 - Diskon **belum diterapkan** pada transaksi penjualan.
 - **Izin:** `Daftar Diskon`, `Detail Diskon`, `Tambah Diskon`, `Edit Diskon`, dan `Hapus Diskon`.
 

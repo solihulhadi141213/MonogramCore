@@ -161,6 +161,41 @@
 </div>
 <?php } ?>
 
+<?php if ($Ijin['tambah']) { ?>
+<!-- Modal diskon untuk beberapa barang. -->
+<div class="modal fade" id="ModalDiskonMassal" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="javascript:void(0);" id="ProsesDiskonMassal" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-tags"></i> Diskon Massal</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="FormDiskonMassal">
+                        <!-- Isi form dimuat melalui AJAX saat modal dibuka -->
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12" id="NotifikasiDiskonMassal">
+                            <!-- Notifikasi proses muncul disini -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Simpan
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<?php } ?>
+
 <?php if ($Ijin['edit']) { ?>
 <!-- Modal edit diskon. -->
 <div class="modal fade" id="ModalEditDiskon" tabindex="-1">

@@ -38,6 +38,21 @@
                     <div class="card-header">
                         <div class="row">
                             <div class="col-md-12 text-end mb-2">
+                                <?php if ($IjinTambah) { ?>
+                                    <a class="btn btn-md btn-secondary btn-floating" href="javascript:void(0);" data-bs-toggle="dropdown" aria-expanded="false" title="Opsi Lanjutan">
+                                        <i class="bi bi-three-dots-vertical"></i>
+                                    </a>
+                                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+                                        <li class="dropdown-header text-start">
+                                            <h6>Option</h6>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#ModalDiskonMassal">
+                                                <i class="bi bi-tags"></i> Diskon Massal
+                                            </a>
+                                        </li>
+                                    </ul>
+                                <?php } ?>
                                 <button type="button" class="btn btn-md btn-outline-dark btn-floating" data-bs-toggle="modal" data-bs-target="#ModalFilter" title="Filter Data Diskon">
                                     <i class="bi bi-search"></i>
                                 </button>

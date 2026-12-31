@@ -6,6 +6,9 @@
         exit;
     }
 
+    // Jumlah maksimal barang yang dipilih satu per satu pada diskon massal
+    const MAKSIMAL_BARANG_DISKON = 100;
+
     // Pilihan sasaran diskon sesuai kolom hanya_untuk_member
     const SASARAN_DISKON = [0 => 'Semua', 1 => 'Member'];
 
@@ -74,38 +77,41 @@
         echo '</tbody></table></div>';
     }
 
-    // Menyimpan diskon baru ($id_barang_diskon = 0) atau perubahannya; false jika periodenya bertumpuk
-    // Baris barang dikunci agar dua pengguna tidak menyimpan periode yang bertumpuk secara bersamaan
-    function SimpanDiskon($Conn, $id_barang_diskon, $id_barang, $persen, $member, $mulai, $berakhir) {
+    // Menyimpan diskon untuk satu atau beberapa barang dalam satu transaksi; $id_barang_diskon = 0 berarti data baru
+    // Mengembalikan id barang yang dilewati karena periodenya bertumpuk pada sasaran yang sama
+    function SimpanDiskon($Conn, $id_barang_diskon, $daftarBarang, $persen, $member, $mulai, $berakhir) {
+        // Urutan id disamakan agar dua proses bersamaan tidak saling menunggu
+        sort($daftarBarang);
+        $bertumpuk = [];
         $Conn->begin_transaction();
         try {
-            $stmt = $Conn->prepare("SELECT id_barang FROM barang WHERE id_barang = ? FOR UPDATE");
-            $stmt->bind_param("i", $id_barang);
-            $stmt->execute();
-            $stmt->get_result();
-            $stmt->close();
-
-            // Periode bertumpuk hanya diperiksa pada barang dan sasaran yang sama
-            $stmt = $Conn->prepare("SELECT 1 FROM barang_diskon WHERE id_barang = ? AND hanya_untuk_member = ? AND id_barang_diskon <> ? AND datetime_start < ? AND datetime_end > ? LIMIT 1");
-            $stmt->bind_param("iiiss", $id_barang, $member, $id_barang_diskon, $berakhir, $mulai);
-            $stmt->execute();
-            $bertumpuk = $stmt->get_result()->num_rows > 0;
-            $stmt->close();
-            if ($bertumpuk) {
-                $Conn->rollback();
-                return false;
-            }
+            // Baris barang dikunci agar dua pengguna tidak menyimpan periode yang bertumpuk secara bersamaan
+            $kunci = $Conn->prepare("SELECT id_barang FROM barang WHERE id_barang = ? FOR UPDATE");
+            $cek   = $Conn->prepare("SELECT 1 FROM barang_diskon WHERE id_barang = ? AND hanya_untuk_member = ? AND id_barang_diskon <> ? AND datetime_start < ? AND datetime_end > ? LIMIT 1");
             if ($id_barang_diskon === 0) {
-                $stmt = $Conn->prepare("INSERT INTO barang_diskon (id_barang, diskon, hanya_untuk_member, datetime_start, datetime_end) VALUES (?, ?, ?, ?, ?)");
-                $stmt->bind_param("iiiss", $id_barang, $persen, $member, $mulai, $berakhir);
+                $simpan = $Conn->prepare("INSERT INTO barang_diskon (id_barang, diskon, hanya_untuk_member, datetime_start, datetime_end) VALUES (?, ?, ?, ?, ?)");
             } else {
-                $stmt = $Conn->prepare("UPDATE barang_diskon SET id_barang = ?, diskon = ?, hanya_untuk_member = ?, datetime_start = ?, datetime_end = ? WHERE id_barang_diskon = ?");
-                $stmt->bind_param("iiissi", $id_barang, $persen, $member, $mulai, $berakhir, $id_barang_diskon);
+                $simpan = $Conn->prepare("UPDATE barang_diskon SET id_barang = ?, diskon = ?, hanya_untuk_member = ?, datetime_start = ?, datetime_end = ? WHERE id_barang_diskon = ?");
             }
-            $stmt->execute();
-            $stmt->close();
+            foreach ($daftarBarang as $id_barang) {
+                $kunci->bind_param("i", $id_barang);
+                $kunci->execute();
+                $kunci->get_result();
+                $cek->bind_param("iiiss", $id_barang, $member, $id_barang_diskon, $berakhir, $mulai);
+                $cek->execute();
+                if ($cek->get_result()->num_rows > 0) {
+                    $bertumpuk[] = $id_barang;
+                    continue;
+                }
+                if ($id_barang_diskon === 0) {
+                    $simpan->bind_param("iiiss", $id_barang, $persen, $member, $mulai, $berakhir);
+                } else {
+                    $simpan->bind_param("iiissi", $id_barang, $persen, $member, $mulai, $berakhir, $id_barang_diskon);
+                }
+                $simpan->execute();
+            }
             $Conn->commit();
-            return true;
+            return $bertumpuk;
         } catch (Throwable $e) {
             $Conn->rollback();
             throw $e;
