@@ -238,6 +238,7 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Retur penjualan:** `FormReturPenjualan.php`, `PilihanReturPenjualan.php` (Select2 penjualan), `IsianReturPenjualan.php` (rincian dan isian), `HitungReturPenjualan.php` (JSON nilai retur), `ProsesReturPenjualan.php`, `FormHapusReturPenjualan.php`, `ProsesHapusReturPenjualan.php`.
 - **Nota:** `NotaSimplePenjualan.php` beserta `NotaSimplePenjualan.css` dan `NotaSimplePenjualan.js` (halaman HTML yang lebarnya mengikuti kertas, dengan zoom), `NotaBesarPenjualan.php` (PDF A4).
 - **Export:** `FormExportPenjualan.php`, `ProsesExportPenjualan.php` (memakai `_Page/Barang/_FungsiExcel.php`).
+- **Pemeriksaan data:** `PemeriksaanPenjualan.php` (hanya membaca; mencocokkan jumlah, pembayaran, kas, retur, dan stok).
 - **Pengaturan PPN:** `FormPengaturanPenjualan.php`, `ProsesPengaturanPenjualan.php`.
 
 ### `_Page/RekapAnggota` — laporan member

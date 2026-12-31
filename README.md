@@ -209,7 +209,7 @@ Fitur `TransaksiOperasional` (`index.php?Page=TransaksiOperasional`) mencatat pe
 - **Modal Pembayaran** menampilkan riwayat pembayaran serta menambah cicilan, mengedit, dan menghapus pembayaran. Status, sisa utang, dan kas ikut menyesuaikan. Nominal tidak boleh melebihi sisa utang, dan tanggal tempo diminta jika transaksi kembali menjadi utang tetapi belum memiliki tempo.
 - **Izin:** `Daftar`, `Detail`, `Tambah`, `Edit`, `Hapus`, `Export`, dan `Pembayaran Transaksi Operasional`. Detail biaya dari tabel memakai izin `Detail Biaya Operasional`.
 
-### Penjualan dan Retur Penjualan (dalam pengembangan)
+### Penjualan dan Retur Penjualan
 
 Tahap 1 menyiapkan struktur `transaksi_rincian`, `transaksi_bulk`, dan `transaksi_retur`, izin `Pembayaran Penjualan` dan `Pengaturan Penjualan`, serta fungsi hitung dan stok bersama. Rincian menyimpan salinan kode barang, harga beli, dan konversi satuan agar riwayat serta laba tidak berubah saat data barang diubah. Penjualan yang memiliki retur tidak dapat dihapus sebelum returnya dihapus.
 
@@ -222,6 +222,8 @@ Tahap 4 menambahkan pembayaran, edit, dan hapus penjualan. Piutang dapat dicicil
 Tahap 5 menambahkan retur penjualan dengan izin `Retur Penjualan`. Satu retur berlaku untuk satu rincian penjualan dan QTY-nya tidak boleh melebihi sisa yang belum diretur. Nilainya dihitung server dari harga, diskon, dan PPN saat penjualan, lalu memotong piutang lebih dulu; sisanya dikembalikan dari kas, dan kekurangannya menjadi utang bertempo. Barang `Layak Jual` kembali ke stok dan batch asalnya, sedangkan `Rusak` hanya dicatat. Retur tidak dapat diedit, dan saat dihapus stok, kas, serta piutangnya dipulihkan. Nota dan export dikerjakan pada tahap berikutnya.
 
 Tahap 6 menambahkan nota dan export. Nota Simple adalah halaman HTML yang lebarnya mengikuti ukuran kertas printer; ukuran hurufnya mengikuti lebar tersebut dan dapat diatur melalui zoom yang tersimpan pada browser. Nota Besar adalah PDF A4. Keduanya memakai izin `Cetak Invoice` dan tersedia pada menu opsi, detail transaksi, serta setelah penjualan tersimpan. Export Excel memakai izin `Export Penjualan`, mengikuti filter tabel, dan berisi sheet transaksi, rincian, serta retur.
+
+Tahap 7 menambahkan tombol Pemeriksaan Data dengan izin `Detail Penjualan`. Fitur ini hanya membaca data, lalu menampilkan transaksi yang jumlah, PPN, pembayaran, kas, sisa tagihan, status, atau returnya tidak cocok, serta barang yang stoknya minus atau lebih kecil dari total batch.
 
 Rencana lengkap ada di `.agent/Prompt/Penjualan.md`.
 

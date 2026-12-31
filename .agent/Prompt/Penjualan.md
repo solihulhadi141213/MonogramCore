@@ -103,7 +103,7 @@ Tabel pada halaman ini menampilkan transaksi
 
 
 # Rencana Pengembangan
-Status: **disetujui**. Tahap 1 sampai 6 selesai. Keputusan akhir ada pada bagian Jawaban Atas Keputusan.
+Status: **disetujui**. Tahap 1 sampai 7 selesai. Keputusan akhir ada pada bagian Jawaban Atas Keputusan.
 
 ## 1. Kondisi saat ini
 - Database lebih baru daripada `_Database/Schema.sql`: `transaksi_rincian` sudah memakai struktur baru dan `transaksi_retur` sudah ada, tetapi keduanya belum tercatat di `Schema.sql`. Tabel lain sama nama kolom dan tipenya.
@@ -224,10 +224,12 @@ Aturan berikut menjadi bagian dari pengerjaan, bukan fitur tambahan.
 - Nota Simple berupa halaman HTML dinamis dengan pengaturan zoom, Nota Besar, dan export Excel berisi transaksi, rincian, serta retur.
 - Setelah penjualan baru tersimpan, tampil kembalian beserta tombol cetak nota (V4).
 
-### Tahap 7 - Evaluasi
+### Tahap 7 - Evaluasi (selesai)
 - Dua kasir menjual stok terakhir bersamaan, retur bersamaan, dan simpan ganda.
 - Operasi acak, lalu cocokkan stok, batch, kas, piutang, dan utang.
 - Izin, zona waktu, Dashboard, riwayat member, tampilan desktop, dan ponsel.
+- Pemeriksaan Data (V5) berupa modal pada halaman daftar dan memakai izin `Detail Penjualan`.
+- Hasil: tidak ada selisih stok, batch, kas, piutang, dan utang setelah operasi acak dua pengguna.
 
 ## 6. Catatan
 - Sebelum dipakai, isi harga jual, stok, dan minimal satu kas.

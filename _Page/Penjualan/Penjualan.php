@@ -52,6 +52,11 @@
                                         <i class="bi bi-gear"></i>
                                     </button>
                                 <?php } ?>
+                                <?php if ($IjinDetail) { ?>
+                                    <button type="button" class="btn btn-md btn-secondary btn-floating" data-bs-toggle="modal" data-bs-target="#ModalPemeriksaanPenjualan" title="Pemeriksaan Data">
+                                        <i class="bi bi-clipboard-check"></i>
+                                    </button>
+                                <?php } ?>
                                 <?php if ($IjinExport) { ?>
                                     <button type="button" class="btn btn-md btn-secondary btn-floating" data-bs-toggle="modal" data-bs-target="#ModalExportPenjualan" title="Export Penjualan">
                                         <i class="bi bi-cloud-arrow-down"></i>

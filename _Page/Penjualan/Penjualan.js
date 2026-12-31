@@ -503,6 +503,16 @@ $(document).ready(function () {
         $('#ModalExportPenjualan').modal('hide');
     });
 
+    // Pemeriksaan data dijalankan ulang setiap kali modal dibuka
+    $('#ModalPemeriksaanPenjualan').on('show.bs.modal', function () {
+        var target = $('#PemeriksaanPenjualan').html('Loading...');
+        $.post(folder + 'PemeriksaanPenjualan.php').done(function (data) {
+            target.html(data);
+        }).fail(function (xhr) {
+            target.html(xhr.responseText || gagalKoneksi);
+        });
+    });
+
     // ---- Retur penjualan ----
     $('#PilihTambahRetur').on('click', function () {
         $('#ModalPilihPenjualan').one('hidden.bs.modal', function () {
