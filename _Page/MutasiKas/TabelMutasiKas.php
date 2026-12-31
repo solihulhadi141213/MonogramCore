@@ -11,6 +11,15 @@
     if ($IjinDetail) {
         $menu[] = ['ModalDetailMutasiKas', 'bi-info-circle', 'Detail'];
     }
+    $menuUbah = [];
+    if (IjinAksesSaya($Conn, $SessionIdAkses, 'Edit Mutasi Kas') === 'Ada') {
+        $menuUbah[] = ['ModalEditMutasiKas', 'bi-pencil', 'Edit'];
+    }
+    if (IjinAksesSaya($Conn, $SessionIdAkses, 'Hapus Mutasi Kas') === 'Ada') {
+        $menuUbah[] = ['ModalHapusMutasiKas', 'bi-trash', 'Hapus'];
+    }
+    // Saldo awal hanya dapat diubah dengan izin Saldo Awal Kas
+    $IjinSaldoAwal = IjinAksesSaya($Conn, $SessionIdAkses, 'Saldo Awal Kas') === 'Ada';
 
     // Susun filter; tanggal lokal pengguna diubah menjadi rentang UTC dan hanya dipakai jika formatnya benar
     $syarat = [];
@@ -43,7 +52,7 @@
                 <td align="right" class="text-nowrap">' . TampilJumlahKas($data['jumlah']) . '</td>
                 <td align="right" class="text-nowrap">' . TampilJumlahKas($data['biaya']) . '</td>
                 <td align="left">' . LabelMetode($data['metode']) . '</td>
-                <td align="center">' . TombolOpsi($menu, $id) . '</td>
+                <td align="center">' . TombolOpsi($data['kategori_transaksi'] === 'Saldo Awal' && !$IjinSaldoAwal ? $menu : array_merge($menu, $menuUbah), $id) . '</td>
             </tr>
         ';
     }

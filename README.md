@@ -185,6 +185,10 @@ Fitur `MutasiKas` (`index.php?Page=MutasiKas`) mencatat pemindahan uang antar ka
 - **Biaya transfer** hanya dicatat pada `transaksi_kas` dengan keterangan `Biaya Transfer`, tidak masuk ke jumlah transaksi maupun pembayaran.
 - **Saldo awal** diisi melalui checkbox pada form tambah, hanya untuk kas yang belum memiliki catatan. Dicatat dengan kategori `Saldo Awal` tanpa data pembayaran.
 - **Tanggal dan jam** mengikuti zona waktu pengguna, disimpan dalam UTC, dan tidak boleh melebihi waktu sekarang.
+- **Edit** ditolak jika kas asal tidak cukup. Jika kas lain menjadi minus, data baru disimpan setelah pengguna menyetujui peringatannya.
+- **Hapus** ikut menghapus catatan kas dan pembayaran. Konfirmasinya menampilkan jumlah setiap kas setelah dihapus dan menandai yang minus.
+- **Perubahan bersamaan:** edit dan hapus ditolak jika datanya sudah diubah pengguna lain sejak form dibuka.
+- **Edit dan hapus saldo awal** juga memerlukan izin `Saldo Awal Kas`.
 - **Izin:** `Daftar Mutasi Kas`, `Detail Mutasi Kas`, `Tambah Mutasi Kas`, `Edit Mutasi Kas`, `Hapus Mutasi Kas`, `Export Mutasi Kas`, dan `Saldo Awal Kas`. Jumlah kas pada form tampil untuk pengguna yang boleh menambah atau mengubah mutasi.
 
 ### Biaya Operasional

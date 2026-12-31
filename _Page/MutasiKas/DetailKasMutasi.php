@@ -7,7 +7,6 @@
         PesanGagal('Maaf, anda tidak memiliki izin melakukan proses ini.');
     }
     include "_FungsiMutasiKas.php";
-    $DataKas  = AmbilDataWajib($Conn, 'kas', 'id_kas', 'Data kas');
-    $rekening = trim((string)$DataKas['rekening_no']) === '' ? 'Tanpa rekening' : trim($DataKas['rekening_bank'] . ' ' . SensorNomor($DataKas['rekening_no']));
-    echo '<small class="text-muted">' . Esc($rekening) . ' - Jumlah kas: <b>' . TampilJumlahKas(JumlahKas($Conn, (int)$DataKas['id_kas'])) . '</b></small>';
+    $DataKas = AmbilDataWajib($Conn, 'kas', 'id_kas', 'Data kas');
+    echo DetailKas($Conn, $DataKas, is_string($_POST['id_transaksi'] ?? null) ? (int)$_POST['id_transaksi'] : 0);
 ?>

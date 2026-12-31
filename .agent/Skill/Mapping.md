@@ -184,7 +184,7 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 
 - **Halaman dan handler:** `MutasiKas.php`, `MutasiKas.js`, `ModalMutasiKas.php`.
 - **Pendukung:** `_FungsiMutasiKas.php` (sumber data, validasi, dan pencatatan kas), `_FieldMutasiKas.php`, `DetailKasMutasi.php` (jumlah kas yang dipilih). Memakai juga `_Page/Kas/_FungsiKas.php`, `_Page/Barang/_FungsiBarang.php`, dan fungsi bersama di `_Page/Akses`.
-- **Form, proses, dan tabel:** `FormTambahMutasiKas.php`, `FormDetailMutasiKas.php`, `ProsesTambahMutasiKas.php`, `TabelMutasiKas.php`.
+- **Form, proses, dan tabel:** `FormTambahMutasiKas.php`, `FormEditMutasiKas.php`, `FormDetailMutasiKas.php`, `FormHapusMutasiKas.php`, `ProsesTambahMutasiKas.php`, `ProsesEditMutasiKas.php`, `ProsesHapusMutasiKas.php`, `TabelMutasiKas.php`.
 
 ### `_Page/LabaRugi` — laporan laba rugi
 

@@ -24,18 +24,86 @@
         LEFT JOIN transaksi_pembayaran bayar ON bayar.id_transaksi = tr.id_transaksi
         WHERE tr.kategori_transaksi IN ('Mutasi Kas', 'Saldo Awal'))";
 
-    // Mengambil satu mutasi dari ID yang dikirim form, proses berhenti jika tidak ditemukan
-    function AmbilMutasiWajib($Conn) {
-        $id   = is_string($_POST['id_transaksi'] ?? null) ? (int)$_POST['id_transaksi'] : 0;
+    // Mengambil satu mutasi atau saldo awal; null jika tidak ditemukan
+    function AmbilMutasi($Conn, $id) {
         $stmt = $Conn->prepare("SELECT t.* FROM " . SUMBER_MUTASI . " t WHERE t.id_transaksi = ? LIMIT 1");
         $stmt->bind_param("i", $id);
         $stmt->execute();
         $data = $stmt->get_result()->fetch_assoc();
         $stmt->close();
+        return $data;
+    }
+
+    // Mengambil mutasi dari ID yang dikirim form, proses berhenti jika tidak ditemukan
+    function AmbilMutasiWajib($Conn) {
+        $data = AmbilMutasi($Conn, is_string($_POST['id_transaksi'] ?? null) ? (int)$_POST['id_transaksi'] : 0);
         if (empty($data)) {
             PesanGagal('Mutasi kas tidak ditemukan.');
         }
         return $data;
+    }
+
+    // Saldo awal hanya boleh diubah atau dihapus oleh pengguna yang memiliki izin Saldo Awal Kas
+    function WajibIjinSaldoAwal($Conn, $SessionIdAkses, $data) {
+        if ($data['kategori_transaksi'] === 'Saldo Awal' && IjinAksesSaya($Conn, $SessionIdAkses, 'Saldo Awal Kas') !== 'Ada') {
+            http_response_code(403);
+            PesanGagal('Maaf, anda tidak memiliki izin mengubah saldo awal kas.');
+        }
+    }
+
+    // Penanda isi mutasi saat form dibuka, dipakai untuk mengetahui perubahan oleh pengguna lain
+    function VersiMutasi($data) {
+        return empty($data) ? '' : md5(json_encode([$data['datetime_transaksi'], $data['jumlah'], $data['id_kas_asal'], $data['id_kas_tujuan'], $data['biaya'], $data['metode'], $data['UpdateAt']]));
+    }
+
+    // Mengunci kas lama dan kas baru, lalu memastikan mutasi masih sama dengan saat form dibuka.
+    // Harus dipanggil tepat setelah begin_transaction; mengembalikan data kas yang dikunci.
+    function KunciMutasi($Conn, $data, $kasBaru = []) {
+        $kas   = KunciKas($Conn, array_filter(array_merge([$data['id_kas_asal'], $data['id_kas_tujuan']], $kasBaru)));
+        $versi = is_string($_POST['versi'] ?? null) ? $_POST['versi'] : '';
+        if (VersiMutasi($data) !== $versi || VersiMutasi(AmbilMutasi($Conn, (int)$data['id_transaksi'])) !== $versi) {
+            $Conn->rollback();
+            PesanGagal('Data ini baru saja diubah atau dihapus pengguna lain. Tutup form lalu buka kembali.');
+        }
+        return $kas;
+    }
+
+    // Menghitung jumlah satu kas jika mutasi diganti dengan $input; $input = null berarti mutasi dihapus
+    function JumlahKasSesudah($Conn, $id_kas, $id_transaksi, $input = null) {
+        $jumlah = JumlahKas($Conn, $id_kas, $id_transaksi);
+        if ($input !== null) {
+            $jumlah += $id_kas === $input['tujuan'] ? $input['nominal'] : 0;
+            $jumlah -= $id_kas === $input['asal'] ? $input['nominal'] + $input['biaya'] : 0;
+        }
+        return $jumlah;
+    }
+
+    // Meminta persetujuan jika perubahan membuat kas selain kas asal menjadi minus.
+    // Persetujuan berisi kas dan jumlahnya, sehingga diminta ulang jika angkanya berubah.
+    function PeriksaKasMinus($Conn, $kas, $id_transaksi, $input) {
+        $minus = [];
+        foreach ($kas as $id_kas => $data) {
+            $jumlah = JumlahKasSesudah($Conn, $id_kas, $id_transaksi, $input);
+            if ($id_kas !== $input['asal'] && $jumlah < 0) {
+                $minus[$id_kas] = $id_kas . ':' . $jumlah;
+                $daftar[]       = '<li>' . Esc($data['nama_kas']) . ': <b>' . strip_tags(TampilJumlahKas($jumlah)) . '</b></li>';
+            }
+        }
+        $persetujuan = implode(',', $minus);
+        if ($persetujuan === '' || ($_POST['persetujuan'] ?? '') === $persetujuan) {
+            return;
+        }
+        $Conn->rollback();
+        echo '<div class="alert alert-warning mb-0" role="alert"><small>Data belum disimpan. Perubahan ini membuat kas berikut menjadi minus:<ul class="mb-2">' . implode('', $daftar) . '</ul></small>'
+            . '<div class="form-check"><input type="checkbox" class="form-check-input setuju-minus" id="SetujuMinus" value="' . Esc($persetujuan) . '">'
+            . '<label class="form-check-label" for="SetujuMinus"><small>Saya mengerti dan tetap ingin menyimpan</small></label></div></div>';
+        exit;
+    }
+
+    // Menampilkan rekening dan jumlah kas; pada form edit, mutasi yang sedang diedit tidak ikut dihitung
+    function DetailKas($Conn, $kas, $kecualiTransaksi = 0) {
+        $rekening = trim((string)$kas['rekening_no']) === '' ? 'Tanpa rekening' : trim($kas['rekening_bank'] . ' ' . SensorNomor($kas['rekening_no']));
+        return '<small class="text-muted">' . Esc($rekening) . ' - Jumlah kas' . ($kecualiTransaksi > 0 ? ' di luar data ini' : '') . ': <b>' . TampilJumlahKas(JumlahKas($Conn, (int)$kas['id_kas'], $kecualiTransaksi)) . '</b></small>';
     }
 
     // Mengambil pilihan metode dari kolom enum agar selalu sesuai dengan database
@@ -51,10 +119,10 @@
         return empty($metode) ? '-' : '<span class="badge ' . ($warna[$metode] ?? 'bg-secondary') . '">' . Esc($metode) . '</span>';
     }
 
-    // Menyusun pilihan kas; $tanpaCatatan = true hanya menampilkan kas yang belum memiliki catatan
+    // Menyusun pilihan kas; $tanpaCatatan = true hanya menampilkan kas terpilih dan kas yang belum memiliki catatan
     function OpsiKas($Conn, $terpilih = 0, $tanpaCatatan = false) {
         $html = '<option value=""></option>';
-        foreach ($Conn->query("SELECT id_kas, nama_kas FROM kas k" . ($tanpaCatatan ? " WHERE NOT EXISTS (SELECT 1 FROM transaksi_kas tk WHERE tk.id_kas = k.id_kas)" : "") . " ORDER BY nama_kas ASC, id_kas ASC") as $kas) {
+        foreach ($Conn->query("SELECT id_kas, nama_kas FROM kas k" . ($tanpaCatatan ? " WHERE k.id_kas = " . (int)$terpilih . " OR NOT EXISTS (SELECT 1 FROM transaksi_kas tk WHERE tk.id_kas = k.id_kas)" : "") . " ORDER BY nama_kas ASC, id_kas ASC") as $kas) {
             $html .= '<option value="' . (int)$kas['id_kas'] . '"' . ((int)$kas['id_kas'] === (int)$terpilih ? ' selected' : '') . '>' . Esc($kas['nama_kas']) . '</option>';
         }
         return $html;

@@ -4,7 +4,7 @@
     include_once "_Page/MutasiKas/_FungsiMutasiKas.php";
     $csrfToken = TokenCsrf();
     $Ijin = [];
-    foreach (['daftar' => 'Daftar Mutasi Kas', 'detail' => 'Detail Mutasi Kas', 'tambah' => 'Tambah Mutasi Kas'] as $kunci => $kode) {
+    foreach (['daftar' => 'Daftar Mutasi Kas', 'detail' => 'Detail Mutasi Kas', 'tambah' => 'Tambah Mutasi Kas', 'edit' => 'Edit Mutasi Kas', 'hapus' => 'Hapus Mutasi Kas'] as $kunci => $kode) {
         $Ijin[$kunci] = IjinAksesSaya($Conn, $SessionIdAkses, $kode) === 'Ada';
     }
     if ($Ijin['daftar']) {
@@ -154,6 +154,76 @@
                 <div class="modal-footer">
                     <button type="submit" class="btn btn-primary">
                         <i class="bi bi-save"></i> Simpan
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<?php } ?>
+
+<?php if ($Ijin['edit']) { ?>
+<!-- Modal edit mutasi kas. -->
+<div class="modal fade" id="ModalEditMutasiKas" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="javascript:void(0);" id="ProsesEditMutasiKas" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-pencil"></i> Edit Mutasi Kas</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="FormEditMutasiKas">
+                        <!-- Isi form dimuat melalui AJAX -->
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12" id="NotifikasiEditMutasiKas">
+                            <!-- Notifikasi proses muncul disini -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Simpan
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<?php } ?>
+
+<?php if ($Ijin['hapus']) { ?>
+<!-- Modal konfirmasi hapus mutasi kas. -->
+<div class="modal fade" id="ModalHapusMutasiKas" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="javascript:void(0);" id="ProsesHapusMutasiKas" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-trash"></i> Hapus Mutasi Kas</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="FormHapusMutasiKas">
+                        <!-- Isi form dimuat melalui AJAX -->
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12" id="NotifikasiHapusMutasiKas">
+                            <!-- Notifikasi proses muncul disini -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-check"></i> Ya, Hapus
                     </button>
                     <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
                         <i class="bi bi-x-circle"></i> Tutup
