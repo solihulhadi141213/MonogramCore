@@ -1,19 +1,29 @@
-<div class="modal fade" id="ModalFilterSesi" tabindex="-1">
+<?php
+    // Modal hanya disiapkan untuk pengguna yang boleh membuka halaman ini
+    include_once "_Page/Akses/_FungsiAkses.php";
+    $csrfToken = TokenCsrf();
+    $Ijin = [];
+    foreach (['daftar' => 'Daftar Stok Opname', 'detail' => 'Detail Stok Opname', 'tambah' => 'Tambah Stok Opname', 'edit' => 'Edit Stok Opname', 'hapus' => 'Hapus Stok Opname'] as $kunci => $kode) {
+        $Ijin[$kunci] = IjinAksesSaya($Conn, $SessionIdAkses, $kode) === 'Ada';
+    }
+    if ($Ijin['daftar']) {
+?>
+<!-- Modal batas, urutan, dan kata kunci daftar. -->
+<div class="modal fade" id="ModalFilter" tabindex="-1">
     <div class="modal-dialog modal-md">
         <div class="modal-content">
-            <form action="javascript:void(0);" id="ProsesFilterSesi">
+            <form action="javascript:void(0);" id="ProsesFilter" autocomplete="off">
                 <input type="hidden" name="page" id="page" value="1">
                 <div class="modal-header">
-                    <h5 class="modal-title text-dark"><i class="bi bi-funnel"></i> Filter Sesi</h5>
+                    <h5 class="modal-title text-dark"><i class="bi bi-funnel"></i> Filter Sesi Stok Opname</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="row">
-                        <div class="col-md-6 mt-3">
-                            <label for="batas">Data/Limit</label>
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label for="batas">Batas/Limit</label>
                             <select name="batas" id="batas" class="form-control">
-                                <option value="5">5</option>
-                                <option selected value="10">10</option>
+                                <option value="10">10</option>
                                 <option value="25">25</option>
                                 <option value="50">50</option>
                                 <option value="100">100</option>
@@ -21,113 +31,57 @@
                                 <option value="500">500</option>
                             </select>
                         </div>
-                        <div class="col-md-6 mt-3">
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-12">
                             <label for="OrderBy">Mode Urutan</label>
                             <select name="OrderBy" id="OrderBy" class="form-control">
-                                <option value="">Pilih</option>
-                                <option value="tanggl">Tanggal</option>
-                                <option value="status">Status</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-6 mt-3">
-                            <label for="ShortBy">Tipe Urutan</label>
-                            <select name="ShortBy" id="ShortBy" class="form-control">
-                                <option value="ASC">A To Z</option>
-                                <option selected value="DESC">Z To A</option>
-                            </select>
-                        </div>
-                        <div class="col-md-6 mt-3">
-                            <label for="keyword_by_sesi">Pencarian</label>
-                            <select name="keyword_by" id="keyword_by_sesi" class="form-control">
                                 <option value="">Pilih</option>
                                 <option value="tanggal">Tanggal</option>
+                                <option value="jumlah_item">Jumlah Item</option>
+                                <?php if (IjinAksesSaya($Conn, $SessionIdAkses, 'Lihat Harga Pokok') === 'Ada') { ?>
+                                    <option value="kelebihan">Kelebihan</option>
+                                    <option value="kekurangan">Kekurangan</option>
+                                <?php } ?>
                                 <option value="status">Status</option>
                             </select>
                         </div>
                     </div>
-                    <div class="row">
-                        <div class="col-md-12 mt-3" id="FormFilterKeywordSesi">
-                            <label for="keyword">Kata Kunci</label>
-                            <input type="text" name="keyword" id="keyword" class="form-control">
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="submit" class="btn btn-success btn-rounded">
-                        <i class="bi bi-save"></i> Filter
-                    </button>
-                    <button type="button" class="btn btn-dark btn-rounded" data-bs-dismiss="modal">
-                        <i class="bi bi-x-circle"></i> Tutup
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-<div class="modal fade" id="ModalFilterBarang" tabindex="-1">
-    <div class="modal-dialog modal-md">
-        <div class="modal-content">
-            <form action="javascript:void(0);" id="ProsesFilterBarang">
-                <input type="hidden" name="id_stok_opename" id="put_id_stok_opename_filter_barang" value="">
-                <input type="hidden" name="page" id="page_barang" value="1">
-                <div class="modal-header">
-                    <h5 class="modal-title text-dark"><i class="bi bi-funnel"></i> Filter Data</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-md-6 mt-3">
-                            <label for="batas">Data/Limit</label>
-                            <select name="batas" id="batas" class="form-control">
-                                <option value="5">5</option>
-                                <option selected value="10">10</option>
-                                <option value="25">25</option>
-                                <option value="50">50</option>
-                                <option value="100">100</option>
-                                <option value="250">250</option>
-                                <option value="500">500</option>
-                            </select>
-                        </div>
-                        <div class="col-md-6 mt-3">
-                            <label for="OrderBy">Mode Urutan</label>
-                            <select name="OrderBy" id="OrderBy" class="form-control">
-                                <option value="">Pilih</option>
-                                <option value="kode_barang">Kode</option>
-                                <option value="nama_barang">Barang</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-6 mt-3">
+                    <div class="row mb-3">
+                        <div class="col-md-12">
                             <label for="ShortBy">Tipe Urutan</label>
                             <select name="ShortBy" id="ShortBy" class="form-control">
+                                <option value="DESC">Z To A</option>
                                 <option value="ASC">A To Z</option>
-                                <option selected value="DESC">Z To A</option>
                             </select>
                         </div>
-                        <div class="col-md-6 mt-3">
-                            <label for="keyword_by">Pencarian</label>
-                            <select name="keyword_by" id="keyword_by" class="form-control">
-                                <option value="">Pilih</option>
-                                <option value="kode_barang">Kode</option>
-                                <option value="nama_barang">Barang</option>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label for="status">Status</label>
+                            <select name="status" id="status" class="form-control">
+                                <option value="">Tampilkan Semua</option>
+                                <option value="0">Dalam Pengerjaan</option>
+                                <option value="1">Selesai</option>
                             </select>
                         </div>
                     </div>
                     <div class="row">
-                        <div class="col-md-12 mt-3">
-                            <label for="keyword">Kata Kunci</label>
-                            <input type="text" name="keyword" id="keyword" class="form-control">
+                        <div class="col-md-6 mb-3">
+                            <label for="dari">Dari Tanggal</label>
+                            <input type="date" name="dari" id="dari" class="form-control">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="sampai">Sampai Tanggal</label>
+                            <input type="date" name="sampai" id="sampai" class="form-control">
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="submit" class="btn btn-success btn-rounded">
-                        <i class="bi bi-save"></i> Filter
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-search"></i> Filter
                     </button>
-                    <button type="button" class="btn btn-dark btn-rounded" data-bs-dismiss="modal">
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
                         <i class="bi bi-x-circle"></i> Tutup
                     </button>
                 </div>
@@ -135,41 +89,57 @@
         </div>
     </div>
 </div>
-<div class="modal fade" id="ModalTambahSesi" tabindex="-1">
+<?php if ($Ijin['detail']) { ?>
+<!-- Modal detail sesi stok opname. -->
+<div class="modal fade" id="ModalDetailSesiOpname" tabindex="-1">
     <div class="modal-dialog modal-md">
         <div class="modal-content">
-            <form action="javascript:void(0);" id="ProsesTambahSesi">
+            <div class="modal-header">
+                <h5 class="modal-title text-dark"><i class="bi bi-info-circle"></i> Detail Sesi Stok Opname</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="FormDetailSesiOpname">
+                <!-- Isi modal dimuat melalui AJAX -->
+            </div>
+            <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" id="LihatSelengkapnya">
+                        <i class="bi bi-list-check"></i> Lihat Selengkapnya
+                    </button>
+                <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle"></i> Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<?php } ?>
+
+<?php if ($Ijin['tambah']) { ?>
+<!-- Modal tambah sesi stok opname. -->
+<div class="modal fade" id="ModalTambahSesiOpname" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="javascript:void(0);" id="ProsesTambahSesiOpname" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
                 <div class="modal-header">
-                    <h5 class="modal-title text-dark"><i class="bi bi-plus"></i> Tambah Sesi Stock Opename</h5>
+                    <h5 class="modal-title text-dark"><i class="bi bi-plus"></i> Tambah Sesi Stok Opname</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="row mb-3">
-                        <div class="col-md-12">
-                            <label for="tanggal">Tanggal Pelaksanaan</label>
-                            <input type="date" class="form-control" name="tanggal" id="tanggal">
-                        </div>
+                    <div id="FormTambahSesiOpname">
+                        <!-- Isi form dimuat melalui AJAX saat modal dibuka -->
                     </div>
-                    <div class="row mb-3">
-                        <div class="col-md-12">
-                            <label for="status">Status Pelaksanaan</label>
-                            <select class="form-control" name="status" id="status">
-                                <option value="0">Dalam Pengerjaan</option>
-                                <option value="1">Selesai</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="row mb-2">
-                        <div class="col-md-12" id="NotifikasiTambahSesi">
-                            <!-- Notifikasi Tambah Sesi -->
+                    <div class="row">
+                        <div class="col-md-12" id="NotifikasiTambahSesiOpname">
+                            <!-- Notifikasi proses muncul disini -->
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="submit" class="btn btn-primary btn-rounded">
+                    <button type="submit" class="btn btn-primary">
                         <i class="bi bi-save"></i> Simpan
                     </button>
-                    <button type="button" class="btn btn-dark btn-rounded" data-bs-dismiss="modal">
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
                         <i class="bi bi-x-circle"></i> Tutup
                     </button>
                 </div>
@@ -177,43 +147,34 @@
         </div>
     </div>
 </div>
+<?php } ?>
 
-<div class="modal fade" id="ModalEditSesi" tabindex="-1">
+<?php if ($Ijin['edit']) { ?>
+<!-- Modal edit sesi stok opname. -->
+<div class="modal fade" id="ModalEditSesiOpname" tabindex="-1">
     <div class="modal-dialog modal-md">
         <div class="modal-content">
-            <form action="javascript:void(0);" id="ProsesEditSesi">
-                <input type="hidden" name="id_stok_opename" id="put_id_stok_opename_edit">
+            <form action="javascript:void(0);" id="ProsesEditSesiOpname" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
                 <div class="modal-header">
-                    <h5 class="modal-title text-dark"><i class="bi bi-pencil"></i> Edit Sesi Stock Opename</h5>
+                    <h5 class="modal-title text-dark"><i class="bi bi-pencil"></i> Edit Sesi Stok Opname</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="row mb-3">
-                        <div class="col-md-12">
-                            <label for="tanggal_edit">Tanggal Pelaksanaan</label>
-                            <input type="date" class="form-control" name="tanggal" id="tanggal_edit">
-                        </div>
+                    <div id="FormEditSesiOpname">
+                        <!-- Isi form dimuat melalui AJAX -->
                     </div>
-                    <div class="row mb-3">
-                        <div class="col-md-12">
-                            <label for="status_edit">Status Pelaksanaan</label>
-                            <select class="form-control" name="status" id="status_edit">
-                                <option value="0">Dalam Pengerjaan</option>
-                                <option value="1">Selesai</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="row mb-2">
-                        <div class="col-md-12" id="NotifikasiEditSesi">
-                            <!-- Notifikasi Tambah Sesi -->
+                    <div class="row">
+                        <div class="col-md-12" id="NotifikasiEditSesiOpname">
+                            <!-- Notifikasi proses muncul disini -->
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="submit" class="btn btn-primary btn-rounded">
+                    <button type="submit" class="btn btn-primary">
                         <i class="bi bi-save"></i> Simpan
                     </button>
-                    <button type="button" class="btn btn-dark btn-rounded" data-bs-dismiss="modal">
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
                         <i class="bi bi-x-circle"></i> Tutup
                     </button>
                 </div>
@@ -221,65 +182,34 @@
         </div>
     </div>
 </div>
-<div class="modal fade" id="ModalHapusSesi" tabindex="-1">
+<?php } ?>
+
+<?php if ($Ijin['hapus']) { ?>
+<!-- Modal konfirmasi hapus sesi stok opname. -->
+<div class="modal fade" id="ModalHapusSesiOpname" tabindex="-1">
     <div class="modal-dialog modal-md">
         <div class="modal-content">
-            <form action="javascript:void(0);" id="ProsesHapusSesi">
-                <input type="hidden" name="id_stok_opename" id="put_id_stok_opename_hapus">
+            <form action="javascript:void(0);" id="ProsesHapusSesiOpname" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
                 <div class="modal-header">
-                    <h5 class="modal-title text-dark"><i class="bi bi-trash"></i> Hapus Sesi Stock Opename</h5>
+                    <h5 class="modal-title text-dark"><i class="bi bi-trash"></i> Hapus Sesi Stok Opname</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="row mb-3">
-                        <div class="col-md-12" id="FormHapusSesi">
-
-                        </div>
+                    <div id="FormHapusSesiOpname">
+                        <!-- Isi form dimuat melalui AJAX -->
                     </div>
-                    <div class="row mb-2">
-                        <div class="col-md-12" id="NotifikasiHapusSesi">
-                            <!-- Notifikasi Tambah Sesi -->
+                    <div class="row">
+                        <div class="col-md-12" id="NotifikasiHapusSesiOpname">
+                            <!-- Notifikasi proses muncul disini -->
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="submit" class="btn btn-primary btn-rounded">
+                    <button type="submit" class="btn btn-danger">
                         <i class="bi bi-check"></i> Ya, Hapus
                     </button>
-                    <button type="button" class="btn btn-dark btn-rounded" data-bs-dismiss="modal">
-                        <i class="bi bi-x-circle"></i> Tidak
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-<div class="modal fade" id="ModalStockOpename" tabindex="-1">
-    <div class="modal-dialog modal-md">
-        <div class="modal-content">
-            <form action="javascript:void(0);" id="ProsesStockOpename">
-                <div class="modal-header">
-                    <h5 class="modal-title text-dark"><i class="bi bi-pencil"></i> Stock Opename</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row mb-2">
-                        <div class="col-md-12" id="FormStockOpename">
-                            <!-- Form Stock Opename -->
-                        </div>
-                    </div>
-                    <div class="row mb-2">
-                        <div class="col-md-12" id="NotifikasiStockOpename">
-                            <!-- Notifikasi Stock Opename -->
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="submit" class="btn btn-primary btn-rounded">
-                        <i class="bi bi-save"></i> Simpan
-                    </button>
-                    <button type="button" class="btn btn-dark btn-rounded" data-bs-dismiss="modal">
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
                         <i class="bi bi-x-circle"></i> Tutup
                     </button>
                 </div>
@@ -287,31 +217,6 @@
         </div>
     </div>
 </div>
+<?php } ?>
 
-<div class="modal fade" id="ModalExportStockOpenameBarang" tabindex="-1">
-    <div class="modal-dialog modal-md">
-        <div class="modal-content">
-            <form action="_Page/StockOpename/ProsesExportStockOpename.php" method="POST" target="_blank">
-                <div class="modal-header">
-                    <h5 class="modal-title text-dark"><i class="bi bi-download"></i> Export Stock Opename</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row mb-3">
-                        <div class="col-md-12" id="FormExportStockOpenameBarang">
-                            Apakah anda yakin ingin melakukan export data stock opename untuk sesi ini?
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="submit" class="btn btn-primary btn-rounded">
-                        <i class="bi bi-download"></i> Export
-                    </button>
-                    <button type="button" class="btn btn-dark btn-rounded" data-bs-dismiss="modal">
-                        <i class="bi bi-x-circle"></i> Tutup
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
+<?php } ?>

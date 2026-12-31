@@ -49,7 +49,7 @@ Dokumen ini memetakan direktori dan berkas berdasarkan fungsi aktualnya. Daftar 
 | Reset password | `_Page/ResetPassword` | Permintaan lupa password dan penyimpanan password baru. |
 | Pengaturan umum | `_Page/SettingGeneral/SettingGeneral.php` | Identitas perusahaan/butik dan logo. |
 | Email gateway | `_Page/SettingService/SettingService.php` | Daftar profil email gateway, profil aktif, password terenkripsi, dan uji kirim email (`Page=SettingEmail`). |
-| Stok opname | `_Page/StockOpename/StockOpename.php` | Sesi stok opname, perincian barang, dan export. |
+| Stok opname | `_Page/StockOpename/StockOpename.php` | Daftar sesi stok opname dan informasi rincian sesi. |
 | Supplier | `_Page/Supplier/Supplier.php` | Data supplier, import/export, riwayat transaksi dan rincian barang. |
 | Transaksi operasional | `_Page/Transaksi/Transaksi.php` | Transaksi operasional beserta jurnal terkait. |
 | Transaksi jual beli | `_Page/TransaksiJualBeli/TransaksiJualBeli.php` | Alur transaksi gabungan penjualan/pembelian, pembayaran, rincian, jurnal, dan hitungan. |
@@ -255,9 +255,10 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 
 ### `_Page/StockOpename` — stok opname
 
-- **Halaman dan handler:** `StockOpename.php`, `StockOpenameHome.php`, `StockOpename.js`, `ModalStockOpename.php`.
-- **Sesi dan detail:** `DetailSesi.php`, `DetailStockOpename.php`, `FormStockOpename.php`, `TabelSesi.php`, `TabelBarang.php`.
-- **Proses dan export:** `ProsesTambahSesi.php`, `ProsesEditSesi.php`, `ProsesHapusSesi.php`, `ProsesStockOpename.php`, `FormExportStockOpenameBarang.php`, `ProsesExportStockOpename.php`, `FormFilterKeywordSesi.php`.
+- **Halaman dan handler:** `StockOpename.php` (daftar sesi dan rincian sesi tampil bergantian), `StockOpename.js`, `ModalStockOpename.php`.
+- **Pendukung:** `_FungsiStokOpname.php` (sumber data sesi, status, dan penguncian), `_FieldSesiOpname.php`, `_RingkasanSesiOpname.php`. Memakai juga `_Page/Akses/_ValidasiRequest.php`, `_FungsiAkses.php`, dan `_Page/Barang/_FungsiBarang.php`.
+- **Form:** `FormTambahSesiOpname.php`, `FormDetailSesiOpname.php`, `FormEditSesiOpname.php`, `FormHapusSesiOpname.php`.
+- **Proses, tabel, dan detail:** `ProsesTambahSesiOpname.php`, `ProsesEditSesiOpname.php`, `ProsesHapusSesiOpname.php`, `TabelSesiOpname.php`, `DetailSesiOpname.php`.
 
 ### `_Page/Supplier` — data supplier dan riwayat
 
