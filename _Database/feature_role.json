@@ -306,6 +306,76 @@
                 "kode": "Hapus Kode Batch",
                 "nama": "Hapus Kode Batch",
                 "keterangan": "Menghapus kode batch barang"
+            },
+            {
+                "kode": "Daftar Kategori Harga",
+                "nama": "Daftar Kategori Harga",
+                "keterangan": "Menampilkan daftar kategori harga jual"
+            },
+            {
+                "kode": "Detail Kategori Harga",
+                "nama": "Detail Kategori Harga",
+                "keterangan": "Melihat detail kategori harga jual"
+            },
+            {
+                "kode": "Tambah Kategori Harga",
+                "nama": "Tambah Kategori Harga",
+                "keterangan": "Menambahkan kategori harga jual baru"
+            },
+            {
+                "kode": "Edit Kategori Harga",
+                "nama": "Edit Kategori Harga",
+                "keterangan": "Mengubah kategori harga jual"
+            },
+            {
+                "kode": "Hapus Kategori Harga",
+                "nama": "Hapus Kategori Harga",
+                "keterangan": "Menghapus kategori harga beserta harga jual barang pada kategori tersebut"
+            },
+            {
+                "kode": "Cetak Label Barang",
+                "nama": "Cetak Label Barang",
+                "keterangan": "Mencetak label barcode barang"
+            },
+            {
+                "kode": "Detail Kode Batch",
+                "nama": "Detail Kode Batch",
+                "keterangan": "Melihat detail kode batch barang"
+            },
+            {
+                "kode": "Import Kode Batch",
+                "nama": "Import Kode Batch",
+                "keterangan": "Mengimpor kode batch barang dari file Excel"
+            },
+            {
+                "kode": "Export Kode Batch",
+                "nama": "Export Kode Batch",
+                "keterangan": "Mengekspor data kode batch barang"
+            },
+            {
+                "kode": "Daftar Diskon",
+                "nama": "Daftar Diskon",
+                "keterangan": "Menampilkan daftar diskon barang"
+            },
+            {
+                "kode": "Detail Diskon",
+                "nama": "Detail Diskon",
+                "keterangan": "Melihat detail diskon barang"
+            },
+            {
+                "kode": "Tambah Diskon",
+                "nama": "Tambah Diskon",
+                "keterangan": "Menambahkan diskon barang"
+            },
+            {
+                "kode": "Edit Diskon",
+                "nama": "Edit Diskon",
+                "keterangan": "Mengubah diskon barang"
+            },
+            {
+                "kode": "Hapus Diskon",
+                "nama": "Hapus Diskon",
+                "keterangan": "Menghapus diskon barang"
             }
         ]
     },

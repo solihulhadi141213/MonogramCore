@@ -465,6 +465,7 @@ window.FormAjax = (function ($) {
     $(wadah).find('select.select2-form').each(function () {
       // Dropdown ditempatkan di dalam modal agar kolom pencariannya dapat diketik
       var modal = $(this).closest('.modal');
+      var url = $(this).data('url');
       $(this).select2({
         width: '100%',
         language: 'id',
@@ -472,7 +473,17 @@ window.FormAjax = (function ($) {
         // Pilihan baru diletakkan paling bawah agar data yang sudah ada didahulukan
         insertTag: function (data, tag) {
           data.push(tag);
-        }
+        },
+        // Atribut data-url mengambil pilihan dari server secara bertahap (infinite scroll)
+        ajax: url ? {
+          url: url,
+          type: 'POST',
+          dataType: 'json',
+          delay: 250,
+          data: function (params) {
+            return { q: params.term || '', page: params.page || 1 };
+          }
+        } : null
       });
     });
   }
@@ -550,6 +561,60 @@ window.FormAjax = (function ($) {
 
   return { toast: toast, tabel: tabel, modal: modal, form: form, reset: reset, select2: select2 };
 })(jQuery);
+
+/**
+ * Input umum: format rupiah, tombol kode acak, dan baris form berulang; berlaku juga untuk form yang dimuat lewat AJAX
+ */
+$(function () {
+  // Hanya terima angka pada .input-rupiah lalu beri pemisah ribuan, contoh: 25.000
+  $(document).on('input', '.input-rupiah', function () {
+    var digitSetelahKursor = this.value.slice(this.selectionStart).replace(/\D/g, '').length;
+    this.value = this.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+$)/g, '.');
+    // Kembalikan kursor ke posisi semula walaupun jumlah pemisah berubah
+    var posisi = this.value.length;
+    for (var sisa = digitSetelahKursor; sisa > 0 && posisi > 0; posisi--) {
+      if (/\d/.test(this.value.charAt(posisi - 1))) {
+        sisa--;
+      }
+    }
+    this.setSelectionRange(posisi, posisi);
+  });
+
+  // Isi input tujuan dengan kode acak: data-target, data-awalan, dan data-panjang
+  // Huruf dan angka yang mirip (0, O, 1, I, L) tidak dipakai agar mudah dibaca pada label
+  $(document).on('click', '.tombol-kode-acak', function () {
+    var karakter = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+    var acak = window.crypto.getRandomValues(new Uint32Array(parseInt($(this).data('panjang'), 10) || 8));
+    var kode = Array.from(acak, function (nilai) {
+      return karakter.charAt(nilai % karakter.length);
+    }).join('');
+    $($(this).data('target')).val(($(this).data('awalan') || '') + kode).trigger('change');
+  });
+
+  // Tampilkan tombol tambah hanya jika jumlah baris belum mencapai data-maksimal
+  function perbaruiBaris(wadah) {
+    var jumlah = wadah.find('.baris-berulang__item').length;
+    wadah.find('.tambah-baris').prop('disabled', jumlah >= (parseInt(wadah.data('maksimal'), 10) || 20));
+  }
+
+  // Tambahkan baris dari <template>; teks __NOMOR__ diganti nomor unik untuk id, for, dan indeks nama input
+  $(document).on('click', '.tambah-baris', function () {
+    var wadah = $(this).closest('.baris-berulang');
+    var nomor = (wadah.data('nomor') || wadah.find('.baris-berulang__item').length) + 1;
+    wadah.data('nomor', nomor);
+    var baris = $(wadah.children('template').html().replace(/__NOMOR__/g, nomor).trim());
+    wadah.find('.baris-berulang__daftar').append(baris);
+    FormAjax.select2(baris);
+    perbaruiBaris(wadah);
+    baris.find('input:not([type="file"]), select').first().trigger('focus');
+  });
+  $(document).on('click', '.hapus-baris', function () {
+    var wadah = $(this).closest('.baris-berulang');
+    $(this).closest('.baris-berulang__item').remove();
+    perbaruiBaris(wadah);
+    wadah.find('.tambah-baris').trigger('focus');
+  });
+});
 
 /**
  * Perilaku umum checklist fitur dan input password, berlaku juga untuk form yang dimuat lewat AJAX

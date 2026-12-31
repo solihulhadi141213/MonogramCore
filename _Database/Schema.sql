@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Dec 30, 2026 at 10:31 PM
+-- Generation Time: Dec 31, 2026 at 01:39 PM
 -- Server version: 8.4.7
 -- PHP Version: 8.5.0
 
@@ -205,13 +205,13 @@ CREATE TABLE IF NOT EXISTS `barang` (
   `kode_barang` varchar(50) NOT NULL COMMENT 'SKU/kode barang, dapat dipakai sebagai barcode',
   `nama_barang` varchar(255) NOT NULL COMMENT 'Nama barang',
   `kategori_barang` varchar(100) NOT NULL COMMENT 'Kategori barang (contoh: Dress, Kemeja, Aksesori)',
+  `deskripsi_barang` text COMMENT 'Deskripsi barang',
   `satuan_barang` varchar(30) NOT NULL COMMENT 'Satuan utama barang (contoh: Pcs, Set)',
-  `konversi` decimal(10,2) NOT NULL COMMENT 'Nilai konversi/isi untuk satuan utama',
   `harga_beli` decimal(15,2) DEFAULT NULL COMMENT 'Harga beli / Pokok per satuan utama (Rp), dasar perhitungan HPP',
   `stok_barang` decimal(15,2) DEFAULT NULL COMMENT 'Jumlah stok saat ini dalam satuan utama',
   `stok_minimum` decimal(15,2) NOT NULL COMMENT 'Batas stok untuk memunculkan peringatan stok menipis',
   PRIMARY KEY (`id_barang`),
-  KEY `kode_barang` (`kode_barang`),
+  UNIQUE KEY `kode_barang` (`kode_barang`),
   KEY `idx_barang_nama` (`nama_barang`),
   KEY `idx_barang_kategori` (`kategori_barang`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Master barang/produk butik beserta stok terkini';
@@ -232,7 +232,7 @@ CREATE TABLE IF NOT EXISTS `barang_bacth` (
   `reminder_date` date NOT NULL COMMENT 'Tanggal mulai memunculkan pengingat kedaluwarsa',
   `status` enum('Terdaftar','Terjual','Rusak','Hilang','Lainnya') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'Status keberadaan barang',
   PRIMARY KEY (`id_barang_bacth`),
-  KEY `id_barang` (`id_barang`),
+  UNIQUE KEY `uq_batch_barang` (`id_barang`,`no_batch`),
   KEY `idx_batch_status_reminder` (`status`,`reminder_date`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Batch barang beserta tanggal kedaluwarsa';
 
@@ -283,7 +283,7 @@ CREATE TABLE IF NOT EXISTS `barang_harga` (
   `id_barang_kategori_harga` int NOT NULL COMMENT 'Kategori harga, relasi ke barang_kategori_harga.id_barang_kategori_harga',
   `harga` decimal(15,2) DEFAULT NULL COMMENT 'Harga jual per satuan utama (Rp)',
   PRIMARY KEY (`id_barang_harga`),
-  KEY `idx_harga_barang_kategori` (`id_barang`,`id_barang_kategori_harga`),
+  UNIQUE KEY `idx_harga_barang_kategori` (`id_barang`,`id_barang_kategori_harga`),
   KEY `id_barang_kategori_harga` (`id_barang_kategori_harga`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Harga jual barang untuk setiap kategori harga';
 
@@ -298,7 +298,8 @@ CREATE TABLE IF NOT EXISTS `barang_kategori_harga` (
   `id_barang_kategori_harga` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik kategori harga',
   `kategori_harga` varchar(50) NOT NULL COMMENT 'Nama kategori harga (contoh: Retail, Member, Grosir)',
   `keterangan` varchar(255) DEFAULT NULL COMMENT 'Penjelasan kategori harga',
-  PRIMARY KEY (`id_barang_kategori_harga`)
+  PRIMARY KEY (`id_barang_kategori_harga`),
+  UNIQUE KEY `uq_kategori_harga` (`kategori_harga`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Master kategori harga jual';
 
 -- --------------------------------------------------------
@@ -312,7 +313,7 @@ CREATE TABLE IF NOT EXISTS `barang_satuan` (
   `id_barang_satuan` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik satuan tambahan',
   `id_barang` int NOT NULL COMMENT 'Barang, relasi ke barang.id_barang',
   `satuan_multi` varchar(30) NOT NULL COMMENT 'Nama satuan tambahan (contoh: Lusin, Box)',
-  `konversi_multi` int DEFAULT NULL COMMENT 'Nilai konversi/isi untuk satuan tambahan',
+  `konversi_multi` decimal(15,2) DEFAULT NULL COMMENT 'Nilai konversi/isi untuk satuan tambahan',
   PRIMARY KEY (`id_barang_satuan`),
   KEY `id_barang` (`id_barang`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Satuan tambahan (multi satuan) untuk setiap barang';

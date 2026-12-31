@@ -18,6 +18,7 @@
             "Kas"               => "_Page/Kas/Kas.js",
             "AkunPerkiraan"     => "_Page/AkunPerkiraan/AkunPerkiraan.js",
             "JenisTransaksi"    => "_Page/JenisTransaksi/JenisTransaksi.js",
+            "KategoriHarga"     => "_Page/KategoriHarga/KategoriHarga.js",
             "Barang"            => "_Page/Barang/Barang.js",
             "BarangExpired"     => "_Page/BarangExpired/BarangExpired.js",
             "Pembelian"         => "_Page/Pembelian/Pembelian.js",

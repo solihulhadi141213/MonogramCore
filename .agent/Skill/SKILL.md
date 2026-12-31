@@ -75,6 +75,17 @@ Contoh penerapan ada di `_Page/Kas` (paling ringkas) dan `_Page/Supplier` (denga
 4. Nomor kontak atau rekening pada daftar disensor dengan `SensorNomor()` di server, sehingga nomor lengkap tidak pernah dikirim ke browser. Jika nomor bersifat rahasia, jangan jadikan kolom pencarian atau urutan karena digitnya dapat ditebak.
 5. Pilihan yang berasal dari data yang sudah ada tetapi boleh ditambah memakai `<select class="select2-form" data-tags="true">` dengan isi dari `OpsiDariKolom()`. Muat form tambah lewat AJAX agar pilihannya selalu terbaru.
 6. Fitur baru didaftarkan pada `Menu.php`, `RoutingPage.php`, `RoutingJs.php`, `Modal.php`, dan `_Database/feature_role.json`, lalu izinnya disinkronkan ke database.
+7. Jika sebuah kolom dijaga `UNIQUE` oleh database, tangani juga kode error 1062 pada proses simpan karena dua pengguna dapat menyimpan nilai yang sama bersamaan. Contoh: `_Page/KategoriHarga`.
+8. Jika penghapusan ikut menghapus data turunan, tampilkan jumlah data yang terdampak pada konfirmasi hapus.
+
+## Komponen Form Bersama
+
+Skripnya ada di `assets/js/main.js` dan berlaku juga untuk form yang dimuat lewat AJAX. Jangan menulis ulang di file fitur.
+
+1. **Input rupiah:** beri class `input-rupiah` dan `inputmode="numeric"`. Nilai terkirim berformat `25.000`; baca di server dengan `BacaRupiah()` dari `_Page/Barang/_FungsiBarang.php`, yang mengembalikan `null` jika formatnya salah.
+2. **Tombol kode acak:** `<button type="button" class="tombol-kode-acak" data-target="#kode" data-awalan="BRG-" data-panjang="8">`. Keunikan tetap diperiksa di server.
+3. **Baris form berulang:** bungkus dengan `.baris-berulang` (`data-maksimal`), berisi `.baris-berulang__daftar`, satu `<template>` dengan elemen `.baris-berulang__item`, dan tombol `.tambah-baris`. Teks `__NOMOR__` pada template diganti nomor unik. Tombol hapus memakai class `.hapus-baris`.
+4. **Select2 dari server:** tambahkan `data-url` pada `select.select2-form`. Endpoint menerima `q` dan `page`, lalu mengembalikan JSON `results` dan `pagination.more`. Contoh: `_Page/Barang/PilihanBarang.php`.
 
 ## Pola Zona Waktu
 

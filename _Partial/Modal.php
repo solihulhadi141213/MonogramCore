@@ -17,6 +17,7 @@
             "Kas"             => "_Page/Kas/ModalKas.php",
             "AkunPerkiraan"   => "_Page/AkunPerkiraan/ModalAkunPerkiraan.php",
             "JenisTransaksi"  => "_Page/JenisTransaksi/ModalJenisTransaksi.php",
+            "KategoriHarga"   => "_Page/KategoriHarga/ModalKategoriHarga.php",
             "Barang"          => "_Page/Barang/ModalBarang.php",
             "BarangExpired"   => "_Page/BarangExpired/ModalBarangExpired.php",
             "Pembelian"       => "_Page/Pembelian/ModalPembelian.php",

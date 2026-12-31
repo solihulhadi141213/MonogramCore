@@ -54,7 +54,7 @@ Seluruh pustaka dimuat secara lokal pada direktori `vendor/` (Composer) dan `nod
 
 - **Autentikasi & Keamanan**: `Login`, `Logout`, `ResetPassword`, `MyProfile`
 - **Kontrol Akses (RBAC)**: `Akses`, `AksesEntitas`, `AksesFitur`, `Aktivitas`
-- **Master Data & Inventori**: `Barang`, `BarangExpired`, `StockOpename`, `Supplier`, `Kas`, `Anggota`, `AnggotaKeluarMasuk`, `RiwayatAnggota`, `RekapAnggota`
+- **Master Data & Inventori**: `KategoriHarga`, `Barang`, `BarangExpired`, `StockOpename`, `Supplier`, `Kas`, `Anggota`, `AnggotaKeluarMasuk`, `RiwayatAnggota`, `RekapAnggota`
 - **Transaksi Operasional**: `Penjualan`, `Pembelian`, `Transaksi`, `TransaksiJualBeli`, `Pembayaran`, `JenisTransaksi`, `UtangPiutang`, `CetakInvoice`, `RekapTransaksi`, `RekapJualBeli`, `RekapitulasiTransaksi`
 - **Akuntansi & Laporan Keuangan**: `AkunPerkiraan`, `AutoJurnal`, `Jurnal`, `BukuBesar`, `NeracaSaldo`, `LabaRugi`
 - **Pengaturan & Utilitas**: `Dashboard`, `SettingGeneral`, `SettingService`, `Help`, `Version`, `Error`
@@ -109,6 +109,15 @@ Fitur `Supplier` mengelola data pada tabel `supplier`: nama, kontak, email, alam
 
 Pada instalasi yang sudah berjalan, izin baru `Import Supplier` ditambahkan dengan menjalankan kembali `php install.php`: gunakan `.env` yang ada (`y`), lewati impor skema (`n`), lalu lanjutkan inisialisasi (`y`).
 
+### Kategori Harga
+
+Fitur `KategoriHarga` (`index.php?Page=KategoriHarga`) mengelola data pada tabel `barang_kategori_harga`, misalnya Retail, Grosir, atau Member. Setiap kategori menjadi pilihan harga jual pada master barang.
+
+- **Nama kategori** maksimal 50 karakter dan tidak boleh duplikat, tanpa membedakan huruf besar dan kecil.
+- **Keterangan** opsional. Pada tabel dipotong maksimal 20 karakter, teks lengkapnya ada di modal detail.
+- **Hapus:** harga jual barang pada kategori tersebut ikut terhapus. Jumlah barang yang terdampak ditampilkan sebelum menghapus.
+- **Izin:** `Daftar Kategori Harga`, `Detail Kategori Harga`, `Tambah Kategori Harga`, `Edit Kategori Harga`, dan `Hapus Kategori Harga`.
+
 ### Kas
 
 Fitur `Kas` (`index.php?Page=Kas`) mengelola data pada tabel `kas`: nama kas, nama bank, nomor rekening, dan nama pemilik rekening. Data rekening boleh kosong untuk kas tunai; jika diisi, nama bank dan nomor rekening harus lengkap.
@@ -122,7 +131,7 @@ Fitur `Kas` (`index.php?Page=Kas`) mengelola data pada tabel `kas`: nama kas, na
 
 Dashboard menampilkan ringkasan Barang, Penjualan, Pembelian, dan Operasional dengan animasi angka. Grafik area merangkum penjualan dan pembelian per bulan pada tahun berjalan berdasarkan zona waktu yang tercatat saat user login pada `akses_login.local_timezone_user`. Kartu profil menampilkan tanggal, jam digital 24 jam, dan zona waktu dalam satu panel. Dashboard juga menampilkan identitas serta kontak perusahaan dari pengaturan umum, sepuluh transaksi terbaru untuk tiap kelompok penjualan, pembelian, dan operasional, serta hingga sepuluh barang yang stoknya sudah mencapai batas minimum. Data ringkasan diperbarui otomatis setiap 15 detik.
 
-Menu samping memakai latar `#134848`, logo pada bagian atas, teks putih, heading segmen `#4FA2A2`, dan penanda menu aktif berwarna `#FFF9F2` dengan teks `#134848`. Navbar memakai latar `#0C2C2C`, tombol toggle bundar di tepi sidebar, pencarian, ikon lonceng notifikasi, dan avatar profil tanpa nama pada baris navbar. Saat sidebar ditutup di desktop, ikon toggle berubah arah dan logo bergeser keluar dari layar.
+Susunan menu samping mengikuti `.agent/Prompt/Menu.md`. Halaman `AkunPerkiraan` tidak ditampilkan pada menu, sedangkan `Diskon`, `MutasiKas`, `RekapStok`, dan `Dokumentasi` sudah ada di menu tetapi halamannya belum dibuat sehingga masih menampilkan Dashboard. Menu samping memakai latar `#134848`, logo pada bagian atas, teks putih, heading segmen `#4FA2A2`, dan penanda menu aktif berwarna `#FFF9F2` dengan teks `#134848`. Navbar memakai latar `#0C2C2C`, tombol toggle bundar di tepi sidebar, pencarian, ikon lonceng notifikasi, dan avatar profil tanpa nama pada baris navbar. Saat sidebar ditutup di desktop, ikon toggle berubah arah dan logo bergeser keluar dari layar.
 
 Form tambah dan edit member memakai susunan field yang konsisten serta dropzone foto bergaris putus-putus biru. File dapat dipilih lewat dialog atau diseret ke area dropzone. Proses edit memvalidasi ID, nama, tanggal, status, format email, keunikan email/kontak, dan tipe MIME serta ukuran foto sebelum menyimpan perubahan. Jika foto baru berhasil disimpan, foto lama yang tidak digunakan member lain akan dihapus.
 
@@ -216,4 +225,6 @@ Fitur `Akses`, `AksesEntitas`, `AksesFitur`, dan `MyProfile` memakai fungsi bers
 - **Level akses:** mengganti level akun akan mengganti seluruh izinnya dengan fitur bawaan level tersebut. Mengubah fitur bawaan level tidak mengubah izin akun yang sudah ada. Mengganti nama level ikut memperbarui akun yang memakainya.
 - **Hapus akun:** izin, sesi, dan log akun ikut terhapus. Akun yang sedang dipakai tidak dapat dihapus oleh pemiliknya sendiri.
 - **Foto pengguna:** maksimal 2 MB (JPG, PNG, atau GIF), diperiksa dari isi file dan disimpan dengan nama acak.
+- **Komponen form umum:** `assets/js/main.js` juga menyediakan format input rupiah, tombol kode acak, baris form berulang, dan Select2 dengan data dari server. Cara pakainya ada di `.agent/Skill/SKILL.md`.
+- **Fondasi fitur Barang:** kode barang, nama kategori harga, harga per barang dan kategori, serta nomor batch per barang dijaga unik oleh database. Kolom `barang.konversi` sudah dihapus karena konversi satuan utama selalu 1; modul transaksi lama masih membacanya dan akan disesuaikan saat modul tersebut dibuat ulang.
 - **JavaScript umum:** `FormAjax` di `assets/js/main.js` menyediakan `tabel`, `modal`, `form`, `reset`, `select2`, dan `toast` untuk dipakai fitur lain.

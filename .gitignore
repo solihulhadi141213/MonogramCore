@@ -16,6 +16,8 @@ assets/img/Company/*
 !assets/img/Company/Default-Logo.png
 assets/img/Anggota/*
 !assets/img/Anggota/No-Image.png
+assets/img/Barang/*
+!assets/img/Barang/.gitkeep
 db/*.json
 *.sql
 # Struktur database (tanpa data) wajib ikut version control
