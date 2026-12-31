@@ -2,8 +2,9 @@
     // Modal hanya disiapkan untuk pengguna yang boleh membuka halaman ini
     include_once "_Page/Akses/_FungsiAkses.php";
     include_once "_Page/Pembelian/_FungsiPembelian.php";
+    $csrfToken = TokenCsrf();
     $Ijin = [];
-    foreach (['daftar' => 'Daftar Pembelian', 'detail' => 'Detail Pembelian', 'supplier' => 'Detail Supplier'] as $kunci => $kode) {
+    foreach (['daftar' => 'Daftar Pembelian', 'detail' => 'Detail Pembelian', 'supplier' => 'Detail Supplier', 'tambah' => 'Tambah Pembelian', 'supplier_baru' => 'Tambah Supplier', 'barang_baru' => 'Tambah Barang'] as $kunci => $kode) {
         $Ijin[$kunci] = IjinAksesSaya($Conn, $SessionIdAkses, $kode) === 'Ada';
     }
     if ($Ijin['daftar']) {
@@ -127,6 +128,148 @@
                     <i class="bi bi-x-circle"></i> Tutup
                 </button>
             </div>
+        </div>
+    </div>
+</div>
+<?php } ?>
+<?php } ?>
+
+<?php if ($Ijin['tambah']) { ?>
+<!-- Modal tambah dan edit rincian barang. -->
+<div class="modal fade" id="ModalRincianPembelian" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="javascript:void(0);" id="ProsesRincianPembelian" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-list-ul"></i> <span id="JudulRincianPembelian">Tambah Rincian</span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="FormRincianPembelian">
+                        <!-- Isi form dimuat melalui AJAX saat modal dibuka -->
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12" id="NotifikasiRincianPembelian">
+                            <!-- Notifikasi proses muncul disini -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Simpan
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal konfirmasi mengosongkan transaksi. -->
+<div class="modal fade" id="ModalResetPembelian" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="javascript:void(0);" id="ProsesResetPembelian">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <input type="hidden" name="semua" value="1">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-arrow-counterclockwise"></i> Reset Transaksi</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-danger text-center" id="PesanResetPembelian">
+                        <small>Seluruh rincian dan isian pembayaran akan dikosongkan. Lanjutkan?</small>
+                    </div>
+                    <div id="NotifikasiResetPembelian">
+                        <!-- Notifikasi proses muncul disini -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-arrow-counterclockwise"></i> Ya, Reset
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<?php if ($Ijin['supplier_baru']) { ?>
+<!-- Modal supplier baru, langsung tersimpan ke data supplier. -->
+<div class="modal fade sub-modal" id="ModalSupplierPembelian" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="javascript:void(0);" id="ProsesSupplierPembelian" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-truck"></i> Supplier Baru</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="NamaSupplierBaru">Nama Supplier</label>
+                        <input type="text" class="form-control" name="nama_supplier" id="NamaSupplierBaru" maxlength="255" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="KontakSupplierBaru">Kontak (opsional)</label>
+                        <input type="text" inputmode="tel" class="form-control" name="kontak_supplier" id="KontakSupplierBaru" maxlength="20" placeholder="081234567890">
+                    </div>
+                    <div class="mb-3">
+                        <label for="AlamatSupplierBaru">Alamat (opsional)</label>
+                        <textarea class="form-control" name="alamat_supplier" id="AlamatSupplierBaru" rows="2" maxlength="1000"></textarea>
+                    </div>
+                    <div id="NotifikasiSupplierPembelian">
+                        <!-- Notifikasi proses muncul disini -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Simpan
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<?php } ?>
+
+<?php if ($Ijin['barang_baru']) { ?>
+<!-- Modal barang baru, dibuka di atas modal rincian dan langsung tersimpan ke data barang. -->
+<div class="modal fade sub-modal" id="ModalBarangPembelian" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="javascript:void(0);" id="ProsesBarangPembelian" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-box"></i> Barang Baru</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="FormBarangPembelian">
+                        <!-- Isi form dimuat melalui AJAX saat modal dibuka -->
+                    </div>
+                    <div id="NotifikasiBarangPembelian">
+                        <!-- Notifikasi proses muncul disini -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Simpan
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>

@@ -231,7 +231,9 @@ Rencana lengkap ada di `.agent/Prompt/Penjualan.md`.
 
 Tahap 1 menambahkan kolom `nomor_faktur` pada `transaksi`, kolom batch baru pada `transaksi_bulk`, serta izin `Pembayaran Pembelian` dan `Cetak Pembelian`. Harga pokok barang dihitung dengan rata-rata tertimbang dari pembelian setelah diskon tanpa PPN.
 
-Tahap 2 mengganti modul lama dengan halaman baru: daftar pembelian dan retur beserta filter, modal detail transaksi dan supplier, serta halaman detail melalui alamat `index.php?Page=Pembelian&detail=ID`. Transaksi baru dapat dicatat setelah Tahap 3 selesai.
+Tahap 2 mengganti modul lama dengan halaman baru: daftar pembelian dan retur beserta filter, modal detail transaksi dan supplier, serta halaman detail melalui alamat `index.php?Page=Pembelian&detail=ID`.
+
+Tahap 3 menambahkan form tambah pembelian dengan scan barcode, harga beli, diskon persen atau rupiah, batch yang ada atau batch baru, PPN, kembalian, serta utang bertempo. Supplier dan barang baru dapat disimpan langsung dari form sesuai izinnya. Form memberi peringatan jika nomor faktur supplier sudah tercatat atau harga jual lebih rendah daripada harga pokok baru. Saat disimpan, stok, batch, harga pokok rata-rata, kas, dan tempo diperbarui dalam satu proses. Barang yang di-scan memakai harga pokok sebagai harga awal, atau harga pembelian terakhir dari supplier jika pengguna tidak memiliki izin `Lihat Harga Pokok`.
 
 Instalasi yang dibuat sebelum perubahan ini perlu menyesuaikan tabel `transaksi`, `transaksi_bulk`, dan `transaksi_retur` dengan `_Database/Schema.sql`; izin baru ditambahkan dengan menjalankan kembali `php install.php` tanpa mengimpor skema.
 

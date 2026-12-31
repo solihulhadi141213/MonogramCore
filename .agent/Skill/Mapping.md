@@ -224,6 +224,9 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Halaman dan modal:** `Pembelian.php` (halaman daftar dan detail yang ditampilkan bergantian), `ModalPembelian.php`, `Pembelian.js` (navigasi tanpa reload melalui parameter `detail` pada alamat).
 - **Pendukung:** `_FungsiPembelian.php` (sumber data, diskon persen atau rupiah, harga beli per satuan, batch baru), `_RingkasanPembelian.php` (isi bersama modal dan halaman detail). Memakai juga `_FungsiPenjualan.php`, `_FungsiStok.php`, dan `_FungsiTransaksiOperasional.php`.
 - **Tabel dan detail:** `TabelPembelian.php`, `FormDetailPembelian.php` (modal), `DetailPembelian.php` (halaman). Detail supplier memakai `FormDetailSupplier.php` dari `_Page/Supplier`.
+- **Tambah pembelian:** `FormTambahPembelian.php` (supplier dan pembayaran), `TabelKeranjangPembelian.php` (JSON rincian, total, dan peringatan), `FormRincianPembelian.php`, `IsianRincianPembelian.php`, `_IsianRincianPembelian.php`, `PilihanSupplier.php`. Aturan rincian sementara berada di `_FungsiKeranjangPembelian.php`, yang memakai fungsi umum dari `_Page/Penjualan/_FungsiKeranjang.php`.
+- **Proses tambah:** `ProsesScanPembelian.php`, `ProsesRincianPembelian.php`, `ProsesHapusRincianPembelian.php`, `ProsesTambahPembelian.php`.
+- **Data baru dari form:** `ProsesSupplierPembelian.php`, `FormBarangPembelian.php`, `ProsesBarangPembelian.php`; validasinya memakai `_InputSupplier.php` dan `_InputBarang.php`.
 
 ### `_Page/Penjualan` — penjualan dan retur penjualan
 

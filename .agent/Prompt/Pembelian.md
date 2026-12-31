@@ -24,7 +24,7 @@ Merupakan fitur untuk mencatat transaksi pembelian dari supplier
 
 
 # Rencana Pengembangan
-Status: **disetujui**. Tahap 1 dan 2 selesai. Keputusan akhir ada pada bagian Jawaban Atas Keputusan.
+Status: **disetujui**. Tahap 1 sampai 3 selesai. Keputusan akhir ada pada bagian Jawaban Atas Keputusan.
 
 ## 1. Kondisi saat ini
 - Database belum memiliki transaksi Pembelian maupun Retur Pembelian, sehingga struktur aman disesuaikan.
@@ -136,7 +136,7 @@ Mengikuti aturan yang sudah teruji pada Penjualan:
 ### Tahap 2 - Halaman utama dan navigasi (selesai)
 - Ganti modul lama. Tabel, filter, paging, modal detail pembelian, modal detail supplier, dan halaman detail.
 
-### Tahap 3 - Tambah pembelian
+### Tahap 3 - Tambah pembelian (selesai)
 - Rincian lewat `transaksi_bulk`, scan barcode, batch, diskon, PPN, supplier baru, dan barang baru.
 - Simpan beserta stok, batch, harga pokok, kas, utang, dan tempo.
 

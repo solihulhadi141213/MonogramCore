@@ -30,19 +30,34 @@
         ];
     }
 
+    // Membaca waktu transaksi dari form (UTC); $lama berisi transaksi yang sedang diedit
+    function AmbilWaktuTransaksi($lama = null) {
+        if ($lama === null && ($_POST['waktu_sekarang'] ?? '') === '1') {
+            // Selama pengguna tidak mengubah tanggal, waktu transaksi memakai waktu sekarang
+            return WaktuUtc();
+        }
+        if ($lama !== null && ($_POST['datetime_transaksi'] ?? '') === UtcKeLokal($lama['datetime_transaksi'], 'Y-m-d\TH:i')) {
+            // Form tidak memuat detik; waktu yang tidak diubah tetap memakai waktu aslinya
+            return $lama['datetime_transaksi'];
+        }
+        return AmbilInputWaktu('datetime_transaksi', 'Tanggal dan jam transaksi');
+    }
+
+    // Membaca persen PPN dari form; kosong berarti tanpa PPN
+    function AmbilInputPpn() {
+        $teks = is_string($_POST['ppn_persen'] ?? null) ? trim($_POST['ppn_persen']) : '';
+        $ppn  = $teks === '' ? 0.0 : BacaDesimal($teks);
+        if ($ppn === null || $ppn > 100) {
+            PesanGagal('PPN harus berupa angka 0 sampai 100 dengan maksimal 2 angka desimal.');
+        }
+        return $ppn;
+    }
+
     // Membaca member, waktu, dan PPN dari form karena ketiganya menentukan diskon dan total tagihan
     function AmbilKonteksPenjualan($Conn) {
         $asal = AmbilAsalPenjualan($Conn);
         $lama = $asal['transaksi'] ?? null;
-        if ($lama === null && ($_POST['waktu_sekarang'] ?? '') === '1') {
-            // Selama kasir tidak mengubah tanggal, waktu transaksi memakai waktu sekarang
-            $waktu = WaktuUtc();
-        } elseif ($lama !== null && ($_POST['datetime_transaksi'] ?? '') === UtcKeLokal($lama['datetime_transaksi'], 'Y-m-d\TH:i')) {
-            // Form tidak memuat detik; waktu yang tidak diubah tetap memakai waktu aslinya
-            $waktu = $lama['datetime_transaksi'];
-        } else {
-            $waktu = AmbilInputWaktu('datetime_transaksi', 'Tanggal dan jam transaksi');
-        }
+        $waktu = AmbilWaktuTransaksi($lama);
         $id      = is_string($_POST['id_anggota'] ?? null) ? (int)$_POST['id_anggota'] : 0;
         $anggota = null;
         if ($lama !== null && ($_POST['id_anggota'] ?? '') === '0' && empty($lama['id_anggota']) && trim((string)$lama['nama_anggota']) !== '') {
@@ -54,11 +69,7 @@
                 PesanGagal('Member tidak ditemukan atau sudah tidak aktif. Pilih member lain.');
             }
         }
-        $teksPpn = is_string($_POST['ppn_persen'] ?? null) ? trim($_POST['ppn_persen']) : '';
-        $ppn     = $teksPpn === '' ? 0.0 : BacaDesimal($teksPpn);
-        if ($ppn === null || $ppn > 100) {
-            PesanGagal('PPN harus berupa angka 0 sampai 100 dengan maksimal 2 angka desimal.');
-        }
+        $ppn = AmbilInputPpn();
 
         // Diskon lama dipertahankan selama member dan waktu transaksinya tidak diganti
         $tetap = $lama !== null && $waktu === $lama['datetime_transaksi'] && ($anggota === null) === (trim((string)$lama['nama_anggota']) === '') && (int)($anggota['id_anggota'] ?? 0) === (int)$lama['id_anggota'];
@@ -70,10 +81,11 @@
         return isset($konteks['asal']) ? (int)$konteks['asal']['transaksi']['id_transaksi'] : null;
     }
 
-    // Mengambil isi keranjang milik pengguna; $kunci = true menahan barisnya sampai transaksi database selesai
-    function AmbilKeranjang($Conn, $id_akses, $id_draft, $kunci = false) {
-        $stmt = $Conn->prepare("SELECT * FROM transaksi_bulk WHERE id_akses = ? AND kategori = 'Penjualan' AND id_transaksi <=> ? ORDER BY id_transaksi_bulk ASC" . ($kunci ? ' FOR UPDATE' : ''));
-        $stmt->bind_param("ii", $id_akses, $id_draft);
+    // Mengambil isi keranjang milik pengguna; $kunci = true menahan barisnya sampai transaksi database selesai.
+    // $kategori membedakan keranjang Penjualan dan Pembelian.
+    function AmbilKeranjang($Conn, $id_akses, $id_draft, $kunci = false, $kategori = 'Penjualan') {
+        $stmt = $Conn->prepare("SELECT * FROM transaksi_bulk WHERE id_akses = ? AND kategori = ? AND id_transaksi <=> ? ORDER BY id_transaksi_bulk ASC" . ($kunci ? ' FOR UPDATE' : ''));
+        $stmt->bind_param("isi", $id_akses, $kategori, $id_draft);
         $stmt->execute();
         $daftar = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
         $stmt->close();
@@ -265,9 +277,9 @@
     }
 
     // Menghapus seluruh isi keranjang milik pengguna
-    function KosongkanKeranjang($Conn, $id_akses, $id_draft) {
-        $stmt = $Conn->prepare("DELETE FROM transaksi_bulk WHERE id_akses = ? AND kategori = 'Penjualan' AND id_transaksi <=> ?");
-        $stmt->bind_param("ii", $id_akses, $id_draft);
+    function KosongkanKeranjang($Conn, $id_akses, $id_draft, $kategori = 'Penjualan') {
+        $stmt = $Conn->prepare("DELETE FROM transaksi_bulk WHERE id_akses = ? AND kategori = ? AND id_transaksi <=> ?");
+        $stmt->bind_param("isi", $id_akses, $kategori, $id_draft);
         $stmt->execute();
         $stmt->close();
     }
