@@ -103,7 +103,7 @@ Tabel pada halaman ini menampilkan transaksi
 
 
 # Rencana Pengembangan
-Status: **disetujui**. Tahap 1 selesai. Keputusan akhir ada pada bagian Jawaban Atas Keputusan.
+Status: **disetujui**. Tahap 1 dan 2 selesai. Keputusan akhir ada pada bagian Jawaban Atas Keputusan.
 
 ## 1. Kondisi saat ini
 - Database lebih baru daripada `_Database/Schema.sql`: `transaksi_rincian` sudah memakai struktur baru dan `transaksi_retur` sudah ada, tetapi keduanya belum tercatat di `Schema.sql`. Tabel lain sama nama kolom dan tipenya.
@@ -204,7 +204,7 @@ Aturan berikut menjadi bagian dari pengerjaan, bukan fitur tambahan.
 - Tambah izin baru ke `feature_role.json` dan database.
 - Buat fungsi hitung tagihan, diskon, PPN, stok, dan batch yang dipakai bersama oleh penjualan dan retur.
 
-### Tahap 2 - Halaman utama dan navigasi
+### Tahap 2 - Halaman utama dan navigasi (selesai)
 - Ganti modul lama. Halaman utama, form, dan detail berpindah lewat JavaScript tanpa reload, dan tombol Kembali di browser tetap berfungsi.
 - Tabel, filter, paging, modal detail penjualan, modal detail member, halaman detail, dan pengaturan PPN.
 

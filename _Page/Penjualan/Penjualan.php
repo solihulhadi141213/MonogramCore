@@ -1,20 +1,127 @@
 <?php
-    if(empty($_GET['Sub'])){
-        include "_Page/Penjualan/_PenjualanHome.php";
-    }else{
-        $Sub=$_GET['Sub'];
-        if($Sub=="TambahPenjualan"){
-            include "_Page/Penjualan/_TambahPenjualan.php";
-        }else{
-            if($Sub=="EditPenjualan"){
-                include "_Page/Penjualan/EditPenjualan.php";
-            }else{
-                if($Sub=="DetailPenjualan"){
-                    include "_Page/Penjualan/_DetailPenjualan.php";
-                }else{
-                    include "_Page/Penjualan/PenjualanHome.php";
-                }
-            }
-        }
+    // Periksa izin membuka halaman ini
+    if (IjinAksesSaya($Conn, $SessionIdAkses, 'Daftar Penjualan') !== 'Ada') {
+        include "_Page/Error/NoAccess.php";
+        return;
     }
+
+    // Tombol tindakan dan halaman detail hanya tersedia untuk pengguna yang berizin
+    $IjinDetail     = IjinAksesSaya($Conn, $SessionIdAkses, 'Detail Penjualan') === 'Ada';
+    $IjinPengaturan = IjinAksesSaya($Conn, $SessionIdAkses, 'Pengaturan Penjualan') === 'Ada';
 ?>
+    <div class="pagetitle">
+        <h1>
+            <a href="index.php?Page=Penjualan" class="kembali-ke-daftar">
+                <i class="bi bi-cart-check"></i> Penjualan
+            </a>
+        </h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="index.php">Dashboard</a></li>
+                <li class="breadcrumb-item active">Penjualan</li>
+            </ol>
+        </nav>
+    </div>
+    <!-- Halaman daftar penjualan dan retur penjualan -->
+    <section class="section dashboard halaman-penjualan" id="HalamanDaftarPenjualan">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="alert alert-info alert-dismissible fade show mb-3" role="alert">
+                    <small>
+                        Halaman ini menampilkan transaksi penjualan dan retur penjualan beserta pembayaran dan piutangnya. Klik kode untuk melihat detail transaksi.
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </small>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="row">
+                            <div class="col-md-12 text-end mb-2">
+                                <?php if ($IjinPengaturan) { ?>
+                                    <button type="button" class="btn btn-md btn-secondary btn-floating" data-bs-toggle="modal" data-bs-target="#ModalPengaturanPenjualan" title="Pengaturan PPN">
+                                        <i class="bi bi-gear"></i>
+                                    </button>
+                                <?php } ?>
+                                <button type="button" class="btn btn-md btn-outline-dark btn-floating" data-bs-toggle="modal" data-bs-target="#ModalFilter" title="Filter Data Penjualan">
+                                    <i class="bi bi-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="table-responsive">
+                                <table class="table table-sm table-hover">
+                                    <thead>
+                                        <tr>
+                                            <td align="center"><b>No</b></td>
+                                            <td align="left"><b>Kode</b></td>
+                                            <td align="left"><b>Tanggal &amp; Jam</b></td>
+                                            <td align="left"><b>Member</b></td>
+                                            <td align="right"><b>Jumlah</b></td>
+                                            <td align="right"><b>Pembayaran</b></td>
+                                            <td align="right"><b>Selisih</b></td>
+                                            <td align="left"><b>Status</b></td>
+                                            <td align="center"><b>Opsi</b></td>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="TabelPenjualan">
+                                        <tr>
+                                            <td colspan="9" class="text-center">
+                                                <span class="text-danger">Tidak Ada Data Yang Ditampilkan!</span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="row">
+                            <div class="col-6">
+                                <small id="page_info">Page 1 Of 1</small>
+                            </div>
+                            <div class="col-6 text-end">
+                                <button type="button" class="btn btn-md btn-info btn-floating" id="prev_button" title="Halaman Sebelumnya" disabled>
+                                    <i class="bi bi-chevron-left"></i>
+                                </button>
+                                <button type="button" class="btn btn-md btn-info btn-floating" id="next_button" title="Halaman Berikutnya" disabled>
+                                    <i class="bi bi-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <?php if ($IjinDetail) { ?>
+    <!-- Halaman detail satu transaksi, ditampilkan bergantian dengan daftar tanpa memuat ulang halaman -->
+    <section class="section dashboard halaman-penjualan d-none" id="HalamanDetailPenjualan">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header mb-3">
+                        <div class="row">
+                            <div class="col-8 mb-2">
+                                <b class="card-title"><i class="bi bi-info-circle"></i> Detail Transaksi</b>
+                            </div>
+                            <div class="col-4 text-end mb-2">
+                                <button type="button" class="btn btn-md btn-dark btn-floating kembali-ke-daftar" title="Kembali Ke Daftar Penjualan">
+                                    <i class="bi bi-chevron-left"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body" id="DetailPenjualan">
+                        <!-- Isi detail dimuat melalui AJAX -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <?php } ?>

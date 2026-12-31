@@ -6,6 +6,119 @@
         exit;
     }
     include_once __DIR__ . "/../Barang/_FungsiStok.php";
+    include_once __DIR__ . "/../TransaksiOperasional/_FungsiTransaksiOperasional.php";
+
+    // Satu baris per transaksi penjualan atau retur penjualan beserta tanggal temponya
+    const SUMBER_PENJUALAN = "(SELECT tr.*, tp.tanggal_tempo, tp.tanggal_peringatan
+        FROM transaksi tr
+        LEFT JOIN transaksi_tempo tp ON tp.id_transaksi = tr.id_transaksi
+        WHERE tr.kategori_transaksi IN ('Penjualan', 'Retur Penjualan'))";
+
+    // Kolom yang dicari dan kolom tambahan yang boleh dipakai untuk mengurutkan
+    const CARI_PENJUALAN   = ['kode_transaksi', 'nama_anggota'];
+    const URUTAN_PENJUALAN = ['datetime_transaksi', 'jumlah', 'pembayaran', 'selisih', 'tanggal_tempo'];
+
+    // Pilihan kategori dan status pada filter
+    const KATEGORI_PENJUALAN = ['Penjualan', 'Retur Penjualan'];
+    const STATUS_PENJUALAN   = ['Lunas' => 'Lunas', 'Piutang' => 'Piutang', 'Utang' => 'Utang retur', 'Mendekati' => 'Mendekati tempo', 'Lewat' => 'Lewat tempo'];
+
+    // Mengambil satu transaksi penjualan atau retur; null jika tidak ditemukan
+    function AmbilPenjualan($Conn, $id) {
+        $stmt = $Conn->prepare("SELECT t.* FROM " . SUMBER_PENJUALAN . " t WHERE t.id_transaksi = ? LIMIT 1");
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        $data = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        return $data;
+    }
+
+    // Mengambil transaksi dari ID yang dikirim, proses berhenti jika tidak ditemukan
+    function AmbilPenjualanWajib($Conn) {
+        $data = AmbilPenjualan($Conn, is_string($_POST['id_transaksi'] ?? null) ? (int)$_POST['id_transaksi'] : 0);
+        if (empty($data)) {
+            PesanGagal('Transaksi penjualan tidak ditemukan.');
+        }
+        return $data;
+    }
+
+    // Menyusun syarat dari filter kategori, status, dan tanggal lokal pengguna
+    function SyaratPenjualan() {
+        $syarat   = [];
+        $kategori = $_POST['kategori'] ?? '';
+        if (in_array($kategori, KATEGORI_PENJUALAN, true)) {
+            $syarat[] = "t.kategori_transaksi = '{$kategori}'";
+        }
+        $hariIni = WaktuLokal('Y-m-d');
+        $status  = [
+            'Lunas'     => "t.status = 'Lunas'",
+            'Piutang'   => "t.status = 'Piutang'",
+            'Utang'     => "t.status = 'Utang'",
+            'Mendekati' => "t.status <> 'Lunas' AND t.tanggal_peringatan <= '{$hariIni}' AND t.tanggal_tempo >= '{$hariIni}'",
+            'Lewat'     => "t.status <> 'Lunas' AND t.tanggal_tempo < '{$hariIni}'"
+        ];
+        $pilihan = $_POST['status'] ?? '';
+        if (is_string($pilihan) && isset($status[$pilihan])) {
+            $syarat[] = $status[$pilihan];
+        }
+        foreach (['dari' => ['>=', 0], 'sampai' => ['<', 1]] as $nama => [$operator, $batas]) {
+            $rentang = is_string($_POST[$nama] ?? null) && strlen($_POST[$nama]) === 10 ? RentangUtc($_POST[$nama]) : null;
+            if ($rentang !== null) {
+                $syarat[] = "t.datetime_transaksi {$operator} '{$rentang[$batas]}'";
+            }
+        }
+        return implode(' AND ', $syarat);
+    }
+
+    // Menampilkan kategori transaksi sebagai badge
+    function LabelKategoriPenjualan($kategori) {
+        return $kategori === 'Penjualan' ? '<span class="badge bg-primary">Penjualan</span>' : '<span class="badge bg-warning text-dark">Retur</span>';
+    }
+
+    // Menampilkan nama member; pembeli tanpa member ditulis Umum
+    function NamaMember($data) {
+        $nama = trim((string)$data['nama_anggota']);
+        if ($nama === '') {
+            return 'Umum';
+        }
+        return Esc($nama) . (empty($data['id_anggota']) ? '<br><small class="text-muted">Data member sudah dihapus</small>' : '');
+    }
+
+    // Mengambil rincian barang beserta nomor batch
+    function AmbilRincianPenjualan($Conn, $id_transaksi) {
+        $stmt = $Conn->prepare("SELECT r.*, b.no_batch FROM transaksi_rincian r LEFT JOIN barang_bacth b ON b.id_barang_bacth = r.id_barang_bacth WHERE r.id_transaksi = ? ORDER BY r.id_transaksi_rincian ASC");
+        $stmt->bind_param("i", $id_transaksi);
+        $stmt->execute();
+        $daftar = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        $stmt->close();
+        return $daftar;
+    }
+
+    // Mengambil PPN transaksi; bernilai 0 jika transaksi tidak memakai PPN
+    function AmbilPpn($Conn, $id_transaksi) {
+        $data = AmbilBaris($Conn, 'transaksi_ppn', 'id_transaksi', (string)$id_transaksi);
+        return ['persen' => (float)($data['ppn_persen'] ?? 0), 'rp' => (int)($data['ppn_rp'] ?? 0)];
+    }
+
+    // Mengambil retur yang terhubung: daftar retur dari sebuah penjualan, atau penjualan asal dari sebuah retur
+    function AmbilReturTerkait($Conn, $transaksi) {
+        $penjualan = $transaksi['kategori_transaksi'] === 'Penjualan';
+        $stmt      = $Conn->prepare("SELECT tr.potong_piutang, tr.kondisi_barang, t.id_transaksi, t.kode_transaksi, t.datetime_transaksi, t.jumlah, r.nama_barang, r.qty, r.satuan
+            FROM transaksi_retur tr
+            JOIN transaksi t ON t.id_transaksi = tr." . ($penjualan ? 'id_transaksi_retur' : 'id_transaksi_referensi_retur') . "
+            JOIN transaksi_rincian r ON r.id_transaksi = tr.id_transaksi_retur
+            WHERE tr." . ($penjualan ? 'id_transaksi_referensi_retur' : 'id_transaksi_retur') . " = ? ORDER BY t.datetime_transaksi ASC, t.id_transaksi ASC");
+        $stmt->bind_param("i", $transaksi['id_transaksi']);
+        $stmt->execute();
+        $daftar = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        $stmt->close();
+        return $daftar;
+    }
+
+    // Mengambil PPN bawaan; dianggap tidak aktif jika pengaturan belum pernah disimpan
+    function PengaturanPpn($Conn) {
+        $data = $Conn->query("SELECT ppn, ppn_set_persen FROM transaksi_setting ORDER BY id_transaksi_setting ASC LIMIT 1")->fetch_assoc();
+        return ['aktif' => ($data['ppn'] ?? '') === 'Aktif', 'persen' => (int)($data['ppn_set_persen'] ?? 0)];
+    }
 
     // Menghitung satu rincian dalam rupiah utuh: subtotal, potongan diskon, dan total
     function HitungRincian($harga, $qty, $diskon_persen) {

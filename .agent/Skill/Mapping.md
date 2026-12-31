@@ -44,7 +44,7 @@ Dokumen ini memetakan direktori dan berkas berdasarkan fungsi aktualnya. Daftar 
 | Transaksi operasional | `_Page/TransaksiOperasional/TransaksiOperasional.php` | Pencatatan biaya operasional, rincian, pembayaran, dan utang. |
 | Pembayaran | `_Page/Pembayaran/Pembayaran.php` | Pencatatan, konfirmasi, edit, hapus, dan export pembayaran. |
 | Pembelian | `_Page/Pembelian/Pembelian.php` | Transaksi pembelian, rincian barang, supplier, jurnal, dan dokumen transaksi. |
-| Penjualan | `_Page/Penjualan/Penjualan.php` | Transaksi penjualan, rincian barang/member, laba, jurnal, dan dokumen transaksi. |
+| Penjualan | `_Page/Penjualan/Penjualan.php` | Daftar dan detail penjualan serta retur, dan pengaturan PPN bawaan. |
 | Rekap member | `_Page/RekapAnggota/RekapAnggota.php` | Rekap dan cetak data member. |
 | Rekap jual beli | `_Page/RekapJualBeli/RekapJualBeli.php` | Rekap dan grafik transaksi penjualan/pembelian, ekspor PDF/Excel. |
 | Rekap operasional | `_Page/RekapTransaksi/RekapTransaksi.php` | Grafik dan export rekap transaksi operasional. |
@@ -226,13 +226,12 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Proses transaksi:** `ProsesEdit.php`, `ProsesEditBulk.php`, `ProsesEditRincian.php`, `ProsesEditSupplier.php`, `ProsesHapus.php`, `ProsesHapusBulk.php`, `ProsesResetTransaksi.php`, `ProsesScanCode.php`, `ProsesSimpanTransaksiPembelian.php`, `ProsesSimulasiRincian.php`, `ProsesTambahBarang.php`, `ProsesTambahBarangEdit.php`, `ProsesTambahJurnal.php`, `ProssesHapusRincian.php`.
 - **Export dan tabel:** `ProsesExportRincian.php`, `ProsesExportTransaksi.php`, `TabelBarang.php`, `TabelBarangEdit.php`, `TabelPembelian.php`, `TabelPembelianBulk.php`, `TabelSupplier.php`, `TabelSupplierEdit.php`.
 
-### `_Page/Penjualan` — transaksi penjualan
+### `_Page/Penjualan` — penjualan dan retur penjualan
 
-- **Pendukung baru:** `_FungsiPenjualan.php` (hitung rincian, PPN, pembayaran, diskon berlaku, satuan dan harga jual, nominal retur, sisa piutang). Memakai juga `_FungsiStok.php` dari `_Page/Barang`. File lain di folder ini adalah modul lama yang diganti mulai Tahap 2.
-- **Halaman dan UI:** `Penjualan.php`, `_PenjualanHome.php`, `_TambahPenjualan.php`, `_DetailPenjualan.php`, `Penjualan.js`, `ModalPenjualan.php`, `PreviewCetak.php`.
-- **Form/lookup:** `detail_bulk.php`, `detail_penjualan.php`, `detail_rincian.php`, `FormEditAnggota.php`, `FormEditBulk.php`, `FormFilterKeyword.php`, `FormFilterKeywordLaba.php`, `FormTambahBarang.php`, `FormTambahBarangEdit.php`, `FormTambahJurnal.php`.
-- **Proses transaksi:** `ProsesEdit.php`, `ProsesEditAnggota.php`, `ProsesEditBulk.php`, `ProsesEditRincian.php`, `ProsesHapus.php`, `ProsesHapusBulk.php`, `ProsesResetTransaksi.php`, `ProsesScanCode.php`, `ProsesSimpanTransaksiPenjualan.php`, `ProsesSimulasiRincian.php`, `ProsesSimulasiRincianEdit.php`, `ProsesTambahBarang.php`, `ProsesTambahBarangEdit.php`, `ProsesTambahJurnal.php`, `ProssesHapusRincian.php`.
-- **Laporan/tabel:** `ProsesExportLaba.php`, `ProsesExportRincian.php`, `ProsesExportTransaksi.php`, `TabelAnggota.php`, `TabelAnggotaEdit.php`, `TabelBarang.php`, `TabelBarangEdit.php`, `TabelLabaPenjualan.php`, `TabelPenjualan.php`, `TabelPenjualanBulk.php`, `Riwayat_Laba_Penjualan.xlsx` (berkas spreadsheet yang disimpan di modul).
+- **Halaman dan modal:** `Penjualan.php` (halaman daftar dan detail yang ditampilkan bergantian), `ModalPenjualan.php`, `Penjualan.js` (navigasi tanpa reload melalui parameter `detail` pada alamat).
+- **Pendukung:** `_FungsiPenjualan.php` (sumber data, filter, rincian, retur terkait, PPN, diskon berlaku, satuan dan harga jual, nominal retur, sisa piutang), `_RingkasanPenjualan.php` (isi bersama modal dan halaman detail). Memakai juga `_FungsiStok.php` dari `_Page/Barang` dan `_FungsiTransaksiOperasional.php`.
+- **Tabel dan detail:** `TabelPenjualan.php`, `FormDetailPenjualan.php` (modal), `DetailPenjualan.php` (halaman). Detail member memakai `FormDetailAnggota.php` dari `_Page/Anggota`.
+- **Pengaturan PPN:** `FormPengaturanPenjualan.php`, `ProsesPengaturanPenjualan.php`.
 
 ### `_Page/RekapAnggota` — laporan member
 

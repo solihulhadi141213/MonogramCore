@@ -211,7 +211,11 @@ Fitur `TransaksiOperasional` (`index.php?Page=TransaksiOperasional`) mencatat pe
 
 ### Penjualan dan Retur Penjualan (dalam pengembangan)
 
-Tahap 1 menyiapkan struktur `transaksi_rincian`, `transaksi_bulk`, dan `transaksi_retur`, izin `Pembayaran Penjualan` dan `Pengaturan Penjualan`, serta fungsi hitung dan stok bersama. Rincian menyimpan salinan kode barang, harga beli, dan konversi satuan agar riwayat serta laba tidak berubah saat data barang diubah. Penjualan yang memiliki retur tidak dapat dihapus sebelum returnya dihapus. Halaman Penjualan masih memakai modul lama sampai Tahap 2 selesai. Rencana lengkap ada di `.agent/Prompt/Penjualan.md`.
+Tahap 1 menyiapkan struktur `transaksi_rincian`, `transaksi_bulk`, dan `transaksi_retur`, izin `Pembayaran Penjualan` dan `Pengaturan Penjualan`, serta fungsi hitung dan stok bersama. Rincian menyimpan salinan kode barang, harga beli, dan konversi satuan agar riwayat serta laba tidak berubah saat data barang diubah. Penjualan yang memiliki retur tidak dapat dihapus sebelum returnya dihapus.
+
+Tahap 2 mengganti modul lama dengan halaman baru: daftar penjualan dan retur beserta filter, modal detail transaksi dan member, serta halaman detail. Perpindahan halaman memakai JavaScript tanpa reload, dan alamat `index.php?Page=Penjualan&detail=ID` ikut berubah sehingga tombol Kembali browser tetap berfungsi. PPN bawaan diatur melalui tombol Pengaturan PPN dan disimpan pada `transaksi_setting`. Tambah, edit, hapus, retur, nota, dan export dikerjakan pada tahap berikutnya.
+
+Rencana lengkap ada di `.agent/Prompt/Penjualan.md`.
 
 ### Biaya Operasional
 
