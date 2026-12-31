@@ -189,6 +189,8 @@ Fitur `MutasiKas` (`index.php?Page=MutasiKas`) mencatat pemindahan uang antar ka
 - **Hapus** ikut menghapus catatan kas dan pembayaran. Konfirmasinya menampilkan jumlah setiap kas setelah dihapus dan menandai yang minus.
 - **Perubahan bersamaan:** edit dan hapus ditolak jika datanya sudah diubah pengguna lain sejak form dibuka.
 - **Edit dan hapus saldo awal** juga memerlukan izin `Saldo Awal Kas`.
+- **Export Excel** berisi seluruh data yang sesuai dengan filter tabel, dengan tanggal dalam zona waktu pengguna.
+- **Cetak PDF** satu mutasi tersedia pada modal detail dan memakai izin `Detail Mutasi Kas`. Logo 1:1, nama, dan kontak diambil dari Pengaturan Umum.
 - **Izin:** `Daftar Mutasi Kas`, `Detail Mutasi Kas`, `Tambah Mutasi Kas`, `Edit Mutasi Kas`, `Hapus Mutasi Kas`, `Export Mutasi Kas`, dan `Saldo Awal Kas`. Jumlah kas pada form tampil untuk pengguna yang boleh menambah atau mengubah mutasi.
 
 ### Biaya Operasional

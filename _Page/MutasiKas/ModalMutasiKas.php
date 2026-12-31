@@ -4,7 +4,7 @@
     include_once "_Page/MutasiKas/_FungsiMutasiKas.php";
     $csrfToken = TokenCsrf();
     $Ijin = [];
-    foreach (['daftar' => 'Daftar Mutasi Kas', 'detail' => 'Detail Mutasi Kas', 'tambah' => 'Tambah Mutasi Kas', 'edit' => 'Edit Mutasi Kas', 'hapus' => 'Hapus Mutasi Kas'] as $kunci => $kode) {
+    foreach (['daftar' => 'Daftar Mutasi Kas', 'detail' => 'Detail Mutasi Kas', 'tambah' => 'Tambah Mutasi Kas', 'edit' => 'Edit Mutasi Kas', 'hapus' => 'Hapus Mutasi Kas', 'export' => 'Export Mutasi Kas'] as $kunci => $kode) {
         $Ijin[$kunci] = IjinAksesSaya($Conn, $SessionIdAkses, $kode) === 'Ada';
     }
     if ($Ijin['daftar']) {
@@ -121,6 +121,9 @@
                 <!-- Isi modal dimuat melalui AJAX -->
             </div>
             <div class="modal-footer">
+                <button type="submit" class="btn btn-primary" form="CetakMutasiKas">
+                    <i class="bi bi-printer"></i> Cetak
+                </button>
                 <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
                     <i class="bi bi-x-circle"></i> Tutup
                 </button>
@@ -224,6 +227,34 @@
                 <div class="modal-footer">
                     <button type="submit" class="btn btn-danger">
                         <i class="bi bi-check"></i> Ya, Hapus
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<?php } ?>
+
+<?php if ($Ijin['export']) { ?>
+<!-- Modal export mutasi kas. -->
+<div class="modal fade" id="ModalExportMutasiKas" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="_Page/MutasiKas/ProsesExportMutasiKas.php" method="POST" target="_blank" id="ProsesExportMutasiKas">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-cloud-arrow-down"></i> Export Mutasi Kas</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="FormExportMutasiKas">
+                    <!-- Isi modal dimuat melalui AJAX -->
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check"></i> Mulai Export
                     </button>
                     <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
                         <i class="bi bi-x-circle"></i> Tutup

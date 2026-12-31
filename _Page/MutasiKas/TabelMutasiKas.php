@@ -21,22 +21,7 @@
     // Saldo awal hanya dapat diubah dengan izin Saldo Awal Kas
     $IjinSaldoAwal = IjinAksesSaya($Conn, $SessionIdAkses, 'Saldo Awal Kas') === 'Ada';
 
-    // Susun filter; tanggal lokal pengguna diubah menjadi rentang UTC dan hanya dipakai jika formatnya benar
-    $syarat = [];
-    $id_kas = is_string($_POST['id_kas'] ?? null) ? (int)$_POST['id_kas'] : 0;
-    if ($id_kas > 0) {
-        $syarat[] = "(t.id_kas_asal = {$id_kas} OR t.id_kas_tujuan = {$id_kas})";
-    }
-    if (in_array($_POST['metode'] ?? '', DaftarMetode($Conn), true)) {
-        $syarat[] = "t.metode = '" . $Conn->real_escape_string($_POST['metode']) . "'";
-    }
-    foreach (['dari' => ['>=', 0], 'sampai' => ['<', 1]] as $nama => [$operator, $batas]) {
-        $rentang = is_string($_POST[$nama] ?? null) && strlen($_POST[$nama]) === 10 ? RentangUtc($_POST[$nama]) : null;
-        if ($rentang !== null) {
-            $syarat[] = "t.datetime_transaksi {$operator} '{$rentang[$batas]}'";
-        }
-    }
-    foreach (DataTabel($Conn, 't.*', SUMBER_MUTASI, ['kode_transaksi'], 'id_transaksi', 9, implode(' AND ', $syarat), ['datetime_transaksi', 'nama_kas_asal', 'nama_kas_tujuan', 'jumlah', 'biaya', 'metode']) as $data) {
+    foreach (DataTabel($Conn, 't.*', SUMBER_MUTASI, ['kode_transaksi'], 'id_transaksi', 9, SyaratMutasi($Conn), URUTAN_MUTASI) as $data) {
         $id   = (int)$data['id_transaksi'];
         $kode = Esc($data['kode_transaksi']);
         if ($IjinDetail) {

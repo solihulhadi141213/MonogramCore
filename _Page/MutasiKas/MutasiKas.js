@@ -27,6 +27,21 @@ $(document).ready(function () {
         muatTabel();
     } });
 
+    // Ringkasan export mengikuti filter tabel; tombol export aktif setelah datanya tersedia
+    $('#ModalExportMutasiKas').on('show.bs.modal', function () {
+        var target = $('#FormExportMutasiKas').html('Loading...');
+        var tombol = $('#ProsesExportMutasiKas button[type="submit"]').prop('disabled', true);
+        $.post(folder + 'FormExportMutasiKas.php', $('#ProsesFilter').serialize()).done(function (data) {
+            target.html(data);
+            tombol.prop('disabled', !target.find('input').length);
+        }).fail(function (xhr) {
+            target.html(xhr.responseText || '<div class="alert alert-danger mb-0"><small>Terjadi kesalahan koneksi ke server.</small></div>');
+        });
+    });
+    $('#ProsesExportMutasiKas').on('submit', function () {
+        $('#ModalExportMutasiKas').modal('hide');
+    });
+
     // Tampilkan rekening dan jumlah kas yang dipilih; jawaban lama diabaikan jika pilihan sudah berganti
     $('#ProsesTambahMutasiKas, #ProsesEditMutasiKas').on('change', '.pilih-kas', function () {
         var pilihan = $(this);

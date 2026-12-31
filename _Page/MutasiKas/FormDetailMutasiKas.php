@@ -6,6 +6,12 @@
     $DataMutasi = AmbilMutasiWajib($Conn);
     $waktu      = fn($nilai) => Esc(UtcKeLokal($nilai, 'd/m/Y H:i T'));
 
+    // Form ini dikirim oleh tombol Cetak pada bagian bawah modal
+    echo '<form action="_Page/MutasiKas/ProsesCetakMutasiKas.php" method="POST" target="_blank" id="CetakMutasiKas">
+        <input type="hidden" name="csrf_token" value="' . TokenCsrf() . '">
+        <input type="hidden" name="id_transaksi" value="' . (int)$DataMutasi['id_transaksi'] . '">
+    </form>';
+
     // Segmen 1: informasi transaksi
     echo '<h6 class="mb-3"><b>Informasi Transaksi</b></h6>';
     BarisDetail('Kode', Esc($DataMutasi['kode_transaksi']));
@@ -17,14 +23,10 @@
 
     // Segmen 2: seluruh uang keluar dan masuk
     echo '<hr><h6 class="mb-3"><b>Transaksi Kas</b></h6>';
-    $stmt = $Conn->prepare("SELECT k.nama_kas, tk.arah_kas, tk.nominal, tk.keterangan FROM transaksi_kas tk JOIN kas k ON k.id_kas = tk.id_kas WHERE tk.id_transaksi = ? ORDER BY tk.id_transaksi_kas ASC");
-    $stmt->bind_param("i", $DataMutasi['id_transaksi']);
-    $stmt->execute();
-    foreach ($stmt->get_result() as $catatan) {
+    foreach (AmbilCatatanKas($Conn, $DataMutasi['id_transaksi']) as $catatan) {
         $arah = '<span class="badge ' . ($catatan['arah_kas'] === 'Masuk' ? 'bg-success' : 'bg-danger') . '">' . Esc($catatan['arah_kas']) . '</span>';
         BarisDetail($catatan['nama_kas'], $arah . ' ' . TampilJumlahKas($catatan['nominal']) . (empty($catatan['keterangan']) ? '' : '<br>' . Esc($catatan['keterangan'])));
     }
-    $stmt->close();
 
     // Segmen 3: informasi pembayaran; saldo awal tidak memiliki pembayaran
     echo '<hr><h6 class="mb-3"><b>Pembayaran</b></h6>';

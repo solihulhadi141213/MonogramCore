@@ -24,6 +24,51 @@
         LEFT JOIN transaksi_pembayaran bayar ON bayar.id_transaksi = tr.id_transaksi
         WHERE tr.kategori_transaksi IN ('Mutasi Kas', 'Saldo Awal'))";
 
+    // Kolom yang boleh dipakai untuk mengurutkan selain kode mutasi
+    const URUTAN_MUTASI = ['datetime_transaksi', 'nama_kas_asal', 'nama_kas_tujuan', 'jumlah', 'biaya', 'metode'];
+
+    // Menyusun syarat dari filter kas, metode, dan tanggal; dipakai tabel dan export.
+    // Tanggal lokal pengguna diubah menjadi rentang UTC dan hanya dipakai jika formatnya benar.
+    function SyaratMutasi($Conn) {
+        $syarat = [];
+        $id_kas = is_string($_POST['id_kas'] ?? null) ? (int)$_POST['id_kas'] : 0;
+        if ($id_kas > 0) {
+            $syarat[] = "(t.id_kas_asal = {$id_kas} OR t.id_kas_tujuan = {$id_kas})";
+        }
+        if (in_array($_POST['metode'] ?? '', DaftarMetode($Conn), true)) {
+            $syarat[] = "t.metode = '" . $Conn->real_escape_string($_POST['metode']) . "'";
+        }
+        foreach (['dari' => ['>=', 0], 'sampai' => ['<', 1]] as $nama => [$operator, $batas]) {
+            $rentang = is_string($_POST[$nama] ?? null) && strlen($_POST[$nama]) === 10 ? RentangUtc($_POST[$nama]) : null;
+            if ($rentang !== null) {
+                $syarat[] = "t.datetime_transaksi {$operator} '{$rentang[$batas]}'";
+            }
+        }
+        return implode(' AND ', $syarat);
+    }
+
+    // Menyusun lanjutan query export: seluruh syarat, kode yang dicari, dan urutan, tanpa batas halaman
+    function QueryExportMutasi($Conn) {
+        $syarat = array_filter([SyaratMutasi($Conn)]);
+        $kode   = is_string($_POST['keyword'] ?? null) ? trim($_POST['keyword']) : '';
+        if ($kode !== '') {
+            $syarat[] = "t.kode_transaksi LIKE '%" . $Conn->real_escape_string(addcslashes($kode, '%_\\')) . "%'";
+        }
+        $urutan = in_array($_POST['OrderBy'] ?? '', array_merge(['kode_transaksi'], URUTAN_MUTASI), true) ? $_POST['OrderBy'] : 'id_transaksi';
+        $arah   = ($_POST['ShortBy'] ?? '') === 'ASC' ? 'ASC' : 'DESC';
+        return 'FROM ' . SUMBER_MUTASI . ' t ' . ($syarat ? 'WHERE ' . implode(' AND ', $syarat) : '') . " ORDER BY t.{$urutan} {$arah}, t.id_transaksi DESC";
+    }
+
+    // Mengambil seluruh uang keluar dan masuk milik satu mutasi, termasuk biaya transfer
+    function AmbilCatatanKas($Conn, $id_transaksi) {
+        $stmt = $Conn->prepare("SELECT k.nama_kas, tk.arah_kas, tk.nominal, tk.keterangan FROM transaksi_kas tk JOIN kas k ON k.id_kas = tk.id_kas WHERE tk.id_transaksi = ? ORDER BY tk.id_transaksi_kas ASC");
+        $stmt->bind_param("i", $id_transaksi);
+        $stmt->execute();
+        $daftar = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        $stmt->close();
+        return $daftar;
+    }
+
     // Mengambil satu mutasi atau saldo awal; null jika tidak ditemukan
     function AmbilMutasi($Conn, $id) {
         $stmt = $Conn->prepare("SELECT t.* FROM " . SUMBER_MUTASI . " t WHERE t.id_transaksi = ? LIMIT 1");
