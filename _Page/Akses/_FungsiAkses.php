@@ -355,14 +355,11 @@
 
     // Memvalidasi password baru beserta konfirmasinya
     function AmbilPasswordBaru() {
-        $password = is_string($_POST['password1'] ?? null) ? $_POST['password1'] : '';
-        if (!preg_match('/^[a-zA-Z0-9]{6,20}$/D', $password)) {
-            PesanGagal('Password harus terdiri dari 6-20 karakter huruf dan angka.');
+        $galat = PeriksaPasswordBaru($_POST['password1'] ?? null, $_POST['password2'] ?? null);
+        if ($galat !== '') {
+            PesanGagal($galat);
         }
-        if ($password !== ($_POST['password2'] ?? null)) {
-            PesanGagal('Konfirmasi password tidak sama.');
-        }
-        return $password;
+        return $_POST['password1'];
     }
 
     // Lokasi penyimpanan foto pengguna
@@ -473,13 +470,17 @@
     }
 
     // Menampilkan field password baru dan konfirmasinya
-    function FieldPasswordAkun($prefix) {
-        foreach (['password1' => 'Password Baru', 'password2' => 'Ulangi Password'] as $nama => $label) {
+    // Menampilkan field password baru; $mintaLama menambahkan password lama untuk pengguna yang mengubah passwordnya sendiri
+    function FieldPasswordAkun($prefix, $mintaLama = false) {
+        $daftar = ($mintaLama ? ['password_lama' => 'Password Lama'] : []) + ['password1' => 'Password Baru', 'password2' => 'Ulangi Password'];
+        foreach ($daftar as $nama => $label) {
+            // Password lama tidak dibatasi panjangnya karena dapat dibuat dengan aturan sebelumnya
+            $atribut = $nama === 'password_lama' ? 'autocomplete="current-password"' : 'minlength="' . MINIMAL_PASSWORD . '" maxlength="' . MAKSIMAL_PASSWORD . '" autocomplete="new-password"';
             echo '
                 <div class="row mb-3">
                     <div class="col-md-12">
                         <label for="' . $prefix . $nama . '">' . $label . '</label>
-                        <input type="password" name="' . $nama . '" id="' . $prefix . $nama . '" class="form-control input-password" minlength="6" maxlength="20" autocomplete="new-password" required>
+                        <input type="password" name="' . $nama . '" id="' . $prefix . $nama . '" class="form-control input-password" ' . $atribut . ' required>
                     </div>
                 </div>
             ';
@@ -487,7 +488,7 @@
         echo '
             <div class="row mb-3">
                 <div class="col-md-12">
-                    <small class="d-block mb-2">Password terdiri dari 6-20 karakter huruf dan angka.</small>
+                    <small class="d-block mb-2">' . ATURAN_PASSWORD . '</small>
                     <div class="form-check">
                         <input type="checkbox" class="form-check-input tampilkan-password" id="' . $prefix . 'tampilkan">
                         <label class="form-check-label" for="' . $prefix . 'tampilkan"><small>Tampilkan Password</small></label>

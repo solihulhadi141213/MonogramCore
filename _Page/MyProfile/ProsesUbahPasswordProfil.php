@@ -5,8 +5,14 @@
     include "../Akses/_ValidasiRequest.php";
     $id_akses = (int)$SessionIdAkses;
 
-    // Validasi password lalu simpan dalam bentuk hash
-    $password = AmbilPasswordBaru();
+    // Password lama wajib benar agar akun tidak dapat diambil alih dari perangkat yang ditinggal dalam keadaan login
+    $password     = AmbilPasswordBaru();
+    $passwordLama = is_string($_POST['password_lama'] ?? null) ? $_POST['password_lama'] : '';
+    if (!VerifikasiPassword($passwordLama, AmbilBaris($Conn, 'akses', 'id_akses', (string)$id_akses)['password'])) {
+        PesanGagal('Password lama tidak sesuai.');
+    }
+
+    // Simpan password baru dalam bentuk hash
     try {
         $Simpan = SimpanPasswordAkses($Conn, $id_akses, $password);
     } catch (Throwable $e) {

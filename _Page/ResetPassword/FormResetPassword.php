@@ -76,7 +76,7 @@
                         <span class="input-group-text">
                             <i class="bi bi-lock"></i>
                         </span>
-                        <input type="password" name="PasswordBaru1" id="PasswordBaru1" class="form-control" placeholder="6-20 karakter" minlength="6" maxlength="20" autocomplete="new-password" required autofocus>
+                        <input type="password" name="PasswordBaru1" id="PasswordBaru1" class="form-control" placeholder="6-64 karakter" minlength="<?php echo MINIMAL_PASSWORD; ?>" maxlength="<?php echo MAKSIMAL_PASSWORD; ?>" autocomplete="new-password" required autofocus>
                     </div>
                 </div>
                 <div class="col-12">
@@ -85,7 +85,7 @@
                         <span class="input-group-text">
                             <i class="bi bi-lock"></i>
                         </span>
-                        <input type="password" name="PasswordBaru2" id="PasswordBaru2" class="form-control" placeholder="Ulangi password baru" minlength="6" maxlength="20" autocomplete="new-password" required>
+                        <input type="password" name="PasswordBaru2" id="PasswordBaru2" class="form-control" placeholder="Ulangi password baru" minlength="<?php echo MINIMAL_PASSWORD; ?>" maxlength="<?php echo MAKSIMAL_PASSWORD; ?>" autocomplete="new-password" required>
                     </div>
                     <div class="form-check mt-2">
                         <input class="form-check-input" type="checkbox" value="Tampilkan" id="TampilkanUbahPassword" name="TampilkanUbahPassword">
@@ -93,6 +93,9 @@
                             Tampilkan Password
                         </label>
                     </div>
+                </div>
+                <div class="col-12">
+                    <small class="text-muted"><?php echo ATURAN_PASSWORD; ?></small>
                 </div>
                 <!-- Notifikasi proses simpan password -->
                 <div class="col-12" id="NotifikasiResetPassword"></div>

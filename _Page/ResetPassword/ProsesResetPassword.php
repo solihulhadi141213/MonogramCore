@@ -19,28 +19,8 @@
             $validasi_data="Token Tidak Boleh Kosong! Silahkan gunakan tautan yang telah kami kirim ke email anda!";
         }else{
 
-            //Menangkap PasswordBaru1
-            if(empty($_POST['PasswordBaru1'])){
-                $validasi_data="Password Baru Tidak Boleh Kosong!";
-            }else{
-
-                //Menangkap PasswordBaru1
-                if(!is_string($_POST['PasswordBaru1'])||$_POST['PasswordBaru1']!==($_POST['PasswordBaru2'] ?? "")){
-                    $validasi_data="Password Yang Anda Masukan Tidak Sama!";
-                }else{
-
-                    //Validasi Jumlah Karakter
-                    if(strlen($_POST['PasswordBaru1'])<6){
-                        $validasi_data="Password Yang Anda Masukan Tidak Boleh Kurang Dari 6 Karakter!";
-                    }else{
-                        if(strlen($_POST['PasswordBaru1'])>20){
-                            $validasi_data="Password Yang Anda Masukan Tidak Boleh Lebih Dari 20 Karakter!";
-                        }else{
-                            $validasi_data="Valid";
-                        }
-                    }
-                }
-            }
+            //Periksa password baru dengan aturan yang sama seperti pada akun dan profil
+            $validasi_data=PeriksaPasswordBaru($_POST['PasswordBaru1'] ?? null, $_POST['PasswordBaru2'] ?? null) ?: "Valid";
         }
     }
     if($validasi_data!=="Valid"){

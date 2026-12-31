@@ -1,6 +1,6 @@
 <?php
-    // Validasi sesi lalu tampilkan form password baru
+    // Validasi sesi lalu tampilkan form password lama dan password baru
     $KodeIzin = null;
     include "../Akses/_ValidasiRequest.php";
-    FieldPasswordAkun('Profil');
+    FieldPasswordAkun('Profil', true);
 ?>

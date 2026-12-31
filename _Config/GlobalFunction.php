@@ -55,6 +55,19 @@
         return password_hash((string)$password, PASSWORD_DEFAULT);
     }
 
+    // Aturan password baru untuk akun, profil, dan reset password. Batas 64 karakter karena bcrypt hanya membaca 72 byte pertama.
+    const MINIMAL_PASSWORD  = 6;
+    const MAKSIMAL_PASSWORD = 64;
+    const ATURAN_PASSWORD   = 'Password harus terdiri dari 6-64 karakter berupa huruf, angka, atau simbol tanpa spasi.';
+
+    // Memeriksa password baru beserta pengulangannya; mengembalikan alasan penolakan atau teks kosong jika sesuai
+    function PeriksaPasswordBaru($password, $ulangi) {
+        if (!is_string($password) || !preg_match('/^[\x21-\x7E]{' . MINIMAL_PASSWORD . ',' . MAKSIMAL_PASSWORD . '}$/D', $password)) {
+            return ATURAN_PASSWORD;
+        }
+        return $password === $ulangi ? '' : 'Konfirmasi password tidak sama.';
+    }
+
     // Memeriksa apakah hash masih memakai format lama (MD5, 32 karakter heksadesimal)
     function HashPasswordLama($hash) {
         return preg_match('/^[a-f0-9]{32}$/i', (string)$hash) === 1;
