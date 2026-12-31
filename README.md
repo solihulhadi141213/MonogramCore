@@ -273,4 +273,5 @@ Fitur `Akses`, `AksesEntitas`, `AksesFitur`, dan `MyProfile` memakai fungsi bers
 - **Foto pengguna:** maksimal 2 MB (JPG, PNG, atau GIF), diperiksa dari isi file dan disimpan dengan nama acak.
 - **Komponen form umum:** `assets/js/main.js` juga menyediakan format input rupiah, tombol kode acak, baris form berulang, dan Select2 dengan data dari server. Cara pakainya ada di `.agent/Skill/SKILL.md`.
 - **Fondasi fitur Barang:** kode barang, nama kategori harga, harga per barang dan kategori, serta nomor batch per barang dijaga unik oleh database. Kolom `barang.konversi` sudah dihapus karena konversi satuan utama selalu 1; modul transaksi lama masih membacanya dan akan disesuaikan saat modul tersebut dibuat ulang.
+- **Fondasi stok opname:** satu barang hanya dapat tercatat sekali dalam satu sesi (dijaga unik oleh database), dan status sesi bawaannya Dalam Pengerjaan. Izin `Selesaikan Stok Opname` dan `Export Stok Opname` sudah tersedia, sedangkan halamannya masih memakai modul lama sampai dibuat ulang.
 - **JavaScript umum:** `FormAjax` di `assets/js/main.js` menyediakan `tabel`, `modal`, `form`, `reset`, `select2`, dan `toast` untuk dipakai fitur lain.

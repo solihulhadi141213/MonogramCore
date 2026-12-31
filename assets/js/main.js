@@ -400,30 +400,35 @@ window.FormAjax = (function ($) {
   }
 
   // Mengelola tabel berhalaman dengan #ProsesFilter, #page, #page_info, #prev_button, dan #next_button
-  // opsi: { target, url, urlFilter }; mengembalikan fungsi untuk memuat ulang tabel
+  // opsi: { target, url, urlFilter, elemen, tunda }; mengembalikan fungsi untuk memuat ulang tabel
   function tabel(opsi) {
     // Halaman tanpa izin tidak memuat tabel
     if (!$(opsi.target).length) {
       return $.noop;
     }
+    // Halaman dengan dua tabel mengganti selector bawaan ini melalui opsi.elemen
+    var el = $.extend({
+      filter: '#ProsesFilter', modal: '#ModalFilter', page: '#page', info: '#page_info', prev: '#prev_button', next: '#next_button',
+      keywordBy: '#keyword_by', keyword: '#keyword', formKeyword: '#FormFilter'
+    }, opsi.elemen);
 
     function muat(halaman) {
       if (halaman) {
-        $('#page').val(halaman);
+        $(el.page).val(halaman);
       }
       var target = $(opsi.target).addClass('anggota-data-transition is-blurred');
       $.ajax({
         type: 'POST',
         url: opsi.url,
-        data: $('#ProsesFilter').serialize(),
+        data: $(el.filter).serialize(),
         success: function (data, status, xhr) {
           var total = parseInt(xhr.getResponseHeader('X-Page-Count'), 10) || 1;
           var aktif = parseInt(xhr.getResponseHeader('X-Current-Page'), 10) || 1;
           target.html(data);
-          $('#page').val(aktif);
-          $('#page_info').text('Page ' + aktif + ' Of ' + total);
-          $('#prev_button').prop('disabled', aktif <= 1);
-          $('#next_button').prop('disabled', aktif >= total);
+          $(el.page).val(aktif);
+          $(el.info).text('Page ' + aktif + ' Of ' + total);
+          $(el.prev).prop('disabled', aktif <= 1);
+          $(el.next).prop('disabled', aktif >= total);
         },
         error: function (xhr) {
           target.html(xhr.responseText || '<tr><td colspan="' + target.closest('table').find('thead td, thead th').length + '" class="text-center text-danger">Terjadi kesalahan koneksi ke server.</td></tr>');
@@ -435,28 +440,31 @@ window.FormAjax = (function ($) {
     }
 
     // Pindah halaman dan terapkan filter dari halaman pertama
-    $('#prev_button, #next_button').on('click', function () {
-      muat((parseInt($('#page').val(), 10) || 1) + (this.id === 'next_button' ? 1 : -1));
+    $(el.prev + ', ' + el.next).on('click', function () {
+      muat((parseInt($(el.page).val(), 10) || 1) + ($(this).is(el.next) ? 1 : -1));
     });
-    $('#ProsesFilter').on('submit', function (e) {
+    $(el.filter).on('submit', function (e) {
       e.preventDefault();
-      $('#ModalFilter').modal('hide');
+      $(el.modal).modal('hide');
       muat(1);
     });
 
     // Sesuaikan input kata kunci dengan dasar pencarian
     if (opsi.urlFilter) {
-      $('#keyword_by').on('change', function () {
+      $(el.keywordBy).on('change', function () {
         $.post(opsi.urlFilter, { keyword_by: $(this).val() }, function (data) {
-          $('#FormFilter').html(data);
-          $('#keyword').trigger('focus');
+          $(el.formKeyword).html(data);
+          $(el.keyword).trigger('focus');
         });
       });
     }
-    $('#ModalFilter').on('shown.bs.modal', function () {
-      $('#keyword').trigger('focus');
+    $(el.modal).on('shown.bs.modal', function () {
+      $(el.keyword).trigger('focus');
     });
-    muat(1);
+    // opsi.tunda = true: tabel baru dimuat saat fungsi yang dikembalikan dipanggil
+    if (!opsi.tunda) {
+      muat(1);
+    }
     return muat;
   }
 

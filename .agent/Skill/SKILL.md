@@ -120,6 +120,7 @@ Contoh penerapan ada di `_Page/SettingService`.
 - Validasi berkas import sebelum membaca isinya; cocokkan header/template, validasi setiap baris, cegah duplikasi, dan laporkan data yang dilewati.
 - Untuk import dan export Excel, pakai `_Page/Barang/_FungsiExcel.php`: `BukaFileImport()`, `NilaiSel()`, `TeksSel()`, `RupiahSel()`, `DesimalSel()`, `TanggalSel()`, `TampilHasilImport()`, `SusunExcel()`, dan `KirimExcel()`. Jika kolom template bergantung pada data, buat template saat diunduh seperti `ProsesTemplateBarang.php`.
 - Jika data tersimpan tetapi perlu peringatan, kirim pesannya sebagai argumen kedua `PesanBerhasil()`. Pesan itu diterima fungsi `berhasil(peringatan)` pada `FormAjax.form`.
+- Untuk dua tabel dalam satu halaman, isi `elemen` pada `FormAjax.tabel()` dengan selector filter, pagination, dan modal milik tabel kedua. Tambahkan `tunda: true` jika tabel itu baru dimuat setelah pengguna membukanya.
 - Untuk tabel yang perlu mencari kolom dari tabel lain, isi parameter `$tabel` pada `DataTabel()` dengan subquery, seperti `SUMBER_BATCH` pada `_Page/BarangExpired/_FungsiKodeBatch.php`.
 - Untuk data berperiode, ikuti `_Page/Diskon/_FungsiDiskon.php`: waktu dibaca sebagai waktu lokal lalu disimpan dalam UTC, dan baris induk dikunci (`FOR UPDATE`) saat memeriksa periode yang bertumpuk.
 - Export hanya atribut yang tersedia dan diizinkan. Escape atau tulis data sebagai teks agar konten pengguna tidak diperlakukan sebagai formula spreadsheet.

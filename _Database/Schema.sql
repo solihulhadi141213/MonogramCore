@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3306
--- Generation Time: Dec 31, 2026 at 01:39 PM
+-- Generation Time: Dec 31, 2026 at 03:05 PM
 -- Server version: 8.4.7
 -- PHP Version: 8.5.0
 
@@ -526,7 +526,7 @@ DROP TABLE IF EXISTS `stok_opename`;
 CREATE TABLE IF NOT EXISTS `stok_opename` (
   `id_stok_opename` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik sesi stok opname',
   `tanggal` date NOT NULL COMMENT 'Tanggal pelaksanaan stok opname',
-  `status` tinyint(1) DEFAULT NULL COMMENT 'Status sesi: 1 = Selesai, 0 = Dalam Pengerjaan',
+  `status` tinyint(1) NOT NULL DEFAULT '0' COMMENT 'Status sesi: 1 = Selesai, 0 = Dalam Pengerjaan',
   PRIMARY KEY (`id_stok_opename`),
   KEY `idx_opename_tanggal` (`tanggal`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Sesi pemeriksaan fisik stok (stok opname)';
@@ -547,7 +547,9 @@ CREATE TABLE IF NOT EXISTS `stok_opename_barang` (
   `stok_gap` decimal(15,2) DEFAULT NULL COMMENT 'Selisih antara stok sistem dan stok fisik',
   `harga_beli` decimal(15,2) DEFAULT NULL COMMENT 'Harga beli per satuan saat stok opname (Rp)',
   `jumlah` decimal(15,2) DEFAULT NULL COMMENT 'Nilai rupiah dari selisih stok',
+  `keterangan` text COMMENT 'Keterangan apabila terdapat selisiih',
   PRIMARY KEY (`id_stok_opename_barang`),
+  UNIQUE KEY `uq_opename_barang` (`id_stok_opename`,`id_barang`),
   KEY `to_so` (`id_stok_opename`),
   KEY `to_barang` (`id_barang`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Rincian hasil stok opname per barang';

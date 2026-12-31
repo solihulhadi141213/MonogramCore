@@ -531,6 +531,16 @@
                 "kode": "Hapus Stok Opname",
                 "nama": "Hapus Stok Opname",
                 "keterangan": "Menghapus data stok opname"
+            },
+            {
+                "kode": "Selesaikan Stok Opname",
+                "nama": "Selesaikan Stok Opname",
+                "keterangan": "Menyelesaikan dan mengunci sesi stok opname"
+            },
+            {
+                "kode": "Export Stok Opname",
+                "nama": "Export Stok Opname",
+                "keterangan": "Mengunduh rincian stok opname dan mencetak lembar hitung"
             }
         ]
     },
