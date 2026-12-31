@@ -81,4 +81,24 @@
             PesanGagal('Jumlah kas ' . $nama_kas . ' tidak cukup. Tersedia ' . strip_tags(TampilJumlahKas($tersedia)) . ', dibutuhkan ' . TampilJumlahKas($dibutuhkan) . $akhiran . '.');
         }
     }
+
+    // Meminta persetujuan jika sebuah perubahan membuat kas menjadi minus; $daftarMinus berisi [id_kas => jumlah].
+    // Persetujuan berisi kas dan jumlahnya, sehingga diminta ulang jika angkanya berubah.
+    function MintaPersetujuanMinus($Conn, $kas, $daftarMinus) {
+        $minus = [];
+        $html  = '';
+        foreach ($daftarMinus as $id_kas => $jumlah) {
+            $minus[] = $id_kas . ':' . $jumlah;
+            $html   .= '<li>' . Esc($kas[$id_kas]['nama_kas']) . ': <b>' . strip_tags(TampilJumlahKas($jumlah)) . '</b></li>';
+        }
+        $persetujuan = implode(',', $minus);
+        if ($persetujuan === '' || ($_POST['persetujuan'] ?? '') === $persetujuan) {
+            return;
+        }
+        $Conn->rollback();
+        echo '<div class="alert alert-warning mb-0" role="alert"><small>Data belum disimpan. Perubahan ini membuat kas berikut menjadi minus:<ul class="mb-2">' . $html . '</ul></small>'
+            . '<div class="form-check"><input type="checkbox" class="form-check-input setuju-minus" id="SetujuMinus" value="' . Esc($persetujuan) . '">'
+            . '<label class="form-check-label" for="SetujuMinus"><small>Saya mengerti dan tetap ingin menyimpan</small></label></div></div>';
+        exit;
+    }
 ?>

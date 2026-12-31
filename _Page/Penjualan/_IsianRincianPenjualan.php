@@ -7,23 +7,34 @@
     }
     $DaftarHarga  = array_filter(HargaPerKategori($Conn, (int)$DataBarang['id_barang']), fn($harga) => $harga['harga'] !== null);
     $DaftarSatuan = SatuanJual($Conn, $DataBarang);
-    $DaftarBatch  = BatchDapatDijual($Conn, (int)$DataBarang['id_barang'], $Konteks['tanggal']);
-    $Diskon       = DiskonBerlaku($Conn, (int)$DataBarang['id_barang'], $Konteks['waktu'], $Konteks['anggota'] !== null);
+    $DaftarBatch  = BatchPenjualan($Conn, (int)$DataBarang['id_barang'], $Konteks);
+    $Diskon       = DiskonBerlaku($Conn, (int)$DataBarang['id_barang'], $Konteks['waktu'], $Konteks['member_aktif']);
+    $Stok         = (float)$DataBarang['stok_barang'] + ($Konteks['asal']['barang'][(int)$DataBarang['id_barang']] ?? 0);
+
+    // Rincian lama pada mode edit dapat mempertahankan harga, satuan, dan diskon saat transaksi dibuat
+    $Asal       = $BarisLama === null ? null : RincianAsal($BarisLama, $Konteks);
+    $DiskonAsal = $Asal !== null && $Konteks['diskon_tetap'] ? (int)$Asal['diskon_persen'] : $Diskon;
+    if ($Asal !== null) {
+        $DaftarSatuan[$Asal['satuan']] = (float)$Asal['konversi'];
+    }
 
     // Rincian baru memakai batch yang paling dekat kedaluwarsa
     $BatchAktif = $BarisLama === null ? (int)($DaftarBatch[0]['id_barang_bacth'] ?? 0) : (int)$BarisLama['id_barang_bacth'];
-    if (empty($DaftarHarga)) {
+    if (empty($DaftarHarga) && $Asal === null) {
         PesanGagal('Harga jual barang ini belum diisi. Lengkapi dulu melalui Master Barang.');
     }
 ?>
 <div class="mb-3">
-    <small class="text-muted">Stok tersedia: <b><?php echo FormatAngka($DataBarang['stok_barang']) . ' ' . Esc($DataBarang['satuan_barang']); ?></b></small>
+    <small class="text-muted">Stok tersedia: <b><?php echo FormatAngka($Stok) . ' ' . Esc($DataBarang['satuan_barang']); ?></b></small>
 </div>
 <div class="mb-3">
     <label for="HargaRincian">Harga</label>
     <select class="form-control hitung-rincian" name="id_barang_kategori_harga" id="HargaRincian" required>
+        <?php if ($Asal !== null) { ?>
+            <option value="0" data-harga="<?php echo (int)$Asal['harga'] / (float)$Asal['konversi']; ?>" data-satuan="<?php echo Esc($Asal['satuan']); ?>" data-diskon="<?php echo $DiskonAsal; ?>" selected>Harga saat transaksi - <?php echo TampilRupiah($Asal['harga']) . ' / ' . Esc($Asal['satuan']); ?></option>
+        <?php } ?>
         <?php foreach ($DaftarHarga as $harga) { ?>
-            <option value="<?php echo (int)$harga['id_barang_kategori_harga']; ?>" data-harga="<?php echo (float)$harga['harga']; ?>"<?php echo (int)$harga['id_barang_kategori_harga'] === (int)($BarisLama['id_barang_kategori_harga'] ?? 0) ? ' selected' : ''; ?>><?php echo Esc($harga['kategori_harga']) . ' - ' . TampilRupiah($harga['harga']); ?></option>
+            <option value="<?php echo (int)$harga['id_barang_kategori_harga']; ?>" data-harga="<?php echo (float)$harga['harga']; ?>" data-diskon="<?php echo $Diskon; ?>"<?php echo (int)$harga['id_barang_kategori_harga'] === (int)($BarisLama['id_barang_kategori_harga'] ?? 0) ? ' selected' : ''; ?>><?php echo Esc($harga['kategori_harga']) . ' - ' . TampilRupiah($harga['harga']); ?></option>
         <?php } ?>
     </select>
 </div>
@@ -56,9 +67,9 @@
     <div class="col-6">Subtotal</div>
     <div class="col-6 text-end" id="SubtotalRincian">Rp 0</div>
 </div>
-<div class="row mb-2<?php echo $Diskon > 0 ? '' : ' d-none'; ?>">
-    <div class="col-6">Diskon (<?php echo $Diskon; ?>%)</div>
-    <div class="col-6 text-end text-danger" id="DiskonRincian" data-persen="<?php echo $Diskon; ?>">Rp 0</div>
+<div class="row mb-2 d-none">
+    <div class="col-6">Diskon (<span id="PersenRincian">0</span>%)</div>
+    <div class="col-6 text-end text-danger" id="DiskonRincian">Rp 0</div>
 </div>
 <div class="row mb-3">
     <div class="col-6"><b>Total</b></div>

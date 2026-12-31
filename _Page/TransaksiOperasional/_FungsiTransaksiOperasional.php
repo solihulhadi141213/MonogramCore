@@ -348,16 +348,16 @@
     }
 
     // Mengambil satu pembayaran dari ID yang dikirim form beserta transaksinya, proses berhenti jika tidak ditemukan.
-    // Mengembalikan [transaksi, pembayaran].
-    function AmbilPembayaranWajib($Conn) {
+    // Mengembalikan [transaksi, pembayaran]. $ambil adalah fungsi pengambil transaksi milik fitur pemanggil.
+    function AmbilPembayaranWajib($Conn, $ambil = 'AmbilOperasional') {
         $id   = is_string($_POST['id_transaksi_pembayaran'] ?? null) ? (int)$_POST['id_transaksi_pembayaran'] : 0;
         $stmt = $Conn->prepare("SELECT id_transaksi FROM transaksi_pembayaran WHERE id_transaksi_pembayaran = ?");
         $stmt->bind_param("i", $id);
         $stmt->execute();
         $id_transaksi = (int)($stmt->get_result()->fetch_assoc()['id_transaksi'] ?? 0);
         $stmt->close();
-        // Pembayaran milik mutasi kas tidak dapat dibuka dari fitur ini
-        $transaksi = AmbilOperasional($Conn, $id_transaksi);
+        // Pembayaran milik fitur lain tidak dapat dibuka dari fitur pemanggil
+        $transaksi = $ambil($Conn, $id_transaksi);
         $bayar     = empty($transaksi) ? [] : array_column(AmbilPembayaranOperasional($Conn, $id_transaksi), null, 'id_transaksi_pembayaran');
         if (!isset($bayar[$id])) {
             PesanGagal('Data pembayaran tidak ditemukan. Mungkin sudah dihapus pengguna lain.');
@@ -391,6 +391,10 @@
     // Membaca dan memeriksa form pembayaran; $maksimal adalah sisa utang yang masih boleh dibayar
     function AmbilInputPembayaran($Conn, $transaksi, $maksimal) {
         $waktu = AmbilInputWaktu('datetime_pembayaran', 'Tanggal dan jam pembayaran');
+        // Form tidak memuat detik; pembayaran pada menit yang sama dianggap bersamaan dengan transaksinya
+        if (substr($waktu, 0, 16) === substr($transaksi['datetime_transaksi'], 0, 16)) {
+            $waktu = $transaksi['datetime_transaksi'];
+        }
         if ($waktu < $transaksi['datetime_transaksi']) {
             PesanGagal('Tanggal dan jam pembayaran tidak boleh sebelum tanggal transaksi.');
         }
@@ -399,7 +403,7 @@
             PesanGagal('Nominal harus berupa angka bulat lebih dari 0 dan maksimal 13 digit.');
         }
         if ($nominal > $maksimal) {
-            PesanGagal('Nominal melebihi sisa utang ' . TampilJumlahKas($maksimal) . '.');
+            PesanGagal('Nominal melebihi sisa ' . ($transaksi['kategori_transaksi'] === 'Penjualan' ? 'piutang ' : 'utang ') . TampilJumlahKas($maksimal) . '.');
         }
         $metode = $_POST['metode'] ?? '';
         if (!in_array($metode, DaftarMetode($Conn), true)) {
@@ -427,11 +431,12 @@
 
     // Menghitung ulang jumlah terbayar, sisa, dan status dari seluruh pembayaran.
     // Uang diserahkan dan kembalian disesuaikan hanya jika jumlah terbayarnya berubah.
-    function PerbaruiStatusOperasional($Conn, $transaksi, $tempo, $id_akses, $nama_akses) {
+    // Penjualan dan retur mengisi $potong (nilai yang dipotong dari piutang) dan status selama belum lunas.
+    function PerbaruiStatusOperasional($Conn, $transaksi, $tempo, $id_akses, $nama_akses, $potong = 0, $belumLunas = 'Utang') {
         $id_transaksi = (int)$transaksi['id_transaksi'];
         $terbayar     = (int)array_sum(array_column(AmbilPembayaranOperasional($Conn, $id_transaksi), 'nominal'));
-        $sisa         = (int)$transaksi['jumlah'] - $terbayar;
-        $status       = $sisa > 0 ? 'Utang' : 'Lunas';
+        $sisa         = (int)$transaksi['jumlah'] - $potong - $terbayar;
+        $status       = $sisa > 0 ? $belumLunas : 'Lunas';
         $tetap        = $terbayar === (int)$transaksi['pembayaran'];
         $cash         = $tetap ? (int)$transaksi['cash'] : $terbayar;
         $kembalian    = $tetap ? (int)$transaksi['kembalian'] : 0;

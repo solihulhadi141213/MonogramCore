@@ -1,12 +1,13 @@
 <?php
     // Tampilkan form rincian: pilihan barang untuk rincian baru, atau isian lengkap untuk rincian yang diedit
-    $KodeIzin = 'Tambah Penjualan';
+    $KodeIzin = empty($_POST['id_transaksi']) ? 'Tambah Penjualan' : 'Edit Penjualan';
     include "../Akses/_ValidasiRequest.php";
     include "_FungsiKeranjang.php";
     $id = is_string($_POST['id_transaksi_bulk'] ?? null) ? (int)$_POST['id_transaksi_bulk'] : 0;
     $BarisLama = null;
     if ($id > 0) {
-        $BarisLama = AmbilBarisKeranjang($Conn, $SessionIdAkses, $id);
+        $Konteks   = AmbilKonteksPenjualan($Conn);
+        $BarisLama = AmbilBarisKeranjang($Conn, $SessionIdAkses, IdDraft($Konteks), $id);
         if ($BarisLama === null) {
             PesanGagal('Rincian tidak ditemukan. Mungkin sudah dihapus atau transaksinya sudah disimpan.');
         }
@@ -26,7 +27,6 @@
 <div id="IsianRincianPenjualan">
     <?php
         if ($BarisLama !== null) {
-            $Konteks = AmbilKonteksPenjualan($Conn);
             include "_IsianRincianPenjualan.php";
         }
     ?>

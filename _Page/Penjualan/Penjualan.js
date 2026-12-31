@@ -28,7 +28,7 @@ $(document).ready(function () {
         });
     }
 
-    // Tampilkan halaman sesuai alamat browser: daftar, tambah, atau detail
+    // Tampilkan halaman sesuai alamat browser: daftar, tambah, edit, atau detail
     function tampilkanHalaman() {
         if (permintaan) {
             permintaan.abort();
@@ -39,8 +39,9 @@ $(document).ready(function () {
         if (/^\d+$/.test(id || '') && $('#HalamanDetailPenjualan').length) {
             halaman = '#HalamanDetailPenjualan';
             muatDetail(id);
-        } else if (alamat.has('tambah') && $('#HalamanTambahPenjualan').length) {
+        } else if ((alamat.has('tambah') || /^\d+$/.test(alamat.get('edit') || '')) && $('#HalamanTambahPenjualan').length) {
             halaman = '#HalamanTambahPenjualan';
+            idEdit = alamat.has('tambah') ? '' : alamat.get('edit');
             muatFormTambah();
         }
         $('.halaman-penjualan').addClass('d-none');
@@ -76,7 +77,10 @@ $(document).ready(function () {
         e.preventDefault();
         bukaHalaman('');
     });
-    // ---- Tambah penjualan ----
+
+    // ---- Tambah dan edit penjualan ----
+    // idEdit berisi ID transaksi pada mode edit dan kosong pada mode tambah
+    var idEdit = '';
     var token = $('#ProsesTambahPenjualan [name="csrf_token"]').val();
     var tagihan = null;
     var permintaanKeranjang = null;
@@ -96,6 +100,7 @@ $(document).ready(function () {
     // Member, waktu, dan PPN dikirim bersama setiap permintaan karena menentukan diskon dan total
     function konteks(tambahan) {
         return $.extend({
+            id_transaksi: idEdit,
             id_anggota: $('#MemberPenjualan').val() || '',
             waktu_sekarang: $('#WaktuSekarangPenjualan').val() || '1',
             datetime_transaksi: $('#WaktuPenjualan').val() || '',
@@ -103,14 +108,25 @@ $(document).ready(function () {
         }, tambahan);
     }
 
-    // Muat form kosong lalu tampilkan rincian yang masih tersimpan di server
+    // Muat form lalu tampilkan rincian: draft yang masih tersimpan, atau isi transaksi pada mode edit
     function muatFormTambah() {
         tagihan = null;
+        $('#JudulFormPenjualan').text(idEdit ? 'Edit Penjualan' : 'Tambah Penjualan');
+        $('#TabelKeranjangPenjualan').html('');
+        $('#TambahRincianPenjualan, #ScanPenjualan :input').prop('disabled', true);
         $('#SimpanPenjualan').prop('disabled', true);
         $('#NotifikasiTambahPenjualan, #NotifikasiScanPenjualan').html('');
         var target = $('#FormTambahPenjualan').html('Loading...');
-        permintaan = $.post(folder + 'FormTambahPenjualan.php').done(function (data) {
+        permintaan = $.post(folder + 'FormTambahPenjualan.php', { id_transaksi: idEdit, csrf_token: token }).done(function (data) {
             target.html(data);
+            // Tanpa isian berarti server menolak, misalnya karena penjualan sudah memiliki retur
+            if (!$('#MemberPenjualan').length) {
+                return;
+            }
+            if (idEdit) {
+                $('#JudulFormPenjualan').text('Edit Penjualan ' + $('#KodeEditPenjualan').data('kode'));
+            }
+            $('#TambahRincianPenjualan, #ScanPenjualan :input').prop('disabled', false);
             FormAjax.select2(target);
             muatKeranjang();
             $('#KodeScanPenjualan').val('').trigger('focus');
@@ -156,11 +172,14 @@ $(document).ready(function () {
         if (!tagihan) {
             return;
         }
-        var cash = angka($('#CashPenjualan').val());
+        // Penjualan dengan beberapa pembayaran tidak memiliki isian cash
+        var terbayar = $('#TerbayarPenjualan').data('nominal');
+        var cash = terbayar === undefined ? angka($('#CashPenjualan').val()) : terbayar;
         var kurang = Math.max(0, tagihan.jumlah - cash);
         var member = Boolean($('#MemberPenjualan').val());
-        $('#LabelKembalianPenjualan').text(kurang > 0 ? (member ? 'Sisa Piutang' : 'Kurang Bayar') : 'Kembalian');
-        $('#KembalianPenjualan').text(rupiah(kurang > 0 ? kurang : cash - tagihan.jumlah)).toggleClass('text-danger', kurang > 0);
+        var berlebih = terbayar !== undefined && cash > tagihan.jumlah;
+        $('#LabelKembalianPenjualan').text(kurang > 0 ? (member ? 'Sisa Piutang' : 'Kurang Bayar') : (berlebih ? 'Tagihan kurang dari yang sudah dibayar' : 'Kembalian'));
+        $('#KembalianPenjualan').text(rupiah(kurang > 0 ? kurang : cash - tagihan.jumlah)).toggleClass('text-danger', kurang > 0 || berlebih);
         // Isian yang disembunyikan dinonaktifkan agar tidak ikut diperiksa dan dikirim
         var dibayar = Math.min(cash, tagihan.jumlah) > 0;
         $('.bagian-bayar-penjualan').toggleClass('d-none', !dibayar).find('select').prop('disabled', !dibayar);
@@ -168,7 +187,7 @@ $(document).ready(function () {
         $('.bagian-tempo-penjualan').toggleClass('d-none', !piutang);
         $('.bagian-tempo-penjualan .butuh-member').toggleClass('d-none', member);
         $('.bagian-tempo-penjualan .row').toggleClass('d-none', !member).find('input').prop('disabled', !piutang || !member);
-        $('#SimpanPenjualan').prop('disabled', tagihan.baris === 0 || tagihan.galat || (kurang > 0 && !member));
+        $('#SimpanPenjualan').prop('disabled', tagihan.baris === 0 || tagihan.galat || berlebih || (kurang > 0 && !member));
     }
 
     // Perubahan member, waktu, dan PPN menghitung ulang diskon serta total
@@ -270,18 +289,34 @@ $(document).ready(function () {
 
     // Perkiraan subtotal, diskon, dan total; angka akhirnya dihitung ulang di server
     function hitungRincian() {
-        var harga = $('#HargaRincian option:selected').data('harga');
+        var pilihan = $('#HargaRincian option:selected');
+        var harga = pilihan.data('harga');
         $('#ProsesRincianPenjualan button[type="submit"]').prop('disabled', harga === undefined);
         if (harga === undefined) {
             return;
         }
         var satuan = Math.round(harga * $('#SatuanRincian option:selected').data('konversi'));
         var sub = Math.floor((satuan * Math.round((parseFloat($('#QtyRincian').val()) || 0) * 100) + 50) / 100);
-        var diskon = Math.floor((sub * $('#DiskonRincian').data('persen') + 50) / 100);
+        var persen = pilihan.data('diskon');
+        var diskon = Math.floor((sub * persen + 50) / 100);
+        $('#PersenRincian').text(persen).closest('.row').toggleClass('d-none', persen === 0);
         $('#SubtotalRincian').text(rupiah(sub));
         $('#DiskonRincian').text('- ' + rupiah(diskon));
         $('#TotalRincian').text(rupiah(sub - diskon));
     }
+    // Harga saat transaksi hanya berlaku untuk satuan aslinya, sehingga keduanya disesuaikan bersama
+    $(document).on('change', '#SatuanRincian', function () {
+        var asal = $('#HargaRincian option[data-satuan]');
+        if (asal.length && asal.is(':selected') && String(asal.data('satuan')) !== this.value) {
+            $('#HargaRincian').val($('#HargaRincian option').not(asal).first().val());
+        }
+    });
+    $(document).on('change', '#HargaRincian', function () {
+        var satuan = $(this).find('option:selected').data('satuan');
+        if (satuan !== undefined) {
+            $('#SatuanRincian').val(satuan);
+        }
+    });
     $(document).on('input change', '.hitung-rincian', hitungRincian);
     $('#ModalRincianPenjualan').on('hidden.bs.modal', function () {
         if (permintaanRincian) {
@@ -307,6 +342,8 @@ $(document).ready(function () {
     // Kosongkan transaksi dari awal
     $('#ModalResetPenjualan').on('show.bs.modal', function () {
         $('#NotifikasiResetPenjualan').html('');
+        $('#ProsesResetPenjualan [name="id_transaksi"]').val(idEdit);
+        $('#PesanResetPenjualan').text(idEdit ? 'Seluruh perubahan dibatalkan dan isian kembali seperti data tersimpan. Lanjutkan?' : 'Seluruh rincian dan isian pembayaran akan dikosongkan. Lanjutkan?');
     });
     FormAjax.form({ form: '#ProsesResetPenjualan', url: folder + 'ProsesHapusRincianPenjualan.php', notifikasi: '#NotifikasiResetPenjualan', berhasil: function () {
         $('#ModalResetPenjualan').modal('hide');
@@ -322,7 +359,7 @@ $(document).ready(function () {
         }
         tombol.prop('disabled', true);
         var notifikasi = $('#NotifikasiTambahPenjualan').html('<div class="spinner-border text-secondary" role="status"><span class="visually-hidden">Memproses</span></div>');
-        $.post(folder + 'ProsesTambahPenjualan.php', $(this).serialize()).done(function (data) {
+        $.post(folder + (idEdit ? 'ProsesEditPenjualan.php' : 'ProsesTambahPenjualan.php'), $(this).serialize()).done(function (data) {
             notifikasi.html(data);
             if (notifikasi.find('#NotifikasiTambahPenjualanBerhasil').text() !== 'Success') {
                 muatKeranjang();
@@ -331,11 +368,11 @@ $(document).ready(function () {
             var hasil = JSON.parse(notifikasi.find('.pesan-peringatan').text());
             notifikasi.html('');
             tagihan = null;
-            FormAjax.toast('Penjualan ' + hasil.kode + ' berhasil disimpan. Kembalian ' + rupiah(hasil.kembalian) + '.');
+            FormAjax.toast('Penjualan ' + hasil.kode + ' berhasil ' + (idEdit ? 'diperbarui' : 'disimpan') + '. Kembalian ' + rupiah(hasil.kembalian) + '.');
             // Form yang sudah tersimpan diganti pada riwayat browser agar tidak terbuka kembali
             window.history.replaceState(null, '', 'index.php?Page=Penjualan' + ($('#HalamanDetailPenjualan').length ? '&detail=' + hasil.id : ''));
             tampilkanHalaman();
-            muatTabel(1);
+            muatTabel(idEdit ? undefined : 1);
         }).fail(function (xhr) {
             notifikasi.html(xhr.responseText || gagalKoneksi);
             muatKeranjang();
@@ -344,6 +381,96 @@ $(document).ready(function () {
     $('#PilihTambahPenjualan').on('click', function () {
         $('#ModalPilihPenjualan').modal('hide');
         bukaHalaman('&tambah=1');
+    });
+    $(document).on('click', '.buka-edit-penjualan', function () {
+        bukaHalaman('&edit=' + $(this).data('id'));
+    });
+
+    // Persetujuan kas minus disimpan pada form karena isi notifikasi dikosongkan saat form dikirim
+    $(document).on('change', '.setuju-minus', function () {
+        $(this).closest('form').find('[name="persetujuan"]').val(this.checked ? this.value : '');
+    });
+
+    // ---- Hapus penjualan ----
+    FormAjax.modal({ modal: '#ModalHapusPenjualan', target: '#FormHapusPenjualan', url: folder + 'FormHapusPenjualan.php', kunci: 'id_transaksi', notifikasi: '#NotifikasiHapusPenjualan' });
+    FormAjax.form({ form: '#ProsesHapusPenjualan', url: folder + 'ProsesHapusPenjualan.php', notifikasi: '#NotifikasiHapusPenjualan', berhasil: function () {
+        $('#ModalHapusPenjualan').modal('hide');
+        FormAjax.toast('Penjualan berhasil dihapus.');
+        muatTabel();
+    } });
+
+    // ---- Pembayaran: daftar pada modal utama, form pada sub modal yang dibuka di atasnya ----
+    FormAjax.modal({ modal: '#ModalPembayaranPenjualan', target: '#FormPembayaranPenjualan', url: folder + 'FormPembayaranPenjualan.php', kunci: 'id_transaksi' });
+    $.each({ Tambah: ['id_transaksi', 'disimpan'], Edit: ['id_transaksi_pembayaran', 'diperbarui'], Hapus: ['id_transaksi_pembayaran', 'dihapus'] }, function (aksi, isi) {
+        var nama = aksi + 'PembayaranPenjualan';
+        FormAjax.modal({ modal: '#Modal' + nama, target: '#Form' + nama, url: folder + 'Form' + nama + '.php', kunci: isi[0], notifikasi: '#Notifikasi' + nama });
+        FormAjax.form({ form: '#Proses' + nama, url: folder + 'Proses' + nama + '.php', notifikasi: '#Notifikasi' + nama, berhasil: function () {
+            $('#Modal' + nama).modal('hide');
+            FormAjax.toast('Pembayaran berhasil ' + isi[1] + '.');
+            muatPembayaran();
+            muatTabel();
+        } });
+    });
+    function muatPembayaran() {
+        var id = $('#PembayaranAktif').data('id');
+        $.post(folder + 'FormPembayaranPenjualan.php', { id_transaksi: id }).done(function (data) {
+            // Diabaikan jika modal sudah ditutup atau menampilkan transaksi lain
+            if ($('#PembayaranAktif').data('id') === id) {
+                $('#FormPembayaranPenjualan').html(data);
+            }
+        }).fail(function (xhr) {
+            $('#FormPembayaranPenjualan').html(xhr.responseText || gagalKoneksi);
+        });
+    }
+    $(document).on('click', '.tombol-pembayaran', function () {
+        bootstrap.Modal.getOrCreateInstance($($(this).data('modal'))[0]).show(this);
+    });
+
+    // Tampilkan sisa setelah pembayaran dan minta tempo jika transaksi belum memilikinya
+    function hitungNominal(input) {
+        var form = input.closest('form');
+        var sisa = parseInt(input.data('sisa'), 10) || 0;
+        var nominal = angka(input.val());
+        var info = 'Sisa ' + input.data('sebutan') + ' setelah pembayaran: ' + rupiah(Math.max(0, sisa - nominal));
+        if (nominal > sisa) {
+            info = 'Nominal melebihi ' + rupiah(sisa);
+        } else if (nominal === sisa) {
+            info = 'Lunas';
+        }
+        form.find('.info-nominal').text(info).toggleClass('text-danger', nominal > sisa);
+        form.find('.bagian-tempo').toggleClass('d-none', nominal >= sisa).find('input').prop('disabled', nominal >= sisa);
+    }
+    $(document).on('input', '.input-nominal-bayar', function () {
+        hitungNominal($(this));
+    });
+    $(document).on('click', '.tombol-lunasi', function () {
+        var input = $(this).siblings('.input-nominal-bayar');
+        hitungNominal(input.val(titik(input.data('sisa'))));
+    });
+    $(document).ajaxComplete(function (e, xhr, opsi) {
+        if (/Form(Tambah|Edit)PembayaranPenjualan\.php$/.test(opsi.url)) {
+            $('.input-nominal-bayar').each(function () {
+                hitungNominal($(this));
+            });
+        }
+    });
+    $(document).on('change', '.form-pembayaran-penjualan .tanggal-tempo', function () {
+        var peringatan = $(this).closest('form').find('.tanggal-peringatan').attr('max', this.value);
+        if (!peringatan.val() || peringatan.val() > this.value) {
+            peringatan.val(this.value);
+        }
+    });
+
+    // Sub modal ditempatkan di atas modal pemanggil, lalu gulir modal pemanggil dipulihkan setelah ditutup
+    $('.sub-modal').on('show.bs.modal', function () {
+        $(this).css('z-index', 1065);
+        setTimeout(function () {
+            $('.modal-backdrop').last().css('z-index', 1060);
+        }, 0);
+    }).on('hidden.bs.modal', function () {
+        if ($('.modal.show').length) {
+            $('body').addClass('modal-open').css('overflow', 'hidden');
+        }
     });
     tampilkanHalaman();
 });

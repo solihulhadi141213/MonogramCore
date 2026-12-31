@@ -6,18 +6,26 @@
     include "_FungsiPenjualan.php";
 
     // Menu opsi disusun hanya dari tindakan yang diizinkan
-    $menu        = [];
     $IjinDetail  = IjinAksesSaya($Conn, $SessionIdAkses, 'Detail Penjualan') === 'Ada';
     $IjinAnggota = IjinAksesSaya($Conn, $SessionIdAkses, 'Detail Member') === 'Ada';
-    if ($IjinDetail) {
-        $menu[] = ['ModalDetailPenjualan', 'bi-info-circle', 'Detail'];
-    }
+    $IjinBayar   = IjinAksesSaya($Conn, $SessionIdAkses, 'Pembayaran Penjualan') === 'Ada';
+    $IjinEdit    = IjinAksesSaya($Conn, $SessionIdAkses, 'Edit Penjualan') === 'Ada';
+    $IjinHapus   = IjinAksesSaya($Conn, $SessionIdAkses, 'Hapus Penjualan') === 'Ada';
 
     // Teks yang dapat diklik untuk membuka modal detail
     $tautan = fn($modal, $id, $teks) => '<a href="javascript:void(0);" class="text text-decoration-underline fw-semibold" data-bs-toggle="modal" data-bs-target="#' . $modal . '" data-id="' . (int)$id . '">' . $teks . '</a>';
     foreach (DataTabel($Conn, 't.*', SUMBER_PENJUALAN, CARI_PENJUALAN, 'id_transaksi', 9, SyaratPenjualan(), URUTAN_PENJUALAN) as $data) {
         $kode   = Esc($data['kode_transaksi']);
         $member = NamaMember($data);
+
+        // Retur tidak dapat diedit, dan dihapus melalui tindakan yang berbeda
+        $penjualan = $data['kategori_transaksi'] === 'Penjualan';
+        $menu      = array_values(array_filter([
+            $IjinDetail ? ['ModalDetailPenjualan', 'bi-info-circle', 'Detail'] : null,
+            $IjinBayar ? ['ModalPembayaranPenjualan', 'bi-cash-stack', 'Pembayaran'] : null,
+            $IjinEdit && $penjualan ? ['.buka-edit-penjualan', 'bi-pencil', 'Edit'] : null,
+            $IjinHapus && $penjualan ? ['ModalHapusPenjualan', 'bi-trash', 'Hapus'] : null
+        ]));
         if ($IjinAnggota && !empty($data['id_anggota'])) {
             $member = $tautan('ModalDetailAnggota', $data['id_anggota'], $member);
         }

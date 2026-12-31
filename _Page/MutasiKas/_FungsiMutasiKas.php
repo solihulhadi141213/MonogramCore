@@ -125,25 +125,15 @@
     }
 
     // Meminta persetujuan jika perubahan membuat kas selain kas asal menjadi minus.
-    // Persetujuan berisi kas dan jumlahnya, sehingga diminta ulang jika angkanya berubah.
     function PeriksaKasMinus($Conn, $kas, $id_transaksi, $input) {
         $minus = [];
         foreach ($kas as $id_kas => $data) {
             $jumlah = JumlahKasSesudah($Conn, $id_kas, $id_transaksi, $input);
             if ($id_kas !== $input['asal'] && $jumlah < 0) {
-                $minus[$id_kas] = $id_kas . ':' . $jumlah;
-                $daftar[]       = '<li>' . Esc($data['nama_kas']) . ': <b>' . strip_tags(TampilJumlahKas($jumlah)) . '</b></li>';
+                $minus[$id_kas] = $jumlah;
             }
         }
-        $persetujuan = implode(',', $minus);
-        if ($persetujuan === '' || ($_POST['persetujuan'] ?? '') === $persetujuan) {
-            return;
-        }
-        $Conn->rollback();
-        echo '<div class="alert alert-warning mb-0" role="alert"><small>Data belum disimpan. Perubahan ini membuat kas berikut menjadi minus:<ul class="mb-2">' . implode('', $daftar) . '</ul></small>'
-            . '<div class="form-check"><input type="checkbox" class="form-check-input setuju-minus" id="SetujuMinus" value="' . Esc($persetujuan) . '">'
-            . '<label class="form-check-label" for="SetujuMinus"><small>Saya mengerti dan tetap ingin menyimpan</small></label></div></div>';
-        exit;
+        MintaPersetujuanMinus($Conn, $kas, $minus);
     }
 
     // Membaca dan memeriksa input form mutasi; jumlah kas diperiksa terpisah setelah data kas dikunci

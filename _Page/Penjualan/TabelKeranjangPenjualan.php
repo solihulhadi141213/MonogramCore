@@ -1,10 +1,10 @@
 <?php
     // Hitung ulang keranjang lalu kirim baris tabel beserta totalnya; kegagalan validasi dikirim sebagai HTML
-    $KodeIzin = 'Tambah Penjualan';
+    $KodeIzin = empty($_POST['id_transaksi']) ? 'Tambah Penjualan' : 'Edit Penjualan';
     include "../Akses/_ValidasiRequest.php";
     include "_FungsiKeranjang.php";
     $konteks   = AmbilKonteksPenjualan($Conn);
-    $keranjang = HitungKeranjang($Conn, AmbilKeranjang($Conn, $SessionIdAkses), $konteks);
+    $keranjang = HitungKeranjang($Conn, AmbilKeranjang($Conn, $SessionIdAkses, IdDraft($konteks)), $konteks);
 
     // Susun baris tabel; baris yang tidak dapat dijual diberi keterangan
     $html = '';
@@ -20,9 +20,9 @@
                 <td align="right" class="text-nowrap">' . TampilJumlahKas($baris['sub_total']) . '</td>
                 <td align="right" class="text-nowrap">' . TampilJumlahKas($baris['diskon_rp']) . ($baris['diskon_persen'] > 0 ? '<br><small class="text-muted">' . (int)$baris['diskon_persen'] . '%</small>' : '') . '</td>
                 <td align="right" class="text-nowrap">' . TampilJumlahKas($baris['total']) . '</td>
-                <td align="center" class="text-nowrap">
+                <td align="center" class="text-nowrap">' . ($id === 0 ? '<small class="text-muted">Barang sudah dihapus</small>' : '
                     <button type="button" class="btn btn-sm btn-outline-secondary btn-floating me-1 edit-rincian-penjualan" data-id="' . $id . '" title="Edit Rincian"><i class="bi bi-pencil"></i></button>
-                    <button type="button" class="btn btn-sm btn-outline-danger btn-floating hapus-rincian-penjualan" data-id="' . $id . '" title="Hapus Rincian"><i class="bi bi-trash"></i></button>
+                    <button type="button" class="btn btn-sm btn-outline-danger btn-floating hapus-rincian-penjualan" data-id="' . $id . '" title="Hapus Rincian"><i class="bi bi-trash"></i></button>') . '
                 </td>
             </tr>
         ';

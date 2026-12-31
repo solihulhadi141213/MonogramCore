@@ -148,7 +148,9 @@
         $html = '<a class="btn btn-sm btn-outline-secondary btn-floating" href="javascript:void(0);" data-bs-toggle="dropdown" aria-expanded="false" title="Opsi"><i class="bi bi-three-dots-vertical"></i></a>'
             . '<ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow"><li class="dropdown-header text-start"><h6>Option</h6></li>';
         foreach ($menu as [$modal, $ikon, $label]) {
-            $html .= '<li><a class="dropdown-item" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#' . $modal . '" data-id="' . Esc($id) . '"><i class="bi ' . $ikon . '"></i> ' . $label . '</a></li>';
+            // Nama yang diawali titik adalah kelas tombol yang ditangani JavaScript, bukan ID modal
+            $aksi  = $modal[0] === '.' ? 'class="dropdown-item ' . substr($modal, 1) . '"' : 'class="dropdown-item" data-bs-toggle="modal" data-bs-target="#' . $modal . '"';
+            $html .= '<li><a ' . $aksi . ' href="javascript:void(0)" data-id="' . Esc($id) . '"><i class="bi ' . $ikon . '"></i> ' . $label . '</a></li>';
         }
         return $html . '</ul>';
     }

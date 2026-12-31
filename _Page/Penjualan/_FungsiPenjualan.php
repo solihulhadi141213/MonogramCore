@@ -245,4 +245,76 @@
         $stmt->close();
         return (int)($data['sisa'] ?? 0);
     }
+
+    // Menghitung nilai yang dipotong dari piutang: oleh semua retur sebuah penjualan, atau oleh retur itu sendiri
+    function PotongPiutang($Conn, $transaksi) {
+        return (int)array_sum(array_column(AmbilReturTerkait($Conn, $transaksi), 'potong_piutang'));
+    }
+
+    // Penanda isi transaksi beserta rincian, PPN, pembayaran, dan returnya saat form dibuka
+    function VersiPenjualan($Conn, $id_transaksi) {
+        $data = AmbilPenjualan($Conn, $id_transaksi);
+        return empty($data) ? '' : md5(json_encode([$data, AmbilRincianPenjualan($Conn, $id_transaksi), AmbilPpn($Conn, $id_transaksi), AmbilPembayaranOperasional($Conn, $id_transaksi), AmbilReturTerkait($Conn, $data)], JSON_INVALID_UTF8_SUBSTITUTE));
+    }
+
+    // Mengunci kas, transaksi, barang, lalu batch, dan memastikan datanya masih sama dengan saat form dibuka.
+    // Dipanggil sebelum pembacaan lain di dalam transaksi database agar semua angka yang dibaca sesudahnya terbaru.
+    function KunciPenjualan($Conn, $id_transaksi, $daftarKas, $rincian = []) {
+        $kas  = KunciKas($Conn, array_filter($daftarKas));
+        $stmt = $Conn->prepare("SELECT id_transaksi FROM transaksi WHERE id_transaksi = ? FOR UPDATE");
+        $stmt->bind_param("i", $id_transaksi);
+        $stmt->execute();
+        $stmt->get_result();
+        $stmt->close();
+        KunciBarisStok($Conn, 'barang', array_column($rincian, 'id_barang'));
+        KunciBarisStok($Conn, 'barang_bacth', array_column($rincian, 'id_barang_bacth'));
+        $versi = VersiPenjualan($Conn, $id_transaksi);
+        if ($versi === '' || $versi !== ($_POST['versi'] ?? null)) {
+            $Conn->rollback();
+            PesanGagal('Data ini baru saja diubah atau dihapus pengguna lain. Tutup form lalu buka kembali.');
+        }
+        return $kas;
+    }
+
+    // Mengambil jumlah setiap kas yang dikunci: [id_kas => jumlah]
+    function JumlahSetiapKas($Conn, $kas) {
+        $jumlah = [];
+        foreach (array_keys($kas) as $id_kas) {
+            $jumlah[$id_kas] = JumlahKas($Conn, $id_kas);
+        }
+        return $jumlah;
+    }
+
+    // Meminta persetujuan jika kas berkurang sampai minus; dipanggil setelah perubahan ditulis dan sebelum commit
+    function PeriksaKasBerkurang($Conn, $kas, $sebelum) {
+        $sesudah = JumlahSetiapKas($Conn, $kas);
+        MintaPersetujuanMinus($Conn, $kas, array_filter($sesudah, fn($jumlah, $id_kas) => $jumlah < 0 && $jumlah < $sebelum[$id_kas], ARRAY_FILTER_USE_BOTH));
+    }
+
+    // Menghentikan proses jika transaksi tidak dapat dihapus sebagai penjualan
+    function PeriksaHapusPenjualan($Conn, $transaksi) {
+        if ($transaksi['kategori_transaksi'] !== 'Penjualan') {
+            PesanGagal('Retur penjualan tidak dapat dihapus melalui menu ini.');
+        }
+        if (!empty(AmbilReturTerkait($Conn, $transaksi))) {
+            PesanGagal('Penjualan ini sudah memiliki retur sehingga tidak dapat dihapus. Hapus returnya terlebih dahulu.');
+        }
+    }
+
+    // Menghentikan proses jika pembeli umum menjadi berpiutang; piutang hanya untuk member
+    function PeriksaPiutangUmum($transaksi, $sisa) {
+        if ($sisa > 0 && $transaksi['kategori_transaksi'] === 'Penjualan' && trim((string)$transaksi['nama_anggota']) === '') {
+            PesanGagal('Pembeli umum harus lunas, sehingga pembayarannya tidak dapat dihapus atau dikurangi. Gunakan menu Edit atau Hapus pada transaksinya.');
+        }
+    }
+
+    // Menulis ulang jumlah terbayar, sisa, dan status penjualan atau retur dari seluruh pembayarannya
+    function PerbaruiStatusPenjualan($Conn, $transaksi, $tempo, $id_akses, $nama_akses) {
+        PerbaruiStatusOperasional($Conn, $transaksi, $tempo, $id_akses, $nama_akses, PotongPiutang($Conn, $transaksi), $transaksi['kategori_transaksi'] === 'Penjualan' ? 'Piutang' : 'Utang');
+    }
+
+    // Menyusun teks jumlah kas dengan penanda jika menjadi minus
+    function LabelKasSesudah($jumlah) {
+        return TampilJumlahKas($jumlah) . ($jumlah < 0 ? ' <span class="badge bg-danger">Minus</span>' : '');
+    }
 ?>

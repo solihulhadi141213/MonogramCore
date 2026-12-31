@@ -1,6 +1,6 @@
 <?php
     // Validasi izin dan token, lalu simpan satu rincian ke transaksi_bulk
-    $KodeIzin  = 'Tambah Penjualan';
+    $KodeIzin  = empty($_POST['id_transaksi']) ? 'Tambah Penjualan' : 'Edit Penjualan';
     $WajibCsrf = true;
     include "../Akses/_ValidasiRequest.php";
     include "_FungsiKeranjang.php";
@@ -11,11 +11,13 @@
     if ($qty === null || $qty <= 0) {
         PesanGagal('QTY harus lebih dari 0 dengan maksimal 2 angka desimal.');
     }
-    $satuan = is_string($_POST['satuan'] ?? null) ? $_POST['satuan'] : '';
-    if (!isset(SatuanJual($Conn, $DataBarang)[$satuan])) {
+    // Harga 0 (harga saat transaksi) diperiksa SimpanBarisKeranjang terhadap rincian lama pada mode edit
+    $hargaLama = $Konteks['asal'] !== null && ($_POST['id_barang_kategori_harga'] ?? '') === '0' && $id('id_transaksi_bulk') > 0;
+    $satuan    = is_string($_POST['satuan'] ?? null) ? $_POST['satuan'] : '';
+    if (!$hargaLama && !isset(SatuanJual($Conn, $DataBarang)[$satuan])) {
         PesanGagal('Satuan belum dipilih atau sudah tidak tersedia.');
     }
-    if (HargaJual($Conn, (int)$DataBarang['id_barang'], $id('id_barang_kategori_harga')) === null) {
+    if (!$hargaLama && HargaJual($Conn, (int)$DataBarang['id_barang'], $id('id_barang_kategori_harga')) === null) {
         PesanGagal('Harga belum dipilih atau sudah tidak tersedia.');
     }
     try {

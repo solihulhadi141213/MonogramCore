@@ -1,7 +1,11 @@
 <?php
     // Sumber data Select2 untuk memilih member aktif; 10 data per halaman (infinite scroll)
-    $KodeIzin = 'Tambah Penjualan';
+    $KodeIzin = null;
     include "../Akses/_ValidasiRequest.php";
+    if (IjinAksesSaya($Conn, $SessionIdAkses, 'Tambah Penjualan') !== 'Ada' && IjinAksesSaya($Conn, $SessionIdAkses, 'Edit Penjualan') !== 'Ada') {
+        http_response_code(403);
+        PesanGagal('Maaf, anda tidak memiliki izin melakukan proses ini.');
+    }
     $keyword = is_string($_POST['q'] ?? null) ? trim($_POST['q']) : '';
     $cari    = '%' . addcslashes($keyword, '%_\\') . '%';
     $page    = is_scalar($_POST['page'] ?? null) ? max(1, min(100000, (int)$_POST['page'])) : 1;

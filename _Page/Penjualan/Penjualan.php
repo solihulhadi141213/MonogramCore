@@ -10,6 +10,7 @@
     // Tombol tindakan dan halaman detail hanya tersedia untuk pengguna yang berizin
     $IjinDetail     = IjinAksesSaya($Conn, $SessionIdAkses, 'Detail Penjualan') === 'Ada';
     $IjinTambah     = IjinAksesSaya($Conn, $SessionIdAkses, 'Tambah Penjualan') === 'Ada';
+    $IjinEdit       = IjinAksesSaya($Conn, $SessionIdAkses, 'Edit Penjualan') === 'Ada';
     $IjinPengaturan = IjinAksesSaya($Conn, $SessionIdAkses, 'Pengaturan Penjualan') === 'Ada';
 ?>
     <div class="pagetitle">
@@ -107,8 +108,8 @@
         </div>
     </section>
 
-    <?php if ($IjinTambah) { ?>
-    <!-- Halaman tambah penjualan: rincian barang di atas, pembayaran di bawah -->
+    <?php if ($IjinTambah || $IjinEdit) { ?>
+    <!-- Halaman tambah dan edit penjualan: rincian barang di atas, pembayaran di bawah -->
     <section class="section dashboard halaman-penjualan d-none" id="HalamanTambahPenjualan">
         <div class="row">
             <div class="col-lg-12">
@@ -116,7 +117,7 @@
                     <div class="card-header mb-3">
                         <div class="row">
                             <div class="col-8 mb-2">
-                                <b class="card-title"><i class="bi bi-cart-plus"></i> Tambah Penjualan</b>
+                                <b class="card-title"><i class="bi bi-cart-plus"></i> <span id="JudulFormPenjualan">Tambah Penjualan</span></b>
                             </div>
                             <div class="col-4 text-end mb-2">
                                 <button type="button" class="btn btn-md btn-dark btn-floating kembali-ke-daftar" title="Kembali Ke Daftar Penjualan">

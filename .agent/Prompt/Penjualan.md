@@ -103,7 +103,7 @@ Tabel pada halaman ini menampilkan transaksi
 
 
 # Rencana Pengembangan
-Status: **disetujui**. Tahap 1 sampai 3 selesai. Keputusan akhir ada pada bagian Jawaban Atas Keputusan.
+Status: **disetujui**. Tahap 1 sampai 4 selesai. Keputusan akhir ada pada bagian Jawaban Atas Keputusan.
 
 ## 1. Kondisi saat ini
 - Database lebih baru daripada `_Database/Schema.sql`: `transaksi_rincian` sudah memakai struktur baru dan `transaksi_retur` sudah ada, tetapi keduanya belum tercatat di `Schema.sql`. Tabel lain sama nama kolom dan tipenya.
@@ -212,7 +212,8 @@ Aturan berikut menjadi bagian dari pengerjaan, bukan fitur tambahan.
 - Modal pilihan Penjualan atau Retur, form penjualan, rincian lewat `transaksi_bulk`, scan barcode, dan reset.
 - Simpan transaksi beserta stok, batch, PPN, kas, piutang, dan tempo.
 
-### Tahap 4 - Pembayaran, edit, dan hapus
+### Tahap 4 - Pembayaran, edit, dan hapus (selesai)
+- Harga dan harga beli barang yang tidak diganti saat edit tetap memakai nilai saat transaksi dibuat; diskon dihitung ulang hanya jika member atau waktunya diganti.
 - Cicilan piutang, edit dengan draft terpisah, dan hapus dengan pengembalian stok serta kas.
 
 ### Tahap 5 - Retur penjualan
