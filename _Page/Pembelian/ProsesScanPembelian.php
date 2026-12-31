@@ -17,7 +17,7 @@
     $Konteks = AmbilKonteksPembelian($Conn);
     $harga   = HargaBeliAwal($DataBarang, HargaBeliTerakhir($Conn, (int)$DataBarang['id_barang'], $Konteks), IjinAksesSaya($Conn, $SessionIdAkses, 'Lihat Harga Pokok') === 'Ada');
     try {
-        SimpanBarisBeli($Conn, $SessionIdAkses, $DataBarang, ['harga' => (int)round((float)$harga), 'qty' => 1.0, 'satuan' => $DataBarang['satuan_barang'], 'diskon_persen' => 0, 'diskon' => 0, 'id_barang_bacth' => null, 'no_batch' => null, 'expired_date' => null, 'reminder_date' => null], $Konteks, 0, true);
+        UlangiSaatDeadlock($Conn, fn() => SimpanBarisBeli($Conn, $SessionIdAkses, $DataBarang, ['harga' => (int)round((float)$harga), 'qty' => 1.0, 'satuan' => $DataBarang['satuan_barang'], 'diskon_persen' => 0, 'diskon' => 0, 'id_barang_bacth' => null, 'no_batch' => null, 'expired_date' => null, 'reminder_date' => null], $Konteks, 0, true));
     } catch (Throwable $e) {
         $Conn->rollback();
         PesanErrorServer('Scan pembelian', $e);

@@ -82,9 +82,9 @@
     }
 
     // Mengambil isi keranjang milik pengguna; $kunci = true menahan barisnya sampai transaksi database selesai.
-    // $kategori membedakan keranjang Penjualan dan Pembelian.
+    // $kategori membedakan keranjang Penjualan dan Pembelian. Indeks ditentukan agar keranjang pengguna lain tidak ikut terkunci.
     function AmbilKeranjang($Conn, $id_akses, $id_draft, $kunci = false, $kategori = 'Penjualan') {
-        $stmt = $Conn->prepare("SELECT * FROM transaksi_bulk WHERE id_akses = ? AND kategori = ? AND id_transaksi <=> ? ORDER BY id_transaksi_bulk ASC" . ($kunci ? ' FOR UPDATE' : ''));
+        $stmt = $Conn->prepare("SELECT /*+ INDEX(transaksi_bulk idx_bulk_akses_kategori) */ * FROM transaksi_bulk WHERE id_akses = ? AND kategori = ? AND id_transaksi <=> ? ORDER BY id_transaksi_bulk ASC" . ($kunci ? ' FOR UPDATE' : ''));
         $stmt->bind_param("isi", $id_akses, $kategori, $id_draft);
         $stmt->execute();
         $daftar = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
@@ -276,9 +276,25 @@
         PesanGagal($pesan);
     }
 
+    // Menjalankan penyimpanan rincian; diulang jika bertabrakan (deadlock) dengan pengguna lain yang mengisi keranjang bersamaan.
+    // Aman diulang karena MySQL sudah membatalkan seluruh transaksi database yang terkena deadlock.
+    function UlangiSaatDeadlock($Conn, $simpan) {
+        for ($percobaan = 1; ; $percobaan++) {
+            try {
+                return $simpan();
+            } catch (mysqli_sql_exception $e) {
+                $Conn->rollback();
+                if ($e->getCode() !== 1213 || $percobaan >= 5) {
+                    throw $e;
+                }
+                usleep(random_int(10, 50) * 1000 * $percobaan);
+            }
+        }
+    }
+
     // Menghapus seluruh isi keranjang milik pengguna
     function KosongkanKeranjang($Conn, $id_akses, $id_draft, $kategori = 'Penjualan') {
-        $stmt = $Conn->prepare("DELETE FROM transaksi_bulk WHERE id_akses = ? AND kategori = ? AND id_transaksi <=> ?");
+        $stmt = $Conn->prepare("DELETE /*+ INDEX(transaksi_bulk idx_bulk_akses_kategori) */ FROM transaksi_bulk WHERE id_akses = ? AND kategori = ? AND id_transaksi <=> ?");
         $stmt->bind_param("isi", $id_akses, $kategori, $id_draft);
         $stmt->execute();
         $stmt->close();

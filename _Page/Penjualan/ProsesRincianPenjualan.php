@@ -21,12 +21,12 @@
         PesanGagal('Harga belum dipilih atau sudah tidak tersedia.');
     }
     try {
-        SimpanBarisKeranjang($Conn, $SessionIdAkses, $DataBarang, [
+        UlangiSaatDeadlock($Conn, fn() => SimpanBarisKeranjang($Conn, $SessionIdAkses, $DataBarang, [
             'id_barang_kategori_harga' => $id('id_barang_kategori_harga'),
             'satuan'                   => $satuan,
             'id_barang_bacth'          => $id('id_barang_bacth'),
             'qty'                      => $qty
-        ], $Konteks, max(0, $id('id_transaksi_bulk')));
+        ], $Konteks, max(0, $id('id_transaksi_bulk'))));
     } catch (Throwable $e) {
         $Conn->rollback();
         PesanErrorServer('Rincian penjualan', $e);

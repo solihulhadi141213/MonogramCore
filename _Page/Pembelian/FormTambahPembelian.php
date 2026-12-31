@@ -16,7 +16,7 @@
         $DaftarBayar  = AmbilPembayaranOperasional($Conn, $id_transaksi);
         $PpnPersen    = AmbilPpn($Conn, $id_transaksi)['persen'];
         try {
-            SiapkanKeranjangBeli($Conn, $SessionIdAkses, $Asal);
+            UlangiSaatDeadlock($Conn, fn() => SiapkanKeranjangBeli($Conn, $SessionIdAkses, $Asal));
         } catch (Throwable $e) {
             $Conn->rollback();
             PesanErrorServer('Form edit pembelian', $e);

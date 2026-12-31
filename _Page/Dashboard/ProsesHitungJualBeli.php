@@ -13,10 +13,11 @@
     $penjualan = array_fill(0, 12, 0.0);
     $pembelian = array_fill(0, 12, 0.0);
 
-    // Waktu transaksi tersimpan dalam UTC, sehingga batas setiap bulan dihitung dari zona waktu user
+    // Waktu transaksi tersimpan dalam UTC, sehingga batas setiap bulan dihitung dari zona waktu user.
+    // Retur mengurangi bulan terjadinya retur, sama seperti kartu jumlah penjualan dan pembelian.
     $stmt = $Conn->prepare("SELECT 
-        COALESCE(SUM(CASE WHEN kategori_transaksi = 'Penjualan' THEN jumlah ELSE 0 END), 0) AS total_penjualan,
-        COALESCE(SUM(CASE WHEN kategori_transaksi = 'Pembelian' THEN jumlah ELSE 0 END), 0) AS total_pembelian
+        COALESCE(SUM(CASE kategori_transaksi WHEN 'Penjualan' THEN CAST(jumlah AS SIGNED) WHEN 'Retur Penjualan' THEN -CAST(jumlah AS SIGNED) ELSE 0 END), 0) AS total_penjualan,
+        COALESCE(SUM(CASE kategori_transaksi WHEN 'Pembelian' THEN CAST(jumlah AS SIGNED) WHEN 'Retur Pembelian' THEN -CAST(jumlah AS SIGNED) ELSE 0 END), 0) AS total_pembelian
         FROM transaksi
         WHERE datetime_transaksi >= ? AND datetime_transaksi < ?");
 

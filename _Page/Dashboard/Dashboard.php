@@ -114,7 +114,7 @@
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <div>
                         <h5 class="card-title mb-1">Penjualan dan Pembelian</h5>
-                        <small class="text-muted">Rekap bulanan tahun <span id="chart_tahun_label"><?php echo date('Y'); ?></span></small>
+                        <small class="text-muted">Rekap bulanan tahun <span id="chart_tahun_label"><?php echo date('Y'); ?></span>, setelah dikurangi retur</small>
                     </div>
                     <div class="dashboard-chart-legend"><span><i class="bi bi-circle-fill text-primary"></i> Penjualan</span><span><i class="bi bi-circle-fill text-success"></i> Pembelian</span></div>
                 </div>

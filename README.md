@@ -241,6 +241,8 @@ Tahap 5 menambahkan retur pembelian. Pengguna memilih pembelian asal, barang, da
 
 Tahap 6 menambahkan nota A4 untuk pembelian dan retur (izin `Cetak Pembelian`) serta export Excel berisi sheet transaksi, rincian, dan retur sesuai filter tabel (izin `Export Pembelian`). Halaman detail Supplier kini menampilkan riwayat rincian barang beserta filter dan exportnya, dan kode transaksi dapat diklik untuk membuka detail pembelian.
 
+Tahap 7 menambahkan tombol Pemeriksaan Data pada halaman Pembelian dengan izin `Detail Pembelian`, dengan pemeriksaan yang sama seperti pada Penjualan. Grafik bulanan Dashboard kini dikurangi retur penjualan dan retur pembelian pada bulan terjadinya retur, sama seperti kartunya. Penyimpanan keranjang Penjualan dan Pembelian juga tidak lagi mengunci keranjang pengguna lain.
+
 Instalasi yang dibuat sebelum perubahan ini perlu menyesuaikan tabel `transaksi`, `transaksi_bulk`, dan `transaksi_retur` dengan `_Database/Schema.sql`; izin baru ditambahkan dengan menjalankan kembali `php install.php` tanpa mengimpor skema.
 
 Rencana lengkap ada di `.agent/Prompt/Pembelian.md`.

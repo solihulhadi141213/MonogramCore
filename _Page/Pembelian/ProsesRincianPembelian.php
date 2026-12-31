@@ -9,7 +9,7 @@
     $input      = AmbilInputRincianBeli($Conn, $DataBarang, $Konteks);
     $id         = is_string($_POST['id_transaksi_bulk'] ?? null) ? max(0, (int)$_POST['id_transaksi_bulk']) : 0;
     try {
-        SimpanBarisBeli($Conn, $SessionIdAkses, $DataBarang, $input, $Konteks, $id);
+        UlangiSaatDeadlock($Conn, fn() => SimpanBarisBeli($Conn, $SessionIdAkses, $DataBarang, $input, $Konteks, $id));
     } catch (Throwable $e) {
         $Conn->rollback();
         PesanErrorServer('Rincian pembelian', $e);

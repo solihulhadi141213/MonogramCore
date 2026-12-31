@@ -46,6 +46,11 @@
                     <div class="card-header">
                         <div class="row">
                             <div class="col-md-12 text-end mb-2">
+                                <?php if ($IjinDetail) { ?>
+                                    <button type="button" class="btn btn-md btn-secondary btn-floating" data-bs-toggle="modal" data-bs-target="#ModalPemeriksaanPembelian" title="Pemeriksaan Data">
+                                        <i class="bi bi-clipboard-check"></i>
+                                    </button>
+                                <?php } ?>
                                 <?php if ($IjinExport) { ?>
                                     <button type="button" class="btn btn-md btn-secondary btn-floating" data-bs-toggle="modal" data-bs-target="#ModalExportPembelian" title="Export Pembelian">
                                         <i class="bi bi-cloud-arrow-down"></i>

@@ -495,6 +495,16 @@ $(document).ready(function () {
         $('#ModalExportPembelian').modal('hide');
     });
 
+    // Pemeriksaan data dijalankan ulang setiap kali modal dibuka
+    $('#ModalPemeriksaanPembelian').on('show.bs.modal', function () {
+        var target = $('#PemeriksaanPembelian').html('Loading...');
+        $.post(folder + 'PemeriksaanPembelian.php').done(function (data) {
+            target.html(data);
+        }).fail(function (xhr) {
+            target.html(xhr.responseText || gagalKoneksi);
+        });
+    });
+
     // ---- Retur pembelian ----
     $('#PilihTambahRetur').on('click', function () {
         $('#ModalPilihPembelian').one('hidden.bs.modal', function () {

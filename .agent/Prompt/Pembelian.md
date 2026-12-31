@@ -24,7 +24,7 @@ Merupakan fitur untuk mencatat transaksi pembelian dari supplier
 
 
 # Rencana Pengembangan
-Status: **disetujui**. Tahap 1 sampai 6 selesai. Keputusan akhir ada pada bagian Jawaban Atas Keputusan.
+Status: **disetujui**. Tahap 1 sampai 7 selesai. Keputusan akhir ada pada bagian Jawaban Atas Keputusan.
 
 ## 1. Kondisi saat ini
 - Database belum memiliki transaksi Pembelian maupun Retur Pembelian, sehingga struktur aman disesuaikan.
@@ -112,7 +112,7 @@ Mengikuti aturan yang sudah teruji pada Penjualan:
 | Kode Batch | Batch baru muncul dari pembelian, dan QTY-nya ikut berubah. |
 | Supplier | Riwayat rincian barang, export, dan detail transaksi yang tertunda (catatan B8) diaktifkan. |
 | Kas | Pembelian mengurangi kas, sedangkan uang retur menambahnya. |
-| Dashboard | Kartu Pembelian sudah siap. Grafik bulanan belum mengurangi retur, baik penjualan maupun pembelian (lihat G4). |
+| Dashboard | Kartu Pembelian sudah siap. Grafik bulanan sudah dikurangi retur, baik penjualan maupun pembelian (G4). |
 | Pemeriksaan Data | Ditambahkan juga untuk pembelian dan returnya. |
 | Belum diperbaiki | `UtangPiutang`, `TransaksiJualBeli`, dan Rekap Penjualan Pembelian tetap memakai struktur lama sampai dirancang ulang. |
 
@@ -149,10 +149,16 @@ Mengikuti aturan yang sudah teruji pada Penjualan:
 ### Tahap 6 - Nota, export, dan Supplier (selesai)
 - Nota A4, export Excel (transaksi, rincian, dan retur), serta riwayat rincian barang Supplier.
 
-### Tahap 7 - Evaluasi
+### Tahap 7 - Evaluasi (selesai)
 - Pembelian dan penjualan barang yang sama secara bersamaan, simpan ganda, serta operasi acak.
 - Cocokkan stok, batch, harga pokok, kas, dan utang. Periksa izin, zona waktu, Dashboard, desktop, dan ponsel.
 - Uji ulang Penjualan dan Transaksi Operasional.
+
+Hasil:
+- Ditambahkan Pemeriksaan Data pembelian (izin `Detail Pembelian`), dan grafik Dashboard dikurangi retur.
+- Operasi acak oleh dua pengguna bersamaan menghasilkan stok, batch, kas, dan utang yang cocok. Harga pokok cocok pada uji yang hanya berisi pembelian dan retur pembelian.
+- Diperbaiki: keranjang pengguna lain ikut terkunci saat transaksi disimpan sehingga sesekali muncul pesan kesalahan server (deadlock). Query keranjang kini memakai indeks pemilik keranjang, dan pengisian keranjang diulang otomatis jika tetap bertabrakan.
+- Belum diuji melalui Apache/WAMP dan printer.
 
 # Jawaban Atas Keputusan
 L1-L30 : Disetujui sesuai saran

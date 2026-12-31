@@ -147,6 +147,28 @@
 </form>
 <?php } ?>
 
+<?php if ($Ijin['detail']) { ?>
+<!-- Modal pemeriksaan kecocokan data. -->
+<div class="modal fade" id="ModalPemeriksaanPembelian" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-dark"><i class="bi bi-clipboard-check"></i> Pemeriksaan Data</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="PemeriksaanPembelian">
+                <!-- Isi modal dimuat melalui AJAX -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle"></i> Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<?php } ?>
+
 <?php if ($Ijin['export']) { ?>
 <!-- Modal export daftar pembelian ke Excel. -->
 <div class="modal fade" id="ModalExportPembelian" tabindex="-1">

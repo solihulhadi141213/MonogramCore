@@ -54,7 +54,7 @@
         $id_batch = (int)$lama['id_barang_bacth'];
     }
     try {
-        SimpanBarisKeranjang($Conn, $SessionIdAkses, $DataBarang, ['id_barang_kategori_harga' => $harga, 'satuan' => $DataBarang['satuan_barang'], 'id_barang_bacth' => $id_batch, 'qty' => 1.0], $Konteks);
+        UlangiSaatDeadlock($Conn, fn() => SimpanBarisKeranjang($Conn, $SessionIdAkses, $DataBarang, ['id_barang_kategori_harga' => $harga, 'satuan' => $DataBarang['satuan_barang'], 'id_barang_bacth' => $id_batch, 'qty' => 1.0], $Konteks));
     } catch (Throwable $e) {
         $Conn->rollback();
         PesanErrorServer('Scan penjualan', $e);

@@ -130,7 +130,7 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 
 - `Dashboard.php` merender dashboard; `Dashboard.js` memuat data dan memperbarui tampilan. `_ValidasiSesi.php` mewajibkan login pada semua berkas data. Angka penjualan, pembelian, dan biaya operasional berasal dari tabel `transaksi`.
 - `CountOfBarang.php`, `CountOfPembelian.php`, `CountOfPenjualan.php`, `CountOfTransaksiOperasional.php` mengirim angka ringkasan.
-- `ProsesHitungJualBeli.php` menyediakan agregasi penjualan/pembelian; `ShowTransaksiTerbaru.php` menampilkan aktivitas transaksi terbaru.
+- `ProsesHitungJualBeli.php` menyediakan agregasi penjualan/pembelian setelah dikurangi retur; `ShowTransaksiTerbaru.php` menampilkan aktivitas transaksi terbaru.
 
 ### `_Page/Diskon` — diskon barang per periode
 
@@ -229,6 +229,7 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Edit dan hapus:** `ProsesEditPembelian.php` (form dan endpoint rincian sama dengan tambah, dibedakan oleh `id_transaksi`), `FormHapusPembelian.php`, `ProsesHapusPembelian.php`.
 - **Pembayaran:** `FormPembayaranPembelian.php` (daftar), `FormTambahPembayaranPembelian.php`, `FormEditPembayaranPembelian.php`, `FormHapusPembayaranPembelian.php`, beserta `ProsesTambahPembayaranPembelian.php`, `ProsesEditPembayaranPembelian.php`, `ProsesHapusPembayaranPembelian.php`. Isian form memakai `_Page/Penjualan/_FieldPembayaranPenjualan.php`.
 - **Nota dan export:** `NotaPembelian.php` (PDF A4), `FormExportPembelian.php`, `ProsesExportPembelian.php` (memakai `_Page/Barang/_FungsiExcel.php`).
+- **Pemeriksaan data:** `PemeriksaanPembelian.php`, memakai `_Page/Penjualan/_PemeriksaanTransaksi.php`.
 - **Retur pembelian:** `FormReturPembelian.php`, `PilihanReturPembelian.php` (Select2 pembelian), `IsianReturPembelian.php` (rincian dan isian), `HitungReturPembelian.php` (JSON nilai retur), `ProsesReturPembelian.php`, `FormHapusReturPembelian.php`, `ProsesHapusReturPembelian.php`. Perhitungannya memakai `AmbilInputRetur()` dari `_Page/Penjualan/_FungsiPenjualan.php`.
 - **Data baru dari form:** `ProsesSupplierPembelian.php`, `FormBarangPembelian.php`, `ProsesBarangPembelian.php`; validasinya memakai `_InputSupplier.php` dan `_InputBarang.php`.
 
@@ -244,7 +245,7 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Retur penjualan:** `FormReturPenjualan.php`, `PilihanReturPenjualan.php` (Select2 penjualan), `IsianReturPenjualan.php` (rincian dan isian), `HitungReturPenjualan.php` (JSON nilai retur), `ProsesReturPenjualan.php`, `FormHapusReturPenjualan.php`, `ProsesHapusReturPenjualan.php`.
 - **Nota:** `NotaSimplePenjualan.php` beserta `NotaSimplePenjualan.css` dan `NotaSimplePenjualan.js` (halaman HTML yang lebarnya mengikuti kertas, dengan zoom), `NotaBesarPenjualan.php` (PDF A4).
 - **Export:** `FormExportPenjualan.php`, `ProsesExportPenjualan.php` (memakai `_Page/Barang/_FungsiExcel.php`).
-- **Pemeriksaan data:** `PemeriksaanPenjualan.php` (hanya membaca; mencocokkan jumlah, pembayaran, kas, retur, dan stok).
+- **Pemeriksaan data:** `PemeriksaanPenjualan.php` dan `_PemeriksaanTransaksi.php` yang dipakai bersama Pembelian (hanya membaca; mencocokkan jumlah, pembayaran, kas, retur, dan stok).
 - **Pengaturan PPN:** `FormPengaturanPenjualan.php`, `ProsesPengaturanPenjualan.php`.
 
 ### `_Page/RekapAnggota` — laporan member
