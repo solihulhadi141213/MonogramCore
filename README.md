@@ -227,6 +227,14 @@ Tahap 7 menambahkan tombol Pemeriksaan Data dengan izin `Detail Penjualan`. Fitu
 
 Rencana lengkap ada di `.agent/Prompt/Penjualan.md`.
 
+### Pembelian dan Retur Pembelian (dalam pengembangan)
+
+Tahap 1 menambahkan kolom `nomor_faktur` pada `transaksi`, kolom batch baru pada `transaksi_bulk`, serta izin `Pembayaran Pembelian` dan `Cetak Pembelian`. Harga pokok barang dihitung dengan rata-rata tertimbang dari pembelian setelah diskon tanpa PPN. Halaman Pembelian masih memakai modul lama sampai Tahap 2 selesai.
+
+Instalasi yang dibuat sebelum perubahan ini perlu menyesuaikan tabel `transaksi`, `transaksi_bulk`, dan `transaksi_retur` dengan `_Database/Schema.sql`; izin baru ditambahkan dengan menjalankan kembali `php install.php` tanpa mengimpor skema.
+
+Rencana lengkap ada di `.agent/Prompt/Pembelian.md`.
+
 ### Biaya Operasional
 
 Fitur `BiayaOperasional` (`index.php?Page=BiayaOperasional`) mengelola daftar jenis biaya pada tabel `biaya_operasional`, misalnya Sewa Toko, Listrik, atau Gaji.

@@ -471,6 +471,16 @@
                 "kode": "Export Pembelian",
                 "nama": "Export Pembelian",
                 "keterangan": "Mengekspor data transaksi pembelian"
+            },
+            {
+                "kode": "Pembayaran Pembelian",
+                "nama": "Pembayaran Pembelian",
+                "keterangan": "Melihat, menambah, mengubah, dan menghapus pembayaran pembelian"
+            },
+            {
+                "kode": "Cetak Pembelian",
+                "nama": "Cetak Pembelian",
+                "keterangan": "Mencetak nota pembelian dan retur pembelian"
             }
         ]
     },

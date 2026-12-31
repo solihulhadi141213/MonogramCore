@@ -108,6 +108,58 @@
         return [];
     }
 
+    // Menghitung harga pokok rata-rata setelah nilai pembelian berubah. $lama dan $baru berisi ['qty', 'nilai'] dalam satuan utama:
+    // pembelian baru hanya mengisi $baru, hapus dan retur hanya mengisi $lama, sedangkan edit mengisi keduanya.
+    // Barang yang sudah terjual tidak ikut dinilai ulang. Harga pokok lama dipertahankan jika stok habis atau hasilnya tidak wajar.
+    function HitungHargaPokok($stok, $harga, $lama, $baru) {
+        if (round($lama['qty'] - $baru['qty'], 2) == 0 && round($lama['nilai'] - $baru['nilai'], 2) == 0) {
+            return $harga;
+        }
+        $stok     = max(0.0, (float)$stok);
+        $stokBaru = round($stok - $lama['qty'] + $baru['qty'], 2);
+        if ($stokBaru <= 0) {
+            return $harga;
+        }
+
+        // Stok selain pembelian ini; tanpa harga pokok sebelumnya, stok tersebut dianggap seharga pembelian
+        $sisa      = max(0.0, round($stok - $lama['qty'], 2));
+        $biaya     = $baru['qty'] > 0 ? $baru['nilai'] / $baru['qty'] : null;
+        $acuan     = $harga === null ? (float)($biaya ?? 0) : (float)$harga;
+        $nilaiSisa = $stok * $acuan - $lama['nilai'];
+        if ($sisa > 0 && $nilaiSisa <= 0) {
+            $nilaiSisa = $sisa * $acuan;
+        }
+        $nilai = ($sisa > 0 ? $nilaiSisa : 0) + ($stokBaru - $sisa) * (float)($biaya ?? 0);
+        $hasil = round($nilai / $stokBaru, 2);
+        return $hasil > 0 ? $hasil : $harga;
+    }
+
+    // Menyimpan harga pokok rata-rata; dipanggil sebelum UbahStok() di dalam transaksi karena memerlukan stok sebelum berubah.
+    // Rincian berisi total setelah diskon tanpa PPN. Pembulatan sepersekian rupiah mengikuti dua angka desimal pada tabel barang.
+    function UbahHargaPokok($Conn, $rincianLama, $rincianBaru) {
+        $perubahan = [];
+        foreach (['lama' => $rincianLama, 'baru' => $rincianBaru] as $bagian => $daftar) {
+            foreach ($daftar as $rincian) {
+                $id = (int)($rincian['id_barang'] ?? 0);
+                if ($id <= 0) {
+                    continue;
+                }
+                $perubahan[$id] ??= ['lama' => ['qty' => 0.0, 'nilai' => 0.0], 'baru' => ['qty' => 0.0, 'nilai' => 0.0]];
+                $perubahan[$id][$bagian]['qty']   += round((float)$rincian['qty'] * (float)$rincian['konversi'], 2);
+                $perubahan[$id][$bagian]['nilai'] += (float)$rincian['total'];
+            }
+        }
+        $stmt = $Conn->prepare("UPDATE barang SET harga_beli = ? WHERE id_barang = ?");
+        foreach (KunciBarisStok($Conn, 'barang', array_keys($perubahan)) as $id => $barang) {
+            $harga = HitungHargaPokok($barang['stok_barang'], $barang['harga_beli'], $perubahan[$id]['lama'], $perubahan[$id]['baru']);
+            if ($harga !== $barang['harga_beli']) {
+                $stmt->bind_param("di", $harga, $id);
+                $stmt->execute();
+            }
+        }
+        $stmt->close();
+    }
+
     // Mengambil batch yang dapat dijual pada sebuah tanggal (Y-m-d), diurutkan dari yang paling dekat kedaluwarsa
     function BatchDapatDijual($Conn, $id_barang, $tanggal) {
         $stmt = $Conn->prepare("SELECT id_barang_bacth, no_batch, expired_date, qty_batch FROM barang_bacth WHERE id_barang = ? AND status = 'Terdaftar' AND qty_batch > 0 AND expired_date > ? ORDER BY expired_date ASC, id_barang_bacth ASC");
