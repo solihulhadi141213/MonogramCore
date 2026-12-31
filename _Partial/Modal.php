@@ -37,7 +37,6 @@
             "UtangPiutang"    => "_Page/UtangPiutang/ModalUtangPiutang.php",
             "SettingGeneral"  => "_Page/SettingGeneral/ModalSettingGeneral.php",
             "SettingEmail"    => "_Page/SettingService/ModalSettingService.php",
-            "AutoJurnal"      => "_Page/AutoJurnal/ModalAutoJurnal.php",
             "Aktivitas"       => "_Page/Aktivitas/ModalAktivitas.php",
             "Help"            => "_Page/Help/ModalHelp.php"
         ];

@@ -25,14 +25,19 @@
     // Pilihan status pada filter
     const STATUS_OPERASIONAL = ['Lunas' => 'Lunas', 'Utang' => 'Utang', 'Mendekati' => 'Utang mendekati tempo', 'Lewat' => 'Utang lewat tempo'];
 
-    // Mengambil satu transaksi dari ID yang dikirim form, proses berhenti jika tidak ditemukan
-    function AmbilOperasionalWajib($Conn) {
-        $id   = is_string($_POST['id_transaksi'] ?? null) ? (int)$_POST['id_transaksi'] : 0;
+    // Mengambil satu transaksi; null jika tidak ditemukan
+    function AmbilOperasional($Conn, $id) {
         $stmt = $Conn->prepare("SELECT t.* FROM " . SUMBER_OPERASIONAL . " t WHERE t.id_transaksi = ? LIMIT 1");
         $stmt->bind_param("i", $id);
         $stmt->execute();
         $data = $stmt->get_result()->fetch_assoc();
         $stmt->close();
+        return $data;
+    }
+
+    // Mengambil transaksi dari ID yang dikirim form, proses berhenti jika tidak ditemukan
+    function AmbilOperasionalWajib($Conn) {
+        $data = AmbilOperasional($Conn, is_string($_POST['id_transaksi'] ?? null) ? (int)$_POST['id_transaksi'] : 0);
         if (empty($data)) {
             PesanGagal('Transaksi operasional tidak ditemukan.');
         }
@@ -227,6 +232,11 @@
         $stmt->execute();
         $id_pembayaran = $Conn->insert_id;
         $stmt->close();
+        CatatKasOperasional($Conn, $id_transaksi, $id_pembayaran, $bayar);
+    }
+
+    // Mencatat uang keluar dari kas untuk satu pembayaran
+    function CatatKasOperasional($Conn, $id_transaksi, $id_pembayaran, $bayar) {
         $stmt = $Conn->prepare("INSERT INTO transaksi_kas (id_transaksi, id_transaksi_pembayaran, id_kas, arah_kas, nominal, keterangan) VALUES (?, ?, ?, 'Keluar', ?, ?)");
         $stmt->bind_param("iiiis", $id_transaksi, $id_pembayaran, $bayar['id_kas'], $bayar['nominal'], $bayar['keterangan']);
         $stmt->execute();
@@ -254,5 +264,112 @@
         $daftar = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
         $stmt->close();
         return $daftar;
+    }
+
+    // Mengambil satu pembayaran dari ID yang dikirim form beserta transaksinya, proses berhenti jika tidak ditemukan.
+    // Mengembalikan [transaksi, pembayaran].
+    function AmbilPembayaranWajib($Conn) {
+        $id   = is_string($_POST['id_transaksi_pembayaran'] ?? null) ? (int)$_POST['id_transaksi_pembayaran'] : 0;
+        $stmt = $Conn->prepare("SELECT id_transaksi FROM transaksi_pembayaran WHERE id_transaksi_pembayaran = ?");
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        $id_transaksi = (int)($stmt->get_result()->fetch_assoc()['id_transaksi'] ?? 0);
+        $stmt->close();
+        // Pembayaran milik mutasi kas tidak dapat dibuka dari fitur ini
+        $transaksi = AmbilOperasional($Conn, $id_transaksi);
+        $bayar     = empty($transaksi) ? [] : array_column(AmbilPembayaranOperasional($Conn, $id_transaksi), null, 'id_transaksi_pembayaran');
+        if (!isset($bayar[$id])) {
+            PesanGagal('Data pembayaran tidak ditemukan. Mungkin sudah dihapus pengguna lain.');
+        }
+        return [$transaksi, $bayar[$id]];
+    }
+
+    // Penanda isi transaksi beserta rincian dan pembayarannya saat form dibuka
+    function VersiOperasional($Conn, $id_transaksi) {
+        $data = AmbilOperasional($Conn, $id_transaksi);
+        return empty($data) ? '' : md5(json_encode([$data, AmbilRincianOperasional($Conn, $id_transaksi), AmbilPembayaranOperasional($Conn, $id_transaksi)], JSON_INVALID_UTF8_SUBSTITUTE));
+    }
+
+    // Mengunci kas lalu transaksi, dan memastikan datanya masih sama dengan saat form dibuka.
+    // Harus dipanggil tepat setelah begin_transaction; mengembalikan data kas yang dikunci.
+    function KunciOperasional($Conn, $id_transaksi, $daftarKas) {
+        $kas  = KunciKas($Conn, array_filter($daftarKas));
+        $stmt = $Conn->prepare("SELECT id_transaksi FROM transaksi WHERE id_transaksi = ? FOR UPDATE");
+        $stmt->bind_param("i", $id_transaksi);
+        $stmt->execute();
+        $stmt->get_result();
+        $stmt->close();
+        $versi = VersiOperasional($Conn, $id_transaksi);
+        if ($versi === '' || $versi !== ($_POST['versi'] ?? null)) {
+            $Conn->rollback();
+            PesanGagal('Data ini baru saja diubah atau dihapus pengguna lain. Tutup form lalu buka kembali.');
+        }
+        return $kas;
+    }
+
+    // Membaca dan memeriksa form pembayaran; $maksimal adalah sisa utang yang masih boleh dibayar
+    function AmbilInputPembayaran($Conn, $transaksi, $maksimal) {
+        $waktu = AmbilInputWaktu('datetime_pembayaran', 'Tanggal dan jam pembayaran');
+        if ($waktu < $transaksi['datetime_transaksi']) {
+            PesanGagal('Tanggal dan jam pembayaran tidak boleh sebelum tanggal transaksi.');
+        }
+        $nominal = BacaRupiah($_POST['nominal'] ?? null);
+        if ($nominal === null || $nominal < 1) {
+            PesanGagal('Nominal harus berupa angka bulat lebih dari 0 dan maksimal 13 digit.');
+        }
+        if ($nominal > $maksimal) {
+            PesanGagal('Nominal melebihi sisa utang ' . TampilJumlahKas($maksimal) . '.');
+        }
+        $metode = $_POST['metode'] ?? '';
+        if (!in_array($metode, DaftarMetode($Conn), true)) {
+            PesanGagal('Metode pembayaran belum dipilih.');
+        }
+        $id_kas = is_string($_POST['id_kas'] ?? null) ? (int)$_POST['id_kas'] : 0;
+        if ($id_kas <= 0) {
+            PesanGagal('Kas yang digunakan belum dipilih.');
+        }
+        return ['waktu' => $waktu, 'nominal' => (int)$nominal, 'metode' => $metode, 'id_kas' => $id_kas, 'keterangan' => $transaksi['keterangan'], 'tempo' => InputTempoBaru($transaksi, $maksimal - $nominal)];
+    }
+
+    // Tanggal tempo hanya diminta jika transaksi masih atau kembali menjadi utang dan belum memiliki tempo
+    function InputTempoBaru($transaksi, $sisa) {
+        return $sisa > 0 && empty($transaksi['tanggal_tempo']) ? AmbilInputTempo($transaksi['datetime_transaksi']) : null;
+    }
+
+    // Menyimpan tanggal tempo; dijalankan di dalam transaksi database oleh pemanggil
+    function SimpanTempoOperasional($Conn, $id_transaksi, $tempo) {
+        $stmt = $Conn->prepare("INSERT INTO transaksi_tempo (id_transaksi, tanggal_tempo, tanggal_peringatan) VALUES (?, ?, ?)");
+        $stmt->bind_param("iss", $id_transaksi, $tempo['tempo'], $tempo['peringatan']);
+        $stmt->execute();
+        $stmt->close();
+    }
+
+    // Menghitung ulang jumlah terbayar, sisa, dan status dari seluruh pembayaran.
+    // Uang diserahkan dan kembalian disesuaikan hanya jika jumlah terbayarnya berubah.
+    function PerbaruiStatusOperasional($Conn, $transaksi, $tempo, $id_akses, $nama_akses) {
+        $id_transaksi = (int)$transaksi['id_transaksi'];
+        $terbayar     = (int)array_sum(array_column(AmbilPembayaranOperasional($Conn, $id_transaksi), 'nominal'));
+        $sisa         = (int)$transaksi['jumlah'] - $terbayar;
+        $status       = $sisa > 0 ? 'Utang' : 'Lunas';
+        $tetap        = $terbayar === (int)$transaksi['pembayaran'];
+        $cash         = $tetap ? (int)$transaksi['cash'] : $terbayar;
+        $kembalian    = $tetap ? (int)$transaksi['kembalian'] : 0;
+        $now          = WaktuUtc();
+        $stmt = $Conn->prepare("UPDATE transaksi SET pembayaran = ?, selisih = ?, cash = ?, kembalian = ?, status = ?, UpdateById = ?, UpdateByName = ?, UpdateAt = ? WHERE id_transaksi = ?");
+        $stmt->bind_param("iiiisissi", $terbayar, $sisa, $cash, $kembalian, $status, $id_akses, $nama_akses, $now, $id_transaksi);
+        $stmt->execute();
+        $stmt->close();
+        if ($tempo !== null) {
+            SimpanTempoOperasional($Conn, $id_transaksi, $tempo);
+        }
+    }
+
+    // Memastikan kas yang dipilih masih ada dan jumlahnya cukup; $dikembalikan adalah nominal lama dari kas yang sama
+    function PeriksaKasPembayaran($Conn, $kas, $id_kas, $nominal, $dikembalikan = 0) {
+        if (!isset($kas[$id_kas])) {
+            $Conn->rollback();
+            PesanGagal('Kas yang dipilih tidak ditemukan. Muat ulang form dan coba kembali.');
+        }
+        PeriksaKasCukup($Conn, $kas[$id_kas]['nama_kas'], JumlahKas($Conn, $id_kas) + $dikembalikan, $nominal);
     }
 ?>

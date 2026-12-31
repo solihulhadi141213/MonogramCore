@@ -39,7 +39,6 @@
             "UtangPiutang"      => "_Page/UtangPiutang/UtangPiutang.js",
             "SettingGeneral"    => "_Page/SettingGeneral/SettingGeneral.js",
             "SettingEmail"      => "_Page/SettingService/SettingService.js",
-            "AutoJurnal"        => "_Page/AutoJurnal/AutoJurnal.js",
             "Aktivitas"         => "_Page/Aktivitas/Aktivitas.js",
             "Help"              => "_Page/Help/Help.js"
         ];

@@ -56,7 +56,7 @@ Seluruh pustaka dimuat secara lokal pada direktori `vendor/` (Composer) dan `nod
 - **Kontrol Akses (RBAC)**: `Akses`, `AksesEntitas`, `AksesFitur`, `Aktivitas`
 - **Master Data & Inventori**: `KategoriHarga`, `Barang`, `BarangExpired`, `Diskon`, `StockOpename`, `Supplier`, `Kas`, `BiayaOperasional`, `Anggota`, `AnggotaKeluarMasuk`, `RiwayatAnggota`, `RekapAnggota`
 - **Transaksi Operasional**: `Penjualan`, `Pembelian`, `MutasiKas`, `TransaksiOperasional`, `Transaksi`, `TransaksiJualBeli`, `Pembayaran`, `UtangPiutang`, `CetakInvoice`, `RekapTransaksi`, `RekapJualBeli`, `RekapitulasiTransaksi`
-- **Akuntansi & Laporan Keuangan**: `AkunPerkiraan`, `AutoJurnal`, `Jurnal`, `BukuBesar`, `NeracaSaldo`, `LabaRugi`
+- **Akuntansi & Laporan Keuangan**: `AkunPerkiraan`, `Jurnal`, `BukuBesar`, `NeracaSaldo`, `LabaRugi`
 - **Pengaturan & Utilitas**: `Dashboard`, `SettingGeneral`, `SettingService`, `Help`, `Version`, `Error`
 
 ### Halaman Login
@@ -203,6 +203,7 @@ Fitur `TransaksiOperasional` (`index.php?Page=TransaksiOperasional`) mencatat pe
 - **Pembayaran:** kelebihan uang menjadi kembalian. Kekurangan menjadi `Utang` dan wajib memiliki tanggal tempo serta tanggal peringatan. Transaksi boleh disimpan tanpa pembayaran.
 - **Kas** berkurang sebesar uang yang dibayar setelah dikurangi kembalian, dan ditolak jika jumlahnya tidak cukup.
 - **Tempo:** utang ditandai Mendekati Tempo sejak tanggal peringatan dan Lewat Tempo setelah tanggal tempo. Keduanya tersedia pada filter status.
+- **Modal Pembayaran** menampilkan riwayat pembayaran serta menambah cicilan, mengedit, dan menghapus pembayaran. Status, sisa utang, dan kas ikut menyesuaikan. Nominal tidak boleh melebihi sisa utang, dan tanggal tempo diminta jika transaksi kembali menjadi utang tetapi belum memiliki tempo.
 - **Izin:** `Daftar`, `Detail`, `Tambah`, `Edit`, `Hapus`, `Export`, dan `Pembayaran Transaksi Operasional`. Detail biaya dari tabel memakai izin `Detail Biaya Operasional`.
 
 ### Biaya Operasional

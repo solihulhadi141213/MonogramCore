@@ -6,7 +6,7 @@
     $isBarangActive       = in_array($PageMenu, ['KategoriHarga', 'Barang', 'BarangExpired', 'Diskon'], true);
     $isRekapitulasiActive = in_array($PageMenu, ['RekapAnggota', 'RekapStok', 'RekapTransaksi', 'RekapJualBeli'], true);
     $isKeuanganActive     = in_array($PageMenu, ['Jurnal', 'BukuBesar', 'NeracaSaldo', 'LabaRugi', 'UtangPiutang'], true);
-    $isPengaturanActive   = in_array($PageMenu, ['SettingGeneral', 'SettingEmail', 'AutoJurnal'], true);
+    $isPengaturanActive   = in_array($PageMenu, ['SettingGeneral', 'SettingEmail'], true);
     $isAksesActive        = in_array($PageMenu, ['AksesFitur', 'AksesEntitas', 'Akses'], true);
 ?>
 <aside id="sidebar" class="sidebar menu_background">
@@ -194,11 +194,6 @@
                 <li>
                     <a href="index.php?Page=SettingEmail" class="<?php echo ($PageMenu === "SettingEmail") ? "active" : ""; ?>">
                         <i class="bi bi-circle"></i><span>Email Gateway</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="index.php?Page=AutoJurnal" class="<?php echo ($PageMenu === "AutoJurnal") ? "active" : ""; ?>">
-                        <i class="bi bi-circle"></i><span>Auto Jurnal</span>
                     </a>
                 </li>
             </ul>

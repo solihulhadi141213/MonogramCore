@@ -101,11 +101,6 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Proses:** `ProsesTambahAnggota.php`, `ProsesEditAnggota.php`, `ProsesHapusAnggota.php`, `ProsesImport.php`, `ProsesExportAnggota.php`.
 - **Tabel dan template:** `TabelAnggota.php` menghasilkan daftar berpaginasi; `TemplateAnggota.xlsx` adalah template import member.
 
-### `_Page/AutoJurnal` — konfigurasi jurnal otomatis
-
-- `AutoJurnal.php` adalah halaman; `AutoJurnal.js` menangani interaksi; `ModalAutoJurnal.php` berisi modal konfigurasi.
-- `ProsesAutoJurnal.php`, `ProssesSimpanAutoJurnalJualBeli.php`, `ProssesSimpanAutoJurnalShu.php` memuat proses baca/simpan konfigurasi dan aturan jurnal otomatis.
-
 ### `_Page/Barang` — master barang
 
 - **Halaman dan handler:** `Barang.php`, `Barang.js`, `ModalBarang.php`.
@@ -192,6 +187,7 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Halaman dan handler:** `TransaksiOperasional.php`, `TransaksiOperasional.js` (perhitungan form dan sub modal rincian), `ModalTransaksiOperasional.php`.
 - **Pendukung:** `_FungsiTransaksiOperasional.php` (sumber data, validasi, dan penyimpanan), `_FieldTransaksiOperasional.php`, `PilihanOperasional.php` (Select2 supplier dan rincian), `DetailKasOperasional.php`. Memakai juga `_Page/Kas/_FungsiKas.php`, `_Page/Kas/_FungsiTransaksi.php`, dan `_Page/BiayaOperasional/FormDetailBiayaOperasional.php`.
 - **Form, proses, dan tabel:** `FormTambahTransaksiOperasional.php`, `FormDetailTransaksiOperasional.php`, `ProsesTambahTransaksiOperasional.php`, `TabelTransaksiOperasional.php`.
+- **Pembayaran:** `FormPembayaranOperasional.php` (daftar), `_FieldPembayaranOperasional.php`, `_FieldTempoOperasional.php`, serta `Form` dan `Proses` untuk `TambahPembayaranOperasional.php`, `EditPembayaranOperasional.php`, dan `HapusPembayaranOperasional.php`.
 
 ### `_Page/LabaRugi` — laporan laba rugi
 

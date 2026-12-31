@@ -17,6 +17,55 @@ $(document).ready(function () {
         muatTabel(1);
     } });
 
+    // Pembayaran: daftar pada modal utama, form pada sub modal yang dibuka di atasnya
+    FormAjax.modal({ modal: '#ModalPembayaranOperasional', target: '#FormPembayaranOperasional', url: folder + 'FormPembayaranOperasional.php', kunci: 'id_transaksi' });
+    $.each({ Tambah: ['id_transaksi', 'disimpan'], Edit: ['id_transaksi_pembayaran', 'diperbarui'], Hapus: ['id_transaksi_pembayaran', 'dihapus'] }, function (aksi, isi) {
+        var nama = aksi + 'PembayaranOperasional';
+        FormAjax.modal({ modal: '#Modal' + nama, target: '#Form' + nama, url: folder + 'Form' + nama + '.php', kunci: isi[0], notifikasi: '#Notifikasi' + nama });
+        FormAjax.form({ form: '#Proses' + nama, url: folder + 'Proses' + nama + '.php', notifikasi: '#Notifikasi' + nama, berhasil: function () {
+            $('#Modal' + nama).modal('hide');
+            FormAjax.toast('Pembayaran berhasil ' + isi[1] + '.');
+            muatPembayaran();
+            muatTabel();
+        } });
+    });
+    function muatPembayaran() {
+        var id = $('#PembayaranAktif').data('id');
+        $.post(folder + 'FormPembayaranOperasional.php', { id_transaksi: id }).done(function (data) {
+            // Diabaikan jika modal sudah ditutup atau menampilkan transaksi lain
+            if ($('#PembayaranAktif').data('id') === id) {
+                $('#FormPembayaranOperasional').html(data);
+            }
+        }).fail(function (xhr) {
+            $('#FormPembayaranOperasional').html(xhr.responseText || '<div class="alert alert-danger mb-0"><small>Terjadi kesalahan koneksi ke server.</small></div>');
+        });
+    }
+    $(document).on('click', '.tombol-pembayaran', function () {
+        bootstrap.Modal.getOrCreateInstance($($(this).data('modal'))[0]).show(this);
+    });
+
+    // Menampilkan sisa utang dari nominal pembayaran dan meminta tempo jika dibutuhkan
+    function hitungNominal(input) {
+        var form = input.closest('form');
+        var sisa = parseInt(input.data('sisa'), 10) || 0;
+        var nominal = angka(input.val());
+        var info = 'Sisa utang setelah pembayaran: ' + rupiah(Math.max(0, sisa - nominal));
+        if (nominal > sisa) {
+            info = 'Nominal melebihi ' + rupiah(sisa);
+        } else if (nominal === sisa) {
+            info = 'Lunas';
+        }
+        form.find('.info-nominal').text(info).toggleClass('text-danger', nominal > sisa);
+        form.find('.bagian-tempo').toggleClass('d-none', nominal >= sisa).find('input').prop('disabled', nominal >= sisa);
+    }
+    $(document).on('input', '.input-nominal-bayar', function () {
+        hitungNominal($(this));
+    });
+    $(document).on('click', '.tombol-lunasi', function () {
+        var input = $(this).siblings('.input-nominal-bayar');
+        hitungNominal(input.val(titik(input.data('sisa'))));
+    });
+
     // Pembantu angka: harga dan diskon berupa rupiah bulat, qty boleh dua angka desimal
     function angka(teks) {
         return parseInt(String(teks || '').replace(/\D/g, ''), 10) || 0;
@@ -83,8 +132,13 @@ $(document).ready(function () {
         form.find('.bagian-tempo').toggleClass('d-none', cash >= total).find('input').prop('disabled', cash >= total);
     }
 
-    // Siapkan rincian setelah form selesai dimuat
+    // Siapkan rincian dan sisa utang setelah form selesai dimuat
     $(document).on('ajaxComplete', function (e, xhr, permintaan) {
+        if (/Form(Tambah|Edit)PembayaranOperasional\.php$/.test(permintaan.url)) {
+            $('.input-nominal-bayar').each(function () {
+                hitungNominal($(this));
+            });
+        }
         if (permintaan.url === folder + 'FormTambahTransaksiOperasional.php') {
             $('.form-operasional .daftar-rincian').each(function () {
                 $(this).data('rincian', $(this).data('isi') || []);
@@ -132,7 +186,7 @@ $(document).ready(function () {
         if (!id) {
             return;
         }
-        $.post(folder + 'DetailKasOperasional.php', { id_kas: id }).done(function (data) {
+        $.post(folder + 'DetailKasOperasional.php', { id_kas: id, id_transaksi_pembayaran: pilihan.closest('form').find('[name="id_transaksi_pembayaran"]').val() || '' }).done(function (data) {
             if (pilihan.val() === id) {
                 target.html(data);
             }
@@ -206,8 +260,8 @@ $(document).ready(function () {
         $('#ModalRincianOperasional').modal('hide');
     });
 
-    // Sub modal ditempatkan di atas modal transaksi, lalu gulir modal transaksi dipulihkan setelah ditutup
-    $('#ModalRincianOperasional').on('show.bs.modal', function () {
+    // Sub modal ditempatkan di atas modal pemanggil, lalu gulir modal pemanggil dipulihkan setelah ditutup
+    $('.sub-modal').on('show.bs.modal', function () {
         $(this).css('z-index', 1065);
         setTimeout(function () {
             $('.modal-backdrop').last().css('z-index', 1060);

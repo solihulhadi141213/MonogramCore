@@ -79,36 +79,11 @@
                                     nama_perkiraan='$nama'
                                 WHERE kode_perkiraan='$KodeLama'") or die(mysqli_error($Conn)); 
                                 if($UpdateJurnal){
-                                    //Update Auto Jurnal Debet
-                                    $UpdateAutoJurnalDebet = mysqli_query($Conn, "UPDATE auto_jurnal SET 
-                                        debet_name='$nama'
-                                    WHERE debet_id='$id_perkiraan'") or die(mysqli_error($Conn)); 
-                                    if($UpdateAutoJurnalDebet){
-                                        //Update Auto Jurnal Kredit
-                                        $UpdateAutoJurnalKredit = mysqli_query($Conn, "UPDATE auto_jurnal SET 
-                                            kredit_name='$nama'
-                                        WHERE kredit_id='$id_perkiraan'") or die(mysqli_error($Conn)); 
-                                        if($UpdateAutoJurnalKredit){
-                                            //Update Auto Jurnal Angsuran
-                                            $UpdateAutoJurnalAngsuran = mysqli_query($Conn, "UPDATE auto_jurnal_angsuran SET 
-                                                kode='$kode',
-                                                nama='$nama'
-                                            WHERE id_perkiraan='$id_perkiraan'") or die(mysqli_error($Conn)); 
-                                            if($UpdateAutoJurnalAngsuran){
-                                                //Update Auto Jurnal Angsuran
-                                                $KategoriLog="Akun Perkiraan";
-                                                $KeteranganLog="Edit Akun Perkiraan";
-                                                include "../../_Config/InputLog.php";
-                                                echo '<small class="text-success" id="NotifikasiEditAkunBerhasil">Success</small>';
-                                            }else{
-                                                echo '<i class="text-danger">Terjadi kesalahan pada saat update auto jurnal angsuran</i>';
-                                            }
-                                        }else{
-                                            echo '<i class="text-danger">Terjadi kesalahan pada saat update auto jurnal Kredit</i>';
-                                        }
-                                    }else{
-                                        echo '<i class="text-danger">Terjadi kesalahan pada saat update auto jurnal Debet</i>';
-                                    }
+                                    //Catat Log
+                                    $KategoriLog="Akun Perkiraan";
+                                    $KeteranganLog="Edit Akun Perkiraan";
+                                    include "../../_Config/InputLog.php";
+                                    echo '<small class="text-success" id="NotifikasiEditAkunBerhasil">Success</small>';
                                 }else{
                                     echo '<i class="text-danger">Terjadi kesalahan pada saat update jurnal</i>';
                                 }

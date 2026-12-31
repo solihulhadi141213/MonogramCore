@@ -1,11 +1,20 @@
 <?php
-    // Tampilkan rekening dan jumlah kas yang dipilih pada form transaksi operasional
+    // Tampilkan rekening dan jumlah kas yang dipilih pada form transaksi dan form pembayaran
     $KodeIzin = null;
     include "../Akses/_ValidasiRequest.php";
-    if (IjinAksesSaya($Conn, $SessionIdAkses, 'Tambah Transaksi Operasional') !== 'Ada' && IjinAksesSaya($Conn, $SessionIdAkses, 'Edit Transaksi Operasional') !== 'Ada') {
+    $IjinKas = array_filter(['Tambah', 'Edit', 'Pembayaran'], fn($jenis) => IjinAksesSaya($Conn, $SessionIdAkses, $jenis . ' Transaksi Operasional') === 'Ada');
+    if (empty($IjinKas)) {
         http_response_code(403);
         PesanGagal('Maaf, anda tidak memiliki izin melakukan proses ini.');
     }
     include "_FungsiTransaksiOperasional.php";
-    echo DetailKas($Conn, AmbilDataWajib($Conn, 'kas', 'id_kas', 'Data kas'));
+    $DataKas      = AmbilDataWajib($Conn, 'kas', 'id_kas', 'Data kas');
+    $dikembalikan = 0;
+
+    // Pembayaran yang sedang diedit tidak ikut dihitung jika memakai kas yang sama
+    if (!empty($_POST['id_transaksi_pembayaran'])) {
+        [, $bayar]    = AmbilPembayaranWajib($Conn);
+        $dikembalikan = (int)$bayar['id_kas'] === (int)$DataKas['id_kas'] ? (int)$bayar['nominal'] : 0;
+    }
+    echo DetailKas($Conn, $DataKas, 0, $dikembalikan);
 ?>

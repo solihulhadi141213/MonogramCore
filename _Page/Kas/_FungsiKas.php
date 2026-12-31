@@ -67,10 +67,11 @@
         return $html;
     }
 
-    // Menampilkan rekening dan jumlah kas; transaksi yang sedang diedit tidak ikut dihitung
-    function DetailKas($Conn, $kas, $kecualiTransaksi = 0) {
+    // Menampilkan rekening dan jumlah kas; transaksi yang sedang diedit tidak ikut dihitung.
+    // $dikembalikan adalah nominal pembayaran yang sedang diedit pada kas ini.
+    function DetailKas($Conn, $kas, $kecualiTransaksi = 0, $dikembalikan = 0) {
         $rekening = trim((string)$kas['rekening_no']) === '' ? 'Tanpa rekening' : trim($kas['rekening_bank'] . ' ' . SensorNomor($kas['rekening_no']));
-        return '<small class="text-muted">' . Esc($rekening) . ' - Jumlah kas' . ($kecualiTransaksi > 0 ? ' di luar data ini' : '') . ': <b>' . TampilJumlahKas(JumlahKas($Conn, (int)$kas['id_kas'], $kecualiTransaksi)) . '</b></small>';
+        return '<small class="text-muted">' . Esc($rekening) . ' - Jumlah kas' . ($kecualiTransaksi > 0 || $dikembalikan > 0 ? ' di luar data ini' : '') . ': <b>' . TampilJumlahKas(JumlahKas($Conn, (int)$kas['id_kas'], $kecualiTransaksi) + $dikembalikan) . '</b></small>';
     }
 
     // Menghentikan proses jika jumlah kas tidak cukup; dijalankan setelah KunciKas di dalam transaksi database

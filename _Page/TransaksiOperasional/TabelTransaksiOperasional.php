@@ -12,6 +12,9 @@
     if ($IjinDetail) {
         $menu[] = ['ModalDetailTransaksiOperasional', 'bi-info-circle', 'Detail'];
     }
+    if (IjinAksesSaya($Conn, $SessionIdAkses, 'Pembayaran Transaksi Operasional') === 'Ada') {
+        $menu[] = ['ModalPembayaranOperasional', 'bi-cash-stack', 'Pembayaran'];
+    }
 
     // Teks yang dapat diklik untuk membuka modal detail
     $tautan = fn($modal, $id, $teks) => '<a href="javascript:void(0);" class="text text-decoration-underline fw-semibold" data-bs-toggle="modal" data-bs-target="#' . $modal . '" data-id="' . (int)$id . '">' . $teks . '</a>';

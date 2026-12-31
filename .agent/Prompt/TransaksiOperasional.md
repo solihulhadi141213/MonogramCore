@@ -139,7 +139,7 @@ Form edit usahakan hampir sama seperti form tambah
 - Perbaharui record kolom pembayaran pada transaksi
 
 # Rencana Pengembangan
-Status: **disetujui**. Tahap 1 dan 2 selesai; tahap 3 sampai 6 belum dikerjakan. Keputusan akhir ada pada bagian Jawaban Atas Keputusan.
+Status: **disetujui**. Tahap 1 sampai 3 selesai; tahap 4 sampai 6 belum dikerjakan. Keputusan akhir ada pada bagian Jawaban Atas Keputusan.
 
 ## 1. Kondisi saat ini
 - Tabel `transaksi`, `transaksi_rincian_operasional`, `transaksi_pembayaran`, `transaksi_kas`, dan `transaksi_tempo` sudah tersedia di database.

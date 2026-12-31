@@ -14,11 +14,7 @@
         $Conn->begin_transaction();
         if ($input['bayar'] > 0) {
             $kas = KunciKas($Conn, [$input['id_kas']]);
-            if (!isset($kas[$input['id_kas']])) {
-                $Conn->rollback();
-                PesanGagal('Kas yang dipilih tidak ditemukan. Muat ulang form dan coba kembali.');
-            }
-            PeriksaKasCukup($Conn, $kas[$input['id_kas']]['nama_kas'], JumlahKas($Conn, $input['id_kas']), $input['bayar']);
+            PeriksaKasPembayaran($Conn, $kas, $input['id_kas'], $input['bayar']);
         }
         $namaBiaya    = AmbilNamaTerkunci($Conn, 'biaya_operasional', 'id_biaya_operasional', 'nama_biaya_operasional', $input['id_biaya'], 'Biaya operasional');
         $id_supplier  = $input['id_supplier'] > 0 ? $input['id_supplier'] : null;
@@ -36,10 +32,7 @@
             CatatPembayaranOperasional($Conn, $id_transaksi, ['waktu' => $input['waktu'], 'metode' => $input['metode'], 'nominal' => $input['bayar'], 'id_kas' => $input['id_kas'], 'keterangan' => $input['keterangan']], $SessionIdAkses, $namaAkses);
         }
         if ($input['tempo'] !== null) {
-            $stmt = $Conn->prepare("INSERT INTO transaksi_tempo (id_transaksi, tanggal_tempo, tanggal_peringatan) VALUES (?, ?, ?)");
-            $stmt->bind_param("iss", $id_transaksi, $input['tempo']['tempo'], $input['tempo']['peringatan']);
-            $stmt->execute();
-            $stmt->close();
+            SimpanTempoOperasional($Conn, $id_transaksi, $input['tempo']);
         }
         $Conn->commit();
     } catch (Throwable $e) {

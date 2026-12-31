@@ -4,7 +4,7 @@
     include_once "_Page/TransaksiOperasional/_FungsiTransaksiOperasional.php";
     $csrfToken = TokenCsrf();
     $Ijin = [];
-    foreach (['daftar' => 'Daftar Transaksi Operasional', 'detail' => 'Detail Transaksi Operasional', 'tambah' => 'Tambah Transaksi Operasional', 'biaya' => 'Detail Biaya Operasional'] as $kunci => $kode) {
+    foreach (['daftar' => 'Daftar Transaksi Operasional', 'detail' => 'Detail Transaksi Operasional', 'tambah' => 'Tambah Transaksi Operasional', 'biaya' => 'Detail Biaya Operasional', 'bayar' => 'Pembayaran Transaksi Operasional'] as $kunci => $kode) {
         $Ijin[$kunci] = IjinAksesSaya($Conn, $SessionIdAkses, $kode) === 'Ada';
     }
     if ($Ijin['daftar']) {
@@ -105,14 +105,14 @@
     </div>
 </div>
 
-<?php foreach (['detail' => ['ModalDetailTransaksiOperasional', 'FormDetailTransaksiOperasional', 'Detail Transaksi Operasional', 'modal-lg'], 'biaya' => ['ModalDetailBiayaOperasional', 'FormDetailBiayaOperasional', 'Detail Biaya Operasional', 'modal-md']] as $kunci => [$idModal, $idIsi, $judul, $ukuran]) { ?>
+<?php foreach (['detail' => ['ModalDetailTransaksiOperasional', 'FormDetailTransaksiOperasional', 'Detail Transaksi Operasional', 'modal-lg'], 'biaya' => ['ModalDetailBiayaOperasional', 'FormDetailBiayaOperasional', 'Detail Biaya Operasional', 'modal-md'], 'bayar' => ['ModalPembayaranOperasional', 'FormPembayaranOperasional', 'Pembayaran Transaksi Operasional', 'modal-lg']] as $kunci => [$idModal, $idIsi, $judul, $ukuran]) { ?>
 <?php if ($Ijin[$kunci]) { ?>
-<!-- Modal detail transaksi dan detail biaya operasional. -->
+<!-- Modal detail transaksi, detail biaya operasional, dan daftar pembayaran. -->
 <div class="modal fade" id="<?php echo $idModal; ?>" tabindex="-1">
     <div class="modal-dialog <?php echo $ukuran; ?>">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title text-dark"><i class="bi bi-info-circle"></i> <?php echo $judul; ?></h5>
+                <h5 class="modal-title text-dark"><i class="bi <?php echo $kunci === 'bayar' ? 'bi-cash-stack' : 'bi-info-circle'; ?>"></i> <?php echo $judul; ?></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body" id="<?php echo $idIsi; ?>">
@@ -164,7 +164,7 @@
 </div>
 
 <!-- Sub modal rincian, dibuka di atas modal transaksi. -->
-<div class="modal fade" id="ModalRincianOperasional" tabindex="-1" data-bs-backdrop="static">
+<div class="modal fade sub-modal" id="ModalRincianOperasional" tabindex="-1" data-bs-backdrop="static">
     <div class="modal-dialog modal-md">
         <div class="modal-content">
             <form action="javascript:void(0);" id="FormRincianOperasional" autocomplete="off">
@@ -229,6 +229,43 @@
         </div>
     </div>
 </div>
+<?php } ?>
+
+<?php if ($Ijin['bayar']) { ?>
+<?php foreach (['Tambah' => ['bi-plus', 'btn-primary', 'bi-save', 'Simpan'], 'Edit' => ['bi-pencil', 'btn-primary', 'bi-save', 'Simpan'], 'Hapus' => ['bi-trash', 'btn-danger', 'bi-trash', 'Ya, Hapus']] as $aksi => [$ikon, $kelas, $ikonTombol, $label]) { ?>
+<!-- Sub modal pembayaran, dibuka di atas modal daftar pembayaran. -->
+<div class="modal fade sub-modal" id="Modal<?php echo $aksi; ?>PembayaranOperasional" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="javascript:void(0);" id="Proses<?php echo $aksi; ?>PembayaranOperasional" class="form-operasional" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi <?php echo $ikon; ?>"></i> <?php echo $aksi; ?> Pembayaran</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="Form<?php echo $aksi; ?>PembayaranOperasional">
+                        <!-- Isi form dimuat melalui AJAX saat modal dibuka -->
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12" id="Notifikasi<?php echo $aksi; ?>PembayaranOperasional">
+                            <!-- Notifikasi proses muncul disini -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn <?php echo $kelas; ?>">
+                        <i class="bi <?php echo $ikonTombol; ?>"></i> <?php echo $label; ?>
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<?php } ?>
 <?php } ?>
 
 <?php } ?>
