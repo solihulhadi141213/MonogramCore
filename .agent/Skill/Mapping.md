@@ -228,9 +228,10 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 
 ### `_Page/Penjualan` — penjualan dan retur penjualan
 
-- **Halaman dan modal:** `Penjualan.php` (halaman daftar dan detail yang ditampilkan bergantian), `ModalPenjualan.php`, `Penjualan.js` (navigasi tanpa reload melalui parameter `detail` pada alamat).
+- **Halaman dan modal:** `Penjualan.php` (halaman daftar, tambah, dan detail yang ditampilkan bergantian), `ModalPenjualan.php`, `Penjualan.js` (navigasi tanpa reload melalui parameter `detail` dan `tambah` pada alamat).
 - **Pendukung:** `_FungsiPenjualan.php` (sumber data, filter, rincian, retur terkait, PPN, diskon berlaku, satuan dan harga jual, nominal retur, sisa piutang), `_RingkasanPenjualan.php` (isi bersama modal dan halaman detail). Memakai juga `_FungsiStok.php` dari `_Page/Barang` dan `_FungsiTransaksiOperasional.php`.
 - **Tabel dan detail:** `TabelPenjualan.php`, `FormDetailPenjualan.php` (modal), `DetailPenjualan.php` (halaman). Detail member memakai `FormDetailAnggota.php` dari `_Page/Anggota`.
+- **Tambah penjualan:** `_FungsiKeranjang.php` (rincian sementara pada `transaksi_bulk`, perhitungan ulang, dan pemeriksaan stok), `FormTambahPenjualan.php`, `TabelKeranjangPenjualan.php` (JSON), `FormRincianPenjualan.php`, `IsianRincianPenjualan.php`, `_IsianRincianPenjualan.php`, `PilihanMember.php`, `ProsesRincianPenjualan.php`, `ProsesScanPenjualan.php`, `ProsesHapusRincianPenjualan.php` (hapus satu atau reset), `ProsesTambahPenjualan.php`. Pilihan barang memakai `PilihanBarang.php` dari `_Page/Barang`.
 - **Pengaturan PPN:** `FormPengaturanPenjualan.php`, `ProsesPengaturanPenjualan.php`.
 
 ### `_Page/RekapAnggota` — laporan member

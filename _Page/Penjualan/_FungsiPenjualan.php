@@ -93,6 +93,31 @@
         return $daftar;
     }
 
+    // Menyimpan rincian beserta salinan data barang; dijalankan di dalam transaksi database oleh pemanggil
+    function SimpanRincianPenjualan($Conn, $id_transaksi, $daftar) {
+        $stmt = $Conn->prepare("INSERT INTO transaksi_rincian (id_transaksi, id_barang, kode_barang, nama_barang, id_barang_bacth, harga_beli, harga, qty, satuan, konversi, sub_total, diskon_persen, diskon_rp, total, ppn_rp) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        foreach ($daftar as $baris) {
+            $id_batch = (int)$baris['id_barang_bacth'] ?: null;
+            $qty      = number_format((float)$baris['qty'], 2, '.', '');
+            $konversi = number_format((float)$baris['konversi'], 2, '.', '');
+            $stmt->bind_param("iissisisssiiiii", $id_transaksi, $baris['id_barang'], $baris['kode_barang'], $baris['nama_barang'], $id_batch, $baris['harga_beli'], $baris['harga'], $qty, $baris['satuan'], $konversi, $baris['sub_total'], $baris['diskon_persen'], $baris['diskon_rp'], $baris['total'], $baris['ppn_rp']);
+            $stmt->execute();
+        }
+        $stmt->close();
+    }
+
+    // Menyimpan PPN transaksi; tidak dicatat jika nilainya 0
+    function SimpanPpn($Conn, $id_transaksi, $persen, $nilai) {
+        if ($nilai <= 0) {
+            return;
+        }
+        $persen = number_format($persen, 2, '.', '');
+        $stmt   = $Conn->prepare("INSERT INTO transaksi_ppn (id_transaksi, ppn_persen, ppn_rp) VALUES (?, ?, ?)");
+        $stmt->bind_param("isi", $id_transaksi, $persen, $nilai);
+        $stmt->execute();
+        $stmt->close();
+    }
+
     // Mengambil PPN transaksi; bernilai 0 jika transaksi tidak memakai PPN
     function AmbilPpn($Conn, $id_transaksi) {
         $data = AmbilBaris($Conn, 'transaksi_ppn', 'id_transaksi', (string)$id_transaksi);
@@ -120,10 +145,11 @@
         return ['aktif' => ($data['ppn'] ?? '') === 'Aktif', 'persen' => (int)($data['ppn_set_persen'] ?? 0)];
     }
 
-    // Menghitung satu rincian dalam rupiah utuh: subtotal, potongan diskon, dan total
+    // Menghitung satu rincian dalam rupiah utuh: subtotal, potongan diskon, dan total.
+    // Dihitung dengan bilangan bulat agar pembulatannya sama dengan yang tampil pada form.
     function HitungRincian($harga, $qty, $diskon_persen) {
-        $sub_total = (int)round((float)$harga * (float)$qty);
-        $diskon_rp = (int)round($sub_total * (float)$diskon_persen / 100);
+        $sub_total = intdiv((int)$harga * (int)round((float)$qty * 100) + 50, 100);
+        $diskon_rp = intdiv($sub_total * (int)$diskon_persen + 50, 100);
         return ['sub_total' => $sub_total, 'diskon_rp' => $diskon_rp, 'total' => $sub_total - $diskon_rp];
     }
 
@@ -134,7 +160,7 @@
         $terbagi   = 0;
         foreach ($daftarTotal as $kunci => $total) {
             $kumulatif     += $total;
-            $ppn            = (int)round($kumulatif * (float)$ppn_persen / 100);
+            $ppn            = intdiv($kumulatif * (int)round((float)$ppn_persen * 100) + 5000, 10000);
             $bagian[$kunci] = $ppn - $terbagi;
             $terbagi        = $ppn;
         }

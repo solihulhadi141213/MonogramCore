@@ -5,8 +5,11 @@
         return;
     }
 
+    include_once "_Page/Akses/_FungsiAkses.php";
+
     // Tombol tindakan dan halaman detail hanya tersedia untuk pengguna yang berizin
     $IjinDetail     = IjinAksesSaya($Conn, $SessionIdAkses, 'Detail Penjualan') === 'Ada';
+    $IjinTambah     = IjinAksesSaya($Conn, $SessionIdAkses, 'Tambah Penjualan') === 'Ada';
     $IjinPengaturan = IjinAksesSaya($Conn, $SessionIdAkses, 'Pengaturan Penjualan') === 'Ada';
 ?>
     <div class="pagetitle">
@@ -48,6 +51,11 @@
                                 <button type="button" class="btn btn-md btn-outline-dark btn-floating" data-bs-toggle="modal" data-bs-target="#ModalFilter" title="Filter Data Penjualan">
                                     <i class="bi bi-search"></i>
                                 </button>
+                                <?php if ($IjinTambah) { ?>
+                                    <button type="button" class="btn btn-md btn-primary btn-floating" data-bs-toggle="modal" data-bs-target="#ModalPilihPenjualan" title="Tambah Transaksi">
+                                        <i class="bi bi-plus"></i>
+                                    </button>
+                                <?php } ?>
                             </div>
                         </div>
                     </div>
@@ -98,6 +106,98 @@
             </div>
         </div>
     </section>
+
+    <?php if ($IjinTambah) { ?>
+    <!-- Halaman tambah penjualan: rincian barang di atas, pembayaran di bawah -->
+    <section class="section dashboard halaman-penjualan d-none" id="HalamanTambahPenjualan">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="card">
+                    <div class="card-header mb-3">
+                        <div class="row">
+                            <div class="col-8 mb-2">
+                                <b class="card-title"><i class="bi bi-cart-plus"></i> Tambah Penjualan</b>
+                            </div>
+                            <div class="col-4 text-end mb-2">
+                                <button type="button" class="btn btn-md btn-dark btn-floating kembali-ke-daftar" title="Kembali Ke Daftar Penjualan">
+                                    <i class="bi bi-chevron-left"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-2">
+                                <form action="javascript:void(0);" id="ScanPenjualan" autocomplete="off">
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" name="kode_barang" id="KodeScanPenjualan" maxlength="50" placeholder="Scan / Ketik Kode Barang" aria-label="Scan atau ketik kode barang" required>
+                                        <button type="submit" class="btn btn-outline-dark" title="Tambahkan Barang">
+                                            <i class="bi bi-upc-scan"></i>
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                            <div class="col-md-6 text-end mb-2">
+                                <button type="button" class="btn btn-md btn-primary" id="TambahRincianPenjualan">
+                                    <i class="bi bi-plus"></i> Tambah Rincian
+                                </button>
+                            </div>
+                        </div>
+                        <div id="NotifikasiScanPenjualan">
+                            <!-- Pesan scan dan perubahan rincian muncul disini -->
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <td align="center"><b>No</b></td>
+                                        <td align="left"><b>Kode Barang</b></td>
+                                        <td align="left"><b>Nama Barang</b></td>
+                                        <td align="right"><b>Harga</b></td>
+                                        <td align="right"><b>QTY</b></td>
+                                        <td align="right"><b>Subtotal</b></td>
+                                        <td align="right"><b>Diskon</b></td>
+                                        <td align="right"><b>Jumlah</b></td>
+                                        <td align="center"><b>Opsi</b></td>
+                                    </tr>
+                                </thead>
+                                <tbody id="TabelKeranjangPenjualan">
+                                    <!-- Rincian dimuat melalui AJAX -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <form action="javascript:void(0);" id="ProsesTambahPenjualan" autocomplete="off">
+                    <input type="hidden" name="csrf_token" value="<?php echo TokenCsrf(); ?>">
+                    <div class="card">
+                        <div class="card-header mb-3">
+                            <b class="card-title"><i class="bi bi-cash-stack"></i> Pembayaran</b>
+                        </div>
+                        <div class="card-body">
+                            <div id="FormTambahPenjualan">
+                                <!-- Isian pembayaran dimuat melalui AJAX -->
+                            </div>
+                            <div class="row">
+                                <div class="col-md-12" id="NotifikasiTambahPenjualan">
+                                    <!-- Notifikasi proses muncul disini -->
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer text-end">
+                            <button type="submit" class="btn btn-md btn-primary" id="SimpanPenjualan" disabled>
+                                <i class="bi bi-save"></i> Simpan
+                            </button>
+                            <button type="button" class="btn btn-md btn-outline-danger" data-bs-toggle="modal" data-bs-target="#ModalResetPenjualan">
+                                <i class="bi bi-arrow-counterclockwise"></i> Reset
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+    <?php } ?>
 
     <?php if ($IjinDetail) { ?>
     <!-- Halaman detail satu transaksi, ditampilkan bergantian dengan daftar tanpa memuat ulang halaman -->

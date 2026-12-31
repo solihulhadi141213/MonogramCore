@@ -1,0 +1,30 @@
+<?php
+    // Sumber data Select2 untuk memilih member aktif; 10 data per halaman (infinite scroll)
+    $KodeIzin = 'Tambah Penjualan';
+    include "../Akses/_ValidasiRequest.php";
+    $keyword = is_string($_POST['q'] ?? null) ? trim($_POST['q']) : '';
+    $cari    = '%' . addcslashes($keyword, '%_\\') . '%';
+    $page    = is_scalar($_POST['page'] ?? null) ? max(1, min(100000, (int)$_POST['page'])) : 1;
+    $batas   = 10;
+    $posisi  = ($page - 1) * $batas;
+    $ambil   = $batas + 1;
+    try {
+        // Ambil satu data lebih banyak untuk mengetahui apakah masih ada halaman berikutnya
+        $stmt = $Conn->prepare("SELECT id_anggota, nama, kontak FROM anggota WHERE status = 'Aktif' AND (nama LIKE ? OR kontak LIKE ?) ORDER BY nama ASC, id_anggota ASC LIMIT ?, ?");
+        $stmt->bind_param("ssii", $cari, $cari, $posisi, $ambil);
+        $stmt->execute();
+        $baris = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        $stmt->close();
+    } catch (Throwable $e) {
+        http_response_code(500);
+        PesanErrorServer('Pilihan member', $e);
+    }
+
+    // Kontak disensor dan hanya membantu membedakan nama yang sama
+    $hasil = array_map(fn($data) => [
+        'id'   => (int)$data['id_anggota'],
+        'text' => $data['nama'] . (trim((string)$data['kontak']) === '' ? '' : ' (' . SensorNomor($data['kontak']) . ')')
+    ], array_slice($baris, 0, $batas));
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['results' => $hasil, 'pagination' => ['more' => count($baris) > $batas]], JSON_INVALID_UTF8_SUBSTITUTE);
+?>

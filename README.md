@@ -213,7 +213,9 @@ Fitur `TransaksiOperasional` (`index.php?Page=TransaksiOperasional`) mencatat pe
 
 Tahap 1 menyiapkan struktur `transaksi_rincian`, `transaksi_bulk`, dan `transaksi_retur`, izin `Pembayaran Penjualan` dan `Pengaturan Penjualan`, serta fungsi hitung dan stok bersama. Rincian menyimpan salinan kode barang, harga beli, dan konversi satuan agar riwayat serta laba tidak berubah saat data barang diubah. Penjualan yang memiliki retur tidak dapat dihapus sebelum returnya dihapus.
 
-Tahap 2 mengganti modul lama dengan halaman baru: daftar penjualan dan retur beserta filter, modal detail transaksi dan member, serta halaman detail. Perpindahan halaman memakai JavaScript tanpa reload, dan alamat `index.php?Page=Penjualan&detail=ID` ikut berubah sehingga tombol Kembali browser tetap berfungsi. PPN bawaan diatur melalui tombol Pengaturan PPN dan disimpan pada `transaksi_setting`. Tambah, edit, hapus, retur, nota, dan export dikerjakan pada tahap berikutnya.
+Tahap 2 mengganti modul lama dengan halaman baru: daftar penjualan dan retur beserta filter, modal detail transaksi dan member, serta halaman detail. Perpindahan halaman memakai JavaScript tanpa reload, dan alamat `index.php?Page=Penjualan&detail=ID` ikut berubah sehingga tombol Kembali browser tetap berfungsi. PPN bawaan diatur melalui tombol Pengaturan PPN dan disimpan pada `transaksi_setting`.
+
+Tahap 3 menambahkan form tambah penjualan dengan scan barcode, pilihan harga, satuan, dan batch, diskon otomatis, PPN, kembalian, serta piutang bertempo untuk member. Rincian sementara disimpan pada `transaksi_bulk` milik setiap pengguna sehingga tidak hilang saat halaman ditutup. Harga, diskon, PPN, dan stok dihitung ulang di server saat disimpan; transaksi ditolak jika stok tidak cukup atau totalnya berbeda dari yang tampil. Transaksi, rincian, stok, batch, PPN, pembayaran, kas, dan tempo disimpan dalam satu proses. Pembayaran lanjutan, edit, hapus, retur, nota, dan export dikerjakan pada tahap berikutnya.
 
 Rencana lengkap ada di `.agent/Prompt/Penjualan.md`.
 

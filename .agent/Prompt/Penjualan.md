@@ -103,7 +103,7 @@ Tabel pada halaman ini menampilkan transaksi
 
 
 # Rencana Pengembangan
-Status: **disetujui**. Tahap 1 dan 2 selesai. Keputusan akhir ada pada bagian Jawaban Atas Keputusan.
+Status: **disetujui**. Tahap 1 sampai 3 selesai. Keputusan akhir ada pada bagian Jawaban Atas Keputusan.
 
 ## 1. Kondisi saat ini
 - Database lebih baru daripada `_Database/Schema.sql`: `transaksi_rincian` sudah memakai struktur baru dan `transaksi_retur` sudah ada, tetapi keduanya belum tercatat di `Schema.sql`. Tabel lain sama nama kolom dan tipenya.
@@ -175,7 +175,7 @@ Aturan berikut menjadi bagian dari pengerjaan, bukan fitur tambahan.
 - **Satu proses:** transaksi, rincian, stok, batch, PPN, pembayaran, kas, tempo, dan retur disimpan bersama. Jika satu gagal, semuanya dibatalkan.
 - **Penguncian berurutan:** urutannya selalu kas, transaksi, barang, lalu batch, masing-masing dari ID terkecil. Dua kasir tidak dapat menjual stok terakhir yang sama dan tidak saling mengunci.
 - **Hitungan dari server:** harga, diskon, PPN, total, dan batas retur tidak pernah diambil dari browser.
-- **Simpan ganda:** setiap form memiliki token sekali pakai, sehingga klik dua kali atau koneksi lambat tidak membuat dua transaksi.
+- **Simpan ganda:** klik dua kali atau koneksi lambat tidak membuat dua transaksi. Pada penjualan, isi `transaksi_bulk` dikunci dan dihapus dalam proses simpan yang sama; form lain memakai token sekali pakai.
 - **Data berubah:** edit, hapus, bayar, dan retur ditolak jika data sudah diubah pengguna lain sejak form dibuka.
 - **Rumus yang selalu berlaku:**
   - `total rincian = harga x qty - diskon`
@@ -208,7 +208,7 @@ Aturan berikut menjadi bagian dari pengerjaan, bukan fitur tambahan.
 - Ganti modul lama. Halaman utama, form, dan detail berpindah lewat JavaScript tanpa reload, dan tombol Kembali di browser tetap berfungsi.
 - Tabel, filter, paging, modal detail penjualan, modal detail member, halaman detail, dan pengaturan PPN.
 
-### Tahap 3 - Tambah penjualan
+### Tahap 3 - Tambah penjualan (selesai)
 - Modal pilihan Penjualan atau Retur, form penjualan, rincian lewat `transaksi_bulk`, scan barcode, dan reset.
 - Simpan transaksi beserta stok, batch, PPN, kas, piutang, dan tempo.
 

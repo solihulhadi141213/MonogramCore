@@ -315,10 +315,11 @@
         return $bayar['datetime_pembayaran'];
     }
 
-    // Mencatat uang keluar dari kas untuk satu pembayaran
+    // Mencatat uang dari satu pembayaran pada kas; arah Keluar, kecuali pemanggil mengisi $bayar['arah'] dengan Masuk
     function CatatKasOperasional($Conn, $id_transaksi, $id_pembayaran, $bayar) {
-        $stmt = $Conn->prepare("INSERT INTO transaksi_kas (id_transaksi, id_transaksi_pembayaran, id_kas, arah_kas, nominal, keterangan) VALUES (?, ?, ?, 'Keluar', ?, ?)");
-        $stmt->bind_param("iiiis", $id_transaksi, $id_pembayaran, $bayar['id_kas'], $bayar['nominal'], $bayar['keterangan']);
+        $arah = $bayar['arah'] ?? 'Keluar';
+        $stmt = $Conn->prepare("INSERT INTO transaksi_kas (id_transaksi, id_transaksi_pembayaran, id_kas, arah_kas, nominal, keterangan) VALUES (?, ?, ?, ?, ?, ?)");
+        $stmt->bind_param("iiisis", $id_transaksi, $id_pembayaran, $bayar['id_kas'], $arah, $bayar['nominal'], $bayar['keterangan']);
         $stmt->execute();
         $stmt->close();
     }

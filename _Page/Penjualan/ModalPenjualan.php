@@ -4,7 +4,7 @@
     include_once "_Page/Penjualan/_FungsiPenjualan.php";
     $csrfToken = TokenCsrf();
     $Ijin = [];
-    foreach (['daftar' => 'Daftar Penjualan', 'detail' => 'Detail Penjualan', 'anggota' => 'Detail Member', 'pengaturan' => 'Pengaturan Penjualan'] as $kunci => $kode) {
+    foreach (['daftar' => 'Daftar Penjualan', 'detail' => 'Detail Penjualan', 'tambah' => 'Tambah Penjualan', 'anggota' => 'Detail Member', 'pengaturan' => 'Pengaturan Penjualan'] as $kunci => $kode) {
         $Ijin[$kunci] = IjinAksesSaya($Conn, $SessionIdAkses, $kode) === 'Ada';
     }
     if ($Ijin['daftar']) {
@@ -132,6 +132,106 @@
     </div>
 </div>
 <?php } ?>
+<?php } ?>
+
+<?php if ($Ijin['tambah']) { ?>
+<!-- Modal pilihan jenis transaksi. -->
+<div class="modal fade" id="ModalPilihPenjualan" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-dark"><i class="bi bi-plus"></i> Pilih Jenis Transaksi</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <button type="button" class="btn btn-outline-primary w-100 h-100 p-4" style="text-transform: none;" id="PilihTambahPenjualan">
+                            <i class="bi bi-cart-plus fs-1 d-block mb-2"></i>
+                            <b class="d-block fs-5 mb-2">Penjualan</b>
+                            <span class="d-block">Barang keluar dari stok dan uang masuk ke kas. Member dapat membayar sebagian sebagai piutang.</span>
+                        </button>
+                    </div>
+                    <div class="col-md-6">
+                        <button type="button" class="btn btn-outline-warning w-100 h-100 p-4" style="text-transform: none;" id="PilihTambahRetur" disabled>
+                            <i class="bi bi-arrow-return-left fs-1 d-block mb-2"></i>
+                            <b class="d-block fs-5 mb-2">Retur Penjualan</b>
+                            <span class="d-block">Barang dikembalikan pembeli dari transaksi sebelumnya. Belum tersedia.</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle"></i> Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal tambah dan edit rincian barang. -->
+<div class="modal fade" id="ModalRincianPenjualan" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="javascript:void(0);" id="ProsesRincianPenjualan" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-list-ul"></i> <span id="JudulRincianPenjualan">Tambah Rincian</span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="FormRincianPenjualan">
+                        <!-- Isi form dimuat melalui AJAX saat modal dibuka -->
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12" id="NotifikasiRincianPenjualan">
+                            <!-- Notifikasi proses muncul disini -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Simpan
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal konfirmasi mengosongkan transaksi. -->
+<div class="modal fade" id="ModalResetPenjualan" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="javascript:void(0);" id="ProsesResetPenjualan">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <input type="hidden" name="semua" value="1">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-arrow-counterclockwise"></i> Reset Transaksi</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-danger text-center">Seluruh rincian dan isian pembayaran akan dikosongkan. Lanjutkan?</div>
+                    <div id="NotifikasiResetPenjualan">
+                        <!-- Notifikasi proses muncul disini -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-arrow-counterclockwise"></i> Ya, Reset
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 <?php } ?>
 
 <?php if ($Ijin['pengaturan']) { ?>
