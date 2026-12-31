@@ -3,7 +3,7 @@
     include_once "_Page/Akses/_FungsiAkses.php";
     $csrfToken = TokenCsrf();
     $Ijin = [];
-    foreach (['daftar' => 'Daftar Master Barang', 'detail' => 'Detail Barang', 'tambah' => 'Tambah Barang', 'edit' => 'Edit Barang', 'hapus' => 'Hapus Barang', 'label' => 'Cetak Label Barang', 'batch' => 'Daftar Kode Batch'] as $kunci => $kode) {
+    foreach (['daftar' => 'Daftar Master Barang', 'detail' => 'Detail Barang', 'tambah' => 'Tambah Barang', 'edit' => 'Edit Barang', 'hapus' => 'Hapus Barang', 'label' => 'Cetak Label Barang', 'batch' => 'Daftar Kode Batch', 'export' => 'Export Barang', 'import' => 'Import Barang'] as $kunci => $kode) {
         $Ijin[$kunci] = IjinAksesSaya($Conn, $SessionIdAkses, $kode) === 'Ada';
     }
     if ($Ijin['daftar']) {
@@ -269,6 +269,97 @@
         </div>
     </div>
 </div>
+<?php } ?>
+
+<?php if ($Ijin['export']) { ?>
+<!-- Modal export barang. -->
+<div class="modal fade" id="ModalExportBarang" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="_Page/Barang/ProsesExportBarang.php" method="POST" target="_blank" id="ProsesExportBarang">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-cloud-arrow-down"></i> Export Barang</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="FormExportBarang">
+                    <!-- Isi modal dimuat melalui AJAX -->
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check"></i> Mulai Export
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<?php } ?>
+
+<?php if ($Ijin['import']) { ?>
+<!-- Modal import barang. -->
+<div class="modal fade" id="ModalImportBarang" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form action="javascript:void(0);" id="ProsesImportBarang" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-download"></i> Import Barang</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info mb-3">
+                        <strong>Petunjuk import barang</strong>
+                        <ol class="mb-0 mt-2 ps-3">
+                            <li>Unduh template melalui tombol di bawah, lalu isi pada sheet Data Barang.</li>
+                            <li>Kolom harga jual mengikuti kategori harga saat ini. Unduh ulang template jika kategori harga berubah.</li>
+                            <li>Hapus atau ganti baris contoh. Baris contoh yang tersisa akan ikut diimpor.</li>
+                            <li>Jangan mengubah nama atau urutan judul kolom.</li>
+                            <li>Kode Barang, Nama Barang, Kategori, Satuan, dan Harga Pokok wajib diisi. Stok yang kosong dianggap 0.</li>
+                            <li>Kosongkan harga jual jika barang tidak dijual pada kategori tersebut.</li>
+                            <li>Baris yang tidak valid atau kode barangnya sudah terdaftar akan dilewati, dan alasannya ditampilkan setelah proses selesai.</li>
+                        </ol>
+                        <button type="submit" form="ProsesTemplateBarang" class="btn btn-sm btn-primary mt-3">
+                            <i class="bi bi-file-earmark-excel text-white"></i> Unduh Template
+                        </button>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <label for="file_barang">File Barang</label>
+                            <label class="upload-dropzone" for="file_barang">
+                                <input type="file" name="file_barang" id="file_barang" class="upload-dropzone__input" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" required>
+                                <i class="bi bi-cloud-arrow-up upload-dropzone__icon" aria-hidden="true"></i>
+                                <span class="upload-dropzone__title">Seret file Excel ke sini atau klik untuk memilih</span>
+                                <small class="upload-dropzone__description">Format .xlsx, maksimal 5 MB dan 5.000 baris</small>
+                                <small class="upload-dropzone__filename">Belum ada file dipilih</small>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12" id="NotifikasiImportBarang">
+                            <!-- Hasil import muncul disini -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check"></i> Mulai Import
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!-- Form unduh template dipisahkan karena form tidak boleh bersarang -->
+<form action="_Page/Barang/ProsesTemplateBarang.php" method="POST" target="_blank" id="ProsesTemplateBarang">
+    <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+</form>
 <?php } ?>
 
 <?php } ?>

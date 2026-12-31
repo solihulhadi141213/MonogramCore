@@ -11,6 +11,7 @@ $(document).ready(function () {
     FormAjax.modal({ modal: '#ModalHapusBarang', target: '#FormHapusBarang', url: folder + 'FormHapusBarang.php', kunci: 'id_barang', notifikasi: '#NotifikasiHapusBarang' });
     FormAjax.modal({ modal: '#ModalCetakLabel', target: '#FormCetakLabel', url: folder + 'FormCetakLabel.php', kunci: 'id_barang' });
     FormAjax.modal({ modal: '#ModalBatchBarang', target: '#DaftarBatchBarang', url: folder + 'TabelBatchBarang.php', kunci: 'id_barang' });
+    FormAjax.modal({ modal: '#ModalExportBarang', target: '#FormExportBarang', url: folder + 'FormExportBarang.php' });
 
     // Pindah halaman pada daftar kode batch barang
     $('#ModalBatchBarang').on('click', '.halaman-batch', function () {
@@ -21,9 +22,17 @@ $(document).ready(function () {
         });
     });
 
-    // Tutup modal cetak label setelah PDF dibuka pada tab baru
-    $('#ProsesCetakLabel').on('submit', function () {
-        $('#ModalCetakLabel').modal('hide');
+    // Tutup modal setelah PDF label atau file export dikirim pada tab baru
+    $('#ProsesCetakLabel, #ProsesExportBarang').on('submit', function () {
+        $(this).closest('.modal').modal('hide');
+    });
+
+    // Hasil import tetap tampil pada modal; daftar dimuat ulang setelah modal ditutup
+    FormAjax.form({ form: '#ProsesImportBarang', url: folder + 'ProsesImportBarang.php', notifikasi: '#NotifikasiImportBarang', berhasil: $.noop });
+    $('#ModalImportBarang').on('hidden.bs.modal', function () {
+        FormAjax.reset('#ProsesImportBarang');
+        $('#NotifikasiImportBarang').html('');
+        muatTabel(1);
     });
 
     // Proses tambah, edit, dan hapus

@@ -6,7 +6,7 @@
         exit;
     }
     $kode_barang = AmbilTeks('kode_barang', 'Kode barang', 50);
-    if (!preg_match('/^[A-Za-z0-9._\/-]+$/D', $kode_barang)) {
+    if (!preg_match(POLA_KODE_BARANG, $kode_barang)) {
         PesanGagal('Kode barang hanya boleh berisi huruf, angka, titik, garis miring, garis bawah, atau tanda hubung.');
     }
     if (SudahDipakai($Conn, 'barang', 'kode_barang', $kode_barang, 'id_barang', (string)($DataBarang['id_barang'] ?? 0))) {

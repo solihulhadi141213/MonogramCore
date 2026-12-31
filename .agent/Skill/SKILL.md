@@ -118,6 +118,7 @@ Contoh penerapan ada di `_Page/SettingService`.
 - Validasi upload berdasarkan kebutuhan fitur: error unggah, ukuran, ekstensi, MIME, dan nama simpan yang aman.
 - Pada edit file, pertahankan file lama jika tidak ada file pengganti. Hapus file lama hanya setelah perubahan berhasil dan pastikan tidak sedang digunakan di tempat lain.
 - Validasi berkas import sebelum membaca isinya; cocokkan header/template, validasi setiap baris, cegah duplikasi, dan laporkan data yang dilewati.
+- Untuk import dan export Excel, pakai `_Page/Barang/_FungsiExcel.php`: `BukaFileImport()`, `NilaiSel()`, `TeksSel()`, `RupiahSel()`, `DesimalSel()`, `TampilHasilImport()`, `SusunExcel()`, dan `KirimExcel()`. Jika kolom template bergantung pada data, buat template saat diunduh seperti `ProsesTemplateBarang.php`.
 - Export hanya atribut yang tersedia dan diizinkan. Escape atau tulis data sebagai teks agar konten pengguna tidak diperlakukan sebagai formula spreadsheet.
 
 ## Tampilan dan JavaScript

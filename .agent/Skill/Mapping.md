@@ -110,6 +110,7 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Pendukung bersama** (untuk Kategori Harga, Master Barang, Kode Batch, dan Diskon): `_FungsiBarang.php` (format rupiah, stok satuan multi, harga per kategori, foto, penanda kedaluwarsa), `PilihanBarang.php` (sumber Select2 barang, 10 data per halaman).
 - **Form:** `FormTambahBarang.php`, `FormDetailBarang.php`, `FormEditBarang.php`, `FormHapusBarang.php`, `FormCetakLabel.php`.
 - **Proses dan tabel:** `ProsesTambahBarang.php`, `ProsesEditBarang.php`, `ProsesHapusBarang.php`, `ProsesCetakLabel.php` (PDF), `TabelBarang.php`, `TabelBatchBarang.php` (kode batch satu barang).
+- **Export dan import:** `FormExportBarang.php`, `ProsesExportBarang.php`, `ProsesTemplateBarang.php` (template mengikuti kategori harga), `ProsesImportBarang.php`, `_KolomImport.php` (susunan kolom template dan import), `_FungsiExcel.php` (fungsi bersama membaca dan mengirim file Excel).
 
 ### `_Page/BarangExpired` — batch dan tanggal kedaluwarsa
 

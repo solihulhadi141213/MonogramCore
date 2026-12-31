@@ -131,7 +131,9 @@ Fitur `Barang` (`index.php?Page=Barang`) mengelola tabel `barang` beserta `baran
 - **Foto:** maksimal 5 foto per barang, masing-masing maksimal 2 MB (JPG, PNG, WEBP, GIF) dengan caption opsional. File disimpan di `assets/img/Barang` dengan nama acak dan tidak ikut Git. Foto utama adalah data dengan ID terkecil dan tampil sebagai gambar kecil pada tabel.
 - **Cetak label:** menghasilkan PDF barcode Code 128 untuk satu atau beberapa barang sekaligus, dengan ukuran 50 x 30 mm, 40 x 30 mm, atau A4 tiga kolom. Harga dapat ditampilkan sesuai kategori harga. Maksimal 500 label sekali cetak.
 - **Kode batch:** opsi pada setiap barang menampilkan daftar batch miliknya, 10 data per halaman, diurutkan dari yang paling cepat kedaluwarsa.
-- **Izin:** `Daftar Master Barang`, `Detail Barang`, `Tambah Barang`, `Edit Barang`, `Hapus Barang`, `Lihat Harga Pokok`, `Cetak Label Barang`, dan `Daftar Kode Batch`.
+- **Export:** file Excel berisi No, Kode, Nama Barang, Kategori, Deskripsi, Harga Pokok, Stok, Stok Minimum, dan Satuan. Kolom Harga Pokok hanya disertakan jika pengguna memiliki izin `Lihat Harga Pokok`.
+- **Import:** template dibuat saat diunduh, dengan satu kolom `Harga Jual` untuk setiap kategori harga. File maksimal 5 MB dan 5.000 baris. Baris yang tidak valid atau kode barangnya sudah terdaftar dilewati beserta alasannya.
+- **Izin:** `Daftar Master Barang`, `Export Barang`, `Import Barang`, `Detail Barang`, `Tambah Barang`, `Edit Barang`, `Hapus Barang`, `Lihat Harga Pokok`, `Cetak Label Barang`, dan `Daftar Kode Batch`.
 
 ### Kas
 

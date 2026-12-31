@@ -8,6 +8,8 @@
     // Tombol tindakan hanya tampil untuk pengguna yang berizin
     $IjinTambah = IjinAksesSaya($Conn, $SessionIdAkses, 'Tambah Barang') === 'Ada';
     $IjinLabel  = IjinAksesSaya($Conn, $SessionIdAkses, 'Cetak Label Barang') === 'Ada';
+    $IjinExport = IjinAksesSaya($Conn, $SessionIdAkses, 'Export Barang') === 'Ada';
+    $IjinImport = IjinAksesSaya($Conn, $SessionIdAkses, 'Import Barang') === 'Ada';
 ?>
     <div class="pagetitle">
         <h1>
@@ -39,7 +41,7 @@
                     <div class="card-header">
                         <div class="row">
                             <div class="col-md-12 text-end mb-2">
-                                <?php if ($IjinLabel) { ?>
+                                <?php if ($IjinExport || $IjinImport || $IjinLabel) { ?>
                                     <a class="btn btn-md btn-secondary btn-floating" href="javascript:void(0);" data-bs-toggle="dropdown" aria-expanded="false" title="Opsi Lanjutan">
                                         <i class="bi bi-three-dots-vertical"></i>
                                     </a>
@@ -47,11 +49,27 @@
                                         <li class="dropdown-header text-start">
                                             <h6>Option</h6>
                                         </li>
-                                        <li>
-                                            <a class="dropdown-item" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#ModalCetakLabel">
-                                                <i class="bi bi-upc-scan"></i> Cetak Label
-                                            </a>
-                                        </li>
+                                        <?php if ($IjinExport) { ?>
+                                            <li>
+                                                <a class="dropdown-item" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#ModalExportBarang">
+                                                    <i class="bi bi-cloud-arrow-down"></i> Export
+                                                </a>
+                                            </li>
+                                        <?php } ?>
+                                        <?php if ($IjinImport) { ?>
+                                            <li>
+                                                <a class="dropdown-item" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#ModalImportBarang">
+                                                    <i class="bi bi-download"></i> Import
+                                                </a>
+                                            </li>
+                                        <?php } ?>
+                                        <?php if ($IjinLabel) { ?>
+                                            <li>
+                                                <a class="dropdown-item" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#ModalCetakLabel">
+                                                    <i class="bi bi-upc-scan"></i> Cetak Label
+                                                </a>
+                                            </li>
+                                        <?php } ?>
                                     </ul>
                                 <?php } ?>
                                 <button type="button" class="btn btn-md btn-outline-dark btn-floating" data-bs-toggle="modal" data-bs-target="#ModalFilter" title="Filter Data Barang">

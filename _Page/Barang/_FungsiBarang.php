@@ -9,6 +9,9 @@
     // Batas kolom decimal(15,2) pada database
     const BATAS_ANGKA_BARANG = 9999999999999.99;
 
+    // Karakter kode barang dibatasi agar dapat dicetak sebagai barcode
+    const POLA_KODE_BARANG = '/^[A-Za-z0-9._\/-]+$/D';
+
     // Jumlah maksimal satuan multi pada satu barang
     const MAKSIMAL_SATUAN_MULTI = 10;
 
