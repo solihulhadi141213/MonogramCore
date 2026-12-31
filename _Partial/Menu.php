@@ -250,7 +250,7 @@
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link collapsed" href="Logout.php">
+            <a class="nav-link collapsed" href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#ModalLogout">
                 <i class="bi bi-box-arrow-right"></i>
                 <span>Logout</span>
             </a>

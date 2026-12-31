@@ -58,4 +58,4 @@ Ubah/sesuaikan menu berdasarkan rancangan berikut ini :
 ### nav-heading "Lainnya"
 
 - "Bantuan" : `index.php?Page=Help`
-- "Logout" : `Logout.php`
+- "Logout" : Menampilkan modal konfirmasi logout
