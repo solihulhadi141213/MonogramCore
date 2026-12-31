@@ -551,6 +551,11 @@
                 "kode": "Export Transaksi Operasional",
                 "nama": "Export Transaksi Operasional",
                 "keterangan": "Mengekspor data transaksi operasional"
+            },
+            {
+                "kode": "Pembayaran Transaksi Operasional",
+                "nama": "Pembayaran Transaksi Operasional",
+                "keterangan": "Melihat, menambah, mengubah, dan menghapus pembayaran transaksi operasional"
             }
         ]
     },

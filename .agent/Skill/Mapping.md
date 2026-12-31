@@ -176,14 +176,14 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 ### `_Page/Kas` — kas perusahaan
 
 - **Halaman dan handler:** `Kas.php`, `Kas.js`, `ModalKas.php`.
-- **Pendukung:** `_FungsiKas.php` (jumlah kas dan penguncian, dipakai juga oleh fitur lain), `_FieldKas.php`, `_InputKas.php`, `_RingkasanKas.php`. Memakai juga `_Page/Akses/_ValidasiRequest.php` dan `_FungsiAkses.php`.
+- **Pendukung:** `_FungsiKas.php` (jumlah kas, penguncian, pengecekan, dan pilihan kas), `_FungsiTransaksi.php` (kode transaksi, metode pembayaran, dan cetak PDF); keduanya dipakai juga oleh fitur transaksi. `_FieldKas.php`, `_InputKas.php`, `_RingkasanKas.php`. Memakai juga `_Page/Akses/_ValidasiRequest.php` dan `_FungsiAkses.php`.
 - **Form:** `FormTambahKas.php`, `FormDetailKas.php`, `FormEditKas.php`, `FormHapusKas.php`, `FormExportKas.php`.
 - **Proses dan tabel:** `ProsesTambahKas.php`, `ProsesEditKas.php`, `ProsesHapusKas.php`, `ProsesExportKas.php`, `TabelKas.php`.
 
 ### `_Page/MutasiKas` — mutasi antar kas dan saldo awal
 
 - **Halaman dan handler:** `MutasiKas.php`, `MutasiKas.js`, `ModalMutasiKas.php`.
-- **Pendukung:** `_FungsiMutasiKas.php` (sumber data, validasi, dan pencatatan kas), `_FieldMutasiKas.php`, `DetailKasMutasi.php` (jumlah kas yang dipilih). Memakai juga `_Page/Kas/_FungsiKas.php`, `_Page/Barang/_FungsiBarang.php`, dan fungsi bersama di `_Page/Akses`.
+- **Pendukung:** `_FungsiMutasiKas.php` (sumber data, validasi, dan pencatatan kas), `_FieldMutasiKas.php`, `DetailKasMutasi.php` (jumlah kas yang dipilih). Memakai juga `_Page/Kas/_FungsiKas.php`, `_Page/Kas/_FungsiTransaksi.php`, `_Page/Barang/_FungsiBarang.php`, dan fungsi bersama di `_Page/Akses`.
 - **Form, proses, dan tabel:** `FormTambahMutasiKas.php`, `FormEditMutasiKas.php`, `FormDetailMutasiKas.php`, `FormHapusMutasiKas.php`, `ProsesTambahMutasiKas.php`, `ProsesEditMutasiKas.php`, `ProsesHapusMutasiKas.php`, `TabelMutasiKas.php`, `FormExportMutasiKas.php`, `ProsesExportMutasiKas.php` (Excel), `ProsesCetakMutasiKas.php` (PDF satu mutasi).
 
 ### `_Page/LabaRugi` — laporan laba rugi

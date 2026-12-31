@@ -38,12 +38,12 @@
         $stmt->bind_param("i", $id_transaksi);
         $stmt->execute();
         $stmt->close();
-        CatatKasMutasi($Conn, $id_transaksi, $input);
+        CatatKasMutasi($Conn, $id_transaksi, $input, $DataMutasi['id_transaksi_pembayaran']);
 
         // Saldo awal tidak memiliki data pembayaran
         if (!$saldoAwal) {
-            $stmt = $Conn->prepare("UPDATE transaksi_pembayaran SET metode = ?, nominal = ?, UpdateAt = ?, UpdateById = ?, UpdateByName = ? WHERE id_transaksi = ?");
-            $stmt->bind_param("sisisi", $input['metode'], $input['nominal'], $now, $SessionIdAkses, $namaAkses, $id_transaksi);
+            $stmt = $Conn->prepare("UPDATE transaksi_pembayaran SET datetime_pembayaran = ?, metode = ?, nominal = ?, UpdateAt = ?, UpdateById = ?, UpdateByName = ? WHERE id_transaksi = ?");
+            $stmt->bind_param("ssisisi", $input['waktu'], $input['metode'], $input['nominal'], $now, $SessionIdAkses, $namaAkses, $id_transaksi);
             $stmt->execute();
             $stmt->close();
         }

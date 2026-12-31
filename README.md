@@ -182,6 +182,7 @@ Fitur `MutasiKas` (`index.php?Page=MutasiKas`) mencatat pemindahan uang antar ka
 
 - **Kode** dibuat otomatis dan unik, contoh `MUT-20270101-A7K2M`.
 - **Kas asal** harus cukup untuk nominal ditambah biaya transfer. Pengecekan memakai jumlah kas saat ini, dan data kas dikunci selama proses simpan.
+- **Catatan kas** dihubungkan dengan pembayarannya melalui `transaksi_kas.id_transaksi_pembayaran`. Tanggal pembayaran mengikuti tanggal mutasi.
 - **Biaya transfer** hanya dicatat pada `transaksi_kas` dengan keterangan `Biaya Transfer`, tidak masuk ke jumlah transaksi maupun pembayaran.
 - **Saldo awal** diisi melalui checkbox pada form tambah, hanya untuk kas yang belum memiliki catatan. Dicatat dengan kategori `Saldo Awal` tanpa data pembayaran.
 - **Tanggal dan jam** mengikuti zona waktu pengguna, disimpan dalam UTC, dan tidak boleh melebihi waktu sekarang.

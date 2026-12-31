@@ -170,23 +170,6 @@ CREATE TABLE IF NOT EXISTS `anggota` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `auto_jurnal`
---
-
-CREATE TABLE IF NOT EXISTS `auto_jurnal` (
-  `id_auto_jurnal` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik aturan jurnal otomatis',
-  `kategori_transaksi` varchar(255) NOT NULL COMMENT 'Kategori transaksi yang memicu jurnal otomatis',
-  `debet_id` int DEFAULT NULL COMMENT 'Akun sisi debet, merujuk akun_perkiraan.id_perkiraan',
-  `debet_name` varchar(255) DEFAULT NULL COMMENT 'Salinan nama akun debet',
-  `kredit_id` int DEFAULT NULL COMMENT 'Akun sisi kredit, merujuk akun_perkiraan.id_perkiraan',
-  `kredit_name` varchar(255) DEFAULT NULL COMMENT 'Salinan nama akun kredit',
-  PRIMARY KEY (`id_auto_jurnal`),
-  KEY `idx_auto_jurnal_kategori` (`kategori_transaksi`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Aturan pasangan akun debet/kredit untuk jurnal otomatis per kategori';
-
--- --------------------------------------------------------
-
---
 -- Table structure for table `barang`
 --
 
@@ -404,27 +387,6 @@ CREATE TABLE IF NOT EXISTS `lupa_password` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `setting_autojurnal`
---
-
-CREATE TABLE IF NOT EXISTS `setting_autojurnal` (
-  `id_setting_autojurnal` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik pengaturan jurnal otomatis',
-  `id_akses` int NOT NULL COMMENT 'Pengguna pemilik pengaturan, merujuk akses.id_akses',
-  `trans_account1` int DEFAULT NULL COMMENT 'Set 1: akun transaksi, merujuk akun_perkiraan.id_perkiraan',
-  `cash_account1` int DEFAULT NULL COMMENT 'Set 1: akun kas, merujuk akun_perkiraan.id_perkiraan',
-  `debt_account1` int DEFAULT NULL COMMENT 'Set 1: akun utang, merujuk akun_perkiraan.id_perkiraan',
-  `receivables_account1` int DEFAULT NULL COMMENT 'Set 1: akun piutang, merujuk akun_perkiraan.id_perkiraan',
-  `trans_account2` int DEFAULT NULL COMMENT 'Set 2: akun transaksi, merujuk akun_perkiraan.id_perkiraan',
-  `cash_account2` int DEFAULT NULL COMMENT 'Set 2: akun kas, merujuk akun_perkiraan.id_perkiraan',
-  `debt_account2` int DEFAULT NULL COMMENT 'Set 2: akun utang, merujuk akun_perkiraan.id_perkiraan',
-  `receivables_account2` int DEFAULT NULL COMMENT 'Set 2: akun piutang, merujuk akun_perkiraan.id_perkiraan',
-  PRIMARY KEY (`id_setting_autojurnal`),
-  KEY `idx_autojurnal_akses` (`id_akses`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Pengaturan akun jurnal otomatis untuk transaksi operasional';
-
--- --------------------------------------------------------
-
---
 -- Table structure for table `setting_autojurnal_jual_beli`
 --
 
@@ -606,13 +568,15 @@ CREATE TABLE IF NOT EXISTS `transaksi_bulk` (
 CREATE TABLE IF NOT EXISTS `transaksi_kas` (
   `id_transaksi_kas` int NOT NULL AUTO_INCREMENT COMMENT 'ID Primary Transaksi kas',
   `id_transaksi` int NOT NULL COMMENT 'Id Transaksi yang terhubung',
+  `id_transaksi_pembayaran` int DEFAULT NULL COMMENT 'Pembayaran yang menghasilkan catatan kas ini',
   `id_kas` int NOT NULL COMMENT 'ID Jenis kas yang digunakan',
   `arah_kas` enum('Keluar','Masuk') NOT NULL COMMENT 'Arah Masuk/Keluar kas',
   `nominal` bigint DEFAULT NULL COMMENT 'Jumlah Nominal',
   `keterangan` varchar(255) DEFAULT NULL COMMENT 'Keterangan mutasi (Contoh : Pengurangan atas biaya transfer)',
   PRIMARY KEY (`id_transaksi_kas`),
   KEY `kas_to_transaksi` (`id_transaksi`),
-  KEY `kas_to_id_kas` (`id_kas`)
+  KEY `kas_to_id_kas` (`id_kas`),
+  KEY `kas_to_pembayaran` (`id_transaksi_pembayaran`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Mencatat pemindahan, pengurangan, penambahan kas';
 
 -- --------------------------------------------------------
@@ -624,6 +588,7 @@ CREATE TABLE IF NOT EXISTS `transaksi_kas` (
 CREATE TABLE IF NOT EXISTS `transaksi_pembayaran` (
   `id_transaksi_pembayaran` int NOT NULL AUTO_INCREMENT COMMENT 'ID Primary pembayaran',
   `id_transaksi` int NOT NULL COMMENT 'ID Transaksi yang terikat',
+  `datetime_pembayaran` datetime NOT NULL COMMENT 'Tanggal dan jam pembayaran dilakukan',
   `metode` enum('Manual','Transfer','Online','QRIS') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT 'Metode pembayaran (Munkin Bisa berubah)',
   `nominal` decimal(15,2) DEFAULT NULL COMMENT 'Nominal yang dibayar (Rp)',
   `CreateAt` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Tanggal dan jam data dicatat ke sistem',
@@ -647,13 +612,11 @@ CREATE TABLE IF NOT EXISTS `transaksi_pembayaran` (
 CREATE TABLE IF NOT EXISTS `transaksi_ppn` (
   `id_transaksi_ppn` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik PPN transaksi',
   `id_transaksi` int DEFAULT NULL COMMENT 'Transaksi terkait, merujuk transaksi.id_transaksi',
-  `id_akses` int NOT NULL COMMENT 'Pengguna yang mencatat, merujuk akses.id_akses',
-  `ppn_persen` int NOT NULL COMMENT 'Tarif PPN dalam persen',
-  `ppn_rp` bigint NOT NULL COMMENT 'Nilai PPN (Rp)',
+  `ppn_persen` decimal(15,2) NOT NULL COMMENT 'Tarif PPN dalam persen',
+  `ppn_rp` decimal(15,2) NOT NULL COMMENT 'Nilai PPN (Rp)',
   PRIMARY KEY (`id_transaksi_ppn`),
-  KEY `idx_ppn_transaksi` (`id_transaksi`),
-  KEY `idx_ppn_akses` (`id_akses`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='PPN pada transaksi operasional';
+  KEY `idx_ppn_transaksi` (`id_transaksi`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Tabel pembantu, menyimpan informasi PPN dari tabel transaksi';
 
 -- --------------------------------------------------------
 
@@ -684,7 +647,7 @@ CREATE TABLE IF NOT EXISTS `transaksi_rincian_operasional` (
   `id_transaksi` int NOT NULL COMMENT 'ID transaksi dari tabel transaksi',
   `rincian` varchar(255) NOT NULL COMMENT 'Keterangan rincian',
   `harga` bigint UNSIGNED DEFAULT NULL COMMENT 'Harga per rincian',
-  `qty` bigint UNSIGNED DEFAULT NULL COMMENT 'Kuantitas',
+  `qty` decimal(15,2) UNSIGNED DEFAULT NULL COMMENT 'Kuantitas',
   `subtotal` bigint UNSIGNED DEFAULT NULL COMMENT 'harga * qty',
   `diskon` bigint UNSIGNED DEFAULT NULL COMMENT 'diskon total (Rp)',
   `total` bigint NOT NULL COMMENT 'subtotal - diskon',
@@ -700,12 +663,25 @@ CREATE TABLE IF NOT EXISTS `transaksi_rincian_operasional` (
 
 CREATE TABLE IF NOT EXISTS `transaksi_setting` (
   `id_transaksi_setting` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik pengaturan transaksi',
-  `id_akses` int NOT NULL COMMENT 'Pengguna pemilik pengaturan, merujuk akses.id_akses',
   `ppn` varchar(20) NOT NULL COMMENT 'Mode/status penggunaan PPN',
   `ppn_set_persen` int DEFAULT NULL COMMENT 'Tarif PPN bawaan dalam persen',
-  PRIMARY KEY (`id_transaksi_setting`),
-  KEY `idx_setting_akses` (`id_akses`)
+  PRIMARY KEY (`id_transaksi_setting`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Pengaturan PPN transaksi untuk setiap pengguna';
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `transaksi_tempo`
+--
+
+CREATE TABLE IF NOT EXISTS `transaksi_tempo` (
+  `id_transaksi_tempo` int NOT NULL AUTO_INCREMENT COMMENT 'ID Primaru tempo',
+  `id_transaksi` int NOT NULL COMMENT 'Dari tabel Transaksi',
+  `tanggal_tempo` date NOT NULL COMMENT 'Tanggal jatuh tempo',
+  `tanggal_peringatan` date NOT NULL COMMENT 'Tanggal peringatan (Default sama dengan tanggal tempo)',
+  PRIMARY KEY (`id_transaksi_tempo`),
+  UNIQUE KEY `uq_tempo_transaksi` (`id_transaksi`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Mencatat tempo utang/piutang';
 
 --
 -- Constraints for dumped tables
@@ -803,6 +779,7 @@ ALTER TABLE `transaksi_bulk`
 --
 ALTER TABLE `transaksi_kas`
   ADD CONSTRAINT `kas_to_id_kas` FOREIGN KEY (`id_kas`) REFERENCES `kas` (`id_kas`) ON DELETE RESTRICT ON UPDATE CASCADE,
+  ADD CONSTRAINT `kas_to_pembayaran` FOREIGN KEY (`id_transaksi_pembayaran`) REFERENCES `transaksi_pembayaran` (`id_transaksi_pembayaran`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `kas_to_transaksi` FOREIGN KEY (`id_transaksi`) REFERENCES `transaksi` (`id_transaksi`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
@@ -812,6 +789,12 @@ ALTER TABLE `transaksi_pembayaran`
   ADD CONSTRAINT `pembayaran_to_akses_1` FOREIGN KEY (`CreatById`) REFERENCES `akses` (`id_akses`) ON DELETE SET NULL ON UPDATE RESTRICT,
   ADD CONSTRAINT `pembayaran_to_akses_2` FOREIGN KEY (`UpdateById`) REFERENCES `akses` (`id_akses`) ON DELETE SET NULL ON UPDATE RESTRICT,
   ADD CONSTRAINT `permbayaran_to_transaksi` FOREIGN KEY (`id_transaksi`) REFERENCES `transaksi` (`id_transaksi`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Constraints for table `transaksi_ppn`
+--
+ALTER TABLE `transaksi_ppn`
+  ADD CONSTRAINT `transaksi_ppn_to_transaksi` FOREIGN KEY (`id_transaksi`) REFERENCES `transaksi` (`id_transaksi`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Constraints for table `transaksi_rincian`
@@ -824,6 +807,12 @@ ALTER TABLE `transaksi_rincian`
 --
 ALTER TABLE `transaksi_rincian_operasional`
   ADD CONSTRAINT `rincian_op_to_transaksi` FOREIGN KEY (`id_transaksi`) REFERENCES `transaksi` (`id_transaksi`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Constraints for table `transaksi_tempo`
+--
+ALTER TABLE `transaksi_tempo`
+  ADD CONSTRAINT `tempo_to_transaksi` FOREIGN KEY (`id_transaksi`) REFERENCES `transaksi` (`id_transaksi`) ON DELETE CASCADE ON UPDATE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

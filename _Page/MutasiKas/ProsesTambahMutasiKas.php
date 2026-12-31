@@ -14,7 +14,7 @@
 
     // Simpan transaksi, catatan kas, dan pembayaran dalam satu proses
     try {
-        $kode = BuatKodeMutasi($Conn);
+        $kode = BuatKodeTransaksi($Conn, 'MUT');
         $now  = WaktuUtc();
         $Conn->begin_transaction();
         $kas = KunciKas($Conn, array_filter([$input['asal'], $input['tujuan']]));
@@ -35,15 +35,17 @@
         $stmt->execute();
         $id_transaksi = $Conn->insert_id;
         $stmt->close();
-        CatatKasMutasi($Conn, $id_transaksi, $input);
 
         // Saldo awal bukan pembayaran, jadi tidak dicatat pada transaksi_pembayaran
+        $id_pembayaran = null;
         if (!$saldoAwal) {
-            $stmt = $Conn->prepare("INSERT INTO transaksi_pembayaran (id_transaksi, metode, nominal, CreateAt, CreatById, CreatByName) VALUES (?, ?, ?, ?, ?, ?)");
-            $stmt->bind_param("isisis", $id_transaksi, $input['metode'], $input['nominal'], $now, $SessionIdAkses, $namaAkses);
+            $stmt = $Conn->prepare("INSERT INTO transaksi_pembayaran (id_transaksi, datetime_pembayaran, metode, nominal, CreateAt, CreatById, CreatByName) VALUES (?, ?, ?, ?, ?, ?, ?)");
+            $stmt->bind_param("issisis", $id_transaksi, $input['waktu'], $input['metode'], $input['nominal'], $now, $SessionIdAkses, $namaAkses);
             $stmt->execute();
+            $id_pembayaran = $Conn->insert_id;
             $stmt->close();
         }
+        CatatKasMutasi($Conn, $id_transaksi, $input, $id_pembayaran);
         $Conn->commit();
     } catch (Throwable $e) {
         $Conn->rollback();

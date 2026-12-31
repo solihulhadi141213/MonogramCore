@@ -57,4 +57,27 @@
         $teks = ($jumlah < 0 ? '-' : '') . 'Rp ' . number_format(abs((float)$jumlah), 0, ',', '.');
         return $jumlah < 0 ? '<span class="text-danger">' . $teks . '</span>' : $teks;
     }
+
+    // Menyusun pilihan kas; $tanpaCatatan = true hanya menampilkan kas terpilih dan kas yang belum memiliki catatan
+    function OpsiKas($Conn, $terpilih = 0, $tanpaCatatan = false) {
+        $html = '<option value=""></option>';
+        foreach ($Conn->query("SELECT id_kas, nama_kas FROM kas k" . ($tanpaCatatan ? " WHERE k.id_kas = " . (int)$terpilih . " OR NOT EXISTS (SELECT 1 FROM transaksi_kas tk WHERE tk.id_kas = k.id_kas)" : "") . " ORDER BY nama_kas ASC, id_kas ASC") as $kas) {
+            $html .= '<option value="' . (int)$kas['id_kas'] . '"' . ((int)$kas['id_kas'] === (int)$terpilih ? ' selected' : '') . '>' . Esc($kas['nama_kas']) . '</option>';
+        }
+        return $html;
+    }
+
+    // Menampilkan rekening dan jumlah kas; transaksi yang sedang diedit tidak ikut dihitung
+    function DetailKas($Conn, $kas, $kecualiTransaksi = 0) {
+        $rekening = trim((string)$kas['rekening_no']) === '' ? 'Tanpa rekening' : trim($kas['rekening_bank'] . ' ' . SensorNomor($kas['rekening_no']));
+        return '<small class="text-muted">' . Esc($rekening) . ' - Jumlah kas' . ($kecualiTransaksi > 0 ? ' di luar data ini' : '') . ': <b>' . TampilJumlahKas(JumlahKas($Conn, (int)$kas['id_kas'], $kecualiTransaksi)) . '</b></small>';
+    }
+
+    // Menghentikan proses jika jumlah kas tidak cukup; dijalankan setelah KunciKas di dalam transaksi database
+    function PeriksaKasCukup($Conn, $nama_kas, $tersedia, $dibutuhkan, $akhiran = '') {
+        if ($tersedia < $dibutuhkan) {
+            $Conn->rollback();
+            PesanGagal('Jumlah kas ' . $nama_kas . ' tidak cukup. Tersedia ' . strip_tags(TampilJumlahKas($tersedia)) . ', dibutuhkan ' . TampilJumlahKas($dibutuhkan) . $akhiran . '.');
+        }
+    }
 ?>
