@@ -4,7 +4,7 @@
     include_once "_Page/Penjualan/_FungsiPenjualan.php";
     $csrfToken = TokenCsrf();
     $Ijin = [];
-    foreach (['daftar' => 'Daftar Penjualan', 'detail' => 'Detail Penjualan', 'tambah' => 'Tambah Penjualan', 'edit' => 'Edit Penjualan', 'hapus' => 'Hapus Penjualan', 'retur' => 'Retur Penjualan', 'bayar' => 'Pembayaran Penjualan', 'anggota' => 'Detail Member', 'pengaturan' => 'Pengaturan Penjualan'] as $kunci => $kode) {
+    foreach (['daftar' => 'Daftar Penjualan', 'detail' => 'Detail Penjualan', 'tambah' => 'Tambah Penjualan', 'edit' => 'Edit Penjualan', 'hapus' => 'Hapus Penjualan', 'retur' => 'Retur Penjualan', 'bayar' => 'Pembayaran Penjualan', 'cetak' => 'Cetak Invoice', 'export' => 'Export Penjualan', 'anggota' => 'Detail Member', 'pengaturan' => 'Pengaturan Penjualan'] as $kunci => $kode) {
         $Ijin[$kunci] = IjinAksesSaya($Conn, $SessionIdAkses, $kode) === 'Ada';
     }
     if ($Ijin['daftar']) {
@@ -119,6 +119,14 @@
                 <!-- Isi modal dimuat melalui AJAX -->
             </div>
             <div class="modal-footer">
+                <?php if ($kunci === 'detail' && $Ijin['cetak']) { ?>
+                <button type="button" class="btn btn-outline-dark cetak-nota-simple">
+                    <i class="bi bi-receipt"></i> Nota Simple
+                </button>
+                <button type="button" class="btn btn-outline-dark cetak-nota-besar">
+                    <i class="bi bi-printer"></i> Nota Besar
+                </button>
+                <?php } ?>
                 <?php if ($kunci === 'detail') { ?>
                 <button type="button" class="btn btn-primary" id="LihatSelengkapnya">
                     <i class="bi bi-box-arrow-up-right"></i> Lihat Selengkapnya
@@ -371,6 +379,70 @@
                 <div class="modal-footer">
                     <button type="submit" class="btn btn-danger">
                         <i class="bi bi-trash"></i> Ya, Hapus
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<?php } ?>
+
+<?php if ($Ijin['cetak']) { ?>
+<!-- Form pembuka nota pada tab baru; alamat dan ID transaksi diisi Penjualan.js. -->
+<form method="POST" target="_blank" id="FormNotaPenjualan">
+    <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+    <input type="hidden" name="id_transaksi" value="">
+</form>
+
+<!-- Modal setelah penjualan tersimpan. -->
+<div class="modal fade" id="ModalSelesaiPenjualan" tabindex="-1">
+    <div class="modal-dialog modal-md modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-dark"><i class="bi bi-check-circle"></i> Penjualan Tersimpan</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div class="mb-2" id="KodeSelesaiPenjualan"></div>
+                <div>Kembalian</div>
+                <b class="fs-2" id="KembalianSelesaiPenjualan"></b>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-dark cetak-nota-simple">
+                    <i class="bi bi-receipt"></i> Nota Simple
+                </button>
+                <button type="button" class="btn btn-outline-dark cetak-nota-besar">
+                    <i class="bi bi-printer"></i> Nota Besar
+                </button>
+                <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle"></i> Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<?php } ?>
+
+<?php if ($Ijin['export']) { ?>
+<!-- Modal export daftar penjualan ke Excel. -->
+<div class="modal fade" id="ModalExportPenjualan" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="_Page/Penjualan/ProsesExportPenjualan.php" method="POST" target="_blank" id="ProsesExportPenjualan">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-cloud-arrow-down"></i> Export Penjualan</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="FormExportPenjualan">
+                    <!-- Isi modal dimuat melalui AJAX -->
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check"></i> Mulai Export
                     </button>
                     <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
                         <i class="bi bi-x-circle"></i> Tutup

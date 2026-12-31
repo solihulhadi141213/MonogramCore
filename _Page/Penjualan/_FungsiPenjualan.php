@@ -69,6 +69,19 @@
         return implode(' AND ', $syarat);
     }
 
+    // Menyusun lanjutan query export sesuai filter tabel tanpa batas halaman; $gabung menambahkan tabel lain sebelum syarat
+    function QueryExportPenjualan($Conn, $gabung = '') {
+        $syarat  = array_filter([SyaratPenjualan()]);
+        $keyword = is_string($_POST['keyword'] ?? null) ? trim($_POST['keyword']) : '';
+        if ($keyword !== '') {
+            $cari     = $Conn->real_escape_string(addcslashes($keyword, '%_\\'));
+            $syarat[] = '(' . implode(' OR ', array_map(fn($kolom) => "t.{$kolom} LIKE '%{$cari}%'", CARI_PENJUALAN)) . ')';
+        }
+        $urutan = in_array($_POST['OrderBy'] ?? '', array_merge(CARI_PENJUALAN, URUTAN_PENJUALAN), true) ? $_POST['OrderBy'] : 'id_transaksi';
+        $arah   = ($_POST['ShortBy'] ?? '') === 'ASC' ? 'ASC' : 'DESC';
+        return 'FROM ' . SUMBER_PENJUALAN . " t {$gabung} " . ($syarat ? 'WHERE ' . implode(' AND ', $syarat) : '') . " ORDER BY t.{$urutan} {$arah}, t.id_transaksi DESC";
+    }
+
     // Menampilkan kategori transaksi sebagai badge
     function LabelKategoriPenjualan($kategori) {
         return $kategori === 'Penjualan' ? '<span class="badge bg-primary">Penjualan</span>' : '<span class="badge bg-warning text-dark">Retur</span>';

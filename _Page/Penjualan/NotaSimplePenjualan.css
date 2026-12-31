@@ -1,0 +1,138 @@
+/* Nota Simple: semua ukuran berasal dari lebar kertas (--lebar) dan zoom (--zoom) */
+:root {
+    --lebar: min(360px, 100vw);
+    --zoom: 1;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #e9ecef;
+    color: #000;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Pengaturan yang hanya tampil di layar */
+.pengaturan {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px;
+    background: #fff;
+    border-bottom: 1px solid #ced4da;
+    font-size: 15px;
+}
+
+.pengaturan output {
+    min-width: 45px;
+}
+
+.pengaturan button {
+    padding: 7px 16px;
+    border: 1px solid #212529;
+    border-radius: 4px;
+    background: #fff;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.pengaturan #CetakNota {
+    border-color: #3b71ca;
+    background: #3b71ca;
+    color: #fff;
+}
+
+.pengaturan small {
+    flex-basis: 100%;
+    text-align: center;
+    color: #6c757d;
+}
+
+/* Isi nota; satuan em membuat jarak dan logo ikut berubah bersama ukuran huruf */
+.nota {
+    width: var(--lebar);
+    margin: 20px auto;
+    padding: calc(var(--lebar) * 0.04);
+    background: #fff;
+    font-size: calc(var(--lebar) * 0.044 * var(--zoom));
+    line-height: 1.35;
+    overflow-wrap: break-word;
+}
+
+.nota header,
+.nota footer,
+.nota .judul {
+    text-align: center;
+}
+
+.nota header img {
+    display: block;
+    width: 5em;
+    height: 5em;
+    margin: 0 auto 0.4em;
+    object-fit: contain;
+}
+
+.nota hr {
+    margin: 0.5em 0;
+    border: 0;
+    border-top: 1px dashed #000;
+}
+
+/* Nilai turun ke baris berikutnya jika tidak muat, sehingga angka tidak pernah terpotong */
+.nota .baris {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: 0.6em;
+}
+
+.nota .baris span {
+    max-width: 100%;
+}
+
+.nota .baris span:last-child {
+    margin-left: auto;
+    text-align: right;
+}
+
+.nota .barang {
+    margin-bottom: 0.35em;
+    break-inside: avoid;
+}
+
+.nota .besar {
+    font-size: 1.2em;
+}
+
+.nota .tebal {
+    font-weight: bold;
+}
+
+@media print {
+    @page {
+        margin: 0;
+    }
+
+    /* Pada saat mencetak, 100vw adalah lebar kertas yang dipilih pada printer */
+    :root {
+        --lebar: 100vw;
+    }
+
+    body {
+        background: #fff;
+    }
+
+    .pengaturan {
+        display: none;
+    }
+
+    .nota {
+        margin: 0;
+    }
+}

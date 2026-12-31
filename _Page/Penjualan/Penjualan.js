@@ -368,7 +368,14 @@ $(document).ready(function () {
             var hasil = JSON.parse(notifikasi.find('.pesan-peringatan').text());
             notifikasi.html('');
             tagihan = null;
-            FormAjax.toast('Penjualan ' + hasil.kode + ' berhasil ' + (idEdit ? 'diperbarui' : 'disimpan') + '. Kembalian ' + rupiah(hasil.kembalian) + '.');
+            // Penjualan baru menampilkan kembalian dan tombol cetak; tanpa izin cetak cukup pemberitahuan
+            if (!idEdit && $('#ModalSelesaiPenjualan').length) {
+                $('#KodeSelesaiPenjualan').text(hasil.kode);
+                $('#KembalianSelesaiPenjualan').text(rupiah(hasil.kembalian));
+                $('#ModalSelesaiPenjualan').data('id', hasil.id).modal('show');
+            } else {
+                FormAjax.toast('Penjualan ' + hasil.kode + ' berhasil ' + (idEdit ? 'diperbarui' : 'disimpan') + '. Kembalian ' + rupiah(hasil.kembalian) + '.');
+            }
             // Form yang sudah tersimpan diganti pada riwayat browser agar tidak terbuka kembali
             window.history.replaceState(null, '', 'index.php?Page=Penjualan' + ($('#HalamanDetailPenjualan').length ? '&detail=' + hasil.id : ''));
             tampilkanHalaman();
@@ -459,6 +466,41 @@ $(document).ready(function () {
         if (!peringatan.val() || peringatan.val() > this.value) {
             peringatan.val(this.value);
         }
+    });
+
+    // ---- Nota dan export ----
+    // ID transaksi diambil dari menu opsi, modal yang terbuka, atau halaman detail
+    $(document).on('click', '.cetak-nota-simple, .cetak-nota-besar', function () {
+        var modal = $(this).closest('.modal');
+        var id = $(this).data('id') || modal.data('id');
+        if (!id && modal.is('#ModalDetailPenjualan')) {
+            id = $('#IdDetailPenjualan').val();
+        } else if (!id && !modal.length) {
+            id = new URLSearchParams(window.location.search).get('detail');
+        }
+        if (id) {
+            var form = $('#FormNotaPenjualan').attr('action', folder + ($(this).hasClass('cetak-nota-simple') ? 'NotaSimplePenjualan.php' : 'NotaBesarPenjualan.php'));
+            form.find('[name="id_transaksi"]').val(id);
+            form[0].submit();
+        }
+    });
+    $('#ModalSelesaiPenjualan').on('shown.bs.modal', function () {
+        $(this).find('.cetak-nota-simple').trigger('focus');
+    });
+
+    // Ringkasan export mengikuti filter tabel; tombol export aktif setelah datanya tersedia
+    $('#ModalExportPenjualan').on('show.bs.modal', function () {
+        var target = $('#FormExportPenjualan').html('Loading...');
+        var tombol = $('#ProsesExportPenjualan button[type="submit"]').prop('disabled', true);
+        $.post(folder + 'FormExportPenjualan.php', $('#ProsesFilter').serialize()).done(function (data) {
+            target.html(data);
+            tombol.prop('disabled', target.find('[name="ShortBy"]').length === 0);
+        }).fail(function (xhr) {
+            target.html(xhr.responseText || gagalKoneksi);
+        });
+    });
+    $('#ProsesExportPenjualan').on('submit', function () {
+        $('#ModalExportPenjualan').modal('hide');
     });
 
     // ---- Retur penjualan ----

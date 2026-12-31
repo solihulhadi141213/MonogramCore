@@ -221,6 +221,8 @@ Tahap 4 menambahkan pembayaran, edit, dan hapus penjualan. Piutang dapat dicicil
 
 Tahap 5 menambahkan retur penjualan dengan izin `Retur Penjualan`. Satu retur berlaku untuk satu rincian penjualan dan QTY-nya tidak boleh melebihi sisa yang belum diretur. Nilainya dihitung server dari harga, diskon, dan PPN saat penjualan, lalu memotong piutang lebih dulu; sisanya dikembalikan dari kas, dan kekurangannya menjadi utang bertempo. Barang `Layak Jual` kembali ke stok dan batch asalnya, sedangkan `Rusak` hanya dicatat. Retur tidak dapat diedit, dan saat dihapus stok, kas, serta piutangnya dipulihkan. Nota dan export dikerjakan pada tahap berikutnya.
 
+Tahap 6 menambahkan nota dan export. Nota Simple adalah halaman HTML yang lebarnya mengikuti ukuran kertas printer; ukuran hurufnya mengikuti lebar tersebut dan dapat diatur melalui zoom yang tersimpan pada browser. Nota Besar adalah PDF A4. Keduanya memakai izin `Cetak Invoice` dan tersedia pada menu opsi, detail transaksi, serta setelah penjualan tersimpan. Export Excel memakai izin `Export Penjualan`, mengikuti filter tabel, dan berisi sheet transaksi, rincian, serta retur.
+
 Rencana lengkap ada di `.agent/Prompt/Penjualan.md`.
 
 ### Biaya Operasional

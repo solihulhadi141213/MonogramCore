@@ -8,6 +8,7 @@
     // Menu opsi disusun hanya dari tindakan yang diizinkan
     $IjinDetail  = IjinAksesSaya($Conn, $SessionIdAkses, 'Detail Penjualan') === 'Ada';
     $IjinAnggota = IjinAksesSaya($Conn, $SessionIdAkses, 'Detail Member') === 'Ada';
+    $IjinCetak   = IjinAksesSaya($Conn, $SessionIdAkses, 'Cetak Invoice') === 'Ada';
     $IjinBayar   = IjinAksesSaya($Conn, $SessionIdAkses, 'Pembayaran Penjualan') === 'Ada';
     $IjinEdit    = IjinAksesSaya($Conn, $SessionIdAkses, 'Edit Penjualan') === 'Ada';
     $IjinRetur   = IjinAksesSaya($Conn, $SessionIdAkses, 'Retur Penjualan') === 'Ada';
@@ -23,6 +24,8 @@
         $penjualan = $data['kategori_transaksi'] === 'Penjualan';
         $menu      = array_values(array_filter([
             $IjinDetail ? ['ModalDetailPenjualan', 'bi-info-circle', 'Detail'] : null,
+            $IjinCetak ? ['.cetak-nota-simple', 'bi-receipt', 'Nota Simple'] : null,
+            $IjinCetak ? ['.cetak-nota-besar', 'bi-printer', 'Nota Besar'] : null,
             $IjinBayar ? ['ModalPembayaranPenjualan', 'bi-cash-stack', 'Pembayaran'] : null,
             $IjinEdit && $penjualan ? ['.buka-edit-penjualan', 'bi-pencil', 'Edit'] : null,
             $IjinHapus && $penjualan ? ['ModalHapusPenjualan', 'bi-trash', 'Hapus'] : null,

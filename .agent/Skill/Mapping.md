@@ -44,7 +44,7 @@ Dokumen ini memetakan direktori dan berkas berdasarkan fungsi aktualnya. Daftar 
 | Transaksi operasional | `_Page/TransaksiOperasional/TransaksiOperasional.php` | Pencatatan biaya operasional, rincian, pembayaran, dan utang. |
 | Pembayaran | `_Page/Pembayaran/Pembayaran.php` | Pencatatan, konfirmasi, edit, hapus, dan export pembayaran. |
 | Pembelian | `_Page/Pembelian/Pembelian.php` | Transaksi pembelian, rincian barang, supplier, jurnal, dan dokumen transaksi. |
-| Penjualan | `_Page/Penjualan/Penjualan.php` | Daftar dan detail penjualan serta retur, dan pengaturan PPN bawaan. |
+| Penjualan | `_Page/Penjualan/Penjualan.php` | Daftar, detail, nota, dan export penjualan serta retur, dan pengaturan PPN bawaan. |
 | Rekap member | `_Page/RekapAnggota/RekapAnggota.php` | Rekap dan cetak data member. |
 | Rekap jual beli | `_Page/RekapJualBeli/RekapJualBeli.php` | Rekap dan grafik transaksi penjualan/pembelian, ekspor PDF/Excel. |
 | Rekap operasional | `_Page/RekapTransaksi/RekapTransaksi.php` | Grafik dan export rekap transaksi operasional. |
@@ -236,6 +236,8 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Hapus penjualan:** `FormHapusPenjualan.php`, `ProsesHapusPenjualan.php`.
 - **Pembayaran penjualan dan retur:** `FormPembayaranPenjualan.php` (daftar), `_FieldPembayaranPenjualan.php`, `FormTambahPembayaranPenjualan.php`, `FormEditPembayaranPenjualan.php`, `FormHapusPembayaranPenjualan.php`, `ProsesTambahPembayaranPenjualan.php`, `ProsesEditPembayaranPenjualan.php`, `ProsesHapusPembayaranPenjualan.php`. Tanggal tempo memakai `_FieldTempoOperasional.php` dari `_Page/TransaksiOperasional`.
 - **Retur penjualan:** `FormReturPenjualan.php`, `PilihanReturPenjualan.php` (Select2 penjualan), `IsianReturPenjualan.php` (rincian dan isian), `HitungReturPenjualan.php` (JSON nilai retur), `ProsesReturPenjualan.php`, `FormHapusReturPenjualan.php`, `ProsesHapusReturPenjualan.php`.
+- **Nota:** `NotaSimplePenjualan.php` beserta `NotaSimplePenjualan.css` dan `NotaSimplePenjualan.js` (halaman HTML yang lebarnya mengikuti kertas, dengan zoom), `NotaBesarPenjualan.php` (PDF A4).
+- **Export:** `FormExportPenjualan.php`, `ProsesExportPenjualan.php` (memakai `_Page/Barang/_FungsiExcel.php`).
 - **Pengaturan PPN:** `FormPengaturanPenjualan.php`, `ProsesPengaturanPenjualan.php`.
 
 ### `_Page/RekapAnggota` — laporan member

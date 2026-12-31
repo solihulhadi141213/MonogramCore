@@ -12,6 +12,8 @@
     $IjinTambah     = IjinAksesSaya($Conn, $SessionIdAkses, 'Tambah Penjualan') === 'Ada';
     $IjinEdit       = IjinAksesSaya($Conn, $SessionIdAkses, 'Edit Penjualan') === 'Ada';
     $IjinRetur      = IjinAksesSaya($Conn, $SessionIdAkses, 'Retur Penjualan') === 'Ada';
+    $IjinCetak      = IjinAksesSaya($Conn, $SessionIdAkses, 'Cetak Invoice') === 'Ada';
+    $IjinExport     = IjinAksesSaya($Conn, $SessionIdAkses, 'Export Penjualan') === 'Ada';
     $IjinPengaturan = IjinAksesSaya($Conn, $SessionIdAkses, 'Pengaturan Penjualan') === 'Ada';
 ?>
     <div class="pagetitle">
@@ -48,6 +50,11 @@
                                 <?php if ($IjinPengaturan) { ?>
                                     <button type="button" class="btn btn-md btn-secondary btn-floating" data-bs-toggle="modal" data-bs-target="#ModalPengaturanPenjualan" title="Pengaturan PPN">
                                         <i class="bi bi-gear"></i>
+                                    </button>
+                                <?php } ?>
+                                <?php if ($IjinExport) { ?>
+                                    <button type="button" class="btn btn-md btn-secondary btn-floating" data-bs-toggle="modal" data-bs-target="#ModalExportPenjualan" title="Export Penjualan">
+                                        <i class="bi bi-cloud-arrow-down"></i>
                                     </button>
                                 <?php } ?>
                                 <button type="button" class="btn btn-md btn-outline-dark btn-floating" data-bs-toggle="modal" data-bs-target="#ModalFilter" title="Filter Data Penjualan">
@@ -213,6 +220,14 @@
                                 <b class="card-title"><i class="bi bi-info-circle"></i> Detail Transaksi</b>
                             </div>
                             <div class="col-4 text-end mb-2">
+                                <?php if ($IjinCetak) { ?>
+                                    <button type="button" class="btn btn-md btn-outline-dark btn-floating cetak-nota-simple" title="Cetak Nota Simple">
+                                        <i class="bi bi-receipt"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-md btn-outline-dark btn-floating cetak-nota-besar" title="Cetak Nota Besar">
+                                        <i class="bi bi-printer"></i>
+                                    </button>
+                                <?php } ?>
                                 <button type="button" class="btn btn-md btn-dark btn-floating kembali-ke-daftar" title="Kembali Ke Daftar Penjualan">
                                     <i class="bi bi-chevron-left"></i>
                                 </button>
