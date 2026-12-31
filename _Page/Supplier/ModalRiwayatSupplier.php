@@ -90,58 +90,32 @@
         </div>
     </div>
 </div>
+<?php if (IjinAksesSaya($Conn, $SessionIdAkses, 'Detail Pembelian') === 'Ada') { ?>
+<!-- Modal detail transaksi, isinya sama dengan modal detail pada halaman Pembelian. -->
 <div class="modal fade" id="ModalDetailTransaksi" tabindex="-1">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-xl">
         <div class="modal-content">
-            <form action="index.php" method="GET">
-                <input type="hidden" name="Page" value="Pembelian">
-                <input type="hidden" name="Sub" value="DetailPembelian">
-                <div class="modal-header">
-                    <h5 class="modal-title text-dark"><i class="bi bi-info-circle"></i> Detail Transaksi</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="row mb-3">
-                        <div class="col-12" id="FormDetailTransaksi">
-                            <!-- Form Detail Transaksi Disini -->
-                        </div>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col-12">
-                            <div class="table table-responsive">
-                                <table class="table table-hover table-striped">
-                                    <thead>
-                                        <tr>
-                                            <th><b>No</b></th>
-                                            <th><b>Barang</b></th>
-                                            <th><b>QTY</b></th>
-                                            <th><b>Harga</b></th>
-                                            <th><b>PPN</b></th>
-                                            <th><b>Diskon</b></th>
-                                            <th><b>Subtotal</b></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="ListRincianTransaksi">
-                                        <!-- List Detail Transaksi Disini -->
-                                    </tbody>
-                                </table>
-                            </div>
-                            
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="submit" class="btn btn-md btn-outline-info btn-rounded" id="ButtonSelengkapnyaTransaksi">
-                        <i class="bi bi-three-dots"></i> Selengkapnya
-                    </button>
-                    <button type="button" class="btn btn-dark btn-rounded" data-bs-dismiss="modal">
-                        <i class="bi bi-x-circle"></i> Tutup
-                    </button>
-                </div>
+            <div class="modal-header">
+                <h5 class="modal-title text-dark"><i class="bi bi-info-circle"></i> Detail Transaksi</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-        </form>
+            <div class="modal-body" id="FormDetailTransaksi">
+                <!-- Isi modal dimuat melalui AJAX -->
+            </div>
+            <div class="modal-footer">
+                <?php if (IjinAksesSaya($Conn, $SessionIdAkses, 'Daftar Pembelian') === 'Ada') { ?>
+                <button type="button" class="btn btn-primary" id="ButtonSelengkapnyaTransaksi">
+                    <i class="bi bi-box-arrow-up-right"></i> Lihat Selengkapnya
+                </button>
+                <?php } ?>
+                <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle"></i> Tutup
+                </button>
+            </div>
+        </div>
     </div>
 </div>
+<?php } ?>
 
 <div class="modal fade" id="ModalExportTransaksi" tabindex="-1">
     <div class="modal-dialog modal-md">
@@ -287,7 +261,8 @@
 <div class="modal fade" id="ModalExportRincian" tabindex="-1">
     <div class="modal-dialog modal-md">
         <div class="modal-content">
-            <form action="_Page/Supplier/ProsesExportRiwayatRincianTransaksi.php" method="POST" id="ProsesExportRincian">
+            <form action="_Page/Supplier/ProsesExportRiwayatRincianTransaksi.php" method="POST" target="_blank" id="ProsesExportRincian">
+                <input type="hidden" name="csrf_token" value="<?php echo TokenCsrf(); ?>">
                 <input type="hidden" name="id_supplier" id="put_id_supplier_for_export_rincian_transaksi">
                 <div class="modal-header">
                     <h5 class="modal-title text-dark"><i class="bi bi-download"></i> Export Rincian Transaksi</h5>
@@ -319,8 +294,8 @@
                         </div>
                     </div>
                     <div class="row mb-3">
-                        <div class="col-12" id="NotifikasiExportRincian">
-                            <!-- Notifikasi Export Rincian Transaksi Disini -->
+                        <div class="col-12">
+                            <small class="text-muted">Kosongkan periode untuk mengekspor seluruh rincian.</small>
                         </div>
                     </div>
                 </div>

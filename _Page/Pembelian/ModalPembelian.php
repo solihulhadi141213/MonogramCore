@@ -4,7 +4,7 @@
     include_once "_Page/Pembelian/_FungsiPembelian.php";
     $csrfToken = TokenCsrf();
     $Ijin = [];
-    foreach (['daftar' => 'Daftar Pembelian', 'detail' => 'Detail Pembelian', 'supplier' => 'Detail Supplier', 'tambah' => 'Tambah Pembelian', 'edit' => 'Edit Pembelian', 'hapus' => 'Hapus Pembelian', 'retur' => 'Retur Pembelian', 'bayar' => 'Pembayaran Pembelian', 'supplier_baru' => 'Tambah Supplier', 'barang_baru' => 'Tambah Barang'] as $kunci => $kode) {
+    foreach (['daftar' => 'Daftar Pembelian', 'detail' => 'Detail Pembelian', 'supplier' => 'Detail Supplier', 'tambah' => 'Tambah Pembelian', 'edit' => 'Edit Pembelian', 'hapus' => 'Hapus Pembelian', 'retur' => 'Retur Pembelian', 'cetak' => 'Cetak Pembelian', 'export' => 'Export Pembelian', 'bayar' => 'Pembayaran Pembelian', 'supplier_baru' => 'Tambah Supplier', 'barang_baru' => 'Tambah Barang'] as $kunci => $kode) {
         $Ijin[$kunci] = IjinAksesSaya($Conn, $SessionIdAkses, $kode) === 'Ada';
     }
     if ($Ijin['daftar']) {
@@ -119,6 +119,11 @@
                 <!-- Isi modal dimuat melalui AJAX -->
             </div>
             <div class="modal-footer">
+                <?php if ($kunci === 'detail' && $Ijin['cetak']) { ?>
+                <button type="button" class="btn btn-outline-dark cetak-nota-pembelian">
+                    <i class="bi bi-printer"></i> Cetak Nota
+                </button>
+                <?php } ?>
                 <?php if ($kunci === 'detail') { ?>
                 <button type="button" class="btn btn-primary" id="LihatSelengkapnya">
                     <i class="bi bi-box-arrow-up-right"></i> Lihat Selengkapnya
@@ -132,6 +137,42 @@
     </div>
 </div>
 <?php } ?>
+<?php } ?>
+
+<?php if ($Ijin['cetak']) { ?>
+<!-- Form pembuka nota pada tab baru; ID transaksi diisi Pembelian.js. -->
+<form action="_Page/Pembelian/NotaPembelian.php" method="POST" target="_blank" id="FormNotaPembelian">
+    <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+    <input type="hidden" name="id_transaksi" value="">
+</form>
+<?php } ?>
+
+<?php if ($Ijin['export']) { ?>
+<!-- Modal export daftar pembelian ke Excel. -->
+<div class="modal fade" id="ModalExportPembelian" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="_Page/Pembelian/ProsesExportPembelian.php" method="POST" target="_blank" id="ProsesExportPembelian">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-cloud-arrow-down"></i> Export Pembelian</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body" id="FormExportPembelian">
+                    <!-- Isi modal dimuat melalui AJAX -->
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check"></i> Mulai Export
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 <?php } ?>
 
 <?php if ($Ijin['tambah'] || $Ijin['retur']) { ?>

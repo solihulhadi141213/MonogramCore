@@ -231,34 +231,18 @@ $(document).ready(function () {
             ShowRiwayatRincianTransaksi(id_supplier);
         });
 
-        //Ketiika keyword_by_riwayat_transaksi Diubah
-        $('#keyword_by_riwayat_transaksi').change(function(){
-            var keyword_by_riwayat_transaksi = $('#keyword_by_riwayat_transaksi').val();
-            $('#FormFilterKeywordRiwayatTransaksi').html('Loading...');
-            $.ajax({
-                type 	    : 'POST',
-                url 	    : '_Page/Supplier/FormFilterKeywordRiwayatTransaksi.php',
-                data 	    :  {keyword_by_riwayat_transaksi: keyword_by_riwayat_transaksi},
-                success     : function(data){
-                    $('#FormFilterKeywordRiwayatTransaksi').html(data);
-                }
+        // Isian kata kunci menyesuaikan kolom pencarian yang dipilih
+        $.each({ transaksi: ['#keyword_by_riwayat_transaksi', '#FormFilterKeywordRiwayatTransaksi'], rincian: ['#keyword_by_riwayat_rincian_transaksi', '#FormFilterKeywordRiwayatRincianTransaksi'] }, function (bagian, isi) {
+            $(isi[0]).on('change', function () {
+                var target = $(isi[1]).html('Loading...');
+                $.post(folder + 'FormFilterKeywordRiwayatTransaksi.php', { bagian: bagian, keyword_by: this.value }).done(function (data) {
+                    target.html(data);
+                }).fail(function () {
+                    target.html('<small class="text-danger">Isian gagal dimuat.</small>');
+                });
             });
         });
 
-        //Ketiika keyword_by_riwayat_rincian_transaksi Diubah
-        $('#keyword_by_riwayat_rincian_transaksi').change(function(){
-            var keyword_by_riwayat_rincian_transaksi = $('#keyword_by_riwayat_rincian_transaksi').val();
-            $('#FormFilterKeywordRiwayatRincianTransaksi').html('Loading...');
-            $.ajax({
-                type 	    : 'POST',
-                url 	    : '_Page/Supplier/FormFilterKeywordRiwayatRincianTransaksi.php',
-                data 	    :  {keyword_by_riwayat_rincian_transaksi: keyword_by_riwayat_rincian_transaksi},
-                success     : function(data){
-                    $('#FormFilterKeywordRiwayatRincianTransaksi').html(data);
-                }
-            });
-        });
-        
         //Ketika Submit Filter
         $('#ProsesFilterriwayatTransaksi').submit(function(){
             
@@ -286,153 +270,13 @@ $(document).ready(function () {
         });
     }
 
-    //Modal Detail Transaksi
-    $('#ModalDetailTransaksi').on('show.bs.modal', function (e) {
-        //Tangkap id_transaksi_jual_beli dari modal detail
-        var id_transaksi_jual_beli = $(e.relatedTarget).data('id');
-        
-        //Buka Detail Barang
-        $.ajax({
-            type 	    : 'POST',
-            url 	    : '_Page/Pembelian/detail_pembelian.php',
-            data        : {id_transaksi_jual_beli: id_transaksi_jual_beli},
-            dataType    : "json",
-            success     : function(response){
-                if(response.status=="Success"){
-
-                    var data = response.dataset;
-                    var list_rincian = response.list_rincian;
-                    
-                    //Tempelkan Ke Element
-                    $('#FormDetailTransaksi').html(`
-                        <input type="hidden" name="id" value="${id_transaksi_jual_beli}">
-                        <div class="row mb-2">
-                            <div class="col-4"><small>Tanggal</small></div>
-                            <div class="col-8">
-                                <small class="text text-grayish">${data.tanggal}</small>
-                            </div>
-                        </div>
-                        <div class="row mb-2">
-                            <div class="col-4"><small>Supplier</small></div>
-                            <div class="col-8">
-                                <a href="javascriipt:void(0);" data-bs-toggle="modal" data-bs-target="#ModalListSupplierEdit" data-id="${id_transaksi_jual_beli}" data-mode="List">
-                                    <small class="text text-grayish">${data.nama_supplier}</small>
-                                </a>
-                            </div>
-                        </div>
-                        <div class="row mb-2">
-                            <div class="col-4"><small>Kategori</small></div>
-                            <div class="col-8">
-                                <small class="text text-grayish">${data.kategori}</small>
-                            </div>
-                        </div>
-                        <div class="row mb-2">
-                            <div class="col-4"><small>Subtotal</small></div>
-                            <div class="col-8">
-                                <small class="text text-grayish">${data.subtotal_rp}</small>
-                            </div>
-                        </div>
-                        <div class="row mb-2">
-                            <div class="col-4"><small>PPN</small></div>
-                            <div class="col-8">
-                                <small class="text text-grayish">${data.ppn_rp}</small>
-                            </div>
-                        </div>
-                        <div class="row mb-2">
-                            <div class="col-4"><small>Diskon</small></div>
-                            <div class="col-8">
-                                <small class="text text-grayish">${data.diskon_rp}</small>
-                            </div>
-                        </div>
-                        <div class="row mb-2">
-                            <div class="col-4"><small>Total</small></div>
-                            <div class="col-8">
-                                <small class="text text-grayish">${data.total_rp}</small>
-                            </div>
-                        </div>
-                        <div class="row mb-2">
-                            <div class="col-4"><small>Cash</small></div>
-                            <div class="col-8">
-                                <small class="text text-grayish">${data.cash_rp}</small>
-                            </div>
-                        </div>
-                        <div class="row mb-2">
-                            <div class="col-4"><small>Kembalian</small></div>
-                            <div class="col-8">
-                                <small class="text text-grayish">${data.kembalian_rp}</small>
-                            </div>
-                        </div>
-                        <div class="row mb-2">
-                            <div class="col-4"><small>Status</small></div>
-                            <div class="col-8">
-                                <small class="text text-grayish">${data.status}</small>
-                            </div>
-                        </div>
-                    `);
-                    var rincianList = response.list_rincian;
-                    var html = "";
-
-                    // Inisialisasi total
-                    var totalPpn = 0;
-                    var totalDiskon = 0;
-                    var totalSubtotal = 0;
-
-                    if (rincianList.length > 0) {
-                        $.each(rincianList, function(index, item) {
-                            html += `
-                                <tr>
-                                    <td>${index + 1}</td>
-                                    <td>${item.nama_barang}</td>
-                                    <td>${item.qty}</td>
-                                    <td class="text-end">${item.harga_rp}</td>
-                                    <td class="text-end">${item.ppn_rp}</td>
-                                    <td class="text-end">${item.diskon_rp}</td>
-                                    <td class="text-end">${item.subtotal_rp}</td>
-                                </tr>
-                            `;
-
-                            // Hitung total
-                            totalPpn += parseFloat(item.ppn);
-                            totalDiskon += parseFloat(item.diskon);
-                            totalSubtotal += parseFloat(item.subtotal);
-                        });
-
-                        // Tambahkan baris total di akhir tabel
-                        html += `
-                            <tr class="fw-bold bg-light">
-                                <td colspan="4" class="text-center">Total</td>
-                                <td class="text-end">Rp ${totalPpn.toLocaleString("id-ID")}</td>
-                                <td class="text-end">Rp ${totalDiskon.toLocaleString("id-ID")}</td>
-                                <td class="text-end">Rp ${totalSubtotal.toLocaleString("id-ID")}</td>
-                            </tr>
-                        `;
-                    } else {
-                        html = '<tr><td colspan="7" class="text-center">Tidak ada rincian transaksi</td></tr>';
-                    }
-
-                    // Masukkan ke dalam tabel
-                    $("#ListRincianTransaksi").html(html);
-
-                    //Enable tombol
-                    $('#ButtonSelengkapnyaTransaksi').prop("disabled", false);
-                }else{
-                    //Tempelkan Notifikasi
-                    $('#FormDetailTransaksi').html(
-                        `<div class="alert alert-danger" role="alert">${response.message}</div>`
-                    );
-                    //Disable tombol
-                    $('#ButtonSelengkapnyaTransaksi').prop("disabled", true);
-                }
-            },
-            error: function () {
-                //Tempelkan Notifikasi
-                $('#FormDetailTransaksi').html(
-                    '<div class="alert alert-danger" role="alert">Terjadi kesalahan pada sistem. Silakan coba lagi.</div>'
-                );
-                //Disable tombol
-                $('#ButtonSelengkapnyaTransaksi').prop("disabled", true);
-            },
-        });
+    // Detail transaksi memakai isi yang sama dengan halaman Pembelian
+    FormAjax.modal({ modal: '#ModalDetailTransaksi', target: '#FormDetailTransaksi', url: '_Page/Pembelian/FormDetailPembelian.php', kunci: 'id_transaksi' });
+    $('#ButtonSelengkapnyaTransaksi').on('click', function () {
+        var id = $('#IdDetailPembelian').val();
+        if (id) {
+            window.location.href = 'index.php?Page=Pembelian&detail=' + id;
+        }
     });
 
     //Modal Export Transaksi
@@ -520,8 +364,9 @@ $(document).ready(function () {
                     'success'
                 );
             },
-            error: function () {
-                notif.html('<div class="alert alert-danger">Terjadi kesalahan dalam proses ekspor.</div>');
+            error: function (xhr) {
+                var pesan = { 404: 'Tidak ada data transaksi untuk periode ini.', 422: 'Periode awal dan akhir wajib diisi.' }[xhr.status] || 'Terjadi kesalahan dalam proses ekspor.';
+                notif.html('<div class="alert alert-danger">' + pesan + '</div>');
             },
             complete: function () {
                 // Kembalikan tombol ke kondisi semula
@@ -533,9 +378,6 @@ $(document).ready(function () {
 
     //Modal Export Rincian Transaksi
     $('#ModalExportRincian').on('show.bs.modal', function (e) {
-        //Kosongkan Notifikasi
-        $('#NotifikasiExportRincian').html("");
-
         //Kembalikan Button
         $('#ButtonExportRincian').prop('disabled', false).html('<i class="bi bi-download"></i> Download/Export');
 

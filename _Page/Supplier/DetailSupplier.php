@@ -155,6 +155,12 @@
                             <b class="card-title"># Riwayat Rincian Transaksi</b>
                         </div>
                         <div class="col-3 text-end">
+                            <a href="javascript:void(0);" class="btn btn-md btn-outline-secondary btn-floating" data-bs-toggle="modal" data-bs-target="#ModalExportRincian" title="Download/Export Riwayat Rincian Transaksi" data-id="<?php echo $id_supplier; ?>">
+                                <i class="bi bi-download"></i>
+                            </a>
+                            <a href="javascript:void(0);" class="btn btn-md btn-secondary btn-floating" data-bs-toggle="modal" data-bs-target="#ModalFilterRincian" title="Filter Data / Cari Data">
+                                <i class="bi bi-search"></i>
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -170,8 +176,8 @@
                                     <th><b>QTY</b></th>
                                     <th><b>Satuan</b></th>
                                     <th><b>Subtotal</b></th>
-                                    <th><b>PPN</b></th>
                                     <th><b>Diskon</b></th>
+                                    <th><b>PPN</b></th>
                                     <th><b>Jumlah</b></th>
                                 </tr>
                             </thead>

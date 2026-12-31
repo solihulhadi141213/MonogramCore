@@ -18,6 +18,7 @@
     $periode_akhir = $_POST['periode_akhir'] ?? '';
 
     if (!$id_supplier || !$periode_awal || !$periode_akhir) {
+        http_response_code(422);
         echo "Parameter tidak lengkap!";
         exit;
     }
@@ -39,6 +40,7 @@
     $jumlahData = mysqli_num_rows($resultTransaksi);
 
     if ($jumlahData == 0) {
+        http_response_code(404);
         echo "Tidak ada data transaksi untuk periode ini.";
         exit;
     }

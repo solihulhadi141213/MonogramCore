@@ -89,9 +89,9 @@ Tidak dikerjakan pada rencana ini, tetapi perlu dipertimbangkan sebelum modul tr
 
 ### Yang belum selesai dari B7 dan B8 (jangan terlupa)
 Dikerjakan setelah tabel rincian transaksi dirancang:
-- [ ] **Form hapus Barang** (`_Page/Barang/FormHapusBarang.php`): tampilkan kembali jumlah rincian transaksi yang memuat barang tersebut.
-- [ ] **Riwayat rincian barang Supplier** (`TabelRiwayatRincianTransaksi.php` dan `ProsesExportRiwayatRincianTransaksi.php`): saat ini hanya menampilkan keterangan belum tersedia. Kembalikan juga tombol filter dan export di `DetailSupplier.php`.
-- [ ] **Detail transaksi dari riwayat Supplier**: tanggal belum dapat diklik. Modal `ModalDetailTransaksi` di `ModalRiwayatSupplier.php` dan handler-nya di `Supplier.js` masih memakai struktur lama.
+- [x] **Form hapus Barang** (`_Page/Barang/FormHapusBarang.php`): tampilkan kembali jumlah rincian transaksi yang memuat barang tersebut.
+- [x] **Riwayat rincian barang Supplier** (`TabelRiwayatRincianTransaksi.php` dan `ProsesExportRiwayatRincianTransaksi.php`): saat ini hanya menampilkan keterangan belum tersedia. Kembalikan juga tombol filter dan export di `DetailSupplier.php`.
+- [x] **Detail transaksi dari riwayat Supplier**: tanggal belum dapat diklik. Modal `ModalDetailTransaksi` di `ModalRiwayatSupplier.php` dan handler-nya di `Supplier.js` masih memakai struktur lama.
 
 # Jawaban Atas Keputusan
 B1 : Tidak. Tambahkan atribut unik

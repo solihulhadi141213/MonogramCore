@@ -239,6 +239,8 @@ Tahap 4 menambahkan cicilan utang melalui modal Pembayaran, edit pembelian denga
 
 Tahap 5 menambahkan retur pembelian. Pengguna memilih pembelian asal, barang, dan QTY, lalu nilainya dihitung dari harga, diskon, dan PPN saat pembelian. Nilai retur memotong sisa utang lebih dulu dan selebihnya harus diterima penuh ke kas. Barang keluar dari stok dan batch asalnya, serta nilainya dikeluarkan dari harga pokok rata-rata. Retur ditolak jika stok atau batch tidak cukup, dan dapat dihapus untuk memulihkan stok, harga pokok, utang, dan kas.
 
+Tahap 6 menambahkan nota A4 untuk pembelian dan retur (izin `Cetak Pembelian`) serta export Excel berisi sheet transaksi, rincian, dan retur sesuai filter tabel (izin `Export Pembelian`). Halaman detail Supplier kini menampilkan riwayat rincian barang beserta filter dan exportnya, dan kode transaksi dapat diklik untuk membuka detail pembelian.
+
 Instalasi yang dibuat sebelum perubahan ini perlu menyesuaikan tabel `transaksi`, `transaksi_bulk`, dan `transaksi_retur` dengan `_Database/Schema.sql`; izin baru ditambahkan dengan menjalankan kembali `php install.php` tanpa mengimpor skema.
 
 Rencana lengkap ada di `.agent/Prompt/Pembelian.md`.

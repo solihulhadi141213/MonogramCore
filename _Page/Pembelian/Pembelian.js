@@ -469,6 +469,32 @@ $(document).ready(function () {
         }
     });
 
+    // ---- Nota dan export ----
+    // ID transaksi diambil dari menu opsi, modal detail, atau halaman detail
+    $(document).on('click', '.cetak-nota-pembelian', function () {
+        var id = $(this).data('id') || ($(this).closest('.modal').length ? $('#IdDetailPembelian').val() : new URLSearchParams(window.location.search).get('detail'));
+        if (id) {
+            var form = $('#FormNotaPembelian');
+            form.find('[name="id_transaksi"]').val(id);
+            form[0].submit();
+        }
+    });
+
+    // Ringkasan export mengikuti filter tabel; tombol export aktif setelah datanya tersedia
+    $('#ModalExportPembelian').on('show.bs.modal', function () {
+        var target = $('#FormExportPembelian').html('Loading...');
+        var tombol = $('#ProsesExportPembelian button[type="submit"]').prop('disabled', true);
+        $.post(folder + 'FormExportPembelian.php', $('#ProsesFilter').serialize()).done(function (data) {
+            target.html(data);
+            tombol.prop('disabled', target.find('[name="ShortBy"]').length === 0);
+        }).fail(function (xhr) {
+            target.html(xhr.responseText || gagalKoneksi);
+        });
+    });
+    $('#ProsesExportPembelian').on('submit', function () {
+        $('#ModalExportPembelian').modal('hide');
+    });
+
     // ---- Retur pembelian ----
     $('#PilihTambahRetur').on('click', function () {
         $('#ModalPilihPembelian').one('hidden.bs.modal', function () {

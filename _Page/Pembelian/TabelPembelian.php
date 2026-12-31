@@ -10,6 +10,7 @@
     $IjinBayar    = IjinAksesSaya($Conn, $SessionIdAkses, 'Pembayaran Pembelian') === 'Ada';
     $IjinEdit     = IjinAksesSaya($Conn, $SessionIdAkses, 'Edit Pembelian') === 'Ada';
     $IjinHapus    = IjinAksesSaya($Conn, $SessionIdAkses, 'Hapus Pembelian') === 'Ada';
+    $IjinCetak    = IjinAksesSaya($Conn, $SessionIdAkses, 'Cetak Pembelian') === 'Ada';
     $IjinRetur    = IjinAksesSaya($Conn, $SessionIdAkses, 'Retur Pembelian') === 'Ada';
     $IjinSupplier = IjinAksesSaya($Conn, $SessionIdAkses, 'Detail Supplier') === 'Ada';
 
@@ -23,6 +24,7 @@
         $pembelian = $data['kategori_transaksi'] === 'Pembelian';
         $menu      = array_values(array_filter([
             $IjinDetail ? ['ModalDetailPembelian', 'bi-info-circle', 'Detail'] : null,
+            $IjinCetak ? ['.cetak-nota-pembelian', 'bi-printer', 'Cetak Nota'] : null,
             $IjinBayar && $pembelian ? ['ModalPembayaranPembelian', 'bi-cash-stack', 'Pembayaran'] : null,
             $IjinEdit && $pembelian ? ['.buka-edit-pembelian', 'bi-pencil', 'Edit'] : null,
             $IjinHapus && $pembelian ? ['ModalHapusPembelian', 'bi-trash', 'Hapus'] : null,

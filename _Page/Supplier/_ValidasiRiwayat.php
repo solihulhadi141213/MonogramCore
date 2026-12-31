@@ -24,4 +24,33 @@
             unset($_POST[$kunci]);
         }
     }
+
+    // Menyusun syarat pencarian riwayat: [syarat, tipe parameter, parameter]. $peta berisi [pilihan => kolom] dan
+    // $semua berisi kolom yang dicari jika pengguna tidak memilih kolom; keduanya hanya berasal dari kode program.
+    function SyaratRiwayat($peta, $semua) {
+        $syarat    = "t.id_supplier = ?";
+        $tipe      = "i";
+        $parameter = [(int)$_POST['id_supplier']];
+        $pilihan   = isset($peta[$_POST['keyword_by'] ?? '']) ? $_POST['keyword_by'] : '';
+        $keyword   = trim($_POST['keyword'] ?? '');
+        if ($keyword === '') {
+            return [$syarat, $tipe, $parameter];
+        }
+
+        // Tanggal lokal pengguna diubah menjadi rentang UTC; kategori dan status dicocokkan utuh karena berasal dari pilihan
+        if ($pilihan === 'tanggal') {
+            [$awal, $akhir] = (strlen($keyword) === 10 ? RentangUtc($keyword) : null) ?? ['9999-12-31 00:00:00', '9999-12-31 00:00:00'];
+            return [$syarat . " AND t.datetime_transaksi >= ? AND t.datetime_transaksi < ?", $tipe . "ss", array_merge($parameter, [$awal, $akhir])];
+        }
+        if (in_array($pilihan, ['kategori', 'status'], true)) {
+            return [$syarat . " AND {$peta[$pilihan]} = ?", $tipe . "s", array_merge($parameter, [$keyword])];
+        }
+        $kolomCari = $pilihan === '' ? $semua : [$peta[$pilihan]];
+        $cari      = '%' . addcslashes($keyword, '%_\\') . '%';
+        return [
+            $syarat . " AND (" . implode(' OR ', array_map(fn($kolom) => "{$kolom} LIKE ?", $kolomCari)) . ")",
+            $tipe . str_repeat("s", count($kolomCari)),
+            array_merge($parameter, array_fill(0, count($kolomCari), $cari))
+        ];
+    }
 ?>

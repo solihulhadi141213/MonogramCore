@@ -11,6 +11,8 @@
     $IjinDetail = IjinAksesSaya($Conn, $SessionIdAkses, 'Detail Pembelian') === 'Ada';
     $IjinTambah = IjinAksesSaya($Conn, $SessionIdAkses, 'Tambah Pembelian') === 'Ada';
     $IjinRetur  = IjinAksesSaya($Conn, $SessionIdAkses, 'Retur Pembelian') === 'Ada';
+    $IjinCetak  = IjinAksesSaya($Conn, $SessionIdAkses, 'Cetak Pembelian') === 'Ada';
+    $IjinExport = IjinAksesSaya($Conn, $SessionIdAkses, 'Export Pembelian') === 'Ada';
     $IjinEdit   = IjinAksesSaya($Conn, $SessionIdAkses, 'Edit Pembelian') === 'Ada';
 ?>
     <div class="pagetitle">
@@ -44,6 +46,11 @@
                     <div class="card-header">
                         <div class="row">
                             <div class="col-md-12 text-end mb-2">
+                                <?php if ($IjinExport) { ?>
+                                    <button type="button" class="btn btn-md btn-secondary btn-floating" data-bs-toggle="modal" data-bs-target="#ModalExportPembelian" title="Export Pembelian">
+                                        <i class="bi bi-cloud-arrow-down"></i>
+                                    </button>
+                                <?php } ?>
                                 <button type="button" class="btn btn-md btn-outline-dark btn-floating" data-bs-toggle="modal" data-bs-target="#ModalFilter" title="Filter Data Pembelian">
                                     <i class="bi bi-search"></i>
                                 </button>
@@ -207,6 +214,11 @@
                                 <b class="card-title"><i class="bi bi-info-circle"></i> Detail Transaksi</b>
                             </div>
                             <div class="col-4 text-end mb-2">
+                                <?php if ($IjinCetak) { ?>
+                                    <button type="button" class="btn btn-md btn-outline-dark btn-floating cetak-nota-pembelian" title="Cetak Nota">
+                                        <i class="bi bi-printer"></i>
+                                    </button>
+                                <?php } ?>
                                 <button type="button" class="btn btn-md btn-dark btn-floating kembali-ke-daftar" title="Kembali Ke Daftar Pembelian">
                                     <i class="bi bi-chevron-left"></i>
                                 </button>

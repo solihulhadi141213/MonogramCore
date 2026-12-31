@@ -4,39 +4,19 @@
     include "_ValidasiRiwayat.php";
 
     // Kolom yang boleh dipakai untuk mengurutkan dan mencari
-    $petaKolom   = ['tanggal' => 'datetime_transaksi', 'kategori' => 'kategori_transaksi', 'status' => 'status'];
-    $id_supplier = (int)$_POST['id_supplier'];
-    $page        = (int)$_POST['page'];
-    $batas       = (int)$_POST['batas'];
-    $urut        = $petaKolom[$_POST['OrderBy'] ?? ''] ?? 'datetime_transaksi';
-    $arah        = $_POST['ShortBy'];
-    $keyword_by  = $petaKolom[$_POST['keyword_by'] ?? ''] ?? '';
-    $keyword     = trim($_POST['keyword'] ?? '');
+    $petaKolom = ['tanggal' => 't.datetime_transaksi', 'kategori' => 't.kategori_transaksi', 'status' => 't.status'];
+    $page      = (int)$_POST['page'];
+    $batas     = (int)$_POST['batas'];
+    $urut      = $petaKolom[$_POST['OrderBy'] ?? ''] ?? 't.datetime_transaksi';
+    $arah      = $_POST['ShortBy'];
+    [$syarat, $tipe, $parameter] = SyaratRiwayat($petaKolom, ['t.kode_transaksi', 't.kategori_transaksi', 't.status']);
 
-    // Susun syarat pencarian; tanggal lokal pengguna diubah menjadi rentang UTC
-    $syarat    = "id_supplier = ?";
-    $tipe      = "i";
-    $parameter = [$id_supplier];
-    if ($keyword !== '') {
-        if ($keyword_by === 'datetime_transaksi') {
-            $awal    = LokalKeUtc($keyword);
-            $akhir   = $awal === '' ? '' : LokalKeUtc(date('Y-m-d', strtotime($keyword . ' +1 day')));
-            $syarat .= " AND datetime_transaksi >= ? AND datetime_transaksi < ?";
-            $tipe   .= "ss";
-            array_push($parameter, $awal ?: '9999-12-31 00:00:00', $akhir ?: '9999-12-31 00:00:00');
-        } else {
-            $kolomCari = $keyword_by === '' ? ['kode_transaksi', 'kategori_transaksi', 'status'] : [$keyword_by];
-            $syarat   .= " AND (" . implode(' OR ', array_map(fn($kolom) => "$kolom LIKE ?", $kolomCari)) . ")";
-            foreach ($kolomCari as $kolom) {
-                $tipe       .= "s";
-                $parameter[] = '%' . addcslashes($keyword, '%_\\') . '%';
-            }
-        }
-    }
+    // Kode dapat diklik untuk melihat detail transaksi jika pengguna berizin
+    $IjinDetail = IjinAksesSaya($Conn, $SessionIdAkses, 'Detail Pembelian') === 'Ada';
 
     // Hitung jumlah halaman lalu ambil data pada halaman yang diminta
     try {
-        $stmt = $Conn->prepare("SELECT COUNT(*) AS jumlah FROM transaksi WHERE $syarat");
+        $stmt = $Conn->prepare("SELECT COUNT(*) AS jumlah FROM transaksi t WHERE $syarat");
         $stmt->bind_param($tipe, ...$parameter);
         $stmt->execute();
         $jumlahData = (int)$stmt->get_result()->fetch_assoc()['jumlah'];
@@ -44,7 +24,7 @@
         $jumlahHalaman = max(1, (int)ceil($jumlahData / $batas));
         $page   = min($page, $jumlahHalaman);
         $posisi = ($page - 1) * $batas;
-        $stmt = $Conn->prepare("SELECT kode_transaksi, kategori_transaksi, datetime_transaksi, jumlah, pembayaran, selisih, status FROM transaksi WHERE $syarat ORDER BY $urut $arah, id_transaksi $arah LIMIT $posisi, $batas");
+        $stmt = $Conn->prepare("SELECT t.id_transaksi, t.kode_transaksi, t.kategori_transaksi, t.datetime_transaksi, t.jumlah, t.pembayaran, t.selisih, t.status FROM transaksi t WHERE $syarat ORDER BY $urut $arah, t.id_transaksi $arah LIMIT $posisi, $batas");
         $stmt->bind_param($tipe, ...$parameter);
         $stmt->execute();
         $daftar = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
@@ -68,7 +48,7 @@
         echo '<tr' . ($urutan === 0 ? $halaman : '') . '>
             <td><small>' . ($posisi + $urutan + 1) . '</small></td>
             <td><small>' . UtcKeLokal($data['datetime_transaksi'], 'd/m/Y') . '</small></td>
-            <td><small>' . Esc($data['kode_transaksi']) . '</small></td>
+            <td><small>' . ($IjinDetail ? '<a href="javascript:void(0);" class="text-decoration-underline fw-semibold" data-bs-toggle="modal" data-bs-target="#ModalDetailTransaksi" data-id="' . (int)$data['id_transaksi'] . '">' . Esc($data['kode_transaksi']) . '</a>' : Esc($data['kode_transaksi'])) . '</small></td>
             <td><small><span class="badge ' . $labelKategori . '">' . Esc($data['kategori_transaksi']) . '</span></small></td>
             <td><small>' . $rupiah($data['jumlah']) . '</small></td>
             <td><small>' . $rupiah($data['pembayaran']) . '</small></td>

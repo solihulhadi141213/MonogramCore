@@ -69,17 +69,19 @@
         return implode(' AND ', $syarat);
     }
 
-    // Menyusun lanjutan query export sesuai filter tabel tanpa batas halaman; $gabung menambahkan tabel lain sebelum syarat
-    function QueryExportPenjualan($Conn, $gabung = '') {
-        $syarat  = array_filter([SyaratPenjualan()]);
+    // Menyusun lanjutan query export sesuai filter tabel tanpa batas halaman; $gabung menambahkan tabel lain sebelum syarat.
+    // $sumber berisi [sumber data, kolom pencarian, kolom urutan, pilihan kategori] dan diisi sendiri oleh Pembelian.
+    function QueryExportPenjualan($Conn, $gabung = '', $sumber = [SUMBER_PENJUALAN, CARI_PENJUALAN, URUTAN_PENJUALAN, KATEGORI_PENJUALAN]) {
+        [$tabel, $kolomCari, $kolomUrut, $kategori] = $sumber;
+        $syarat  = array_filter([SyaratPenjualan($kategori)]);
         $keyword = is_string($_POST['keyword'] ?? null) ? trim($_POST['keyword']) : '';
         if ($keyword !== '') {
             $cari     = $Conn->real_escape_string(addcslashes($keyword, '%_\\'));
-            $syarat[] = '(' . implode(' OR ', array_map(fn($kolom) => "t.{$kolom} LIKE '%{$cari}%'", CARI_PENJUALAN)) . ')';
+            $syarat[] = '(' . implode(' OR ', array_map(fn($kolom) => "t.{$kolom} LIKE '%{$cari}%'", $kolomCari)) . ')';
         }
-        $urutan = in_array($_POST['OrderBy'] ?? '', array_merge(CARI_PENJUALAN, URUTAN_PENJUALAN), true) ? $_POST['OrderBy'] : 'id_transaksi';
+        $urutan = in_array($_POST['OrderBy'] ?? '', array_merge($kolomCari, $kolomUrut), true) ? $_POST['OrderBy'] : 'id_transaksi';
         $arah   = ($_POST['ShortBy'] ?? '') === 'ASC' ? 'ASC' : 'DESC';
-        return 'FROM ' . SUMBER_PENJUALAN . " t {$gabung} " . ($syarat ? 'WHERE ' . implode(' AND ', $syarat) : '') . " ORDER BY t.{$urutan} {$arah}, t.id_transaksi DESC";
+        return 'FROM ' . $tabel . " t {$gabung} " . ($syarat ? 'WHERE ' . implode(' AND ', $syarat) : '') . " ORDER BY t.{$urutan} {$arah}, t.id_transaksi DESC";
     }
 
     // Menampilkan kategori transaksi sebagai badge

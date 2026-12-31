@@ -19,6 +19,11 @@
     const URUTAN_PEMBELIAN   = ['datetime_transaksi', 'jumlah', 'pembayaran', 'selisih', 'tanggal_tempo'];
     const KATEGORI_PEMBELIAN = ['Pembelian', 'Retur Pembelian'];
 
+    // Menyusun lanjutan query export sesuai filter tabel pembelian
+    function QueryExportPembelian($Conn, $gabung = '') {
+        return QueryExportPenjualan($Conn, $gabung, [SUMBER_PEMBELIAN, CARI_PEMBELIAN, URUTAN_PEMBELIAN, KATEGORI_PEMBELIAN]);
+    }
+
     // Mengambil satu transaksi pembelian atau retur; null jika tidak ditemukan
     function AmbilPembelian($Conn, $id) {
         $stmt = $Conn->prepare("SELECT t.* FROM " . SUMBER_PEMBELIAN . " t WHERE t.id_transaksi = ? LIMIT 1");

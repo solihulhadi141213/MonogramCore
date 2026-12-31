@@ -228,6 +228,7 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Proses tambah:** `ProsesScanPembelian.php`, `ProsesRincianPembelian.php`, `ProsesHapusRincianPembelian.php`, `ProsesTambahPembelian.php`.
 - **Edit dan hapus:** `ProsesEditPembelian.php` (form dan endpoint rincian sama dengan tambah, dibedakan oleh `id_transaksi`), `FormHapusPembelian.php`, `ProsesHapusPembelian.php`.
 - **Pembayaran:** `FormPembayaranPembelian.php` (daftar), `FormTambahPembayaranPembelian.php`, `FormEditPembayaranPembelian.php`, `FormHapusPembayaranPembelian.php`, beserta `ProsesTambahPembayaranPembelian.php`, `ProsesEditPembayaranPembelian.php`, `ProsesHapusPembayaranPembelian.php`. Isian form memakai `_Page/Penjualan/_FieldPembayaranPenjualan.php`.
+- **Nota dan export:** `NotaPembelian.php` (PDF A4), `FormExportPembelian.php`, `ProsesExportPembelian.php` (memakai `_Page/Barang/_FungsiExcel.php`).
 - **Retur pembelian:** `FormReturPembelian.php`, `PilihanReturPembelian.php` (Select2 pembelian), `IsianReturPembelian.php` (rincian dan isian), `HitungReturPembelian.php` (JSON nilai retur), `ProsesReturPembelian.php`, `FormHapusReturPembelian.php`, `ProsesHapusReturPembelian.php`. Perhitungannya memakai `AmbilInputRetur()` dari `_Page/Penjualan/_FungsiPenjualan.php`.
 - **Data baru dari form:** `ProsesSupplierPembelian.php`, `FormBarangPembelian.php`, `ProsesBarangPembelian.php`; validasinya memakai `_InputSupplier.php` dan `_InputBarang.php`.
 
@@ -292,10 +293,10 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 ### `_Page/Supplier` — data supplier dan riwayat
 
 - **Halaman/UI:** `Supplier.php` (izin dan pemilihan halaman), `SupplierHome.php`, `DetailSupplier.php`, `Supplier.js`, `ModalSupplier.php`, `ModalRiwayatSupplier.php`.
-- **Pendukung:** `_FungsiSupplier.php` (kolom dan validasi), `_InputSupplier.php`, `_FieldSupplier.php`, `_RingkasanSupplier.php`, `_ValidasiRiwayat.php` (izin dan parameter riwayat). Memakai juga `_Page/Akses/_ValidasiRequest.php` dan `_FungsiAkses.php`.
-- **Form:** `FormTambahSupplier.php`, `FormDetailSupplier.php`, `FormEditSupplier.php`, `FormHapusSupplier.php`, `FormExportSupplier.php`, `FormFilterKeywordRiwayatRincianTransaksi.php`, `FormFilterKeywordRiwayatTransaksi.php`.
+- **Pendukung:** `_FungsiSupplier.php` (kolom dan validasi), `_InputSupplier.php`, `_FieldSupplier.php`, `_RingkasanSupplier.php`, `_ValidasiRiwayat.php` (izin, parameter, dan syarat pencarian riwayat). Memakai juga `_Page/Akses/_ValidasiRequest.php` dan `_FungsiAkses.php`.
+- **Form:** `FormTambahSupplier.php`, `FormDetailSupplier.php`, `FormEditSupplier.php`, `FormHapusSupplier.php`, `FormExportSupplier.php`, `FormFilterKeywordRiwayatTransaksi.php` (isian kata kunci untuk kedua riwayat).
 - **Proses:** `ProsesTambahSupplier.php`, `ProsesEditSupplier.php`, `ProsesHapusSupplier.php`, `ProsesImportSupplier.php`, `ProsesExportSupplier.php`, `ProsesExportRiwayatRincianTransaksi.php`, `ProsesExportRiwayatTransaksi.php`.
-- **Tabel, data, dan berkas:** `TabelSupplier.php`, `TabelRiwayatRincianTransaksi.php` (menunggu modul transaksi baru), `TabelRiwayatTransaksi.php`, `_detail_supplier.php`, `Template-Supplier.xlsx`.
+- **Tabel, data, dan berkas:** `TabelSupplier.php`, `TabelRiwayatRincianTransaksi.php` (rincian barang pembelian dan retur), `TabelRiwayatTransaksi.php`, `_detail_supplier.php`, `Template-Supplier.xlsx`.
 
 ### `_Page/TransaksiJualBeli` — transaksi gabungan
 
