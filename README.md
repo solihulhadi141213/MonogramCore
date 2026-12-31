@@ -158,6 +158,12 @@ Fitur `Diskon` (`index.php?Page=Diskon`) mengelola diskon barang per periode pad
 - Diskon **belum diterapkan** pada transaksi penjualan.
 - **Izin:** `Daftar Diskon`, `Detail Diskon`, `Tambah Diskon`, `Edit Diskon`, dan `Hapus Diskon`.
 
+### Keterkaitan Data Barang
+
+- Perubahan kode, nama, satuan, dan harga jual barang langsung terlihat pada Kode Batch dan Diskon, karena keduanya membaca data barang terbaru.
+- Menghapus kategori harga ikut menghapus harga jual pada kategori itu. Barang, kode batch, dan diskon tidak terhapus.
+- Menghapus barang ikut menghapus harga, satuan, foto, kode batch, diskon, dan rincian stok opname. Rincian transaksi tetap disimpan.
+
 ### Kas
 
 Fitur `Kas` (`index.php?Page=Kas`) mengelola data pada tabel `kas`: nama kas, nama bank, nomor rekening, dan nama pemilik rekening. Data rekening boleh kosong untuk kas tunai; jika diisi, nama bank dan nomor rekening harus lengkap.

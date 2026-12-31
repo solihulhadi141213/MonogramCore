@@ -41,7 +41,7 @@
                                 <option value="nama_barang">Nama Barang</option>
                                 <option value="no_batch">No Batch</option>
                                 <option value="qty_batch">QTY</option>
-                                <option value="expired_date">Expire Date</option>
+                                <option value="expired_date">Expired Date</option>
                                 <option value="reminder_date">Reminder Date</option>
                                 <option value="status">Status</option>
                             </select>

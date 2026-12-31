@@ -86,7 +86,7 @@
                                             <td align="left"><b>Nama Barang</b></td>
                                             <td align="left"><b>No Batch</b></td>
                                             <td align="right"><b>QTY</b></td>
-                                            <td align="left"><b>Expire Date</b></td>
+                                            <td align="left"><b>Expired Date</b></td>
                                             <td align="left"><b>Reminder Date</b></td>
                                             <td align="left"><b>Status</b></td>
                                             <td align="center"><b>Opsi</b></td>
