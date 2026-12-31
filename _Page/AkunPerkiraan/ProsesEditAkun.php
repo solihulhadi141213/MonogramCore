@@ -73,20 +73,9 @@
                             if($ValidasiUpdateSaldoNormal!=="Berhasil"){
                                 echo '<i class="text-danger">'.$ValidasiUpdateSaldoNormal.'</i>';
                             }else{
-                                //Update Jurnal Yang Sesuai Kode Lama
-                                $UpdateJurnal = mysqli_query($Conn, "UPDATE jurnal SET 
-                                    kode_perkiraan='$kode',
-                                    nama_perkiraan='$nama'
-                                WHERE kode_perkiraan='$KodeLama'") or die(mysqli_error($Conn)); 
-                                if($UpdateJurnal){
-                                    //Catat Log
-                                    $KategoriLog="Akun Perkiraan";
-                                    $KeteranganLog="Edit Akun Perkiraan";
-                                    include "../../_Config/InputLog.php";
-                                    echo '<small class="text-success" id="NotifikasiEditAkunBerhasil">Success</small>';
-                                }else{
-                                    echo '<i class="text-danger">Terjadi kesalahan pada saat update jurnal</i>';
-                                }
+                                //Catat Log
+                                addLog($Conn, $SessionIdAkses, WaktuUtc(), 'Akun Perkiraan', 'Edit Akun Perkiraan');
+                                echo '<small class="text-success" id="NotifikasiEditAkunBerhasil">Success</small>';
                             }
                         //Apabila proses update gagal
                         }else{

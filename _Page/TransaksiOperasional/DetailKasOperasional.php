@@ -16,5 +16,8 @@
         [, $bayar]    = AmbilPembayaranWajib($Conn);
         $dikembalikan = (int)$bayar['id_kas'] === (int)$DataKas['id_kas'] ? (int)$bayar['nominal'] : 0;
     }
-    echo DetailKas($Conn, $DataKas, 0, $dikembalikan);
+
+    // Form edit transaksi mengabaikan seluruh pembayaran transaksi tersebut
+    $kecuali = empty($_POST['id_transaksi']) ? 0 : (int)AmbilOperasionalWajib($Conn)['id_transaksi'];
+    echo DetailKas($Conn, $DataKas, $kecuali, $dikembalikan);
 ?>

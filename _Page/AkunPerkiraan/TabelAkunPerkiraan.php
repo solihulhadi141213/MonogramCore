@@ -43,7 +43,6 @@
                     <td align="center" colspan="<?php echo $level_akun_max; ?>"><b>Akun Perkiraan</b></td>
                     <td align="center"><b>Level</b></td>
                     <td align="center"><b>Saldo Normal</b></td>
-                    <td align="center"><b>Jurnal</b></td>
                     <td align="center"><b>Opsi</b></td>
                 </tr>
             </thead>
@@ -73,9 +72,6 @@
                         }else{
                             $LabelSaldo="<span class='text-info'>$saldo_normal</span>";
                         }
-                        //Hitung Jurnal Yang Menggunakan Akun Ini
-                        $JumlahJurnal=mysqli_num_rows(mysqli_query($Conn, "SELECT * FROM jurnal WHERE kode_perkiraan='$kode_perkiraan'"));
-                        $JumlahJurnal = "" . number_format($JumlahJurnal,0,',','.');
                 ?>
                         <tr>
                             <td align="center">
@@ -112,17 +108,6 @@
                                 ?>
                             </td>
                             <td class="text-left" align="left"><small><?php echo "$saldo_normal";?></small></td>
-                            <td class="text-left" align="right">
-                                <small class="credit">
-                                    <?php 
-                                        if(empty($JumlahJurnal)){
-                                            echo '-';
-                                        }else{
-                                            echo '<code class="text-dark">'.$JumlahJurnal.' Record</code>';
-                                        }
-                                    ?>
-                                </small>
-                            </td>
                             <td class="text-center" align="center">
                                 <a class="btn btn-sm btn-outline-dark btn-floating" href="javascript:void(0);" data-bs-toggle="dropdown" aria-expanded="false">
                                     <i class="bi bi-three-dots"></i>

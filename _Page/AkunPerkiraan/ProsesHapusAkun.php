@@ -21,17 +21,9 @@
             //Hapus Akun
             $HapusAkun = mysqli_query($Conn, "DELETE FROM akun_perkiraan WHERE id_perkiraan='$id_perkiraan'") or die(mysqli_error($Conn));
             if($HapusAkun){
-                //Hapus Jurnal
-                $HapusJurnal = mysqli_query($Conn, "DELETE FROM jurnal WHERE kode_perkiraan='$kode'") or die(mysqli_error($Conn));
-                if($HapusJurnal){
-                    //Catat Log
-                    $KategoriLog="Akun Perkiraan";
-                    $KeteranganLog="Hapus Akun Perkiraan";
-                    include "../../_Config/InputLog.php";
-                    echo '<small class="text-success" id="NotifikasiHapusAkunBerhasil">Success</small>';
-                }else{
-                    echo '<code>Tejadi kesalahan pada saat menghapus jurnal</code>';
-                }
+                //Catat Log
+                addLog($Conn, $SessionIdAkses, WaktuUtc(), 'Akun Perkiraan', 'Hapus Akun Perkiraan');
+                echo '<small class="text-success" id="NotifikasiHapusAkunBerhasil">Success</small>';
             }else{
                 echo '<code>Tejadi kesalahan pada saat menghapus akun perkiraan</code>';
             }

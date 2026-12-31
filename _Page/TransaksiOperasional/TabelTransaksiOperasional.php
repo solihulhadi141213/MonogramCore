@@ -12,8 +12,10 @@
     if ($IjinDetail) {
         $menu[] = ['ModalDetailTransaksiOperasional', 'bi-info-circle', 'Detail'];
     }
-    if (IjinAksesSaya($Conn, $SessionIdAkses, 'Pembayaran Transaksi Operasional') === 'Ada') {
-        $menu[] = ['ModalPembayaranOperasional', 'bi-cash-stack', 'Pembayaran'];
+    foreach (['Edit' => ['ModalEditTransaksiOperasional', 'bi-pencil'], 'Hapus' => ['ModalHapusTransaksiOperasional', 'bi-trash'], 'Pembayaran' => ['ModalPembayaranOperasional', 'bi-cash-stack']] as $label => [$modal, $ikon]) {
+        if (IjinAksesSaya($Conn, $SessionIdAkses, $label . ' Transaksi Operasional') === 'Ada') {
+            $menu[] = [$modal, $ikon, $label];
+        }
     }
 
     // Teks yang dapat diklik untuk membuka modal detail

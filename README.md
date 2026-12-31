@@ -203,6 +203,8 @@ Fitur `TransaksiOperasional` (`index.php?Page=TransaksiOperasional`) mencatat pe
 - **Pembayaran:** kelebihan uang menjadi kembalian. Kekurangan menjadi `Utang` dan wajib memiliki tanggal tempo serta tanggal peringatan. Transaksi boleh disimpan tanpa pembayaran.
 - **Kas** berkurang sebesar uang yang dibayar setelah dikurangi kembalian, dan ditolak jika jumlahnya tidak cukup.
 - **Tempo:** utang ditandai Mendekati Tempo sejak tanggal peringatan dan Lewat Tempo setelah tanggal tempo. Keduanya tersedia pada filter status.
+- **Edit** mengubah seluruh data transaksi dalam satu proses. Jika pembayarannya lebih dari satu, pembayaran hanya diubah melalui modal Pembayaran dan total tidak boleh kurang dari jumlah terbayar.
+- **Hapus** ikut menghapus rincian, pembayaran, catatan kas, dan tempo. Konfirmasinya menampilkan jumlah kas setelah dihapus.
 - **Modal Pembayaran** menampilkan riwayat pembayaran serta menambah cicilan, mengedit, dan menghapus pembayaran. Status, sisa utang, dan kas ikut menyesuaikan. Nominal tidak boleh melebihi sisa utang, dan tanggal tempo diminta jika transaksi kembali menjadi utang tetapi belum memiliki tempo.
 - **Izin:** `Daftar`, `Detail`, `Tambah`, `Edit`, `Hapus`, `Export`, dan `Pembayaran Transaksi Operasional`. Detail biaya dari tabel memakai izin `Detail Biaya Operasional`.
 

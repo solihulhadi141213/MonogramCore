@@ -4,7 +4,7 @@
     include_once "_Page/TransaksiOperasional/_FungsiTransaksiOperasional.php";
     $csrfToken = TokenCsrf();
     $Ijin = [];
-    foreach (['daftar' => 'Daftar Transaksi Operasional', 'detail' => 'Detail Transaksi Operasional', 'tambah' => 'Tambah Transaksi Operasional', 'biaya' => 'Detail Biaya Operasional', 'bayar' => 'Pembayaran Transaksi Operasional'] as $kunci => $kode) {
+    foreach (['daftar' => 'Daftar Transaksi Operasional', 'detail' => 'Detail Transaksi Operasional', 'tambah' => 'Tambah Transaksi Operasional', 'edit' => 'Edit Transaksi Operasional', 'hapus' => 'Hapus Transaksi Operasional', 'biaya' => 'Detail Biaya Operasional', 'bayar' => 'Pembayaran Transaksi Operasional'] as $kunci => $kode) {
         $Ijin[$kunci] = IjinAksesSaya($Conn, $SessionIdAkses, $kode) === 'Ada';
     }
     if ($Ijin['daftar']) {
@@ -129,30 +129,31 @@
 <?php } ?>
 <?php } ?>
 
-<?php if ($Ijin['tambah']) { ?>
-<!-- Modal tambah transaksi operasional. -->
-<div class="modal fade" id="ModalTambahTransaksiOperasional" tabindex="-1" data-bs-backdrop="static">
-    <div class="modal-dialog modal-xl">
+<?php foreach (['Tambah' => ['bi-plus', 'modal-xl', 'btn-primary', 'bi-save', 'Simpan'], 'Edit' => ['bi-pencil', 'modal-xl', 'btn-primary', 'bi-save', 'Simpan'], 'Hapus' => ['bi-trash', 'modal-md', 'btn-danger', 'bi-trash', 'Ya, Hapus']] as $aksi => [$ikon, $ukuran, $kelas, $ikonTombol, $label]) { ?>
+<?php if ($Ijin[strtolower($aksi)]) { ?>
+<!-- Modal tambah, edit, dan hapus transaksi operasional. -->
+<div class="modal fade" id="Modal<?php echo $aksi; ?>TransaksiOperasional" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog <?php echo $ukuran; ?>">
         <div class="modal-content">
-            <form action="javascript:void(0);" id="ProsesTambahTransaksiOperasional" class="form-operasional" autocomplete="off">
+            <form action="javascript:void(0);" id="Proses<?php echo $aksi; ?>TransaksiOperasional" class="form-operasional" autocomplete="off">
                 <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
                 <div class="modal-header">
-                    <h5 class="modal-title text-dark"><i class="bi bi-plus"></i> Tambah Transaksi Operasional</h5>
+                    <h5 class="modal-title text-dark"><i class="bi <?php echo $ikon; ?>"></i> <?php echo $aksi; ?> Transaksi Operasional</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div id="FormTambahTransaksiOperasional">
+                    <div id="Form<?php echo $aksi; ?>TransaksiOperasional">
                         <!-- Isi form dimuat melalui AJAX saat modal dibuka -->
                     </div>
                     <div class="row">
-                        <div class="col-md-12" id="NotifikasiTambahTransaksiOperasional">
+                        <div class="col-md-12" id="Notifikasi<?php echo $aksi; ?>TransaksiOperasional">
                             <!-- Notifikasi proses muncul disini -->
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-save"></i> Simpan
+                    <button type="submit" class="btn <?php echo $kelas; ?>">
+                        <i class="bi <?php echo $ikonTombol; ?>"></i> <?php echo $label; ?>
                     </button>
                     <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
                         <i class="bi bi-x-circle"></i> Tutup
@@ -162,7 +163,10 @@
         </div>
     </div>
 </div>
+<?php } ?>
+<?php } ?>
 
+<?php if ($Ijin['tambah'] || $Ijin['edit']) { ?>
 <!-- Sub modal rincian, dibuka di atas modal transaksi. -->
 <div class="modal fade sub-modal" id="ModalRincianOperasional" tabindex="-1" data-bs-backdrop="static">
     <div class="modal-dialog modal-md">

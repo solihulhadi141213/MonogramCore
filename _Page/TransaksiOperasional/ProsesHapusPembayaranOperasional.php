@@ -9,14 +9,11 @@
     $tempo        = InputTempoBaru($DataTransaksi, (int)$DataTransaksi['selisih'] + (int)$DataBayar['nominal']);
     $namaAkses    = AmbilBaris($Conn, 'akses', 'id_akses', (string)$SessionIdAkses)['nama_akses'];
 
-    // Hapus pembayaran lalu perbarui status transaksi; catatan kasnya ikut terhapus melalui relasi database
+    // Hapus pembayaran beserta catatan kasnya, lalu perbarui status transaksi
     try {
         $Conn->begin_transaction();
         KunciOperasional($Conn, $id_transaksi, [$DataBayar['id_kas']]);
-        $stmt = $Conn->prepare("DELETE FROM transaksi_pembayaran WHERE id_transaksi_pembayaran = ?");
-        $stmt->bind_param("i", $DataBayar['id_transaksi_pembayaran']);
-        $stmt->execute();
-        $stmt->close();
+        HapusPembayaranOperasional($Conn, (int)$DataBayar['id_transaksi_pembayaran']);
         PerbaruiStatusOperasional($Conn, $DataTransaksi, $tempo, $SessionIdAkses, $namaAkses);
         $Conn->commit();
     } catch (Throwable $e) {

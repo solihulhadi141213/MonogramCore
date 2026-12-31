@@ -186,7 +186,7 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 
 - **Halaman dan handler:** `TransaksiOperasional.php`, `TransaksiOperasional.js` (perhitungan form dan sub modal rincian), `ModalTransaksiOperasional.php`.
 - **Pendukung:** `_FungsiTransaksiOperasional.php` (sumber data, validasi, dan penyimpanan), `_FieldTransaksiOperasional.php`, `PilihanOperasional.php` (Select2 supplier dan rincian), `DetailKasOperasional.php`. Memakai juga `_Page/Kas/_FungsiKas.php`, `_Page/Kas/_FungsiTransaksi.php`, dan `_Page/BiayaOperasional/FormDetailBiayaOperasional.php`.
-- **Form, proses, dan tabel:** `FormTambahTransaksiOperasional.php`, `FormDetailTransaksiOperasional.php`, `ProsesTambahTransaksiOperasional.php`, `TabelTransaksiOperasional.php`.
+- **Form, proses, dan tabel:** `FormDetailTransaksiOperasional.php`, `TabelTransaksiOperasional.php`, serta `Form` dan `Proses` untuk `TambahTransaksiOperasional.php`, `EditTransaksiOperasional.php`, dan `HapusTransaksiOperasional.php`.
 - **Pembayaran:** `FormPembayaranOperasional.php` (daftar), `_FieldPembayaranOperasional.php`, `_FieldTempoOperasional.php`, serta `Form` dan `Proses` untuk `TambahPembayaranOperasional.php`, `EditPembayaranOperasional.php`, dan `HapusPembayaranOperasional.php`.
 
 ### `_Page/LabaRugi` — laporan laba rugi

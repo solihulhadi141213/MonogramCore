@@ -154,11 +154,16 @@
         return ['tempo' => $tempo, 'peringatan' => $peringatan];
     }
 
-    // Membaca dan memeriksa seluruh form transaksi; jumlah kas diperiksa terpisah setelah data kas dikunci
-    function AmbilInputOperasional($Conn) {
+    // Membaca dan memeriksa seluruh form transaksi; jumlah kas diperiksa terpisah setelah data kas dikunci.
+    // $lama dan $bayarLama hanya diisi pada proses edit: transaksi sebelum diubah dan seluruh pembayarannya.
+    function AmbilInputOperasional($Conn, $lama = null, $bayarLama = []) {
         $id    = fn($kunci) => is_string($_POST[$kunci] ?? null) ? (int)$_POST[$kunci] : 0;
         $input = ['id_biaya' => $id('id_biaya_operasional'), 'id_supplier' => $id('id_supplier')];
-        if ($input['id_biaya'] <= 0) {
+
+        // Nilai 0 berarti mempertahankan nama biaya atau supplier yang datanya sudah dihapus
+        $input['biaya_tetap']    = $lama !== null && empty($lama['id_biaya_operasional']) && ($_POST['id_biaya_operasional'] ?? '') === '0';
+        $input['supplier_tetap'] = $lama !== null && empty($lama['id_supplier']) && ($_POST['id_supplier'] ?? '') === '0';
+        if ($input['id_biaya'] <= 0 && !$input['biaya_tetap']) {
             PesanGagal('Jenis biaya operasional belum dipilih.');
         }
         $input['waktu']   = AmbilInputWaktu('datetime_transaksi', 'Tanggal dan jam transaksi');
@@ -173,18 +178,23 @@
         }
         $input['keterangan'] = $input['keterangan'] === '' ? null : $input['keterangan'];
 
+        // Transaksi dengan beberapa pembayaran: pembayarannya hanya diubah melalui modal Pembayaran
+        if (count($bayarLama) > 1) {
+            $terbayar = (int)array_sum(array_column($bayarLama, 'nominal'));
+            if ($input['total'] < $terbayar) {
+                PesanGagal('Total transaksi tidak boleh kurang dari jumlah yang sudah dibayar, yaitu ' . TampilJumlahKas($terbayar) . '. Kurangi pembayarannya terlebih dahulu melalui menu Pembayaran.');
+            }
+            return SusunTagihan($input, $terbayar);
+        }
+
         // Uang dibayar boleh kosong atau 0, artinya seluruhnya menjadi utang
         $cash = trim(is_string($_POST['cash'] ?? null) ? $_POST['cash'] : '') === '' ? 0.0 : BacaRupiah($_POST['cash']);
         if ($cash === null) {
             PesanGagal('Uang dibayar harus berupa angka bulat dan maksimal 13 digit.');
         }
-        $input['cash']      = (int)$cash;
-        $input['bayar']     = min($input['cash'], $input['total']);
-        $input['kembalian'] = $input['cash'] - $input['bayar'];
-        $input['selisih']   = $input['total'] - $input['bayar'];
-        $input['status']    = $input['selisih'] > 0 ? 'Utang' : 'Lunas';
-        $input['metode']    = null;
-        $input['id_kas']    = 0;
+        $input['metode'] = null;
+        $input['id_kas'] = 0;
+        $input           = SusunTagihan($input, (int)$cash);
         if ($input['bayar'] > 0) {
             $input['metode'] = $_POST['metode'] ?? '';
             if (!in_array($input['metode'], DaftarMetode($Conn), true)) {
@@ -195,8 +205,31 @@
                 PesanGagal('Kas yang digunakan belum dipilih.');
             }
         }
-        $input['tempo'] = $input['selisih'] > 0 ? AmbilInputTempo($input['waktu']) : null;
         return $input;
+    }
+
+    // Menghitung jumlah dibayar, kembalian, sisa, status, dan tempo dari uang yang diserahkan
+    function SusunTagihan($input, $cash) {
+        $input['cash']      = $cash;
+        $input['bayar']     = min($cash, $input['total']);
+        $input['kembalian'] = $cash - $input['bayar'];
+        $input['selisih']   = $input['total'] - $input['bayar'];
+        $input['status']    = $input['selisih'] > 0 ? 'Utang' : 'Lunas';
+        $input['tempo']     = $input['selisih'] > 0 ? AmbilInputTempo($input['waktu']) : null;
+        return $input;
+    }
+
+    // Mengambil biaya dan supplier terbaru di dalam transaksi database.
+    // Mengembalikan [id biaya, nama biaya, id supplier, nama supplier].
+    function AmbilBiayaSupplier($Conn, $input, $lama = null) {
+        $id_biaya    = $input['biaya_tetap'] ? null : $input['id_biaya'];
+        $id_supplier = $input['id_supplier'] > 0 ? $input['id_supplier'] : null;
+        $biaya       = $id_biaya === null ? $lama['nama_biaya_operasional'] : AmbilNamaTerkunci($Conn, 'biaya_operasional', 'id_biaya_operasional', 'nama_biaya_operasional', $id_biaya, 'Biaya operasional');
+        $supplier    = $input['supplier_tetap'] ? $lama['nama_supplier'] : null;
+        if ($id_supplier !== null) {
+            $supplier = AmbilNamaTerkunci($Conn, 'supplier', 'id_supplier', 'nama_supplier', $id_supplier, 'Supplier');
+        }
+        return [$id_biaya, $biaya, $id_supplier, $supplier];
     }
 
     // Mengambil nama terakhir dari data yang dipilih dan menahannya sampai transaksi selesai disimpan
@@ -233,6 +266,40 @@
         $id_pembayaran = $Conn->insert_id;
         $stmt->close();
         CatatKasOperasional($Conn, $id_transaksi, $id_pembayaran, $bayar);
+    }
+
+    // Memperbarui satu pembayaran; catatan kas disusun ulang karena kasnya dapat berganti
+    function UbahPembayaranOperasional($Conn, $id_transaksi, $id_pembayaran, $bayar, $id_akses, $nama_akses) {
+        $now  = WaktuUtc();
+        $stmt = $Conn->prepare("UPDATE transaksi_pembayaran SET datetime_pembayaran = ?, metode = ?, nominal = ?, UpdateAt = ?, UpdateById = ?, UpdateByName = ? WHERE id_transaksi_pembayaran = ?");
+        $stmt->bind_param("ssisisi", $bayar['waktu'], $bayar['metode'], $bayar['nominal'], $now, $id_akses, $nama_akses, $id_pembayaran);
+        $stmt->execute();
+        $stmt->close();
+        $stmt = $Conn->prepare("DELETE FROM transaksi_kas WHERE id_transaksi_pembayaran = ?");
+        $stmt->bind_param("i", $id_pembayaran);
+        $stmt->execute();
+        $stmt->close();
+        CatatKasOperasional($Conn, $id_transaksi, $id_pembayaran, $bayar);
+    }
+
+    // Menghapus satu pembayaran; catatan kasnya ikut terhapus melalui relasi database
+    function HapusPembayaranOperasional($Conn, $id_pembayaran) {
+        $stmt = $Conn->prepare("DELETE FROM transaksi_pembayaran WHERE id_transaksi_pembayaran = ?");
+        $stmt->bind_param("i", $id_pembayaran);
+        $stmt->execute();
+        $stmt->close();
+    }
+
+    // Menentukan waktu pembayaran setelah tanggal transaksi diedit.
+    // Pembayaran yang dicatat bersamaan dengan transaksi ikut berpindah; lainnya tetap dan tidak boleh mendahului transaksi.
+    function WaktuBayarBaru($bayar, $waktuLama, $waktuBaru) {
+        if ($bayar['datetime_pembayaran'] === $waktuLama) {
+            return $waktuBaru;
+        }
+        if ($bayar['datetime_pembayaran'] < $waktuBaru) {
+            PesanGagal('Tanggal transaksi tidak boleh melewati tanggal pembayaran ' . UtcKeLokal($bayar['datetime_pembayaran'], 'd/m/Y H:i T') . '. Ubah tanggal pembayarannya terlebih dahulu melalui menu Pembayaran.');
+        }
+        return $bayar['datetime_pembayaran'];
     }
 
     // Mencatat uang keluar dari kas untuk satu pembayaran
@@ -336,9 +403,9 @@
         return $sisa > 0 && empty($transaksi['tanggal_tempo']) ? AmbilInputTempo($transaksi['datetime_transaksi']) : null;
     }
 
-    // Menyimpan tanggal tempo; dijalankan di dalam transaksi database oleh pemanggil
+    // Menyimpan atau mengganti tanggal tempo; dijalankan di dalam transaksi database oleh pemanggil
     function SimpanTempoOperasional($Conn, $id_transaksi, $tempo) {
-        $stmt = $Conn->prepare("INSERT INTO transaksi_tempo (id_transaksi, tanggal_tempo, tanggal_peringatan) VALUES (?, ?, ?)");
+        $stmt = $Conn->prepare("INSERT INTO transaksi_tempo (id_transaksi, tanggal_tempo, tanggal_peringatan) VALUES (?, ?, ?) AS baru ON DUPLICATE KEY UPDATE tanggal_tempo = baru.tanggal_tempo, tanggal_peringatan = baru.tanggal_peringatan");
         $stmt->bind_param("iss", $id_transaksi, $tempo['tempo'], $tempo['peringatan']);
         $stmt->execute();
         $stmt->close();
@@ -364,12 +431,13 @@
         }
     }
 
-    // Memastikan kas yang dipilih masih ada dan jumlahnya cukup; $dikembalikan adalah nominal lama dari kas yang sama
-    function PeriksaKasPembayaran($Conn, $kas, $id_kas, $nominal, $dikembalikan = 0) {
+    // Memastikan kas yang dipilih masih ada dan jumlahnya cukup.
+    // $dikembalikan adalah nominal lama dari kas yang sama; $kecualiTransaksi mengabaikan transaksi yang sedang diedit.
+    function PeriksaKasPembayaran($Conn, $kas, $id_kas, $nominal, $dikembalikan = 0, $kecualiTransaksi = 0) {
         if (!isset($kas[$id_kas])) {
             $Conn->rollback();
             PesanGagal('Kas yang dipilih tidak ditemukan. Muat ulang form dan coba kembali.');
         }
-        PeriksaKasCukup($Conn, $kas[$id_kas]['nama_kas'], JumlahKas($Conn, $id_kas) + $dikembalikan, $nominal);
+        PeriksaKasCukup($Conn, $kas[$id_kas]['nama_kas'], JumlahKas($Conn, $id_kas, $kecualiTransaksi) + $dikembalikan, $nominal);
     }
 ?>

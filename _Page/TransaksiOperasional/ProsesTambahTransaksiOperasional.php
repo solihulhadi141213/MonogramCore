@@ -16,12 +16,10 @@
             $kas = KunciKas($Conn, [$input['id_kas']]);
             PeriksaKasPembayaran($Conn, $kas, $input['id_kas'], $input['bayar']);
         }
-        $namaBiaya    = AmbilNamaTerkunci($Conn, 'biaya_operasional', 'id_biaya_operasional', 'nama_biaya_operasional', $input['id_biaya'], 'Biaya operasional');
-        $id_supplier  = $input['id_supplier'] > 0 ? $input['id_supplier'] : null;
-        $namaSupplier = $id_supplier === null ? null : AmbilNamaTerkunci($Conn, 'supplier', 'id_supplier', 'nama_supplier', $id_supplier, 'Supplier');
+        [$id_biaya, $namaBiaya, $id_supplier, $namaSupplier] = AmbilBiayaSupplier($Conn, $input);
 
         $stmt = $Conn->prepare("INSERT INTO transaksi (kode_transaksi, kategori_transaksi, datetime_transaksi, id_supplier, nama_supplier, id_biaya_operasional, nama_biaya_operasional, jumlah, pembayaran, selisih, cash, kembalian, status, keterangan, CreateById, CreateByName, CreateAt) VALUES (?, 'Biaya Operasional', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
-        $stmt->bind_param("ssisisiiiiississ", $kode, $input['waktu'], $id_supplier, $namaSupplier, $input['id_biaya'], $namaBiaya, $input['total'], $input['bayar'], $input['selisih'], $input['cash'], $input['kembalian'], $input['status'], $input['keterangan'], $SessionIdAkses, $namaAkses, $now);
+        $stmt->bind_param("ssisisiiiiississ", $kode, $input['waktu'], $id_supplier, $namaSupplier, $id_biaya, $namaBiaya, $input['total'], $input['bayar'], $input['selisih'], $input['cash'], $input['kembalian'], $input['status'], $input['keterangan'], $SessionIdAkses, $namaAkses, $now);
         $stmt->execute();
         $id_transaksi = $Conn->insert_id;
         $stmt->close();

@@ -3,5 +3,7 @@
     $KodeIzin = 'Tambah Transaksi Operasional';
     include "../Akses/_ValidasiRequest.php";
     include "_FungsiTransaksiOperasional.php";
+    $DataTransaksi = null;
+    $DaftarBayar   = [];
     include "_FieldTransaksiOperasional.php";
 ?>

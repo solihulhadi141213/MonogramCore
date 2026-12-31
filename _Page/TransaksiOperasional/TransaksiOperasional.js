@@ -8,14 +8,17 @@ $(document).ready(function () {
     // Hubungkan modal dengan isinya
     FormAjax.modal({ modal: '#ModalDetailTransaksiOperasional', target: '#FormDetailTransaksiOperasional', url: folder + 'FormDetailTransaksiOperasional.php', kunci: 'id_transaksi' });
     FormAjax.modal({ modal: '#ModalDetailBiayaOperasional', target: '#FormDetailBiayaOperasional', url: '_Page/BiayaOperasional/FormDetailBiayaOperasional.php', kunci: 'id_biaya_operasional' });
-    FormAjax.modal({ modal: '#ModalTambahTransaksiOperasional', target: '#FormTambahTransaksiOperasional', url: folder + 'FormTambahTransaksiOperasional.php', notifikasi: '#NotifikasiTambahTransaksiOperasional' });
 
-    // Proses tambah
-    FormAjax.form({ form: '#ProsesTambahTransaksiOperasional', url: folder + 'ProsesTambahTransaksiOperasional.php', notifikasi: '#NotifikasiTambahTransaksiOperasional', berhasil: function () {
-        $('#ModalTambahTransaksiOperasional').modal('hide');
-        FormAjax.toast('Transaksi operasional berhasil disimpan.');
-        muatTabel(1);
-    } });
+    // Modal dan proses tambah, edit, serta hapus; setelah menambah, tabel kembali ke halaman pertama
+    $.each({ Tambah: 'disimpan', Edit: 'diperbarui', Hapus: 'dihapus' }, function (aksi, hasil) {
+        var nama = aksi + 'TransaksiOperasional';
+        FormAjax.modal({ modal: '#Modal' + nama, target: '#Form' + nama, url: folder + 'Form' + nama + '.php', kunci: aksi === 'Tambah' ? null : 'id_transaksi', notifikasi: '#Notifikasi' + nama });
+        FormAjax.form({ form: '#Proses' + nama, url: folder + 'Proses' + nama + '.php', notifikasi: '#Notifikasi' + nama, berhasil: function () {
+            $('#Modal' + nama).modal('hide');
+            FormAjax.toast('Transaksi operasional berhasil ' + hasil + '.');
+            muatTabel(aksi === 'Tambah' ? 1 : null);
+        } });
+    });
 
     // Pembayaran: daftar pada modal utama, form pada sub modal yang dibuka di atasnya
     FormAjax.modal({ modal: '#ModalPembayaranOperasional', target: '#FormPembayaranOperasional', url: folder + 'FormPembayaranOperasional.php', kunci: 'id_transaksi' });
@@ -117,9 +120,13 @@ $(document).ready(function () {
     // Menampilkan kembalian atau kekurangan serta input yang dibutuhkan
     function hitungBayar(form) {
         var total = form.data('total') || 0;
-        var cash = angka(form.find('.input-cash').val());
+        // Transaksi dengan beberapa pembayaran tidak memiliki input uang dibayar
+        var terbayar = form.find('.info-terbayar').data('terbayar');
+        var cash = terbayar === undefined ? angka(form.find('.input-cash').val()) : terbayar;
         var info = 'Kosongkan jika belum dibayar';
-        if (total > 0 && cash > total) {
+        if (terbayar !== undefined && terbayar > total) {
+            info = 'Total transaksi kurang dari jumlah yang sudah dibayar';
+        } else if (total > 0 && cash > total) {
             info = 'Kembalian: ' + rupiah(cash - total);
         } else if (total > 0 && cash < total) {
             info = 'Kurang ' + rupiah(total - cash) + ', dicatat sebagai utang';
@@ -139,7 +146,7 @@ $(document).ready(function () {
                 hitungNominal($(this));
             });
         }
-        if (permintaan.url === folder + 'FormTambahTransaksiOperasional.php') {
+        if (/Form(Tambah|Edit)TransaksiOperasional\.php$/.test(permintaan.url)) {
             $('.form-operasional .daftar-rincian').each(function () {
                 $(this).data('rincian', $(this).data('isi') || []);
                 tampilRincian($(this).closest('form'));
@@ -186,7 +193,7 @@ $(document).ready(function () {
         if (!id) {
             return;
         }
-        $.post(folder + 'DetailKasOperasional.php', { id_kas: id, id_transaksi_pembayaran: pilihan.closest('form').find('[name="id_transaksi_pembayaran"]').val() || '' }).done(function (data) {
+        $.post(folder + 'DetailKasOperasional.php', { id_kas: id, id_transaksi: pilihan.data('transaksi') || '', id_transaksi_pembayaran: pilihan.closest('form').find('[name="id_transaksi_pembayaran"]').val() || '' }).done(function (data) {
             if (pilihan.val() === id) {
                 target.html(data);
             }
