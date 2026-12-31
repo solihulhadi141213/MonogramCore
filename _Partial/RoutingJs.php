@@ -17,6 +17,7 @@
             "Supplier"          => "_Page/Supplier/Supplier.js",
             "Kas"               => "_Page/Kas/Kas.js",
             "MutasiKas"         => "_Page/MutasiKas/MutasiKas.js",
+            "TransaksiOperasional" => "_Page/TransaksiOperasional/TransaksiOperasional.js",
             "AkunPerkiraan"     => "_Page/AkunPerkiraan/AkunPerkiraan.js",
             "BiayaOperasional"  => "_Page/BiayaOperasional/BiayaOperasional.js",
             "KategoriHarga"     => "_Page/KategoriHarga/KategoriHarga.js",

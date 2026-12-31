@@ -91,7 +91,7 @@
             </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link <?php echo ($PageMenu === "Transaksi") ? "" : "collapsed"; ?>" href="index.php?Page=Transaksi">
+            <a class="nav-link <?php echo ($PageMenu === "TransaksiOperasional") ? "" : "collapsed"; ?>" href="index.php?Page=TransaksiOperasional">
                 <i class="bi bi-cash-coin"></i>
                 <span>Operasional</span>
             </a>

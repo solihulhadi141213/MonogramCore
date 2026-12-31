@@ -1,0 +1,258 @@
+<?php
+    // Berkas pendukung: fungsi khusus fitur Transaksi Operasional.
+    // Dimuat setelah ../Akses/_ValidasiRequest.php karena memakai Esc() dan PesanGagal().
+    if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === basename(__FILE__)) {
+        http_response_code(404);
+        exit;
+    }
+    include_once __DIR__ . "/../Barang/_FungsiBarang.php";
+    include_once __DIR__ . "/../Kas/_FungsiKas.php";
+    include_once __DIR__ . "/../Kas/_FungsiTransaksi.php";
+
+    // Jumlah rincian maksimal pada satu transaksi
+    const MAKSIMAL_RINCIAN = 100;
+
+    // Satu baris per transaksi biaya operasional beserta tanggal temponya
+    const SUMBER_OPERASIONAL = "(SELECT tr.*, tp.tanggal_tempo, tp.tanggal_peringatan
+        FROM transaksi tr
+        LEFT JOIN transaksi_tempo tp ON tp.id_transaksi = tr.id_transaksi
+        WHERE tr.kategori_transaksi = 'Biaya Operasional')";
+
+    // Kolom yang dicari dan kolom tambahan yang boleh dipakai untuk mengurutkan
+    const CARI_OPERASIONAL   = ['kode_transaksi', 'nama_biaya_operasional', 'nama_supplier'];
+    const URUTAN_OPERASIONAL = ['datetime_transaksi', 'jumlah', 'selisih', 'tanggal_tempo'];
+
+    // Pilihan status pada filter
+    const STATUS_OPERASIONAL = ['Lunas' => 'Lunas', 'Utang' => 'Utang', 'Mendekati' => 'Utang mendekati tempo', 'Lewat' => 'Utang lewat tempo'];
+
+    // Mengambil satu transaksi dari ID yang dikirim form, proses berhenti jika tidak ditemukan
+    function AmbilOperasionalWajib($Conn) {
+        $id   = is_string($_POST['id_transaksi'] ?? null) ? (int)$_POST['id_transaksi'] : 0;
+        $stmt = $Conn->prepare("SELECT t.* FROM " . SUMBER_OPERASIONAL . " t WHERE t.id_transaksi = ? LIMIT 1");
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        $data = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        if (empty($data)) {
+            PesanGagal('Transaksi operasional tidak ditemukan.');
+        }
+        return $data;
+    }
+
+    // Menyusun syarat dari filter jenis biaya, status, dan tanggal.
+    // Tanggal lokal pengguna diubah menjadi rentang UTC; tanggal tempo tidak memiliki jam sehingga dibandingkan langsung.
+    function SyaratOperasional($Conn) {
+        $syarat = [];
+        $id     = is_string($_POST['id_biaya_operasional'] ?? null) ? (int)$_POST['id_biaya_operasional'] : 0;
+        if ($id > 0) {
+            $syarat[] = "t.id_biaya_operasional = {$id}";
+        }
+        $hariIni = WaktuLokal('Y-m-d');
+        $status  = [
+            'Lunas'     => "t.status = 'Lunas'",
+            'Utang'     => "t.status = 'Utang'",
+            'Mendekati' => "t.status = 'Utang' AND t.tanggal_peringatan <= '{$hariIni}' AND t.tanggal_tempo >= '{$hariIni}'",
+            'Lewat'     => "t.status = 'Utang' AND t.tanggal_tempo < '{$hariIni}'"
+        ];
+        $pilihan = $_POST['status'] ?? '';
+        if (is_string($pilihan) && isset($status[$pilihan])) {
+            $syarat[] = $status[$pilihan];
+        }
+        foreach (['dari' => ['>=', 0], 'sampai' => ['<', 1]] as $nama => [$operator, $batas]) {
+            $rentang = is_string($_POST[$nama] ?? null) && strlen($_POST[$nama]) === 10 ? RentangUtc($_POST[$nama]) : null;
+            if ($rentang !== null) {
+                $syarat[] = "t.datetime_transaksi {$operator} '{$rentang[$batas]}'";
+            }
+        }
+        return implode(' AND ', $syarat);
+    }
+
+    // Menampilkan status sebagai badge; utang diberi penanda jika mendekati atau melewati tempo
+    function LabelStatusOperasional($data) {
+        if ($data['status'] === 'Lunas') {
+            return '<span class="badge bg-success">Lunas</span>';
+        }
+        $html    = '<span class="badge bg-danger">' . Esc($data['status']) . '</span>';
+        $hariIni = WaktuLokal('Y-m-d');
+        if (!empty($data['tanggal_tempo']) && $data['tanggal_tempo'] < $hariIni) {
+            $html .= ' <span class="badge bg-dark">Lewat Tempo</span>';
+        } elseif (!empty($data['tanggal_peringatan']) && $data['tanggal_peringatan'] <= $hariIni) {
+            $html .= ' <span class="badge bg-warning text-dark">Mendekati Tempo</span>';
+        }
+        return $html;
+    }
+
+    // Membaca dan menghitung ulang rincian dari form; harga dikali qty dibulatkan ke rupiah terdekat
+    function AmbilInputRincian() {
+        $kiriman = $_POST['rincian'] ?? null;
+        if (!is_array($kiriman) || empty($kiriman)) {
+            PesanGagal('Tambahkan minimal satu rincian transaksi.');
+        }
+        if (count($kiriman) > MAKSIMAL_RINCIAN) {
+            PesanGagal('Rincian maksimal ' . MAKSIMAL_RINCIAN . ' baris dalam satu transaksi.');
+        }
+        $daftar = [];
+        foreach (array_values($kiriman) as $i => $baris) {
+            $awalan = 'Rincian ke-' . ($i + 1) . ': ';
+            $nama   = is_array($baris) && is_string($baris['rincian'] ?? null) ? trim($baris['rincian']) : '';
+            if ($nama === '' || mb_strlen($nama, 'UTF-8') > 255) {
+                PesanGagal($awalan . 'keterangan harus terdiri dari 1 sampai 255 karakter.');
+            }
+            $harga = BacaRupiah($baris['harga'] ?? null);
+            if ($harga === null || $harga < 1) {
+                PesanGagal($awalan . 'harga harus berupa angka bulat lebih dari 0 dan maksimal 13 digit.');
+            }
+            $qty = BacaDesimal($baris['qty'] ?? null);
+            if ($qty === null || $qty <= 0) {
+                PesanGagal($awalan . 'qty harus lebih dari 0 dengan maksimal 2 angka desimal.');
+            }
+            if ($harga * $qty > BATAS_ANGKA_BARANG) {
+                PesanGagal($awalan . 'subtotal melebihi 13 digit.');
+            }
+            // Qty dihitung dalam perseratus agar hasil pembulatan sama dengan yang tampil pada form
+            $subtotal = intdiv((int)$harga * (int)round($qty * 100) + 50, 100);
+            $diskon   = trim((string)(is_string($baris['diskon'] ?? null) ? $baris['diskon'] : '')) === '' ? 0.0 : BacaRupiah($baris['diskon']);
+            if ($diskon === null || $diskon > $subtotal) {
+                PesanGagal($awalan . 'diskon harus berupa angka bulat dan tidak melebihi subtotal.');
+            }
+            $daftar[] = ['rincian' => $nama, 'harga' => (int)$harga, 'qty' => $qty, 'subtotal' => $subtotal, 'diskon' => (int)$diskon, 'total' => $subtotal - (int)$diskon];
+        }
+        return $daftar;
+    }
+
+    // Membaca tanggal dan jam dari form menjadi UTC; tidak boleh melebihi waktu sekarang
+    function AmbilInputWaktu($kunci, $label) {
+        $teks  = $_POST[$kunci] ?? null;
+        $waktu = is_string($teks) && preg_match('/^20\d{2}-\d{2}-\d{2}T([01]\d|2[0-3]):[0-5]\d$/D', $teks) ? LokalKeUtc(str_replace('T', ' ', $teks) . ':00') : '';
+        if ($waktu === '') {
+            PesanGagal($label . ' tidak valid.');
+        }
+        if ($waktu > WaktuUtc()) {
+            PesanGagal($label . ' tidak boleh melebihi waktu sekarang.');
+        }
+        return $waktu;
+    }
+
+    // Membaca tanggal tempo dan peringatan; $waktuTransaksi dalam UTC
+    function AmbilInputTempo($waktuTransaksi) {
+        $tempo      = BacaTanggal($_POST['tanggal_tempo'] ?? null);
+        $peringatan = BacaTanggal($_POST['tanggal_peringatan'] ?? null);
+        if ($tempo === null || $peringatan === null) {
+            PesanGagal('Pembayaran kurang dari total. Isi tanggal tempo dan tanggal peringatan.');
+        }
+        if ($tempo < UtcKeLokal($waktuTransaksi, 'Y-m-d')) {
+            PesanGagal('Tanggal tempo tidak boleh sebelum tanggal transaksi.');
+        }
+        if ($peringatan > $tempo) {
+            PesanGagal('Tanggal peringatan tidak boleh melewati tanggal tempo.');
+        }
+        return ['tempo' => $tempo, 'peringatan' => $peringatan];
+    }
+
+    // Membaca dan memeriksa seluruh form transaksi; jumlah kas diperiksa terpisah setelah data kas dikunci
+    function AmbilInputOperasional($Conn) {
+        $id    = fn($kunci) => is_string($_POST[$kunci] ?? null) ? (int)$_POST[$kunci] : 0;
+        $input = ['id_biaya' => $id('id_biaya_operasional'), 'id_supplier' => $id('id_supplier')];
+        if ($input['id_biaya'] <= 0) {
+            PesanGagal('Jenis biaya operasional belum dipilih.');
+        }
+        $input['waktu']   = AmbilInputWaktu('datetime_transaksi', 'Tanggal dan jam transaksi');
+        $input['rincian'] = AmbilInputRincian();
+        $input['total']   = array_sum(array_column($input['rincian'], 'total'));
+        if ($input['total'] < 1 || $input['total'] > BATAS_ANGKA_BARANG) {
+            PesanGagal('Total transaksi harus lebih dari 0 dan maksimal 13 digit.');
+        }
+        $input['keterangan'] = is_string($_POST['keterangan'] ?? null) ? trim(str_replace("\r\n", "\n", $_POST['keterangan'])) : '';
+        if (mb_strlen($input['keterangan'], 'UTF-8') > 255) {
+            PesanGagal('Keterangan maksimal 255 karakter.');
+        }
+        $input['keterangan'] = $input['keterangan'] === '' ? null : $input['keterangan'];
+
+        // Uang dibayar boleh kosong atau 0, artinya seluruhnya menjadi utang
+        $cash = trim(is_string($_POST['cash'] ?? null) ? $_POST['cash'] : '') === '' ? 0.0 : BacaRupiah($_POST['cash']);
+        if ($cash === null) {
+            PesanGagal('Uang dibayar harus berupa angka bulat dan maksimal 13 digit.');
+        }
+        $input['cash']      = (int)$cash;
+        $input['bayar']     = min($input['cash'], $input['total']);
+        $input['kembalian'] = $input['cash'] - $input['bayar'];
+        $input['selisih']   = $input['total'] - $input['bayar'];
+        $input['status']    = $input['selisih'] > 0 ? 'Utang' : 'Lunas';
+        $input['metode']    = null;
+        $input['id_kas']    = 0;
+        if ($input['bayar'] > 0) {
+            $input['metode'] = $_POST['metode'] ?? '';
+            if (!in_array($input['metode'], DaftarMetode($Conn), true)) {
+                PesanGagal('Metode pembayaran belum dipilih.');
+            }
+            $input['id_kas'] = $id('id_kas');
+            if ($input['id_kas'] <= 0) {
+                PesanGagal('Kas yang digunakan belum dipilih.');
+            }
+        }
+        $input['tempo'] = $input['selisih'] > 0 ? AmbilInputTempo($input['waktu']) : null;
+        return $input;
+    }
+
+    // Mengambil nama terakhir dari data yang dipilih dan menahannya sampai transaksi selesai disimpan
+    function AmbilNamaTerkunci($Conn, $tabel, $kolomId, $kolomNama, $id, $label) {
+        $stmt = $Conn->prepare("SELECT `{$kolomNama}` AS nama FROM `{$tabel}` WHERE `{$kolomId}` = ? FOR SHARE");
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        $data = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        if (empty($data)) {
+            $Conn->rollback();
+            PesanGagal($label . ' tidak ditemukan. Muat ulang form dan coba kembali.');
+        }
+        return $data['nama'];
+    }
+
+    // Menyimpan rincian; dijalankan di dalam transaksi database oleh pemanggil
+    function SimpanRincianOperasional($Conn, $id_transaksi, $daftar) {
+        $stmt = $Conn->prepare("INSERT INTO transaksi_rincian_operasional (id_transaksi, rincian, harga, qty, subtotal, diskon, total) VALUES (?, ?, ?, ?, ?, ?, ?)");
+        foreach ($daftar as $baris) {
+            $qty = number_format($baris['qty'], 2, '.', '');
+            $stmt->bind_param("isisiii", $id_transaksi, $baris['rincian'], $baris['harga'], $qty, $baris['subtotal'], $baris['diskon'], $baris['total']);
+            $stmt->execute();
+        }
+        $stmt->close();
+    }
+
+    // Menyimpan satu pembayaran beserta uang keluar dari kas; dijalankan di dalam transaksi database oleh pemanggil
+    function CatatPembayaranOperasional($Conn, $id_transaksi, $bayar, $id_akses, $nama_akses) {
+        $now  = WaktuUtc();
+        $stmt = $Conn->prepare("INSERT INTO transaksi_pembayaran (id_transaksi, datetime_pembayaran, metode, nominal, CreateAt, CreatById, CreatByName) VALUES (?, ?, ?, ?, ?, ?, ?)");
+        $stmt->bind_param("issisis", $id_transaksi, $bayar['waktu'], $bayar['metode'], $bayar['nominal'], $now, $id_akses, $nama_akses);
+        $stmt->execute();
+        $id_pembayaran = $Conn->insert_id;
+        $stmt->close();
+        $stmt = $Conn->prepare("INSERT INTO transaksi_kas (id_transaksi, id_transaksi_pembayaran, id_kas, arah_kas, nominal, keterangan) VALUES (?, ?, ?, 'Keluar', ?, ?)");
+        $stmt->bind_param("iiiis", $id_transaksi, $id_pembayaran, $bayar['id_kas'], $bayar['nominal'], $bayar['keterangan']);
+        $stmt->execute();
+        $stmt->close();
+    }
+
+    // Mengambil seluruh rincian milik satu transaksi
+    function AmbilRincianOperasional($Conn, $id_transaksi) {
+        $stmt = $Conn->prepare("SELECT * FROM transaksi_rincian_operasional WHERE id_transaksi = ? ORDER BY id_transaksi_rincian_operasional ASC");
+        $stmt->bind_param("i", $id_transaksi);
+        $stmt->execute();
+        $daftar = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        $stmt->close();
+        return $daftar;
+    }
+
+    // Mengambil seluruh pembayaran beserta kas yang dipakai
+    function AmbilPembayaranOperasional($Conn, $id_transaksi) {
+        $stmt = $Conn->prepare("SELECT p.*, tk.id_kas, k.nama_kas FROM transaksi_pembayaran p
+            LEFT JOIN transaksi_kas tk ON tk.id_transaksi_pembayaran = p.id_transaksi_pembayaran
+            LEFT JOIN kas k ON k.id_kas = tk.id_kas
+            WHERE p.id_transaksi = ? ORDER BY p.datetime_pembayaran ASC, p.id_transaksi_pembayaran ASC");
+        $stmt->bind_param("i", $id_transaksi);
+        $stmt->execute();
+        $daftar = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+        $stmt->close();
+        return $daftar;
+    }
+?>

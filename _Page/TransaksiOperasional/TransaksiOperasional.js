@@ -1,0 +1,220 @@
+$(document).ready(function () {
+    var folder = '_Page/TransaksiOperasional/';
+    var maksimalRupiah = 9999999999999;
+
+    // Tampilkan daftar transaksi beserta filter dan pagination
+    var muatTabel = FormAjax.tabel({ target: '#TabelTransaksiOperasional', url: folder + 'TabelTransaksiOperasional.php' });
+
+    // Hubungkan modal dengan isinya
+    FormAjax.modal({ modal: '#ModalDetailTransaksiOperasional', target: '#FormDetailTransaksiOperasional', url: folder + 'FormDetailTransaksiOperasional.php', kunci: 'id_transaksi' });
+    FormAjax.modal({ modal: '#ModalDetailBiayaOperasional', target: '#FormDetailBiayaOperasional', url: '_Page/BiayaOperasional/FormDetailBiayaOperasional.php', kunci: 'id_biaya_operasional' });
+    FormAjax.modal({ modal: '#ModalTambahTransaksiOperasional', target: '#FormTambahTransaksiOperasional', url: folder + 'FormTambahTransaksiOperasional.php', notifikasi: '#NotifikasiTambahTransaksiOperasional' });
+
+    // Proses tambah
+    FormAjax.form({ form: '#ProsesTambahTransaksiOperasional', url: folder + 'ProsesTambahTransaksiOperasional.php', notifikasi: '#NotifikasiTambahTransaksiOperasional', berhasil: function () {
+        $('#ModalTambahTransaksiOperasional').modal('hide');
+        FormAjax.toast('Transaksi operasional berhasil disimpan.');
+        muatTabel(1);
+    } });
+
+    // Pembantu angka: harga dan diskon berupa rupiah bulat, qty boleh dua angka desimal
+    function angka(teks) {
+        return parseInt(String(teks || '').replace(/\D/g, ''), 10) || 0;
+    }
+    function titik(nilai) {
+        return String(nilai).replace(/\B(?=(\d{3})+$)/g, '.');
+    }
+    function rupiah(nilai) {
+        return 'Rp ' + titik(nilai);
+    }
+    function subtotal(harga, qty) {
+        return Math.floor((harga * Math.round((parseFloat(qty) || 0) * 100) + 50) / 100);
+    }
+
+    // Menyusun ulang tabel rincian; data rincian disimpan pada elemen tbody
+    function tampilRincian(form) {
+        var wadah = form.find('.daftar-rincian').empty();
+        var daftar = wadah.data('rincian') || [];
+        var total = 0;
+        $.each(daftar, function (i, item) {
+            var jumlah = subtotal(item.harga, item.qty) - item.diskon;
+            total += jumlah;
+            var baris = $('<tr>').append(
+                $('<td align="center">').text(i + 1),
+                $('<td align="left">').text(item.rincian),
+                $('<td align="right" class="text-nowrap">').text(rupiah(item.harga)),
+                $('<td align="right">').text(String(item.qty).replace('.', ',')),
+                $('<td align="right" class="text-nowrap">').text(rupiah(item.diskon)),
+                $('<td align="right" class="text-nowrap">').text(rupiah(jumlah)),
+                $('<td align="center" class="text-nowrap">').append(
+                    $('<button type="button" class="btn btn-sm btn-outline-secondary btn-floating tombol-edit-rincian me-1" title="Edit rincian"><i class="bi bi-pencil"></i></button>'),
+                    $('<button type="button" class="btn btn-sm btn-outline-danger btn-floating tombol-hapus-rincian" title="Hapus rincian"><i class="bi bi-trash"></i></button>')
+                )
+            );
+            $.each(['rincian', 'harga', 'qty', 'diskon'], function (j, nama) {
+                $('<input>', { type: 'hidden', name: 'rincian[' + i + '][' + nama + ']' }).val(item[nama]).appendTo(baris.find('td').first());
+            });
+            wadah.append(baris);
+        });
+        if (!daftar.length) {
+            wadah.html('<tr><td colspan="7" class="text-center text-muted">Belum ada rincian</td></tr>');
+        }
+        form.find('.total-transaksi').text(rupiah(total));
+        form.find('.tombol-tambah-rincian').prop('disabled', daftar.length >= (parseInt(wadah.data('maksimal'), 10) || 100));
+        form.data('total', total);
+        hitungBayar(form);
+    }
+
+    // Menampilkan kembalian atau kekurangan serta input yang dibutuhkan
+    function hitungBayar(form) {
+        var total = form.data('total') || 0;
+        var cash = angka(form.find('.input-cash').val());
+        var info = 'Kosongkan jika belum dibayar';
+        if (total > 0 && cash > total) {
+            info = 'Kembalian: ' + rupiah(cash - total);
+        } else if (total > 0 && cash < total) {
+            info = 'Kurang ' + rupiah(total - cash) + ', dicatat sebagai utang';
+        } else if (total > 0) {
+            info = 'Lunas';
+        }
+        form.find('.info-bayar').text(info);
+        // Input yang disembunyikan dinonaktifkan agar tidak ikut diperiksa dan dikirim
+        form.find('.bagian-bayar').toggleClass('d-none', cash === 0).find('select').prop('disabled', cash === 0);
+        form.find('.bagian-tempo').toggleClass('d-none', cash >= total).find('input').prop('disabled', cash >= total);
+    }
+
+    // Siapkan rincian setelah form selesai dimuat
+    $(document).on('ajaxComplete', function (e, xhr, permintaan) {
+        if (permintaan.url === folder + 'FormTambahTransaksiOperasional.php') {
+            $('.form-operasional .daftar-rincian').each(function () {
+                $(this).data('rincian', $(this).data('isi') || []);
+                tampilRincian($(this).closest('form'));
+            });
+        }
+    });
+
+    // Pilihan jenis biaya mengikuti kategori
+    $(document).on('change', '.pilih-kategori-biaya', function () {
+        var kategori = this.value;
+        var jenis = $(this).closest('form').find('.pilih-jenis-biaya').empty().append($('<option>').val('').text(kategori ? 'Pilih' : 'Pilih kategori terlebih dahulu'));
+        $.each($(this).data('biaya') || [], function (i, biaya) {
+            if (biaya.kategori === kategori) {
+                jenis.append($('<option>').val(biaya.id).text(biaya.nama));
+            }
+        });
+        // Langsung dipilih jika hanya ada satu jenis
+        if (jenis.find('option').length === 2) {
+            jenis.prop('selectedIndex', 1);
+        }
+    });
+
+    // Uang dibayar, uang pas, dan tanggal peringatan yang mengikuti tanggal tempo
+    $(document).on('input', '.form-operasional .input-cash', function () {
+        hitungBayar($(this).closest('form'));
+    });
+    $(document).on('click', '.tombol-uang-pas', function () {
+        var form = $(this).closest('form');
+        form.find('.input-cash').val(titik(form.data('total') || 0));
+        hitungBayar(form);
+    });
+    $(document).on('change', '.form-operasional .tanggal-tempo', function () {
+        var peringatan = $(this).closest('form').find('.tanggal-peringatan').attr('max', this.value);
+        if (!peringatan.val() || peringatan.val() > this.value) {
+            peringatan.val(this.value);
+        }
+    });
+
+    // Tampilkan rekening dan jumlah kas yang dipilih; jawaban lama diabaikan jika pilihan sudah berganti
+    $(document).on('change', '.form-operasional .pilih-kas', function () {
+        var pilihan = $(this);
+        var id = pilihan.val();
+        var target = pilihan.siblings('.detail-kas').html('');
+        if (!id) {
+            return;
+        }
+        $.post(folder + 'DetailKasOperasional.php', { id_kas: id }).done(function (data) {
+            if (pilihan.val() === id) {
+                target.html(data);
+            }
+        }).fail(function () {
+            if (pilihan.val() === id) {
+                target.html('<small class="text-danger">Jumlah kas gagal dimuat.</small>');
+            }
+        });
+    });
+
+    // Sub modal rincian: formAktif adalah form transaksi pemanggil, posisi null berarti rincian baru
+    var formAktif = null;
+    var posisi = null;
+    function bukaRincian(form, nomor) {
+        formAktif = form;
+        posisi = nomor;
+        var item = nomor === null ? { rincian: '', harga: '', qty: 1, diskon: '' } : form.find('.daftar-rincian').data('rincian')[nomor];
+        var pilihan = $('#RincianKeterangan').empty().append('<option value=""></option>');
+        if (item.rincian) {
+            pilihan.append(new Option(item.rincian, item.rincian, true, true));
+        }
+        pilihan.trigger('change');
+        $('#RincianHarga').val(item.harga === '' ? '' : titik(item.harga));
+        $('#RincianQty').val(item.qty);
+        $('#RincianDiskon').val(item.diskon ? titik(item.diskon) : '');
+        $('#NotifikasiRincianOperasional').html('');
+        $('#ModalRincianOperasional .judul-rincian').text(nomor === null ? 'Tambah Rincian' : 'Edit Rincian');
+        $('#ModalRincianOperasional .tombol-rincian').text(nomor === null ? 'Tambahkan' : 'Simpan');
+        hitungRincian();
+        $('#ModalRincianOperasional').modal('show');
+    }
+    function hitungRincian() {
+        var sub = subtotal(angka($('#RincianHarga').val()), $('#RincianQty').val());
+        $('#RincianSubtotal').text(rupiah(sub));
+        $('#RincianTotal').text(rupiah(Math.max(0, sub - angka($('#RincianDiskon').val()))));
+        return sub;
+    }
+    $('#FormRincianOperasional').on('input', 'input', hitungRincian);
+    $(document).on('click', '.tombol-tambah-rincian', function () {
+        bukaRincian($(this).closest('form'), null);
+    });
+    $(document).on('click', '.tombol-edit-rincian', function () {
+        bukaRincian($(this).closest('form'), $(this).closest('tr').index());
+    });
+    $(document).on('click', '.tombol-hapus-rincian', function () {
+        var form = $(this).closest('form');
+        form.find('.daftar-rincian').data('rincian').splice($(this).closest('tr').index(), 1);
+        tampilRincian(form);
+    });
+    $('#FormRincianOperasional').on('submit', function (e) {
+        e.preventDefault();
+        var item = { rincian: $.trim($('#RincianKeterangan').val()), harga: angka($('#RincianHarga').val()), qty: parseFloat($('#RincianQty').val()) || 0, diskon: angka($('#RincianDiskon').val()) };
+        var sub = hitungRincian();
+        var pesan = '';
+        if (!item.rincian) {
+            pesan = 'Keterangan rincian belum diisi.';
+        } else if (item.harga < 1 || item.qty <= 0) {
+            pesan = 'Harga dan qty harus lebih dari 0.';
+        } else if (sub > maksimalRupiah) {
+            pesan = 'Subtotal melebihi 13 digit.';
+        } else if (item.diskon > sub) {
+            pesan = 'Diskon tidak boleh melebihi subtotal.';
+        }
+        if (pesan) {
+            $('#NotifikasiRincianOperasional').html($('<div class="alert alert-danger mb-0" role="alert">').append($('<small>').text(pesan)));
+            return;
+        }
+        var daftar = formAktif.find('.daftar-rincian').data('rincian');
+        daftar.splice(posisi === null ? daftar.length : posisi, posisi === null ? 0 : 1, item);
+        tampilRincian(formAktif);
+        $('#ModalRincianOperasional').modal('hide');
+    });
+
+    // Sub modal ditempatkan di atas modal transaksi, lalu gulir modal transaksi dipulihkan setelah ditutup
+    $('#ModalRincianOperasional').on('show.bs.modal', function () {
+        $(this).css('z-index', 1065);
+        setTimeout(function () {
+            $('.modal-backdrop').last().css('z-index', 1060);
+        }, 0);
+    }).on('hidden.bs.modal', function () {
+        if ($('.modal.show').length) {
+            $('body').addClass('modal-open').css('overflow', 'hidden');
+        }
+    });
+});

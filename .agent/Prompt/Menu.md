@@ -24,7 +24,7 @@ Ubah/sesuaikan menu berdasarkan rancangan berikut ini :
 
 - "Pembelian" : `index.php?Page=Pembelian`
 - "Penjualan" : `index.php?Page=Penjualan`
-- "Operasional" : `index.php?Page=Transaksi`
+- "Operasional" : `index.php?Page=TransaksiOperasional`
 - "Mutasi" : `index.php?Page=MutasiKas`
 - "Stok Opname" : `index.php?Page=StockOpename`
 

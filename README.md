@@ -55,7 +55,7 @@ Seluruh pustaka dimuat secara lokal pada direktori `vendor/` (Composer) dan `nod
 - **Autentikasi & Keamanan**: `Login`, `Logout`, `ResetPassword`, `MyProfile`
 - **Kontrol Akses (RBAC)**: `Akses`, `AksesEntitas`, `AksesFitur`, `Aktivitas`
 - **Master Data & Inventori**: `KategoriHarga`, `Barang`, `BarangExpired`, `Diskon`, `StockOpename`, `Supplier`, `Kas`, `BiayaOperasional`, `Anggota`, `AnggotaKeluarMasuk`, `RiwayatAnggota`, `RekapAnggota`
-- **Transaksi Operasional**: `Penjualan`, `Pembelian`, `MutasiKas`, `Transaksi`, `TransaksiJualBeli`, `Pembayaran`, `UtangPiutang`, `CetakInvoice`, `RekapTransaksi`, `RekapJualBeli`, `RekapitulasiTransaksi`
+- **Transaksi Operasional**: `Penjualan`, `Pembelian`, `MutasiKas`, `TransaksiOperasional`, `Transaksi`, `TransaksiJualBeli`, `Pembayaran`, `UtangPiutang`, `CetakInvoice`, `RekapTransaksi`, `RekapJualBeli`, `RekapitulasiTransaksi`
 - **Akuntansi & Laporan Keuangan**: `AkunPerkiraan`, `AutoJurnal`, `Jurnal`, `BukuBesar`, `NeracaSaldo`, `LabaRugi`
 - **Pengaturan & Utilitas**: `Dashboard`, `SettingGeneral`, `SettingService`, `Help`, `Version`, `Error`
 
@@ -193,6 +193,17 @@ Fitur `MutasiKas` (`index.php?Page=MutasiKas`) mencatat pemindahan uang antar ka
 - **Export Excel** berisi seluruh data yang sesuai dengan filter tabel, dengan tanggal dalam zona waktu pengguna.
 - **Cetak PDF** satu mutasi tersedia pada modal detail dan memakai izin `Detail Mutasi Kas`. Logo 1:1, nama, dan kontak diambil dari Pengaturan Umum.
 - **Izin:** `Daftar Mutasi Kas`, `Detail Mutasi Kas`, `Tambah Mutasi Kas`, `Edit Mutasi Kas`, `Hapus Mutasi Kas`, `Export Mutasi Kas`, dan `Saldo Awal Kas`. Jumlah kas pada form tampil untuk pengguna yang boleh menambah atau mengubah mutasi.
+
+### Transaksi Operasional
+
+Fitur `TransaksiOperasional` (`index.php?Page=TransaksiOperasional`) mencatat pembayaran biaya seperti gaji, listrik, dan sewa pada tabel `transaksi`, `transaksi_rincian_operasional`, `transaksi_pembayaran`, `transaksi_kas`, dan `transaksi_tempo`.
+
+- **Kode** dibuat otomatis dan unik, contoh `OP-20270101-A7K2M`.
+- **Rincian** minimal satu baris. Qty boleh dua angka desimal, dan subtotal dibulatkan ke rupiah terdekat. Semua angka dihitung ulang di server.
+- **Pembayaran:** kelebihan uang menjadi kembalian. Kekurangan menjadi `Utang` dan wajib memiliki tanggal tempo serta tanggal peringatan. Transaksi boleh disimpan tanpa pembayaran.
+- **Kas** berkurang sebesar uang yang dibayar setelah dikurangi kembalian, dan ditolak jika jumlahnya tidak cukup.
+- **Tempo:** utang ditandai Mendekati Tempo sejak tanggal peringatan dan Lewat Tempo setelah tanggal tempo. Keduanya tersedia pada filter status.
+- **Izin:** `Daftar`, `Detail`, `Tambah`, `Edit`, `Hapus`, `Export`, dan `Pembayaran Transaksi Operasional`. Detail biaya dari tabel memakai izin `Detail Biaya Operasional`.
 
 ### Biaya Operasional
 
