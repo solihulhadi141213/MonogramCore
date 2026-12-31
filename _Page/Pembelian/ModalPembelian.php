@@ -4,7 +4,7 @@
     include_once "_Page/Pembelian/_FungsiPembelian.php";
     $csrfToken = TokenCsrf();
     $Ijin = [];
-    foreach (['daftar' => 'Daftar Pembelian', 'detail' => 'Detail Pembelian', 'supplier' => 'Detail Supplier', 'tambah' => 'Tambah Pembelian', 'supplier_baru' => 'Tambah Supplier', 'barang_baru' => 'Tambah Barang'] as $kunci => $kode) {
+    foreach (['daftar' => 'Daftar Pembelian', 'detail' => 'Detail Pembelian', 'supplier' => 'Detail Supplier', 'tambah' => 'Tambah Pembelian', 'edit' => 'Edit Pembelian', 'hapus' => 'Hapus Pembelian', 'bayar' => 'Pembayaran Pembelian', 'supplier_baru' => 'Tambah Supplier', 'barang_baru' => 'Tambah Barang'] as $kunci => $kode) {
         $Ijin[$kunci] = IjinAksesSaya($Conn, $SessionIdAkses, $kode) === 'Ada';
     }
     if ($Ijin['daftar']) {
@@ -105,9 +105,9 @@
     </div>
 </div>
 
-<?php foreach (['detail' => ['ModalDetailPembelian', 'FormDetailPembelian', 'Detail Transaksi', 'modal-xl'], 'supplier' => ['ModalDetailSupplier', 'FormDetailSupplier', 'Detail Supplier', 'modal-md']] as $kunci => [$idModal, $idIsi, $judul, $ukuran]) { ?>
+<?php foreach (['detail' => ['ModalDetailPembelian', 'FormDetailPembelian', 'Detail Transaksi', 'modal-xl'], 'supplier' => ['ModalDetailSupplier', 'FormDetailSupplier', 'Detail Supplier', 'modal-md'], 'bayar' => ['ModalPembayaranPembelian', 'FormPembayaranPembelian', 'Pembayaran', 'modal-lg']] as $kunci => [$idModal, $idIsi, $judul, $ukuran]) { ?>
 <?php if ($Ijin[$kunci]) { ?>
-<!-- Modal detail transaksi dan detail supplier. -->
+<!-- Modal detail transaksi, detail supplier, dan daftar pembayaran. -->
 <div class="modal fade" id="<?php echo $idModal; ?>" tabindex="-1">
     <div class="modal-dialog <?php echo $ukuran; ?>">
         <div class="modal-content">
@@ -134,7 +134,7 @@
 <?php } ?>
 <?php } ?>
 
-<?php if ($Ijin['tambah']) { ?>
+<?php if ($Ijin['tambah'] || $Ijin['edit']) { ?>
 <!-- Modal tambah dan edit rincian barang. -->
 <div class="modal fade" id="ModalRincianPembelian" tabindex="-1" data-bs-backdrop="static">
     <div class="modal-dialog modal-md">
@@ -175,13 +175,14 @@
             <form action="javascript:void(0);" id="ProsesResetPembelian">
                 <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
                 <input type="hidden" name="semua" value="1">
+                <input type="hidden" name="id_transaksi" value="">
                 <div class="modal-header">
                     <h5 class="modal-title text-dark"><i class="bi bi-arrow-counterclockwise"></i> Reset Transaksi</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <div class="alert alert-danger text-center" id="PesanResetPembelian">
-                        <small>Seluruh rincian dan isian pembayaran akan dikosongkan. Lanjutkan?</small>
+                        <!-- Pesan menyesuaikan mode tambah atau edit -->
                     </div>
                     <div id="NotifikasiResetPembelian">
                         <!-- Notifikasi proses muncul disini -->
@@ -274,5 +275,77 @@
     </div>
 </div>
 <?php } ?>
+<?php } ?>
+
+<?php foreach (['Tambah' => ['bi-plus', 'btn-primary', 'bi-save', 'Simpan'], 'Edit' => ['bi-pencil', 'btn-primary', 'bi-save', 'Simpan'], 'Hapus' => ['bi-trash', 'btn-danger', 'bi-trash', 'Ya, Hapus']] as $aksi => [$ikon, $kelas, $ikonTombol, $label]) { ?>
+<?php if ($Ijin['bayar']) { ?>
+<!-- Sub modal pembayaran, dibuka di atas modal daftar pembayaran. -->
+<div class="modal fade sub-modal" id="Modal<?php echo $aksi; ?>PembayaranPembelian" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="javascript:void(0);" id="Proses<?php echo $aksi; ?>PembayaranPembelian" class="form-pembayaran-pembelian" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi <?php echo $ikon; ?>"></i> <?php echo $aksi; ?> Pembayaran</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="Form<?php echo $aksi; ?>PembayaranPembelian">
+                        <!-- Isi form dimuat melalui AJAX saat modal dibuka -->
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12" id="Notifikasi<?php echo $aksi; ?>PembayaranPembelian">
+                            <!-- Notifikasi proses muncul disini -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn <?php echo $kelas; ?>">
+                        <i class="bi <?php echo $ikonTombol; ?>"></i> <?php echo $label; ?>
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<?php } ?>
+<?php } ?>
+
+<?php if ($Ijin['hapus']) { ?>
+<!-- Modal konfirmasi hapus pembelian. -->
+<div class="modal fade" id="ModalHapusPembelian" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="javascript:void(0);" id="ProsesHapusPembelian">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-trash"></i> Hapus Pembelian</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="FormHapusPembelian">
+                        <!-- Isi form dimuat melalui AJAX saat modal dibuka -->
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12" id="NotifikasiHapusPembelian">
+                            <!-- Notifikasi proses muncul disini -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash"></i> Ya, Hapus
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 <?php } ?>
 <?php } ?>

@@ -4,6 +4,7 @@
     $WajibCsrf = true;
     include "../Akses/_ValidasiRequest.php";
     include "_FungsiKeranjangPembelian.php";
+    unset($_POST['id_transaksi']);
     $Konteks   = AmbilKonteksPembelian($Conn);
     $input     = AmbilInputBayar($Conn);
     $namaAkses = AmbilBaris($Conn, 'akses', 'id_akses', (string)$SessionIdAkses)['nama_akses'];

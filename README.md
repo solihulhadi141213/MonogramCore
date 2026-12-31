@@ -235,6 +235,8 @@ Tahap 2 mengganti modul lama dengan halaman baru: daftar pembelian dan retur bes
 
 Tahap 3 menambahkan form tambah pembelian dengan scan barcode, harga beli, diskon persen atau rupiah, batch yang ada atau batch baru, PPN, kembalian, serta utang bertempo. Supplier dan barang baru dapat disimpan langsung dari form sesuai izinnya. Form memberi peringatan jika nomor faktur supplier sudah tercatat atau harga jual lebih rendah daripada harga pokok baru. Saat disimpan, stok, batch, harga pokok rata-rata, kas, dan tempo diperbarui dalam satu proses. Barang yang di-scan memakai harga pokok sebagai harga awal, atau harga pembelian terakhir dari supplier jika pengguna tidak memiliki izin `Lihat Harga Pokok`.
 
+Tahap 4 menambahkan cicilan utang melalui modal Pembayaran, edit pembelian dengan rincian sementara yang terpisah, dan hapus pembelian. Edit dan hapus menyesuaikan stok, batch, harga pokok rata-rata, dan kas dalam satu proses, serta ditolak jika barangnya sudah terjual sehingga stok menjadi minus atau jika pembelian sudah memiliki retur. Batch yang menjadi kosong dan tidak dipakai transaksi lain ikut dihapus.
+
 Instalasi yang dibuat sebelum perubahan ini perlu menyesuaikan tabel `transaksi`, `transaksi_bulk`, dan `transaksi_retur` dengan `_Database/Schema.sql`; izin baru ditambahkan dengan menjalankan kembali `php install.php` tanpa mengimpor skema.
 
 Rencana lengkap ada di `.agent/Prompt/Pembelian.md`.

@@ -5,9 +5,9 @@
         http_response_code(404);
         exit;
     }
-    $DaftarSatuan = SatuanJual($Conn, $DataBarang);
-    $DaftarBatch  = BatchPembelian($Conn, (int)$DataBarang['id_barang'], $Konteks['tanggal']);
-    $Terakhir     = HargaBeliTerakhir($Conn, (int)$DataBarang['id_barang'], $Konteks['supplier']);
+    $DaftarSatuan = SatuanBeli($Conn, $DataBarang, $Konteks);
+    $DaftarBatch  = BatchPembelian($Conn, (int)$DataBarang['id_barang'], $Konteks);
+    $Terakhir     = HargaBeliTerakhir($Conn, (int)$DataBarang['id_barang'], $Konteks);
     $HargaAwal    = $BarisLama === null ? HargaBeliAwal($DataBarang, $Terakhir, IjinAksesSaya($Conn, $SessionIdAkses, 'Lihat Harga Pokok') === 'Ada') : (float)$BarisLama['harga'];
 
     // Diskon persen tersimpan sebagai persen, sedangkan diskon rupiah hanya memiliki nominal

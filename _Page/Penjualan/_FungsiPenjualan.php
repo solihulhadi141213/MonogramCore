@@ -265,8 +265,13 @@
     }
 
     // Penanda isi transaksi beserta rincian, PPN, pembayaran, dan returnya saat form dibuka
+    // Dipakai juga oleh Pembelian, sehingga kategori transaksinya diperiksa oleh pemanggil.
     function VersiPenjualan($Conn, $id_transaksi) {
-        $data = AmbilPenjualan($Conn, $id_transaksi);
+        $stmt = $Conn->prepare("SELECT tr.*, tp.tanggal_tempo, tp.tanggal_peringatan FROM transaksi tr LEFT JOIN transaksi_tempo tp ON tp.id_transaksi = tr.id_transaksi WHERE tr.id_transaksi = ?");
+        $stmt->bind_param("i", $id_transaksi);
+        $stmt->execute();
+        $data = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
         return empty($data) ? '' : md5(json_encode([$data, AmbilRincianPenjualan($Conn, $id_transaksi), AmbilPpn($Conn, $id_transaksi), AmbilPembayaranOperasional($Conn, $id_transaksi), AmbilReturTerkait($Conn, $data)], JSON_INVALID_UTF8_SUBSTITUTE));
     }
 

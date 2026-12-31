@@ -10,6 +10,7 @@
     // Tombol tambah dan halaman detail hanya tersedia untuk pengguna yang berizin
     $IjinDetail = IjinAksesSaya($Conn, $SessionIdAkses, 'Detail Pembelian') === 'Ada';
     $IjinTambah = IjinAksesSaya($Conn, $SessionIdAkses, 'Tambah Pembelian') === 'Ada';
+    $IjinEdit   = IjinAksesSaya($Conn, $SessionIdAkses, 'Edit Pembelian') === 'Ada';
 ?>
     <div class="pagetitle">
         <h1>
@@ -101,8 +102,8 @@
         </div>
     </section>
 
-    <?php if ($IjinTambah) { ?>
-    <!-- Halaman tambah pembelian: rincian barang di atas, pembayaran di bawah -->
+    <?php if ($IjinTambah || $IjinEdit) { ?>
+    <!-- Halaman tambah dan edit pembelian: rincian barang di atas, pembayaran di bawah -->
     <section class="section dashboard halaman-pembelian d-none" id="HalamanTambahPembelian">
         <div class="row">
             <div class="col-lg-12">

@@ -1,10 +1,10 @@
 <?php
     // Hitung ulang keranjang lalu kirim baris tabel beserta totalnya; kegagalan validasi dikirim sebagai HTML
-    $KodeIzin = 'Tambah Pembelian';
+    $KodeIzin = empty($_POST['id_transaksi']) ? 'Tambah Pembelian' : 'Edit Pembelian';
     include "../Akses/_ValidasiRequest.php";
     include "_FungsiKeranjangPembelian.php";
     $konteks   = AmbilKonteksPembelian($Conn);
-    $keranjang = HitungKeranjangBeli($Conn, AmbilKeranjang($Conn, $SessionIdAkses, null, false, 'Pembelian'), $konteks, IjinAksesSaya($Conn, $SessionIdAkses, 'Lihat Harga Pokok') === 'Ada');
+    $keranjang = HitungKeranjangBeli($Conn, AmbilKeranjang($Conn, $SessionIdAkses, IdDraft($konteks), false, 'Pembelian'), $konteks, IjinAksesSaya($Conn, $SessionIdAkses, 'Lihat Harga Pokok') === 'Ada');
     $faktur    = FakturSudahAda($Conn, $konteks);
 
     // Susun baris tabel; baris yang tidak dapat disimpan atau perlu diperiksa diberi keterangan
@@ -24,9 +24,9 @@
                 <td align="right" class="text-nowrap">' . TampilJumlahKas($baris['sub_total']) . '</td>
                 <td align="right" class="text-nowrap">' . TampilJumlahKas($baris['diskon_rp']) . ($baris['diskon_persen'] > 0 ? '<br><small class="text-muted">' . (int)$baris['diskon_persen'] . '%</small>' : '') . '</td>
                 <td align="right" class="text-nowrap">' . TampilJumlahKas($baris['total']) . '</td>
-                <td align="center" class="text-nowrap">
+                <td align="center" class="text-nowrap">' . ($id === 0 ? '<small class="text-muted">Barang sudah dihapus</small>' : '
                     <button type="button" class="btn btn-sm btn-outline-secondary btn-floating me-1 edit-rincian-pembelian" data-id="' . $id . '" title="Edit Rincian"><i class="bi bi-pencil"></i></button>
-                    <button type="button" class="btn btn-sm btn-outline-danger btn-floating hapus-rincian-pembelian" data-id="' . $id . '" title="Hapus Rincian"><i class="bi bi-trash"></i></button>
+                    <button type="button" class="btn btn-sm btn-outline-danger btn-floating hapus-rincian-pembelian" data-id="' . $id . '" title="Hapus Rincian"><i class="bi bi-trash"></i></button>') . '
                 </td>
             </tr>
         ';

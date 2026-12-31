@@ -226,6 +226,8 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Tabel dan detail:** `TabelPembelian.php`, `FormDetailPembelian.php` (modal), `DetailPembelian.php` (halaman). Detail supplier memakai `FormDetailSupplier.php` dari `_Page/Supplier`.
 - **Tambah pembelian:** `FormTambahPembelian.php` (supplier dan pembayaran), `TabelKeranjangPembelian.php` (JSON rincian, total, dan peringatan), `FormRincianPembelian.php`, `IsianRincianPembelian.php`, `_IsianRincianPembelian.php`, `PilihanSupplier.php`. Aturan rincian sementara berada di `_FungsiKeranjangPembelian.php`, yang memakai fungsi umum dari `_Page/Penjualan/_FungsiKeranjang.php`.
 - **Proses tambah:** `ProsesScanPembelian.php`, `ProsesRincianPembelian.php`, `ProsesHapusRincianPembelian.php`, `ProsesTambahPembelian.php`.
+- **Edit dan hapus:** `ProsesEditPembelian.php` (form dan endpoint rincian sama dengan tambah, dibedakan oleh `id_transaksi`), `FormHapusPembelian.php`, `ProsesHapusPembelian.php`.
+- **Pembayaran:** `FormPembayaranPembelian.php` (daftar), `FormTambahPembayaranPembelian.php`, `FormEditPembayaranPembelian.php`, `FormHapusPembayaranPembelian.php`, beserta `ProsesTambahPembayaranPembelian.php`, `ProsesEditPembayaranPembelian.php`, `ProsesHapusPembayaranPembelian.php`. Isian form memakai `_Page/Penjualan/_FieldPembayaranPenjualan.php`.
 - **Data baru dari form:** `ProsesSupplierPembelian.php`, `FormBarangPembelian.php`, `ProsesBarangPembelian.php`; validasinya memakai `_InputSupplier.php` dan `_InputBarang.php`.
 
 ### `_Page/Penjualan` — penjualan dan retur penjualan

@@ -8,10 +8,42 @@
     include_once __DIR__ . "/_FungsiPembelian.php";
     include_once __DIR__ . "/../Penjualan/_FungsiKeranjang.php";
 
+    // Mengambil pembelian yang sedang diedit beserta rincian lamanya; null pada mode tambah
+    function AmbilAsalPembelian($Conn) {
+        if (empty($_POST['id_transaksi'])) {
+            return null;
+        }
+        $transaksi = AmbilPembelianWajib($Conn);
+        PeriksaUbahPembelian($Conn, $transaksi, 'diedit');
+        return ['transaksi' => $transaksi, 'rincian' => AmbilRincianPenjualan($Conn, (int)$transaksi['id_transaksi'])];
+    }
+
+    // Menyalin rincian pembelian ke keranjang edit; draft edit sebelumnya diganti agar selalu dimulai dari data tersimpan
+    function SiapkanKeranjangBeli($Conn, $id_akses, $asal) {
+        $id_draft = (int)$asal['transaksi']['id_transaksi'];
+        $Conn->begin_transaction();
+        KosongkanKeranjang($Conn, $id_akses, $id_draft, 'Pembelian');
+        $stmt = $Conn->prepare("INSERT INTO transaksi_bulk (id_akses, id_transaksi, kategori, id_barang, nama_barang, id_barang_bacth, satuan, konversi, qty, harga, diskon_persen, diskon, subtotal) VALUES (?, ?, 'Pembelian', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        foreach ($asal['rincian'] as $lama) {
+            if (!empty($lama['id_barang'])) {
+                $stmt->bind_param("iiisisssiiii", $id_akses, $id_draft, $lama['id_barang'], $lama['nama_barang'], $lama['id_barang_bacth'], $lama['satuan'], $lama['konversi'], $lama['qty'], $lama['harga'], $lama['diskon_persen'], $lama['diskon_rp'], $lama['total']);
+                $stmt->execute();
+            }
+        }
+        $stmt->close();
+        $Conn->commit();
+    }
+
     // Membaca supplier, nomor faktur, waktu, dan PPN dari form; supplier boleh kosong sampai transaksi disimpan
     function AmbilKonteksPembelian($Conn) {
+        $asal     = AmbilAsalPembelian($Conn);
+        $lama     = $asal['transaksi'] ?? null;
         $id       = is_string($_POST['id_supplier'] ?? null) ? (int)$_POST['id_supplier'] : 0;
         $supplier = $id > 0 ? AmbilBaris($Conn, 'supplier', 'id_supplier', (string)$id) : null;
+        if ($lama !== null && ($_POST['id_supplier'] ?? '') === '0' && empty($lama['id_supplier'])) {
+            // Supplier yang datanya sudah dihapus dipertahankan namanya
+            $supplier = ['id_supplier' => null, 'nama_supplier' => $lama['nama_supplier']];
+        }
         if ($id > 0 && empty($supplier)) {
             PesanGagal('Supplier tidak ditemukan. Pilih supplier lain.');
         }
@@ -19,8 +51,8 @@
         if (!mb_check_encoding($faktur, 'UTF-8') || mb_strlen($faktur, 'UTF-8') > 100) {
             PesanGagal('Nomor faktur maksimal 100 karakter.');
         }
-        $waktu = AmbilWaktuTransaksi();
-        return ['waktu' => $waktu, 'tanggal' => UtcKeLokal($waktu, 'Y-m-d'), 'supplier' => $supplier, 'nomor_faktur' => $faktur === '' ? null : $faktur, 'ppn' => AmbilInputPpn()];
+        $waktu = AmbilWaktuTransaksi($lama);
+        return ['waktu' => $waktu, 'tanggal' => UtcKeLokal($waktu, 'Y-m-d'), 'supplier' => $supplier, 'nomor_faktur' => $faktur === '' ? null : $faktur, 'ppn' => AmbilInputPpn(), 'asal' => $asal];
     }
 
     // Mencari pembelian lain dari supplier yang sama dengan nomor faktur yang sama; mengembalikan kodenya
@@ -28,22 +60,25 @@
         if ($konteks['supplier'] === null || $konteks['nomor_faktur'] === null) {
             return null;
         }
-        $stmt = $Conn->prepare("SELECT kode_transaksi FROM transaksi WHERE kategori_transaksi = 'Pembelian' AND id_supplier = ? AND nomor_faktur = ? ORDER BY id_transaksi DESC LIMIT 1");
-        $stmt->bind_param("is", $konteks['supplier']['id_supplier'], $konteks['nomor_faktur']);
+        $stmt = $Conn->prepare("SELECT kode_transaksi FROM transaksi WHERE kategori_transaksi = 'Pembelian' AND id_supplier = ? AND nomor_faktur = ? AND id_transaksi <> ? ORDER BY id_transaksi DESC LIMIT 1");
+        $id_draft = (int)IdDraft($konteks);
+        $stmt->bind_param("isi", $konteks['supplier']['id_supplier'], $konteks['nomor_faktur'], $id_draft);
         $stmt->execute();
         $data = $stmt->get_result()->fetch_assoc();
         $stmt->close();
         return $data['kode_transaksi'] ?? null;
     }
 
-    // Mengambil harga pembelian terakhir sebuah barang dari supplier yang sama; null jika belum pernah
-    function HargaBeliTerakhir($Conn, $id_barang, $supplier) {
+    // Mengambil harga pembelian terakhir sebuah barang dari supplier yang sama, selain transaksi yang sedang diedit; null jika belum pernah
+    function HargaBeliTerakhir($Conn, $id_barang, $konteks) {
+        $supplier = $konteks['supplier'];
+        $id_draft = (int)IdDraft($konteks);
         if ($supplier === null) {
             return null;
         }
         $stmt = $Conn->prepare("SELECT r.harga, r.satuan, r.konversi, t.datetime_transaksi FROM transaksi_rincian r JOIN transaksi t ON t.id_transaksi = r.id_transaksi
-            WHERE t.kategori_transaksi = 'Pembelian' AND t.id_supplier = ? AND r.id_barang = ? ORDER BY t.datetime_transaksi DESC, t.id_transaksi DESC, r.id_transaksi_rincian DESC LIMIT 1");
-        $stmt->bind_param("ii", $supplier['id_supplier'], $id_barang);
+            WHERE t.kategori_transaksi = 'Pembelian' AND t.id_supplier = ? AND r.id_barang = ? AND t.id_transaksi <> ? ORDER BY t.datetime_transaksi DESC, t.id_transaksi DESC, r.id_transaksi_rincian DESC LIMIT 1");
+        $stmt->bind_param("iii", $supplier['id_supplier'], $id_barang, $id_draft);
         $stmt->execute();
         $data = $stmt->get_result()->fetch_assoc();
         $stmt->close();
@@ -59,14 +94,32 @@
         return $terakhir === null ? null : (float)$terakhir['harga'] / (float)$terakhir['konversi'];
     }
 
-    // Mengambil batch yang dapat menerima barang: belum kedaluwarsa pada tanggal transaksi dan tidak bermasalah
-    function BatchPembelian($Conn, $id_barang, $tanggal) {
+    // Menyusun satuan yang dapat dibeli; pada mode edit, satuan rincian lama memakai konversi saat transaksi dibuat
+    function SatuanBeli($Conn, $barang, $konteks) {
+        $daftar = SatuanJual($Conn, $barang);
+        foreach ($konteks['asal']['rincian'] ?? [] as $lama) {
+            if ((int)$lama['id_barang'] === (int)$barang['id_barang']) {
+                $daftar[$lama['satuan']] = (float)$lama['konversi'];
+            }
+        }
+        return $daftar;
+    }
+
+    // Mengambil batch yang dapat menerima barang: belum kedaluwarsa pada tanggal transaksi dan tidak bermasalah.
+    // Pada mode edit, batch rincian lama tetap dapat dipilih.
+    function BatchPembelian($Conn, $id_barang, $konteks) {
         $stmt = $Conn->prepare("SELECT id_barang_bacth, no_batch, expired_date, qty_batch FROM barang_bacth WHERE id_barang = ? AND status IN ('Terdaftar', 'Terjual') AND expired_date > ? ORDER BY expired_date ASC, id_barang_bacth ASC");
-        $stmt->bind_param("is", $id_barang, $tanggal);
+        $stmt->bind_param("is", $id_barang, $konteks['tanggal']);
         $stmt->execute();
         $daftar = array_column($stmt->get_result()->fetch_all(MYSQLI_ASSOC), null, 'id_barang_bacth');
         $stmt->close();
-        return $daftar;
+        foreach ($konteks['asal']['rincian'] ?? [] as $lama) {
+            $id_batch = (int)$lama['id_barang_bacth'];
+            if ((int)$lama['id_barang'] === (int)$id_barang && $id_batch > 0 && !isset($daftar[$id_batch])) {
+                $daftar += [$id_batch => AmbilBaris($Conn, 'barang_bacth', 'id_barang_bacth', (string)$id_batch)];
+            }
+        }
+        return array_filter($daftar);
     }
 
     // Memeriksa nomor batch yang sudah terdaftar pada barang yang sama
@@ -82,7 +135,7 @@
     // Menghitung dan memeriksa satu baris; kolom galat berisi alasan jika baris tidak dapat disimpan
     function HitungBarisBeli($Conn, $barang, $baris, $konteks) {
         $galat    = '';
-        $konversi = SatuanJual($Conn, $barang)[$baris['satuan']] ?? null;
+        $konversi = SatuanBeli($Conn, $barang, $konteks)[$baris['satuan']] ?? null;
         $harga    = (int)$baris['harga'];
         $hitung   = null;
         if ($konversi === null) {
@@ -99,7 +152,7 @@
         // Batch yang dipilih atau batch baru harus masih dapat menerima barang pada tanggal transaksi
         $no_batch = trim((string)$baris['no_batch']);
         if (!empty($baris['id_barang_bacth'])) {
-            $batch    = BatchPembelian($Conn, (int)$barang['id_barang'], $konteks['tanggal'])[(int)$baris['id_barang_bacth']] ?? null;
+            $batch    = BatchPembelian($Conn, (int)$barang['id_barang'], $konteks)[(int)$baris['id_barang_bacth']] ?? null;
             $no_batch = $batch['no_batch'] ?? '';
             if ($batch === null && $galat === '') {
                 $galat = 'Batch yang dipilih sudah kedaluwarsa atau tidak tersedia.';
@@ -157,10 +210,25 @@
         // Harga pokok baru dihitung dari seluruh baris barang yang sama
         $murah = [];
         foreach ($masuk as $id => $data) {
-            $pokok = HitungHargaPokok($data['barang']['stok_barang'], $data['barang']['harga_beli'], ['qty' => 0.0, 'nilai' => 0.0], ['qty' => $data['qty'], 'nilai' => $data['nilai']]);
+            // Pada mode edit, nilai rincian lama dikeluarkan dulu dari harga pokok
+            $lama = ['qty' => 0.0, 'nilai' => 0.0];
+            foreach ($konteks['asal']['rincian'] ?? [] as $rincian) {
+                if ((int)$rincian['id_barang'] === $id) {
+                    $lama['qty']   += round((float)$rincian['qty'] * (float)$rincian['konversi'], 2);
+                    $lama['nilai'] += (float)$rincian['total'];
+                }
+            }
+            $pokok = HitungHargaPokok($data['barang']['stok_barang'], $data['barang']['harga_beli'], $lama, ['qty' => $data['qty'], 'nilai' => $data['nilai']]);
             $nama  = array_column(array_filter(HargaPerKategori($Conn, $id), fn($harga) => $harga['harga'] !== null && (float)$harga['harga'] < (float)$pokok), 'kategori_harga');
             if (!empty($nama)) {
                 $murah[$id] = 'Harga jual ' . implode(', ', $nama) . ' lebih rendah daripada harga pokok baru' . ($lihatHargaPokok ? ' (' . TampilRupiah($pokok) . ' per ' . $data['barang']['satuan_barang'] . ')' : '') . '.';
+            }
+        }
+
+        // Rincian lama yang barangnya sudah dihapus tetap ikut dihitung karena tidak dapat dipilih kembali
+        foreach ($konteks['asal']['rincian'] ?? [] as $rincian) {
+            if (empty($rincian['id_barang'])) {
+                $hasil[] = array_merge($rincian, ['id_transaksi_bulk' => 0, 'nama_batch' => '', 'batch_baru' => false, 'galat' => '', 'peringatan' => '']);
             }
         }
         foreach (BagiPpn(array_column($hasil, 'total'), $konteks['ppn']) as $i => $ppn) {
@@ -181,7 +249,7 @@
     }
 
     // Membaca isian form rincian: harga, qty, satuan, diskon, dan batch
-    function AmbilInputRincianBeli($Conn, $barang) {
+    function AmbilInputRincianBeli($Conn, $barang, $konteks) {
         $harga = BacaRupiah($_POST['harga'] ?? null);
         if ($harga === null) {
             PesanGagal('Harga beli wajib diisi dengan angka, contoh: 25.000. Isi 0 jika barang diterima gratis.');
@@ -191,7 +259,7 @@
             PesanGagal('QTY harus lebih dari 0 dengan maksimal 2 angka desimal.');
         }
         $satuan = is_string($_POST['satuan'] ?? null) ? $_POST['satuan'] : '';
-        if (!isset(SatuanJual($Conn, $barang)[$satuan])) {
+        if (!isset(SatuanBeli($Conn, $barang, $konteks)[$satuan])) {
             PesanGagal('Satuan belum dipilih atau sudah tidak tersedia.');
         }
 
@@ -224,7 +292,8 @@
 
     // Menambah atau mengubah satu baris keranjang, lalu membatalkannya jika tidak dapat disimpan.
     // $scan = true menambah QTY baris terakhir barang yang sama dalam satuan utama, tanpa mengubah harga dan diskonnya.
-    function SimpanBarisBeli($Conn, $id_akses, $barang, $pilihan, $konteks, $id_baris = 0, $scan = false, $id_draft = null) {
+    function SimpanBarisBeli($Conn, $id_akses, $barang, $pilihan, $konteks, $id_baris = 0, $scan = false) {
+        $id_draft = IdDraft($konteks);
         $Conn->begin_transaction();
         $keranjang = array_column(AmbilKeranjang($Conn, $id_akses, $id_draft, true, 'Pembelian'), null, 'id_transaksi_bulk');
         if ($id_baris > 0 && !isset($keranjang[$id_baris])) {
@@ -293,14 +362,19 @@
         return $keranjang;
     }
 
-    // Menentukan pembayaran, kembalian, utang, dan tempo; $kas berisi kas yang sudah dikunci
-    function SusunTagihanPembelian($Conn, $jumlah, $input, $konteks, $kas) {
+    // Menentukan pembayaran, kembalian, utang, dan tempo. $kas berisi kas yang sudah dikunci,
+    // atau null jika pembayarannya diatur lewat modal Pembayaran. $bayarLama adalah pembayaran yang diganti saat edit.
+    function SusunTagihanPembelian($Conn, $jumlah, $input, $konteks, $kas, $bayarLama = null) {
         $tagihan = HitungPembayaran($jumlah, $input['cash']);
-        if ($tagihan['pembayaran'] > 0) {
+        if ($kas !== null && $tagihan['pembayaran'] > 0) {
             if ($input['metode'] === null) {
                 BatalKeranjang($Conn, 'Metode pembayaran belum dipilih.');
             }
-            PeriksaKasPembayaran($Conn, $kas, $input['id_kas'], $tagihan['pembayaran']);
+            // Kecukupan kas tidak diperiksa jika uang yang keluar dari kas yang sama tidak bertambah
+            $kembali = $bayarLama !== null && (int)$bayarLama['id_kas'] === $input['id_kas'] ? (int)$bayarLama['nominal'] : 0;
+            if ($tagihan['pembayaran'] > $kembali || !isset($kas[$input['id_kas']])) {
+                PeriksaKasPembayaran($Conn, $kas, $input['id_kas'], $tagihan['pembayaran'], $kembali);
+            }
         }
         $tagihan['tempo']  = $tagihan['selisih'] > 0 ? AmbilInputTempo($konteks['waktu']) : null;
         $tagihan['status'] = $tagihan['selisih'] > 0 ? 'Utang' : 'Lunas';

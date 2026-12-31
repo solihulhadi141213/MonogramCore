@@ -1,6 +1,6 @@
 <?php
     // Validasi izin dan token, lalu tambahkan satu barang dari kode hasil scan
-    $KodeIzin  = 'Tambah Pembelian';
+    $KodeIzin  = empty($_POST['id_transaksi']) ? 'Tambah Pembelian' : 'Edit Pembelian';
     $WajibCsrf = true;
     include "../Akses/_ValidasiRequest.php";
     include "_FungsiKeranjangPembelian.php";
@@ -15,7 +15,7 @@
 
     // Barang yang belum ada di rincian memakai harga awal; pengguna dapat mengubahnya melalui Edit Rincian
     $Konteks = AmbilKonteksPembelian($Conn);
-    $harga   = HargaBeliAwal($DataBarang, HargaBeliTerakhir($Conn, (int)$DataBarang['id_barang'], $Konteks['supplier']), IjinAksesSaya($Conn, $SessionIdAkses, 'Lihat Harga Pokok') === 'Ada');
+    $harga   = HargaBeliAwal($DataBarang, HargaBeliTerakhir($Conn, (int)$DataBarang['id_barang'], $Konteks), IjinAksesSaya($Conn, $SessionIdAkses, 'Lihat Harga Pokok') === 'Ada');
     try {
         SimpanBarisBeli($Conn, $SessionIdAkses, $DataBarang, ['harga' => (int)round((float)$harga), 'qty' => 1.0, 'satuan' => $DataBarang['satuan_barang'], 'diskon_persen' => 0, 'diskon' => 0, 'id_barang_bacth' => null, 'no_batch' => null, 'expired_date' => null, 'reminder_date' => null], $Konteks, 0, true);
     } catch (Throwable $e) {

@@ -38,6 +38,39 @@
         return $data;
     }
 
+    // Menghentikan proses jika transaksi bukan pembelian atau sudah memiliki retur
+    function PeriksaUbahPembelian($Conn, $transaksi, $tindakan) {
+        if ($transaksi['kategori_transaksi'] !== 'Pembelian') {
+            PesanGagal('Retur pembelian tidak dapat ' . $tindakan . ' melalui menu ini.');
+        }
+        if (!empty(AmbilReturTerkait($Conn, $transaksi))) {
+            PesanGagal('Pembelian ini sudah memiliki retur sehingga tidak dapat ' . $tindakan . '. Hapus returnya terlebih dahulu.');
+        }
+    }
+
+    // Mengambil pembelian dari ID yang dikirim untuk dibayar; uang retur dari supplier diatur melalui returnya
+    function AmbilPembelianDibayar($Conn) {
+        $transaksi = AmbilPembelianWajib($Conn);
+        PeriksaPembayaranPembelian($transaksi);
+        return $transaksi;
+    }
+
+    // Menghentikan proses jika pembayarannya milik retur
+    function PeriksaPembayaranPembelian($transaksi) {
+        if ($transaksi['kategori_transaksi'] !== 'Pembelian') {
+            PesanGagal('Penerimaan uang retur tidak dapat diubah. Hapus returnya lalu buat kembali.');
+        }
+    }
+
+    // Mengubah stok karena pembelian diedit, dihapus, atau diretur; stok yang sudah dipakai tidak dapat ditarik kembali
+    function TarikStokPembelian($Conn, $perubahan) {
+        $gagal = UbahStok($Conn, $perubahan);
+        if (!empty($gagal)) {
+            $Conn->rollback();
+            PesanGagal('Barang dari pembelian ini sudah terjual atau dipakai transaksi lain. ' . implode(' ', $gagal));
+        }
+    }
+
     // Menampilkan kategori transaksi sebagai badge
     function LabelKategoriPembelian($kategori) {
         return $kategori === 'Pembelian' ? '<span class="badge bg-primary">Pembelian</span>' : '<span class="badge bg-warning text-dark">Retur</span>';
