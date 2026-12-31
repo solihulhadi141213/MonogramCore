@@ -28,6 +28,13 @@ $(document).ready(function () {
         muatTabel();
     } });
 
+    // Sembunyikan tombol hapus jika kas sudah dipakai pada transaksi
+    $(document).on('ajaxComplete', function (e, xhr, permintaan) {
+        if (permintaan.url === folder + 'FormHapusKas.php') {
+            $('#ModalHapusKas button[type="submit"]').toggleClass('d-none', $('#FormHapusKas .tolak-hapus').length > 0);
+        }
+    });
+
     // Tutup modal export setelah unduhan dikirim
     $('#ProsesExportKas').on('submit', function () {
         $('#ModalExportKas').modal('hide');

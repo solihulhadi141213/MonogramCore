@@ -172,7 +172,9 @@ Fitur `Kas` (`index.php?Page=Kas`) mengelola data pada tabel `kas`: nama kas, na
 - **Nomor rekening:** tiga digit terakhir disensor pada tabel, konfirmasi hapus, dan file export. Nomor lengkap hanya tampil pada detail dan form edit.
 - **Nama bank:** memakai Select2 dengan pilihan dari bank yang sudah dipakai kas; nama bank baru dapat diketik langsung.
 - **Export:** file XLSX berisi seluruh kolom kas dan memerlukan izin `Export Kas`.
-- **Izin:** `Daftar Kas`, `Detail Kas`, `Tambah Kas`, `Edit Kas`, `Hapus Kas`, dan `Export Kas`.
+- **Jumlah kas** dihitung dari tabel `transaksi_kas`: seluruh arah Masuk dikurangi arah Keluar. Kolom ini tampil pada daftar dan detail untuk pengguna dengan izin `Lihat Saldo Kas`.
+- **Hapus:** kas yang sudah dipakai pada transaksi tidak dapat dihapus.
+- **Izin:** `Daftar Kas`, `Detail Kas`, `Tambah Kas`, `Edit Kas`, `Hapus Kas`, `Export Kas`, dan `Lihat Saldo Kas`.
 
 ### Biaya Operasional
 

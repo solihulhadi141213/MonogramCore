@@ -7,6 +7,7 @@
 
     // Tombol tindakan hanya tampil untuk pengguna yang berizin
     $IjinTambah = IjinAksesSaya($Conn, $SessionIdAkses, 'Tambah Kas') === 'Ada';
+    $IjinSaldo  = IjinAksesSaya($Conn, $SessionIdAkses, 'Lihat Saldo Kas') === 'Ada';
     $IjinExport = IjinAksesSaya($Conn, $SessionIdAkses, 'Export Kas') === 'Ada';
 ?>
     <div class="pagetitle">
@@ -75,12 +76,15 @@
                                             <td align="left"><b>Nama Kas</b></td>
                                             <td align="left"><b>Nama Bank</b></td>
                                             <td align="left"><b>Rekening</b></td>
+                                            <?php if ($IjinSaldo) { ?>
+                                                <td align="right"><b>Jumlah</b></td>
+                                            <?php } ?>
                                             <td align="center"><b>Opsi</b></td>
                                         </tr>
                                     </thead>
                                     <tbody id="TabelKas">
                                         <tr>
-                                            <td colspan="5" class="text-center">
+                                            <td colspan="<?php echo $IjinSaldo ? 6 : 5; ?>" class="text-center">
                                                 <span class="text-danger">Tidak Ada Data Yang Ditampilkan!</span>
                                             </td>
                                         </tr>

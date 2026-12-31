@@ -196,6 +196,51 @@
                 "kode": "Export Kas",
                 "nama": "Export Kas",
                 "keterangan": "Mengekspor data kas"
+            },
+            {
+                "kode": "Lihat Saldo Kas",
+                "nama": "Lihat Saldo Kas",
+                "keterangan": "Melihat jumlah saldo pada daftar dan detail kas"
+            }
+        ]
+    },
+    {
+        "kategori": "Mutasi Kas",
+        "fitur": [
+            {
+                "kode": "Daftar Mutasi Kas",
+                "nama": "Daftar Mutasi Kas",
+                "keterangan": "Menampilkan daftar mutasi kas"
+            },
+            {
+                "kode": "Detail Mutasi Kas",
+                "nama": "Detail Mutasi Kas",
+                "keterangan": "Melihat dan mencetak detail mutasi kas"
+            },
+            {
+                "kode": "Tambah Mutasi Kas",
+                "nama": "Tambah Mutasi Kas",
+                "keterangan": "Menambahkan mutasi antar kas"
+            },
+            {
+                "kode": "Edit Mutasi Kas",
+                "nama": "Edit Mutasi Kas",
+                "keterangan": "Mengubah mutasi kas"
+            },
+            {
+                "kode": "Hapus Mutasi Kas",
+                "nama": "Hapus Mutasi Kas",
+                "keterangan": "Menghapus mutasi kas"
+            },
+            {
+                "kode": "Export Mutasi Kas",
+                "nama": "Export Mutasi Kas",
+                "keterangan": "Mengekspor data mutasi kas"
+            },
+            {
+                "kode": "Saldo Awal Kas",
+                "nama": "Saldo Awal Kas",
+                "keterangan": "Mencatat saldo awal kas melalui form mutasi kas"
             }
         ]
     },

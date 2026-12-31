@@ -175,7 +175,7 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 ### `_Page/Kas` — kas perusahaan
 
 - **Halaman dan handler:** `Kas.php`, `Kas.js`, `ModalKas.php`.
-- **Pendukung:** `_FieldKas.php`, `_InputKas.php`, `_RingkasanKas.php`. Memakai juga `_Page/Akses/_ValidasiRequest.php` dan `_FungsiAkses.php`.
+- **Pendukung:** `_FungsiKas.php` (jumlah kas dan penguncian, dipakai juga oleh fitur lain), `_FieldKas.php`, `_InputKas.php`, `_RingkasanKas.php`. Memakai juga `_Page/Akses/_ValidasiRequest.php` dan `_FungsiAkses.php`.
 - **Form:** `FormTambahKas.php`, `FormDetailKas.php`, `FormEditKas.php`, `FormHapusKas.php`, `FormExportKas.php`.
 - **Proses dan tabel:** `ProsesTambahKas.php`, `ProsesEditKas.php`, `ProsesHapusKas.php`, `ProsesExportKas.php`, `TabelKas.php`.
 

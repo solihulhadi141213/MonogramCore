@@ -40,6 +40,9 @@
                                 <option value="nama_kas">Nama Kas</option>
                                 <option value="rekening_bank">Nama Bank</option>
                                 <option value="rekening_an">Atas Nama Rekening</option>
+                                <?php if (IjinAksesSaya($Conn, $SessionIdAkses, 'Lihat Saldo Kas') === 'Ada') { ?>
+                                    <option value="jumlah_kas">Jumlah</option>
+                                <?php } ?>
                             </select>
                         </div>
                     </div>

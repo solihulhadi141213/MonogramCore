@@ -27,7 +27,6 @@ SET time_zone = "+00:00";
 -- Table structure for table `akses`
 --
 
-DROP TABLE IF EXISTS `akses`;
 CREATE TABLE IF NOT EXISTS `akses` (
   `id_akses` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik akun pengguna',
   `nama_akses` varchar(255) NOT NULL COMMENT 'Nama lengkap pengguna',
@@ -49,7 +48,6 @@ CREATE TABLE IF NOT EXISTS `akses` (
 -- Table structure for table `akses_entitas`
 --
 
-DROP TABLE IF EXISTS `akses_entitas`;
 CREATE TABLE IF NOT EXISTS `akses_entitas` (
   `uuid_akses_entitas` varchar(36) NOT NULL COMMENT 'ID unik role/entitas akses',
   `akses` varchar(50) NOT NULL COMMENT 'Nama role (contoh: Owner, Manager, Kasir, Gudang, Akuntan)',
@@ -64,7 +62,6 @@ CREATE TABLE IF NOT EXISTS `akses_entitas` (
 -- Table structure for table `akses_fitur`
 --
 
-DROP TABLE IF EXISTS `akses_fitur`;
 CREATE TABLE IF NOT EXISTS `akses_fitur` (
   `id_akses_fitur` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik fitur',
   `kode` varchar(32) NOT NULL COMMENT 'Kode fitur yang diperiksa oleh script PHP saat validasi izin',
@@ -82,7 +79,6 @@ CREATE TABLE IF NOT EXISTS `akses_fitur` (
 -- Table structure for table `akses_ijin`
 --
 
-DROP TABLE IF EXISTS `akses_ijin`;
 CREATE TABLE IF NOT EXISTS `akses_ijin` (
   `id_akses` int NOT NULL COMMENT 'Pengguna pemilik izin, relasi ke akses.id_akses',
   `id_akses_fitur` int NOT NULL COMMENT 'Fitur yang diizinkan, relasi ke akses_fitur.id_akses_fitur',
@@ -101,7 +97,6 @@ CREATE TABLE IF NOT EXISTS `akses_ijin` (
 -- Table structure for table `akses_login`
 --
 
-DROP TABLE IF EXISTS `akses_login`;
 CREATE TABLE IF NOT EXISTS `akses_login` (
   `id_akses` int NOT NULL COMMENT 'ID pemilik sesi; tabel asalnya mengikuti kolom kategori',
   `kategori` varchar(20) NOT NULL COMMENT 'Jenis pemilik sesi. Nilai bawaan aplikasi lama: Anggota, Pengurus',
@@ -122,7 +117,6 @@ CREATE TABLE IF NOT EXISTS `akses_login` (
 -- Table structure for table `akses_referensi`
 --
 
-DROP TABLE IF EXISTS `akses_referensi`;
 CREATE TABLE IF NOT EXISTS `akses_referensi` (
   `id_akses_referensi` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik referensi izin',
   `uuid_akses_entitas` varchar(36) NOT NULL COMMENT 'Role, relasi ke akses_entitas.uuid_akses_entitas',
@@ -138,7 +132,6 @@ CREATE TABLE IF NOT EXISTS `akses_referensi` (
 -- Table structure for table `akun_perkiraan`
 --
 
-DROP TABLE IF EXISTS `akun_perkiraan`;
 CREATE TABLE IF NOT EXISTS `akun_perkiraan` (
   `id_perkiraan` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik akun perkiraan',
   `kode` varchar(20) DEFAULT NULL COMMENT 'Kode akun (contoh: 1.1.01)',
@@ -160,7 +153,6 @@ CREATE TABLE IF NOT EXISTS `akun_perkiraan` (
 -- Table structure for table `anggota`
 --
 
-DROP TABLE IF EXISTS `anggota`;
 CREATE TABLE IF NOT EXISTS `anggota` (
   `id_anggota` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik member',
   `tanggal_masuk` date NOT NULL COMMENT 'Tanggal bergabung sebagai member',
@@ -181,7 +173,6 @@ CREATE TABLE IF NOT EXISTS `anggota` (
 -- Table structure for table `auto_jurnal`
 --
 
-DROP TABLE IF EXISTS `auto_jurnal`;
 CREATE TABLE IF NOT EXISTS `auto_jurnal` (
   `id_auto_jurnal` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik aturan jurnal otomatis',
   `kategori_transaksi` varchar(255) NOT NULL COMMENT 'Kategori transaksi yang memicu jurnal otomatis',
@@ -199,7 +190,6 @@ CREATE TABLE IF NOT EXISTS `auto_jurnal` (
 -- Table structure for table `barang`
 --
 
-DROP TABLE IF EXISTS `barang`;
 CREATE TABLE IF NOT EXISTS `barang` (
   `id_barang` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik barang',
   `kode_barang` varchar(50) NOT NULL COMMENT 'SKU/kode barang, dapat dipakai sebagai barcode',
@@ -222,7 +212,6 @@ CREATE TABLE IF NOT EXISTS `barang` (
 -- Table structure for table `barang_bacth`
 --
 
-DROP TABLE IF EXISTS `barang_bacth`;
 CREATE TABLE IF NOT EXISTS `barang_bacth` (
   `id_barang_bacth` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik batch',
   `id_barang` int NOT NULL COMMENT 'Barang pemilik batch, relasi ke barang.id_barang',
@@ -242,7 +231,6 @@ CREATE TABLE IF NOT EXISTS `barang_bacth` (
 -- Table structure for table `barang_diskon`
 --
 
-DROP TABLE IF EXISTS `barang_diskon`;
 CREATE TABLE IF NOT EXISTS `barang_diskon` (
   `id_barang_diskon` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik diskon',
   `id_barang` int NOT NULL COMMENT 'Barang yang didiskon, relasi ke barang.id_barang',
@@ -260,7 +248,6 @@ CREATE TABLE IF NOT EXISTS `barang_diskon` (
 -- Table structure for table `barang_foto`
 --
 
-DROP TABLE IF EXISTS `barang_foto`;
 CREATE TABLE IF NOT EXISTS `barang_foto` (
   `id_barang_foto` int NOT NULL AUTO_INCREMENT,
   `id_barang` int NOT NULL,
@@ -276,7 +263,6 @@ CREATE TABLE IF NOT EXISTS `barang_foto` (
 -- Table structure for table `barang_harga`
 --
 
-DROP TABLE IF EXISTS `barang_harga`;
 CREATE TABLE IF NOT EXISTS `barang_harga` (
   `id_barang_harga` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik harga jual',
   `id_barang` int NOT NULL COMMENT 'Barang, relasi ke barang.id_barang',
@@ -293,7 +279,6 @@ CREATE TABLE IF NOT EXISTS `barang_harga` (
 -- Table structure for table `barang_kategori_harga`
 --
 
-DROP TABLE IF EXISTS `barang_kategori_harga`;
 CREATE TABLE IF NOT EXISTS `barang_kategori_harga` (
   `id_barang_kategori_harga` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik kategori harga',
   `kategori_harga` varchar(50) NOT NULL COMMENT 'Nama kategori harga (contoh: Retail, Member, Grosir)',
@@ -308,7 +293,6 @@ CREATE TABLE IF NOT EXISTS `barang_kategori_harga` (
 -- Table structure for table `barang_satuan`
 --
 
-DROP TABLE IF EXISTS `barang_satuan`;
 CREATE TABLE IF NOT EXISTS `barang_satuan` (
   `id_barang_satuan` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik satuan tambahan',
   `id_barang` int NOT NULL COMMENT 'Barang, relasi ke barang.id_barang',
@@ -324,7 +308,6 @@ CREATE TABLE IF NOT EXISTS `barang_satuan` (
 -- Table structure for table `biaya_operasional`
 --
 
-DROP TABLE IF EXISTS `biaya_operasional`;
 CREATE TABLE IF NOT EXISTS `biaya_operasional` (
   `id_biaya_operasional` int NOT NULL AUTO_INCREMENT COMMENT 'ID Primary biaya operasional',
   `nama_biaya_operasional` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'Nama Biaya Operasional (contoh: Sewa Toko, Listrik)',
@@ -340,7 +323,6 @@ CREATE TABLE IF NOT EXISTS `biaya_operasional` (
 -- Table structure for table `captcha`
 --
 
-DROP TABLE IF EXISTS `captcha`;
 CREATE TABLE IF NOT EXISTS `captcha` (
   `id_captcha` char(36) NOT NULL COMMENT 'UUID captcha',
   `unique_code` varchar(10) NOT NULL COMMENT 'Kode captcha yang harus diketik pengguna',
@@ -356,7 +338,6 @@ CREATE TABLE IF NOT EXISTS `captcha` (
 -- Table structure for table `help`
 --
 
-DROP TABLE IF EXISTS `help`;
 CREATE TABLE IF NOT EXISTS `help` (
   `id_help` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik artikel bantuan',
   `author` varchar(100) NOT NULL COMMENT 'Nama penulis artikel',
@@ -376,7 +357,6 @@ CREATE TABLE IF NOT EXISTS `help` (
 -- Table structure for table `kas`
 --
 
-DROP TABLE IF EXISTS `kas`;
 CREATE TABLE IF NOT EXISTS `kas` (
   `id_kas` int NOT NULL AUTO_INCREMENT COMMENT 'ID kas',
   `nama_kas` varchar(255) NOT NULL COMMENT 'Nama kas (Berangkas, Bank BRI, DLL)',
@@ -392,7 +372,6 @@ CREATE TABLE IF NOT EXISTS `kas` (
 -- Table structure for table `log`
 --
 
-DROP TABLE IF EXISTS `log`;
 CREATE TABLE IF NOT EXISTS `log` (
   `id_log` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik log',
   `id_akses` int NOT NULL COMMENT 'Pengguna yang melakukan aktivitas, relasi ke akses.id_akses',
@@ -411,7 +390,6 @@ CREATE TABLE IF NOT EXISTS `log` (
 -- Table structure for table `lupa_password`
 --
 
-DROP TABLE IF EXISTS `lupa_password`;
 CREATE TABLE IF NOT EXISTS `lupa_password` (
   `id_lupa_password` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik permintaan reset password',
   `id_akses` int NOT NULL COMMENT 'ID akun yang meminta reset password',
@@ -429,7 +407,6 @@ CREATE TABLE IF NOT EXISTS `lupa_password` (
 -- Table structure for table `setting_autojurnal`
 --
 
-DROP TABLE IF EXISTS `setting_autojurnal`;
 CREATE TABLE IF NOT EXISTS `setting_autojurnal` (
   `id_setting_autojurnal` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik pengaturan jurnal otomatis',
   `id_akses` int NOT NULL COMMENT 'Pengguna pemilik pengaturan, merujuk akses.id_akses',
@@ -451,7 +428,6 @@ CREATE TABLE IF NOT EXISTS `setting_autojurnal` (
 -- Table structure for table `setting_autojurnal_jual_beli`
 --
 
-DROP TABLE IF EXISTS `setting_autojurnal_jual_beli`;
 CREATE TABLE IF NOT EXISTS `setting_autojurnal_jual_beli` (
   `id_autojurnal_jual_beli` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik pengaturan jurnal jual beli',
   `kategori` varchar(30) NOT NULL COMMENT 'Jenis transaksi: Penjualan, Pembelian, Retur Penjualan, Retur Pembelian',
@@ -470,7 +446,6 @@ CREATE TABLE IF NOT EXISTS `setting_autojurnal_jual_beli` (
 -- Table structure for table `setting_email_gateway`
 --
 
-DROP TABLE IF EXISTS `setting_email_gateway`;
 CREATE TABLE IF NOT EXISTS `setting_email_gateway` (
   `id_setting_email_gateway` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik pengaturan email',
   `email_gateway` varchar(255) DEFAULT NULL COMMENT 'Alamat email pengirim',
@@ -489,7 +464,6 @@ CREATE TABLE IF NOT EXISTS `setting_email_gateway` (
 -- Table structure for table `setting_general`
 --
 
-DROP TABLE IF EXISTS `setting_general`;
 CREATE TABLE IF NOT EXISTS `setting_general` (
   `id_setting_general` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik pengaturan',
   `title_page` varchar(50) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'Nama perusahaan',
@@ -510,7 +484,6 @@ CREATE TABLE IF NOT EXISTS `setting_general` (
 -- Table structure for table `stok_opename`
 --
 
-DROP TABLE IF EXISTS `stok_opename`;
 CREATE TABLE IF NOT EXISTS `stok_opename` (
   `id_stok_opename` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik sesi stok opname',
   `tanggal` date NOT NULL COMMENT 'Tanggal pelaksanaan stok opname',
@@ -525,7 +498,6 @@ CREATE TABLE IF NOT EXISTS `stok_opename` (
 -- Table structure for table `stok_opename_barang`
 --
 
-DROP TABLE IF EXISTS `stok_opename_barang`;
 CREATE TABLE IF NOT EXISTS `stok_opename_barang` (
   `id_stok_opename_barang` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik rincian stok opname',
   `id_stok_opename` int NOT NULL COMMENT 'Sesi stok opname, relasi ke stok_opename.id_stok_opename',
@@ -548,7 +520,6 @@ CREATE TABLE IF NOT EXISTS `stok_opename_barang` (
 -- Table structure for table `supplier`
 --
 
-DROP TABLE IF EXISTS `supplier`;
 CREATE TABLE IF NOT EXISTS `supplier` (
   `id_supplier` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik supplier',
   `nama_supplier` varchar(255) NOT NULL COMMENT 'Nama supplier/pemasok',
@@ -568,16 +539,15 @@ CREATE TABLE IF NOT EXISTS `supplier` (
 -- Table structure for table `transaksi`
 --
 
-DROP TABLE IF EXISTS `transaksi`;
 CREATE TABLE IF NOT EXISTS `transaksi` (
   `id_transaksi` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik transaksi operasional',
   `kode_transaksi` varchar(255) NOT NULL COMMENT 'Kode Unik mempermudah user melakukan pencarian',
-  `kategori_transaksi` enum('Biaya Operasional','Pembelian','Penjualan','Retur Pembelian','Retur Penjualan','Mutasi Kas') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'Kelompok kategori, jenis transaksi',
+  `kategori_transaksi` enum('Biaya Operasional','Pembelian','Penjualan','Retur Pembelian','Retur Penjualan','Mutasi Kas','Saldo Awal') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'Kelompok kategori, jenis transaksi',
   `datetime_transaksi` datetime NOT NULL COMMENT 'Tanggal dan jam berlangsungnya transaksi',
   `id_supplier` int DEFAULT NULL COMMENT 'Jika transaksi berkaitan dengan supplier tertentu',
   `nama_supplier` varchar(255) DEFAULT NULL COMMENT 'Jika Berkaitan dengan supplier tertentu',
   `id_anggota` int DEFAULT NULL COMMENT 'Jika transaksi berkaitan dengan anggota tertentu',
-  `nama_anggota` varchar(255) NOT NULL COMMENT 'Jika berkaitan dengan anggota tertentu',
+  `nama_anggota` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT 'Jika berkaitan dengan anggota tertentu',
   `id_biaya_operasional` int DEFAULT NULL COMMENT 'Jika berkaitan dengan biaya_operasional',
   `nama_biaya_operasional` varchar(255) DEFAULT NULL COMMENT 'Nama biaya operasional (jikaa berkaitan dengan biaya_operasional)',
   `jumlah` bigint UNSIGNED DEFAULT NULL COMMENT 'Jumlah nominal transaksi (Rp)',
@@ -592,6 +562,7 @@ CREATE TABLE IF NOT EXISTS `transaksi` (
   `CreateAt` datetime NOT NULL COMMENT 'Tanggal dan Jam transaksi diinput',
   `UpdateById` int DEFAULT NULL COMMENT 'ID akses user yang mengubah transaksi terakhir kali',
   `UpdateByName` varchar(255) DEFAULT NULL COMMENT 'Nama User yang mengubah transaksi',
+  `UpdateAt` datetime DEFAULT NULL COMMENT 'Tanggal dan jam transaksi terakhir diubah',
   PRIMARY KEY (`id_transaksi`),
   KEY `idx_transaksi_tanggal` (`datetime_transaksi`),
   KEY `idx_transaksi_status` (`status`),
@@ -600,7 +571,7 @@ CREATE TABLE IF NOT EXISTS `transaksi` (
   KEY `transaksi_to_supplier` (`id_supplier`),
   KEY `transaksi_to_anggota` (`id_anggota`),
   KEY `transaksi_to_bo` (`id_biaya_operasional`),
-  KEY `kode_transaksi` (`kode_transaksi`)
+  UNIQUE KEY `kode_transaksi` (`kode_transaksi`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Tabel utama semua jenis tranasksi';
 
 -- --------------------------------------------------------
@@ -609,7 +580,6 @@ CREATE TABLE IF NOT EXISTS `transaksi` (
 -- Table structure for table `transaksi_bulk`
 --
 
-DROP TABLE IF EXISTS `transaksi_bulk`;
 CREATE TABLE IF NOT EXISTS `transaksi_bulk` (
   `id_transaksi_bulk` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik baris keranjang',
   `id_akses` int NOT NULL COMMENT 'Pengguna pemilik keranjang, relasi ke akses.id_akses',
@@ -633,13 +603,13 @@ CREATE TABLE IF NOT EXISTS `transaksi_bulk` (
 -- Table structure for table `transaksi_kas`
 --
 
-DROP TABLE IF EXISTS `transaksi_kas`;
 CREATE TABLE IF NOT EXISTS `transaksi_kas` (
   `id_transaksi_kas` int NOT NULL AUTO_INCREMENT COMMENT 'ID Primary Transaksi kas',
   `id_transaksi` int NOT NULL COMMENT 'Id Transaksi yang terhubung',
   `id_kas` int NOT NULL COMMENT 'ID Jenis kas yang digunakan',
   `arah_kas` enum('Keluar','Masuk') NOT NULL COMMENT 'Arah Masuk/Keluar kas',
   `nominal` bigint DEFAULT NULL COMMENT 'Jumlah Nominal',
+  `keterangan` varchar(255) DEFAULT NULL COMMENT 'Keterangan mutasi (Contoh : Pengurangan atas biaya transfer)',
   PRIMARY KEY (`id_transaksi_kas`),
   KEY `kas_to_transaksi` (`id_transaksi`),
   KEY `kas_to_id_kas` (`id_kas`)
@@ -651,18 +621,22 @@ CREATE TABLE IF NOT EXISTS `transaksi_kas` (
 -- Table structure for table `transaksi_pembayaran`
 --
 
-DROP TABLE IF EXISTS `transaksi_pembayaran`;
 CREATE TABLE IF NOT EXISTS `transaksi_pembayaran` (
-  `id_transaksi_pembayaran` char(36) NOT NULL COMMENT 'UUID pembayaran',
-  `id_transaksi_jual_beli` char(36) NOT NULL COMMENT 'Transaksi yang dibayar, relasi ke transaksi_jual_beli.id_transaksi_jual_beli',
-  `kategori` varchar(100) DEFAULT NULL COMMENT 'Jenis pembayaran (contoh: Pembayaran Piutang Penjualan)',
-  `tanggal` datetime NOT NULL COMMENT 'Tanggal dan jam pembayaran',
-  `jumlah` decimal(15,2) DEFAULT NULL COMMENT 'Nominal yang dibayar (Rp)',
-  `datetime_creat` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Tanggal dan jam data dicatat ke sistem',
+  `id_transaksi_pembayaran` int NOT NULL AUTO_INCREMENT COMMENT 'ID Primary pembayaran',
+  `id_transaksi` int NOT NULL COMMENT 'ID Transaksi yang terikat',
+  `metode` enum('Manual','Transfer','Online','QRIS') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci DEFAULT NULL COMMENT 'Metode pembayaran (Munkin Bisa berubah)',
+  `nominal` decimal(15,2) DEFAULT NULL COMMENT 'Nominal yang dibayar (Rp)',
+  `CreateAt` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Tanggal dan jam data dicatat ke sistem',
+  `CreatById` int DEFAULT NULL COMMENT 'ID Akses Yang membuat',
+  `CreatByName` varchar(255) NOT NULL COMMENT 'Nama Akses Pembuat',
+  `UpdateAt` datetime DEFAULT NULL COMMENT 'Tanggal dan Jam Diperbaharui',
+  `UpdateById` int DEFAULT NULL COMMENT 'ID Akse User yang mengubah',
+  `UpdateByName` varchar(255) DEFAULT NULL COMMENT 'Nama user yang mengubah',
   PRIMARY KEY (`id_transaksi_pembayaran`),
-  KEY `id_transaksi_jual_beli` (`id_transaksi_jual_beli`),
-  KEY `idx_pembayaran_tanggal` (`tanggal`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Pembayaran utang/piutang dari transaksi jual beli';
+  KEY `permbayaran_to_transaksi` (`id_transaksi`),
+  KEY `pembayaran_to_akses_1` (`CreatById`),
+  KEY `pembayaran_to_akses_2` (`UpdateById`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Menyimpan informasi pembayaran atas sebuah transaksi';
 
 -- --------------------------------------------------------
 
@@ -670,7 +644,6 @@ CREATE TABLE IF NOT EXISTS `transaksi_pembayaran` (
 -- Table structure for table `transaksi_ppn`
 --
 
-DROP TABLE IF EXISTS `transaksi_ppn`;
 CREATE TABLE IF NOT EXISTS `transaksi_ppn` (
   `id_transaksi_ppn` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik PPN transaksi',
   `id_transaksi` int DEFAULT NULL COMMENT 'Transaksi terkait, merujuk transaksi.id_transaksi',
@@ -688,7 +661,6 @@ CREATE TABLE IF NOT EXISTS `transaksi_ppn` (
 -- Table structure for table `transaksi_rincian`
 --
 
-DROP TABLE IF EXISTS `transaksi_rincian`;
 CREATE TABLE IF NOT EXISTS `transaksi_rincian` (
   `id_transaksi_rincian` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik rincian transaksi',
   `id_transaksi` int DEFAULT NULL COMMENT 'Header transaksi, merujuk transaksi.id_transaksi',
@@ -696,10 +668,29 @@ CREATE TABLE IF NOT EXISTS `transaksi_rincian` (
   `harga` bigint DEFAULT NULL COMMENT 'Harga per satuan (Rp)',
   `qty` int DEFAULT NULL COMMENT 'Jumlah item',
   `satuan` varchar(100) DEFAULT NULL COMMENT 'Satuan item',
-  `jumlah` bigint DEFAULT NULL COMMENT 'Total baris: harga x qty (Rp)',
+  `sub_jumlah` bigint DEFAULT NULL COMMENT 'Harga * QTY',
   PRIMARY KEY (`id_transaksi_rincian`),
   KEY `id_transaksi` (`id_transaksi`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Rincian item pada transaksi operasional';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Rincian transaksi';
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `transaksi_rincian_operasional`
+--
+
+CREATE TABLE IF NOT EXISTS `transaksi_rincian_operasional` (
+  `id_transaksi_rincian_operasional` int NOT NULL AUTO_INCREMENT COMMENT 'ID Primary rincian operasional',
+  `id_transaksi` int NOT NULL COMMENT 'ID transaksi dari tabel transaksi',
+  `rincian` varchar(255) NOT NULL COMMENT 'Keterangan rincian',
+  `harga` bigint UNSIGNED DEFAULT NULL COMMENT 'Harga per rincian',
+  `qty` bigint UNSIGNED DEFAULT NULL COMMENT 'Kuantitas',
+  `subtotal` bigint UNSIGNED DEFAULT NULL COMMENT 'harga * qty',
+  `diskon` bigint UNSIGNED DEFAULT NULL COMMENT 'diskon total (Rp)',
+  `total` bigint NOT NULL COMMENT 'subtotal - diskon',
+  PRIMARY KEY (`id_transaksi_rincian_operasional`),
+  KEY `rincian_op_to_transaksi` (`id_transaksi`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Rincian transaksi biaya operasional';
 
 -- --------------------------------------------------------
 
@@ -707,7 +698,6 @@ CREATE TABLE IF NOT EXISTS `transaksi_rincian` (
 -- Table structure for table `transaksi_setting`
 --
 
-DROP TABLE IF EXISTS `transaksi_setting`;
 CREATE TABLE IF NOT EXISTS `transaksi_setting` (
   `id_transaksi_setting` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik pengaturan transaksi',
   `id_akses` int NOT NULL COMMENT 'Pengguna pemilik pengaturan, merujuk akses.id_akses',
@@ -812,8 +802,28 @@ ALTER TABLE `transaksi_bulk`
 -- Constraints for table `transaksi_kas`
 --
 ALTER TABLE `transaksi_kas`
-  ADD CONSTRAINT `kas_to_id_kas` FOREIGN KEY (`id_kas`) REFERENCES `kas` (`id_kas`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `kas_to_id_kas` FOREIGN KEY (`id_kas`) REFERENCES `kas` (`id_kas`) ON DELETE RESTRICT ON UPDATE CASCADE,
   ADD CONSTRAINT `kas_to_transaksi` FOREIGN KEY (`id_transaksi`) REFERENCES `transaksi` (`id_transaksi`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Constraints for table `transaksi_pembayaran`
+--
+ALTER TABLE `transaksi_pembayaran`
+  ADD CONSTRAINT `pembayaran_to_akses_1` FOREIGN KEY (`CreatById`) REFERENCES `akses` (`id_akses`) ON DELETE SET NULL ON UPDATE RESTRICT,
+  ADD CONSTRAINT `pembayaran_to_akses_2` FOREIGN KEY (`UpdateById`) REFERENCES `akses` (`id_akses`) ON DELETE SET NULL ON UPDATE RESTRICT,
+  ADD CONSTRAINT `permbayaran_to_transaksi` FOREIGN KEY (`id_transaksi`) REFERENCES `transaksi` (`id_transaksi`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Constraints for table `transaksi_rincian`
+--
+ALTER TABLE `transaksi_rincian`
+  ADD CONSTRAINT `rincian_to_transaksi` FOREIGN KEY (`id_transaksi`) REFERENCES `transaksi` (`id_transaksi`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+--
+-- Constraints for table `transaksi_rincian_operasional`
+--
+ALTER TABLE `transaksi_rincian_operasional`
+  ADD CONSTRAINT `rincian_op_to_transaksi` FOREIGN KEY (`id_transaksi`) REFERENCES `transaksi` (`id_transaksi`) ON DELETE CASCADE ON UPDATE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

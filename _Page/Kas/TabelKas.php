@@ -1,8 +1,12 @@
 <?php
     // Validasi sesi dan izin membuka daftar kas
     $KodeIzin   = 'Daftar Kas';
-    $KolomTabel = 5;
+    $KolomTabel = 6;
     include "../Akses/_ValidasiRequest.php";
+    include "_FungsiKas.php";
+
+    // Kolom jumlah hanya tersedia dan dapat diurutkan untuk pengguna dengan izin Lihat Saldo Kas
+    $IjinSaldo = IjinAksesSaya($Conn, $SessionIdAkses, 'Lihat Saldo Kas') === 'Ada';
 
     // Menu opsi disusun hanya dari tindakan yang diizinkan
     $menu       = [];
@@ -18,7 +22,7 @@
     }
 
     // Nomor rekening disensor dan tidak dapat dicari agar digitnya tidak bisa ditebak lewat pencarian
-    foreach (DataTabel($Conn, 't.id_kas, t.nama_kas, t.rekening_bank, t.rekening_no', 'kas', ['nama_kas', 'rekening_bank', 'rekening_an'], 'id_kas', 5) as $data) {
+    foreach (DataTabel($Conn, 't.*', $IjinSaldo ? SumberKas() : 'kas', ['nama_kas', 'rekening_bank', 'rekening_an'], 'id_kas', $IjinSaldo ? 6 : 5, '', $IjinSaldo ? ['jumlah_kas'] : []) as $data) {
         $id   = (int)$data['id_kas'];
         $nama = Esc($data['nama_kas']);
         $bank = trim((string)$data['rekening_bank']);
@@ -31,6 +35,7 @@
                 <td align="left">' . $nama . '</td>
                 <td align="left">' . ($bank === '' ? '-' : Esc($bank)) . '</td>
                 <td align="left">' . Esc(SensorNomor($data['rekening_no'])) . '</td>
+                ' . ($IjinSaldo ? '<td align="right">' . TampilJumlahKas($data['jumlah_kas']) . '</td>' : '') . '
                 <td align="center">' . TombolOpsi($menu, $id) . '</td>
             </tr>
         ';
