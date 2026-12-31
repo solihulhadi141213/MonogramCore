@@ -71,6 +71,16 @@
         }
     }
 
+    // Mengambil retur dari ID yang dikirim beserta penghubung dan pembelian asalnya: [retur, penghubung, pembelian]
+    function AmbilReturPembelianWajib($Conn) {
+        $transaksi = AmbilPembelianWajib($Conn);
+        $retur     = AmbilBaris($Conn, 'transaksi_retur', 'id_transaksi_retur', (string)$transaksi['id_transaksi']);
+        if ($transaksi['kategori_transaksi'] !== 'Retur Pembelian' || empty($retur)) {
+            PesanGagal('Retur pembelian tidak ditemukan.');
+        }
+        return [$transaksi, $retur, AmbilPembelian($Conn, (int)$retur['id_transaksi_referensi_retur'])];
+    }
+
     // Menampilkan kategori transaksi sebagai badge
     function LabelKategoriPembelian($kategori) {
         return $kategori === 'Pembelian' ? '<span class="badge bg-primary">Pembelian</span>' : '<span class="badge bg-warning text-dark">Retur</span>';

@@ -311,12 +311,13 @@
     }
 
     // Membaca rincian dan QTY yang diretur lalu menghitung nilainya.
-    // Mengembalikan [penjualan, rincian, hitungan]; hitungan memuat potongan piutang dan uang yang harus dikembalikan.
-    function AmbilInputRetur($Conn) {
-        $rincian   = AmbilDataWajib($Conn, 'transaksi_rincian', 'id_transaksi_rincian', 'Rincian penjualan');
-        $penjualan = AmbilPenjualan($Conn, (int)$rincian['id_transaksi']);
-        if (empty($penjualan) || $penjualan['kategori_transaksi'] !== 'Penjualan') {
-            PesanGagal('Transaksi penjualan tidak ditemukan.');
+    // Mengembalikan [transaksi asal, rincian, hitungan]; hitungan memuat potongan piutang atau utang dan uang kembalinya.
+    // Dipakai juga oleh Pembelian dengan kategori dan nama fungsi pengambil transaksinya.
+    function AmbilInputRetur($Conn, $kategori = 'Penjualan', $ambil = 'AmbilPenjualan') {
+        $rincian = AmbilDataWajib($Conn, 'transaksi_rincian', 'id_transaksi_rincian', 'Rincian ' . strtolower($kategori));
+        $asal    = $ambil($Conn, (int)$rincian['id_transaksi']);
+        if (empty($asal) || $asal['kategori_transaksi'] !== $kategori) {
+            PesanGagal('Transaksi ' . strtolower($kategori) . ' tidak ditemukan.');
         }
         $qty = BacaDesimal($_POST['qty'] ?? null);
         if ($qty === null || $qty <= 0) {
@@ -328,9 +329,9 @@
             PesanGagal('QTY retur melebihi yang dapat diretur, yaitu ' . FormatAngka(round((float)$rincian['qty'] - $sudah['qty'], 2)) . ' ' . $rincian['satuan'] . '.');
         }
         $hitung['qty']     = $qty;
-        $hitung['potong']  = min($hitung['jumlah'], max(0, (int)$penjualan['selisih']));
+        $hitung['potong']  = min($hitung['jumlah'], max(0, (int)$asal['selisih']));
         $hitung['kembali'] = $hitung['jumlah'] - $hitung['potong'];
-        return [$penjualan, $rincian, $hitung];
+        return [$asal, $rincian, $hitung];
     }
 
     // Mengambil retur dari ID yang dikirim beserta penghubung dan penjualan asalnya: [retur, penghubung, penjualan]

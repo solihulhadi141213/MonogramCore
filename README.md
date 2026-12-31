@@ -237,6 +237,8 @@ Tahap 3 menambahkan form tambah pembelian dengan scan barcode, harga beli, disko
 
 Tahap 4 menambahkan cicilan utang melalui modal Pembayaran, edit pembelian dengan rincian sementara yang terpisah, dan hapus pembelian. Edit dan hapus menyesuaikan stok, batch, harga pokok rata-rata, dan kas dalam satu proses, serta ditolak jika barangnya sudah terjual sehingga stok menjadi minus atau jika pembelian sudah memiliki retur. Batch yang menjadi kosong dan tidak dipakai transaksi lain ikut dihapus.
 
+Tahap 5 menambahkan retur pembelian. Pengguna memilih pembelian asal, barang, dan QTY, lalu nilainya dihitung dari harga, diskon, dan PPN saat pembelian. Nilai retur memotong sisa utang lebih dulu dan selebihnya harus diterima penuh ke kas. Barang keluar dari stok dan batch asalnya, serta nilainya dikeluarkan dari harga pokok rata-rata. Retur ditolak jika stok atau batch tidak cukup, dan dapat dihapus untuk memulihkan stok, harga pokok, utang, dan kas.
+
 Instalasi yang dibuat sebelum perubahan ini perlu menyesuaikan tabel `transaksi`, `transaksi_bulk`, dan `transaksi_retur` dengan `_Database/Schema.sql`; izin baru ditambahkan dengan menjalankan kembali `php install.php` tanpa mengimpor skema.
 
 Rencana lengkap ada di `.agent/Prompt/Pembelian.md`.

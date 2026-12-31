@@ -4,7 +4,7 @@
     include_once "_Page/Pembelian/_FungsiPembelian.php";
     $csrfToken = TokenCsrf();
     $Ijin = [];
-    foreach (['daftar' => 'Daftar Pembelian', 'detail' => 'Detail Pembelian', 'supplier' => 'Detail Supplier', 'tambah' => 'Tambah Pembelian', 'edit' => 'Edit Pembelian', 'hapus' => 'Hapus Pembelian', 'bayar' => 'Pembayaran Pembelian', 'supplier_baru' => 'Tambah Supplier', 'barang_baru' => 'Tambah Barang'] as $kunci => $kode) {
+    foreach (['daftar' => 'Daftar Pembelian', 'detail' => 'Detail Pembelian', 'supplier' => 'Detail Supplier', 'tambah' => 'Tambah Pembelian', 'edit' => 'Edit Pembelian', 'hapus' => 'Hapus Pembelian', 'retur' => 'Retur Pembelian', 'bayar' => 'Pembayaran Pembelian', 'supplier_baru' => 'Tambah Supplier', 'barang_baru' => 'Tambah Barang'] as $kunci => $kode) {
         $Ijin[$kunci] = IjinAksesSaya($Conn, $SessionIdAkses, $kode) === 'Ada';
     }
     if ($Ijin['daftar']) {
@@ -132,6 +132,111 @@
     </div>
 </div>
 <?php } ?>
+<?php } ?>
+
+<?php if ($Ijin['tambah'] || $Ijin['retur']) { ?>
+<!-- Modal pilihan jenis transaksi yang akan ditambahkan. -->
+<div class="modal fade" id="ModalPilihPembelian" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-dark"><i class="bi bi-plus"></i> Pilih Jenis Transaksi</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <button type="button" class="btn btn-outline-primary w-100 h-100 p-4" style="text-transform: none;" id="PilihTambahPembelian"<?php echo $Ijin['tambah'] ? '' : ' disabled'; ?>>
+                            <i class="bi bi-bag-plus fs-1 d-block mb-2"></i>
+                            <b class="d-block fs-5 mb-2">Pembelian</b>
+                            <span class="d-block">Barang masuk ke stok dan uang keluar dari kas. Kekurangan pembayaran dicatat sebagai utang.</span>
+                        </button>
+                    </div>
+                    <div class="col-md-6">
+                        <button type="button" class="btn btn-outline-warning w-100 h-100 p-4" style="text-transform: none;" id="PilihTambahRetur"<?php echo $Ijin['retur'] ? '' : ' disabled'; ?>>
+                            <i class="bi bi-arrow-return-left fs-1 d-block mb-2"></i>
+                            <b class="d-block fs-5 mb-2">Retur Pembelian</b>
+                            <span class="d-block">Barang dikembalikan ke supplier dari pembelian sebelumnya. Nilainya memotong utang atau diterima ke kas.</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                    <i class="bi bi-x-circle"></i> Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<?php } ?>
+
+<?php if ($Ijin['retur']) { ?>
+<!-- Modal tambah retur pembelian. -->
+<div class="modal fade" id="ModalReturPembelian" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form action="javascript:void(0);" id="ProsesReturPembelian" autocomplete="off">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-arrow-return-left"></i> Tambah Retur Pembelian</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="FormReturPembelian">
+                        <!-- Isi form dimuat melalui AJAX saat modal dibuka -->
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12" id="NotifikasiReturPembelian">
+                            <!-- Notifikasi proses muncul disini -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary" id="SimpanReturPembelian">
+                        <i class="bi bi-save"></i> Simpan
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal konfirmasi hapus retur pembelian. -->
+<div class="modal fade" id="ModalHapusReturPembelian" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="javascript:void(0);" id="ProsesHapusReturPembelian">
+                <input type="hidden" name="csrf_token" value="<?php echo $csrfToken; ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-trash"></i> Hapus Retur Pembelian</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="FormHapusReturPembelian">
+                        <!-- Isi form dimuat melalui AJAX saat modal dibuka -->
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12" id="NotifikasiHapusReturPembelian">
+                            <!-- Notifikasi proses muncul disini -->
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-trash"></i> Ya, Hapus
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 <?php } ?>
 
 <?php if ($Ijin['tambah'] || $Ijin['edit']) { ?>

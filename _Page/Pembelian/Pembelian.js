@@ -391,7 +391,8 @@ $(document).ready(function () {
             muatKeranjang();
         });
     });
-    $('#TambahPembelian').on('click', function () {
+    $('#PilihTambahPembelian').on('click', function () {
+        $('#ModalPilihPembelian').modal('hide');
         bukaHalaman('&tambah=1');
     });
     $(document).on('click', '.buka-edit-pembelian', function () {
@@ -467,6 +468,94 @@ $(document).ready(function () {
             peringatan.val(this.value);
         }
     });
+
+    // ---- Retur pembelian ----
+    $('#PilihTambahRetur').on('click', function () {
+        $('#ModalPilihPembelian').one('hidden.bs.modal', function () {
+            $('#ModalReturPembelian').modal('show');
+        }).modal('hide');
+    });
+    FormAjax.modal({ modal: '#ModalReturPembelian', target: '#FormReturPembelian', url: folder + 'FormReturPembelian.php', notifikasi: '#NotifikasiReturPembelian' });
+    FormAjax.modal({ modal: '#ModalHapusReturPembelian', target: '#FormHapusReturPembelian', url: folder + 'FormHapusReturPembelian.php', kunci: 'id_transaksi', notifikasi: '#NotifikasiHapusReturPembelian' });
+
+    // Nilai retur dihitung server; tombol simpan aktif setelah hitungan terakhir selesai
+    var permintaanRetur = null;
+    var tundaRetur = null;
+    function batalHitungRetur() {
+        clearTimeout(tundaRetur);
+        if (permintaanRetur) {
+            permintaanRetur.abort();
+        }
+        $('#SimpanReturPembelian').prop('disabled', true);
+    }
+    $('#ModalReturPembelian').on('show.bs.modal hidden.bs.modal', batalHitungRetur);
+    $(document).on('change', '#PembelianRetur', function () {
+        batalHitungRetur();
+        $('#NotifikasiReturPembelian').html('');
+        var target = $('#IsianReturPembelian').html(this.value ? 'Loading...' : '');
+        if (!this.value) {
+            return;
+        }
+        permintaanRetur = $.post(folder + 'IsianReturPembelian.php', { id_transaksi: this.value }).done(function (data) {
+            target.html(data);
+            // Rincian tunggal langsung dipilih
+            var pilihan = target.find('[name="id_transaksi_rincian"]:enabled');
+            if (pilihan.length === 1) {
+                pilihan.prop('checked', true).trigger('change');
+            }
+        }).fail(function (xhr, status) {
+            if (status !== 'abort') {
+                target.html(xhr.responseText || gagalKoneksi);
+            }
+        });
+    });
+    $(document).on('change', '#IsianReturPembelian [name="id_transaksi_rincian"]', function () {
+        $('#BagianReturPembelian').removeClass('d-none');
+        var sisa = $(this).data('sisa');
+        $('#QtyRetur').attr('max', sisa).val(Math.min(1, sisa));
+        $('#InfoStokRetur').text($(this).data('info'));
+        hitungRetur();
+    });
+    $(document).on('input', '#QtyRetur', function () {
+        batalHitungRetur();
+        tundaRetur = setTimeout(hitungRetur, 300);
+    });
+    function hitungRetur() {
+        batalHitungRetur();
+        $('#NotifikasiReturPembelian').html('');
+        permintaanRetur = $.ajax({ type: 'POST', url: folder + 'HitungReturPembelian.php', dataType: 'json', data: {
+            id_transaksi_rincian: $('#IsianReturPembelian [name="id_transaksi_rincian"]:checked').val(),
+            qty: $('#QtyRetur').val()
+        } }).done(function (data) {
+            $('#NilaiTampilRetur').val(data.jumlah);
+            $('#NilaiRetur').text(rupiah(data.jumlah));
+            $('#InfoPpnRetur').text(data.ppn > 0 ? '(termasuk PPN ' + rupiah(data.ppn) + ')' : '');
+            $('#PotongRetur').text(rupiah(data.potong));
+            $('#BarisPotongRetur').toggleClass('d-none', data.potong === 0);
+            $('#KembaliRetur').text(rupiah(data.kembali));
+            // Kas hanya diperlukan jika nilai retur melebihi sisa utang
+            $('#BagianUangRetur').toggleClass('d-none', data.kembali === 0).find('select').prop('disabled', data.kembali === 0);
+            $('#SimpanReturPembelian').prop('disabled', false);
+        }).fail(function (xhr, status) {
+            if (status !== 'abort') {
+                $('#NilaiTampilRetur').val('');
+                $('#NilaiRetur, #PotongRetur, #KembaliRetur').text('Rp 0');
+                $('#BagianUangRetur').addClass('d-none');
+                $('#NotifikasiReturPembelian').html(xhr.responseText || gagalKoneksi);
+            }
+        });
+    }
+
+    FormAjax.form({ form: '#ProsesReturPembelian', url: folder + 'ProsesReturPembelian.php', notifikasi: '#NotifikasiReturPembelian', berhasil: function (kode) {
+        $('#ModalReturPembelian').modal('hide');
+        FormAjax.toast('Retur pembelian ' + kode + ' berhasil disimpan.');
+        muatTabel(1);
+    } });
+    FormAjax.form({ form: '#ProsesHapusReturPembelian', url: folder + 'ProsesHapusReturPembelian.php', notifikasi: '#NotifikasiHapusReturPembelian', berhasil: function () {
+        $('#ModalHapusReturPembelian').modal('hide');
+        FormAjax.toast('Retur pembelian berhasil dihapus.');
+        muatTabel();
+    } });
 
     // Sub modal ditempatkan di atas modal pemanggil, lalu gulir modal pemanggil dipulihkan setelah ditutup
     $('.sub-modal').on('show.bs.modal', function () {

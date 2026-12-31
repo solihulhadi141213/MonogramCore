@@ -10,6 +10,7 @@
     // Tombol tambah dan halaman detail hanya tersedia untuk pengguna yang berizin
     $IjinDetail = IjinAksesSaya($Conn, $SessionIdAkses, 'Detail Pembelian') === 'Ada';
     $IjinTambah = IjinAksesSaya($Conn, $SessionIdAkses, 'Tambah Pembelian') === 'Ada';
+    $IjinRetur  = IjinAksesSaya($Conn, $SessionIdAkses, 'Retur Pembelian') === 'Ada';
     $IjinEdit   = IjinAksesSaya($Conn, $SessionIdAkses, 'Edit Pembelian') === 'Ada';
 ?>
     <div class="pagetitle">
@@ -46,8 +47,8 @@
                                 <button type="button" class="btn btn-md btn-outline-dark btn-floating" data-bs-toggle="modal" data-bs-target="#ModalFilter" title="Filter Data Pembelian">
                                     <i class="bi bi-search"></i>
                                 </button>
-                                <?php if ($IjinTambah) { ?>
-                                    <button type="button" class="btn btn-md btn-primary btn-floating" id="TambahPembelian" title="Tambah Pembelian">
+                                <?php if ($IjinTambah || $IjinRetur) { ?>
+                                    <button type="button" class="btn btn-md btn-primary btn-floating" data-bs-toggle="modal" data-bs-target="#ModalPilihPembelian" title="Tambah Transaksi">
                                         <i class="bi bi-plus"></i>
                                     </button>
                                 <?php } ?>

@@ -10,6 +10,7 @@
     $IjinBayar    = IjinAksesSaya($Conn, $SessionIdAkses, 'Pembayaran Pembelian') === 'Ada';
     $IjinEdit     = IjinAksesSaya($Conn, $SessionIdAkses, 'Edit Pembelian') === 'Ada';
     $IjinHapus    = IjinAksesSaya($Conn, $SessionIdAkses, 'Hapus Pembelian') === 'Ada';
+    $IjinRetur    = IjinAksesSaya($Conn, $SessionIdAkses, 'Retur Pembelian') === 'Ada';
     $IjinSupplier = IjinAksesSaya($Conn, $SessionIdAkses, 'Detail Supplier') === 'Ada';
 
     // Teks yang dapat diklik untuk membuka modal detail
@@ -18,13 +19,14 @@
         $kode     = Esc($data['kode_transaksi']);
         $supplier = NamaSupplier($data);
 
-        // Retur tidak dapat dibayar, diedit, atau dihapus melalui tindakan pembelian
+        // Retur tidak dapat dibayar atau diedit, dan dihapus melalui tindakan yang berbeda
         $pembelian = $data['kategori_transaksi'] === 'Pembelian';
         $menu      = array_values(array_filter([
             $IjinDetail ? ['ModalDetailPembelian', 'bi-info-circle', 'Detail'] : null,
             $IjinBayar && $pembelian ? ['ModalPembayaranPembelian', 'bi-cash-stack', 'Pembayaran'] : null,
             $IjinEdit && $pembelian ? ['.buka-edit-pembelian', 'bi-pencil', 'Edit'] : null,
-            $IjinHapus && $pembelian ? ['ModalHapusPembelian', 'bi-trash', 'Hapus'] : null
+            $IjinHapus && $pembelian ? ['ModalHapusPembelian', 'bi-trash', 'Hapus'] : null,
+            $IjinRetur && !$pembelian ? ['ModalHapusReturPembelian', 'bi-trash', 'Hapus'] : null
         ]));
         if ($IjinSupplier && !empty($data['id_supplier'])) {
             $supplier = $tautan('ModalDetailSupplier', $data['id_supplier'], $supplier);

@@ -24,7 +24,7 @@ Merupakan fitur untuk mencatat transaksi pembelian dari supplier
 
 
 # Rencana Pengembangan
-Status: **disetujui**. Tahap 1 sampai 4 selesai. Keputusan akhir ada pada bagian Jawaban Atas Keputusan.
+Status: **disetujui**. Tahap 1 sampai 5 selesai. Keputusan akhir ada pada bagian Jawaban Atas Keputusan.
 
 ## 1. Kondisi saat ini
 - Database belum memiliki transaksi Pembelian maupun Retur Pembelian, sehingga struktur aman disesuaikan.
@@ -143,7 +143,7 @@ Mengikuti aturan yang sudah teruji pada Penjualan:
 ### Tahap 4 - Pembayaran, edit, dan hapus (selesai)
 - Cicilan utang, edit dengan draft terpisah, dan hapus dengan pengembalian stok, batch, harga pokok, serta kas.
 
-### Tahap 5 - Retur pembelian
+### Tahap 5 - Retur pembelian (selesai)
 - Pencarian pembelian, batas QTY, pemotongan utang, penerimaan uang, dan hapus retur.
 
 ### Tahap 6 - Nota, export, dan Supplier

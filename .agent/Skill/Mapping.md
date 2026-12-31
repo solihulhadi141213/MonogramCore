@@ -228,6 +228,7 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Proses tambah:** `ProsesScanPembelian.php`, `ProsesRincianPembelian.php`, `ProsesHapusRincianPembelian.php`, `ProsesTambahPembelian.php`.
 - **Edit dan hapus:** `ProsesEditPembelian.php` (form dan endpoint rincian sama dengan tambah, dibedakan oleh `id_transaksi`), `FormHapusPembelian.php`, `ProsesHapusPembelian.php`.
 - **Pembayaran:** `FormPembayaranPembelian.php` (daftar), `FormTambahPembayaranPembelian.php`, `FormEditPembayaranPembelian.php`, `FormHapusPembayaranPembelian.php`, beserta `ProsesTambahPembayaranPembelian.php`, `ProsesEditPembayaranPembelian.php`, `ProsesHapusPembayaranPembelian.php`. Isian form memakai `_Page/Penjualan/_FieldPembayaranPenjualan.php`.
+- **Retur pembelian:** `FormReturPembelian.php`, `PilihanReturPembelian.php` (Select2 pembelian), `IsianReturPembelian.php` (rincian dan isian), `HitungReturPembelian.php` (JSON nilai retur), `ProsesReturPembelian.php`, `FormHapusReturPembelian.php`, `ProsesHapusReturPembelian.php`. Perhitungannya memakai `AmbilInputRetur()` dari `_Page/Penjualan/_FungsiPenjualan.php`.
 - **Data baru dari form:** `ProsesSupplierPembelian.php`, `FormBarangPembelian.php`, `ProsesBarangPembelian.php`; validasinya memakai `_InputSupplier.php` dan `_InputBarang.php`.
 
 ### `_Page/Penjualan` — penjualan dan retur penjualan
