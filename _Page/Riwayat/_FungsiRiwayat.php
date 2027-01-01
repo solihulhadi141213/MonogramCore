@@ -7,7 +7,7 @@
     include_once __DIR__ . "/../Laporan/_FungsiLaporan.php";
 
     // Halaman yang memiliki riwayat; setiap jenis memiliki berkas pengaturan _Riwayat<jenis>.php
-    const DAFTAR_RIWAYAT = ['Anggota' => 'Member', 'Supplier' => 'Supplier', 'Kas' => 'Kas', 'BiayaOperasional' => 'BiayaOperasional'];
+    const DAFTAR_RIWAYAT = ['Anggota' => 'Member', 'Supplier' => 'Supplier', 'Kas' => 'Kas', 'BiayaOperasional' => 'BiayaOperasional', 'Barang' => 'Barang', 'BarangExpired' => 'KodeBatch'];
 
     // Riwayat selalu memuat semua waktu
     const SEMUA_WAKTU = ['1000-01-01 00:00:00', '9999-12-31 23:59:59'];
@@ -47,9 +47,11 @@
         ];
     }
 
-    // Tab berisi setiap barang pada transaksi penjualan atau pembelian
-    function TabBarang($judul, $syarat, $tanpa = []) {
+    // Tab berisi setiap barang pada transaksi penjualan atau pembelian.
+    // $judulPihak diisi jika riwayatnya milik satu barang: nama barang diganti dengan nama member atau supplier.
+    function TabBarang($judul, $syarat, $tanpa = [], $judulPihak = null) {
         $tanda = TANDA_RIWAYAT;
+        array_push($tanpa, ...($judulPihak === null ? ['pihak', 'no_batch', 'jumlah_utama'] : ['kode_barang', 'nama_barang']));
         return [
             'judul'  => $judul,
             'dari'   => 'transaksi t JOIN transaksi_rincian r ON r.id_transaksi = t.id_transaksi',
@@ -57,7 +59,9 @@
             'waktu'  => 't.datetime_transaksi',
             'id'     => 'r.id_transaksi_rincian',
             'select' => "t.id_transaksi, t.kategori_transaksi AS kategori, t.datetime_transaksi, t.kode_transaksi, t.nomor_faktur, r.kode_barang, r.nama_barang, r.harga,
-                {$tanda} * r.qty AS qty, r.satuan, {$tanda} * r.diskon_rp AS diskon, {$tanda} * r.total AS total, {$tanda} * r.ppn_rp AS ppn",
+                COALESCE(t.nama_supplier, t.nama_anggota, IF(t.kategori_transaksi LIKE '%Penjualan', 'Umum', NULL)) AS pihak,
+                (SELECT bb.no_batch FROM barang_bacth bb WHERE bb.id_barang_bacth = r.id_barang_bacth) AS no_batch,
+                {$tanda} * ROUND(r.qty * r.konversi, 2) AS jumlah_utama, {$tanda} * r.qty AS qty, r.satuan, {$tanda} * r.diskon_rp AS diskon, {$tanda} * r.total AS total, {$tanda} * r.ppn_rp AS ppn",
             'kolom'  => array_diff_key([
                 'datetime_transaksi' => ['Tanggal', 20, 'waktu'],
                 'kode_transaksi'     => ['Kode', 22, 'kode'],
@@ -65,9 +69,12 @@
                 'nomor_faktur'       => ['Nomor Faktur', 22, 'teks', true],
                 'kode_barang'        => ['Kode Barang', 18, 'teks', true],
                 'nama_barang'        => ['Barang', 34, 'teks'],
+                'pihak'              => [$judulPihak, 28, 'teks'],
+                'no_batch'           => ['Kode Batch', 18, 'teks', true],
                 'harga'              => ['Harga', 16, 'rupiah'],
                 'qty'                => ['Qty', 10, 'qty'],
                 'satuan'             => ['Satuan', 12, 'label'],
+                'jumlah_utama'       => ['Qty Satuan Utama', 18, 'qty', true],
                 'diskon'             => ['Diskon', 16, 'rupiah'],
                 'total'              => ['Total', 18, 'rupiah'],
                 'ppn'                => ['PPN', 16, 'rupiah', true]
@@ -100,7 +107,7 @@
         $riwayat['lengkap'] = !isset($riwayat['izinTambahan']) || IjinAksesSaya($Conn, $id_akses, $riwayat['izinTambahan']) === 'Ada';
         if (!$riwayat['lengkap']) {
             foreach ($riwayat['tab'] as $nama => $tab) {
-                $riwayat['tab'][$nama]['kolom'] = array_diff_key($tab['kolom'], array_flip($riwayat['kolomTambahan']));
+                $riwayat['tab'][$nama]['kolom'] = array_diff_key($tab['kolom'], array_flip($riwayat['kolomTambahan'][$nama] ?? []));
             }
         }
         return $riwayat;
@@ -113,10 +120,10 @@
         return ['judul' => $riwayat['judul'], 'rentang' => SEMUA_WAKTU, 'rincian' => $tab];
     }
 
-    // Kartu ringkasan: [judul, jenis nilai, nilai, keterangan]
+    // Kartu ringkasan: [judul, jenis nilai, nilai, keterangan]. Pengaturan menerima id, izin tambahan, dan data induknya.
     function RingkasanRiwayat($Conn, $riwayat) {
         try {
-            return $riwayat['ringkasan']($Conn, (int)$riwayat['data'][$riwayat['kolomId']], $riwayat['lengkap']);
+            return $riwayat['ringkasan']($Conn, (int)$riwayat['data'][$riwayat['kolomId']], $riwayat['lengkap'], $riwayat['data']);
         } catch (Throwable $e) {
             PesanErrorServer('Ringkasan ' . $riwayat['judul'], $e);
         }

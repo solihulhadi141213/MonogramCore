@@ -20,6 +20,11 @@
         PesanGagal('Data tidak ditemukan. Muat ulang halaman dan coba kembali.');
     }
 
+    // Tambahkan keterangan dari tabel lain jika diperlukan, misalnya nama barang pada kode batch
+    if (isset($Riwayat['lengkapi'])) {
+        $Riwayat['data'] = $Riwayat['lengkapi']($Conn, $Riwayat['data']);
+    }
+
     // Tab yang tidak dikenal diganti dengan tab pertama
     $NamaTab = $_POST['tab'] ?? '';
     $NamaTab = is_string($NamaTab) && isset($Riwayat['tab'][$NamaTab]) ? $NamaTab : array_key_first($Riwayat['tab']);

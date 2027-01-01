@@ -202,6 +202,9 @@
         if ($jenis === 'waktu') {
             return Esc(UtcKeLokal($nilai, 'd/m/Y H:i T'));
         }
+        if ($jenis === 'tanggal') {
+            return $nilai === null ? '-' : date('d/m/Y', strtotime($nilai));
+        }
         if ($jenis === 'tempo') {
             // Penanda hanya untuk transaksi yang belum lunas dan sudah melewati tanggal temponya
             return $nilai === null ? '-' : date('d/m/Y', strtotime($nilai)) . ($data['sisa'] > 0 && $nilai < WaktuLokal('Y-m-d') ? '<br><span class="badge bg-dark">Lewat Tempo</span>' : '');
@@ -279,7 +282,7 @@
 
     // Format sel Excel untuk setiap jenis kolom; kosong berarti teks
     function FormatExcel($jenis) {
-        return ['rupiah' => '#,##0', 'angka' => '#,##0', 'qty' => 'General', 'persen' => '0.0"%"', 'tempo' => 'dd/mm/yyyy', 'waktu' => 'dd/mm/yyyy hh:mm'][$jenis] ?? '';
+        return ['rupiah' => '#,##0', 'angka' => '#,##0', 'qty' => 'General', 'persen' => '0.0"%"', 'tempo' => 'dd/mm/yyyy', 'tanggal' => 'dd/mm/yyyy', 'waktu' => 'dd/mm/yyyy hh:mm'][$jenis] ?? '';
     }
 
     // Mengirim tabel rekap ke Excel beserta baris total; memerlukan _FungsiExcel.php

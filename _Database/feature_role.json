@@ -426,6 +426,16 @@
                 "kode": "Hapus Diskon",
                 "nama": "Hapus Diskon",
                 "keterangan": "Menghapus diskon barang"
+            },
+            {
+                "kode": "Riwayat Barang",
+                "nama": "Riwayat Barang",
+                "keterangan": "Melihat dan mengekspor riwayat pembelian, penjualan, dan stok opname setiap barang"
+            },
+            {
+                "kode": "Riwayat Kode Batch",
+                "nama": "Riwayat Kode Batch",
+                "keterangan": "Melihat dan mengekspor riwayat pembelian dan penjualan setiap kode batch"
             }
         ]
     },

@@ -12,6 +12,9 @@
     if ($IjinDetail) {
         $menu[] = ['ModalDetailKodeBatch', 'bi-info-circle', 'Detail'];
     }
+    if (IjinAksesSaya($Conn, $SessionIdAkses, 'Riwayat Kode Batch') === 'Ada') {
+        $menu[] = ['ModalRiwayat', 'bi-clock-history', 'Riwayat Transaksi'];
+    }
     if (IjinAksesSaya($Conn, $SessionIdAkses, 'Edit Kode Batch') === 'Ada') {
         $menu[] = ['ModalEditKodeBatch', 'bi-pencil', 'Edit'];
     }

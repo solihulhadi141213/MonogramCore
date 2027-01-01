@@ -19,7 +19,7 @@
 
         // Saldo hanya tampil jika user boleh melihatnya pada daftar kas
         'izinTambahan'  => 'Lihat Saldo Kas',
-        'kolomTambahan' => ['saldo'],
+        'kolomTambahan' => ['mutasi' => ['saldo']],
 
         // Total masuk dan keluar ikut disembunyikan karena selisihnya adalah saldo
         'ringkasan'     => function ($Conn, $id, $lengkap) {
