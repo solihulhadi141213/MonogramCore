@@ -78,7 +78,7 @@
                     <td align="right" class="text-nowrap"><?php echo TampilJumlahKas($rincian['harga']); ?></td>
                     <td align="right" class="text-nowrap"><?php echo FormatAngka($rincian['qty']) . ' ' . Esc($rincian['satuan']); ?></td>
                     <td align="right" class="text-nowrap"><?php echo TampilJumlahKas($rincian['sub_total']); ?></td>
-                    <td align="right" class="text-nowrap"><?php echo TampilJumlahKas($rincian['diskon_rp']) . ($rincian['diskon_persen'] > 0 ? '<br><small class="text-muted">' . (int)$rincian['diskon_persen'] . '%</small>' : ''); ?></td>
+                    <td align="right" class="text-nowrap"><?php echo TampilJumlahKas($rincian['diskon_rp']) . ($rincian['diskon_persen'] > 0 ? '<br><small class="text-muted">' . KeteranganDiskon($rincian) . '</small>' : ''); ?></td>
                     <td align="right" class="text-nowrap"><?php echo TampilJumlahKas($rincian['total']); ?></td>
                 </tr>
             <?php } ?>

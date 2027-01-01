@@ -18,6 +18,9 @@
         $DaftarSatuan[$Asal['satuan']] = (float)$Asal['konversi'];
     }
 
+    // Potongan yang pernah diketik kasir pada baris ini
+    $PotonganManual = $BarisLama === null ? 0 : DiskonManual($BarisLama);
+
     // Rincian baru memakai batch yang paling dekat kedaluwarsa
     $BatchAktif = $BarisLama === null ? (int)($DaftarBatch[0]['id_barang_bacth'] ?? 0) : (int)$BarisLama['id_barang_bacth'];
     if (empty($DaftarHarga) && $Asal === null) {
@@ -63,6 +66,14 @@
     </select>
 </div>
 <?php } ?>
+<div class="mb-3">
+    <label for="DiskonManualRincian">Diskon Manual (opsional)</label>
+    <div class="input-group">
+        <span class="input-group-text">Rp</span>
+        <input type="text" inputmode="numeric" class="form-control input-rupiah hitung-rincian" name="diskon_manual" id="DiskonManualRincian" maxlength="17" placeholder="0" value="<?php echo $PotonganManual > 0 ? RupiahUntukInput($PotonganManual) : ''; ?>">
+    </div>
+    <small>Potongan untuk seluruh QTY baris ini, ditambahkan setelah diskon otomatis jika ada</small>
+</div>
 <div class="row mb-2">
     <div class="col-6">Subtotal</div>
     <div class="col-6 text-end" id="SubtotalRincian">Rp 0</div>
@@ -70,6 +81,10 @@
 <div class="row mb-2 d-none">
     <div class="col-6">Diskon (<span id="PersenRincian">0</span>%)</div>
     <div class="col-6 text-end text-danger" id="DiskonRincian">Rp 0</div>
+</div>
+<div class="row mb-2 d-none">
+    <div class="col-6">Diskon Manual</div>
+    <div class="col-6 text-end text-danger" id="NilaiDiskonManual">Rp 0</div>
 </div>
 <div class="row mb-3">
     <div class="col-6"><b>Total</b></div>

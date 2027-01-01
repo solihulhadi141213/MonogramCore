@@ -323,7 +323,9 @@ $(document).ready(function () {
         $('#PersenRincian').text(persen).closest('.row').toggleClass('d-none', persen === 0);
         $('#SubtotalRincian').text(rupiah(sub));
         $('#DiskonRincian').text('- ' + rupiah(diskon));
-        $('#TotalRincian').text(rupiah(sub - diskon));
+        var manual = Math.min(sub - diskon, angka($('#DiskonManualRincian').val()));
+        $('#NilaiDiskonManual').text('- ' + rupiah(manual)).closest('.row').toggleClass('d-none', manual === 0);
+        $('#TotalRincian').text(rupiah(sub - diskon - manual));
     }
     // Harga saat transaksi hanya berlaku untuk satuan aslinya, sehingga keduanya disesuaikan bersama
     $(document).on('change', '#SatuanRincian', function () {

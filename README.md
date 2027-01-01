@@ -167,7 +167,7 @@ Fitur `Diskon` (`index.php?Page=Diskon`) mengelola diskon barang per periode pad
 - **Periode** diisi dalam zona waktu pengguna dan disimpan dalam UTC. Waktu mulai termasuk periode, sedangkan waktu berakhir tidak. Periode untuk barang dan sasaran yang sama tidak boleh bertumpuk, tetapi diskon Semua dan Member boleh berjalan bersamaan.
 - **Status** dihitung dari periode: Akan Datang, Berlangsung, atau Berakhir.
 - **Diskon massal** membuat diskon yang sama untuk beberapa barang (maksimal 100) atau semua barang dalam satu kategori. Barang yang periodenya bertumpuk dilewati dan ditampilkan. Setiap barang mendapat data diskon sendiri, sehingga barang yang ditambahkan ke kategori itu setelahnya tidak ikut didiskon.
-- Diskon **belum diterapkan** pada transaksi penjualan.
+- Diskon diterapkan otomatis pada transaksi penjualan. Potongan di luar periode diskon dapat diisi melalui Diskon Manual pada rincian penjualan.
 - **Izin:** `Daftar Diskon`, `Detail Diskon`, `Tambah Diskon`, `Edit Diskon`, dan `Hapus Diskon`.
 
 ### Keterkaitan Data Barang
@@ -230,6 +230,8 @@ Tahap 3 menambahkan form tambah penjualan dengan scan barcode, pilihan harga, sa
 
 Form tambah dan edit terbagi menjadi card rincian barang, Informasi Transaksi, dan Pembayaran. Scan barcode memakai modal yang tetap terbuka agar beberapa barang dapat discan berurutan. Detail transaksi menampilkan Informasi Transaksi dan Ringkasan Transaksi berdampingan.
 
+Form rincian memiliki isian **Diskon Manual** dalam rupiah untuk seluruh QTY baris tersebut. Nilainya ditambahkan setelah diskon otomatis, tidak boleh melebihi sisa nilai rincian, serta tetap dipertahankan saat barang discan lagi atau transaksi diedit. Keduanya tersimpan pada `transaksi_rincian.diskon_rp`, sehingga PPN, retur, nota, dan laporan ikut menyesuaikan.
+
 Tahap 4 menambahkan pembayaran, edit, dan hapus penjualan. Piutang dapat dicicil melalui modal Pembayaran dengan izin `Pembayaran Penjualan`; pembeli umum tetap harus lunas. Saat diedit, barang yang tidak diganti mempertahankan harga dan harga belinya, sedangkan diskonnya dihitung ulang hanya jika member atau waktu transaksi diganti. Stok lama dikembalikan dan stok baru dikurangi dalam satu proses. Menghapus penjualan mengembalikan stok, batch, dan kas. Penjualan yang sudah memiliki retur tidak dapat diedit atau dihapus. Perubahan yang membuat kas minus membutuhkan persetujuan pengguna.
 
 Tahap 5 menambahkan retur penjualan dengan izin `Retur Penjualan`. Satu retur berlaku untuk satu rincian penjualan dan QTY-nya tidak boleh melebihi sisa yang belum diretur. Nilainya dihitung server dari harga, diskon, dan PPN saat penjualan, lalu memotong piutang lebih dulu; sisanya dikembalikan dari kas, dan kekurangannya menjadi utang bertempo. Barang `Layak Jual` kembali ke stok dan batch asalnya, sedangkan `Rusak` hanya dicatat. Retur tidak dapat diedit, dan saat dihapus stok, kas, serta piutangnya dipulihkan. Nota dan export dikerjakan pada tahap berikutnya.
@@ -247,6 +249,8 @@ Tahap 1 menambahkan kolom `nomor_faktur` pada `transaksi`, kolom batch baru pada
 Tahap 2 mengganti modul lama dengan halaman baru: daftar pembelian dan retur beserta filter, modal detail transaksi dan supplier, serta halaman detail melalui alamat `index.php?Page=Pembelian&detail=ID`.
 
 Tahap 3 menambahkan form tambah pembelian dengan scan barcode, harga beli, diskon persen atau rupiah, batch yang ada atau batch baru, PPN, kembalian, serta utang bertempo. Supplier dan barang baru dapat disimpan langsung dari form sesuai izinnya. Form memberi peringatan jika nomor faktur supplier sudah tercatat atau harga jual lebih rendah daripada harga pokok baru. Saat disimpan, stok, batch, harga pokok rata-rata, kas, dan tempo diperbarui dalam satu proses. Barang yang di-scan memakai harga pokok sebagai harga awal, atau harga pembelian terakhir dari supplier jika pengguna tidak memiliki izin `Lihat Harga Pokok`.
+
+Diskon Manual pada rincian pembelian diisi dalam rupiah (bawaan) atau persen.
 
 Form tambah dan edit memakai susunan yang sama dengan Penjualan: card rincian barang, Informasi Transaksi, dan Pembayaran, dengan scan barcode melalui modal. Detail transaksi menampilkan Informasi Transaksi dan Ringkasan Transaksi berdampingan.
 

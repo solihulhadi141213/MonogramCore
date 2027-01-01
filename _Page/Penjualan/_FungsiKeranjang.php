@@ -1,6 +1,7 @@
 <?php
     // Berkas pendukung: rincian sementara (transaksi_bulk) milik pengguna yang sedang mencatat penjualan.
-    // Tabel ini hanya menyimpan pilihan kasir; harga, diskon, dan stok selalu dihitung ulang dari data terbaru.
+    // Tabel ini hanya menyimpan pilihan kasir; harga, diskon otomatis, dan stok selalu dihitung ulang dari data terbaru.
+    // Potongan manual yang diketik kasir dipertahankan sebagai selisih kolom diskon dengan diskon persennya.
     // Pada mode edit (id_transaksi dikirim), barang yang tidak diganti tetap memakai harga saat transaksi dibuat.
     if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === basename(__FILE__)) {
         http_response_code(404);
@@ -146,6 +147,17 @@
         }
         $hargaSatuan = $galat === '' ? (int)round($harga * $konversi) : 0;
         $diskon      = $lama !== null && $konteks['diskon_tetap'] ? (int)$lama['diskon_persen'] : DiskonBerlaku($Conn, (int)$barang['id_barang'], $konteks['waktu'], $konteks['member_aktif']);
+        $hitung      = HitungRincian($hargaSatuan, $baris['qty'], $diskon);
+
+        // Potongan manual ditambahkan setelah diskon otomatis dan tidak boleh melebihi sisa nilai rinciannya
+        $manual = (int)($baris['diskon_manual'] ?? DiskonManual($baris));
+        if ($galat === '' && $manual > $hitung['total']) {
+            $galat = 'Diskon manual ' . $barang['nama_barang'] . ' melebihi nilai rincian. Maksimal ' . TampilRupiah($hitung['total']) . '.';
+        }
+        if ($galat === '') {
+            $hitung['diskon_rp'] += $manual;
+            $hitung['total']     -= $manual;
+        }
         return array_merge($baris, [
             'kode_barang'   => $barang['kode_barang'],
             'nama_barang'   => $barang['nama_barang'],
@@ -155,7 +167,7 @@
             'diskon_persen' => $diskon,
             'no_batch'      => $batch['no_batch'] ?? null,
             'galat'         => $galat
-        ], HitungRincian($hargaSatuan, $baris['qty'], $diskon));
+        ], $hitung);
     }
 
     // Menghitung seluruh keranjang beserta PPN dan memeriksa kecukupan stok gabungan setiap barang dan batch
@@ -214,9 +226,10 @@
     }
 
     // Menambah atau mengubah satu baris keranjang, lalu membatalkannya jika tidak dapat dijual.
-    // Baris baru dengan barang, harga, satuan, dan batch yang sama digabung dengan baris yang sudah ada.
+    // Baris baru dengan barang, harga, satuan, dan batch yang sama digabung dengan baris yang sudah ada, termasuk diskon manualnya.
     function SimpanBarisKeranjang($Conn, $id_akses, $barang, $pilihan, $konteks, $id_baris = 0) {
         $id_draft = IdDraft($konteks);
+        $pilihan['diskon_manual'] ??= 0;
         $Conn->begin_transaction();
         $keranjang = AmbilKeranjang($Conn, $id_akses, $id_draft, true);
         if ($id_baris > 0 && !in_array($id_baris, array_map('intval', array_column($keranjang, 'id_transaksi_bulk')), true)) {
@@ -227,6 +240,7 @@
                 if ((int)$baris['id_barang'] === (int)$barang['id_barang'] && (int)$baris['id_barang_kategori_harga'] === $pilihan['id_barang_kategori_harga'] && $baris['satuan'] === $pilihan['satuan'] && (int)$baris['id_barang_bacth'] === (int)$pilihan['id_barang_bacth']) {
                     $id_baris       = (int)$baris['id_transaksi_bulk'];
                     $pilihan['qty'] = round($pilihan['qty'] + (float)$baris['qty'], 2);
+                    $pilihan['diskon_manual'] += DiskonManual($baris);
                     break;
                 }
             }
@@ -247,6 +261,9 @@
 
         // Nilai rupiah ikut disimpan sebagai catatan; harga dan konversinya menandai rincian lama pada mode edit
         $hitung   = HitungBarisKeranjang($Conn, $barang, $pilihan, $konteks);
+        if ($hitung['galat'] !== '') {
+            BatalKeranjang($Conn, $hitung['galat']);
+        }
         $id_harga = $pilihan['id_barang_kategori_harga'] ?: null;
         $id_batch = $pilihan['id_barang_bacth'] ?: null;
         $qty      = number_format($pilihan['qty'], 2, '.', '');

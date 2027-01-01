@@ -18,7 +18,7 @@
                 <td align="right" class="text-nowrap">' . TampilJumlahKas($baris['harga']) . '</td>
                 <td align="right" class="text-nowrap">' . FormatAngka($baris['qty']) . ' ' . Esc($baris['satuan']) . '</td>
                 <td align="right" class="text-nowrap">' . TampilJumlahKas($baris['sub_total']) . '</td>
-                <td align="right" class="text-nowrap">' . TampilJumlahKas($baris['diskon_rp']) . ($baris['diskon_persen'] > 0 ? '<br><small class="text-muted">' . (int)$baris['diskon_persen'] . '%</small>' : '') . '</td>
+                <td align="right" class="text-nowrap">' . TampilJumlahKas($baris['diskon_rp']) . ($baris['diskon_persen'] > 0 ? '<br><small class="text-muted">' . KeteranganDiskon($baris) . '</small>' : '') . '</td>
                 <td align="right" class="text-nowrap">' . TampilJumlahKas($baris['total']) . '</td>
                 <td align="center" class="text-nowrap">' . ($id === 0 ? '<small class="text-muted">Barang sudah dihapus</small>' : '
                     <button type="button" class="btn btn-sm btn-outline-secondary btn-floating me-1 edit-rincian-penjualan" data-id="' . $id . '" title="Edit Rincian"><i class="bi bi-pencil"></i></button>

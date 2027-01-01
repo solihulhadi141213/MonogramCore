@@ -44,15 +44,15 @@
     <small>Harga sebelum diskon dan PPN. Isi 0 jika barang diterima gratis</small>
 </div>
 <div class="mb-3">
-    <label for="DiskonRincian">Diskon (opsional)</label>
+    <label for="DiskonRincian">Diskon Manual (opsional)</label>
     <div class="input-group">
         <select class="form-control hitung-rincian" name="jenis_diskon" id="JenisDiskonRincian" aria-label="Jenis diskon">
-            <option value="Persen">Persen (%)</option>
-            <option value="Rupiah"<?php echo $DiskonRupiah > 0 ? ' selected' : ''; ?>>Rupiah (Rp)</option>
+            <option value="Rupiah">Rupiah (Rp)</option>
+            <option value="Persen"<?php echo $DiskonPersen > 0 ? ' selected' : ''; ?>>Persen (%)</option>
         </select>
         <input type="text" inputmode="numeric" class="form-control input-rupiah hitung-rincian" name="diskon" id="DiskonRincian" maxlength="17" placeholder="0" value="<?php echo $DiskonPersen + $DiskonRupiah > 0 ? RupiahUntukInput($DiskonPersen + $DiskonRupiah) : ''; ?>">
     </div>
-    <small>Dipotong dari subtotal baris ini</small>
+    <small>Potongan untuk seluruh QTY baris ini, dalam nominal atau persen</small>
 </div>
 <div class="mb-3">
     <label for="BatchRincian">Batch (opsional)</label>

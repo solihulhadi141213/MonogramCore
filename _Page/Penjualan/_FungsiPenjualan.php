@@ -168,6 +168,23 @@
         return ['sub_total' => $sub_total, 'diskon_rp' => $diskon_rp, 'total' => $sub_total - $diskon_rp];
     }
 
+    // Menghitung potongan manual: bagian diskon rupiah di luar diskon persen otomatis.
+    // Berlaku untuk baris keranjang (kolom diskon) maupun rincian transaksi (kolom diskon_rp).
+    function DiskonManual($baris) {
+        $otomatis = HitungRincian($baris['harga'] ?? 0, $baris['qty'] ?? 0, $baris['diskon_persen'] ?? 0)['diskon_rp'];
+        return max(0, (int)($baris['diskon_rp'] ?? $baris['diskon'] ?? 0) - $otomatis);
+    }
+
+    // Menyusun keterangan diskon, contoh: 10% atau 10% + Rp 5.000; kosong jika tidak ada diskon persen.
+    // Selisih sampai 10 rupiah dianggap pembulatan pada nilai retur.
+    function KeteranganDiskon($baris) {
+        if ((int)$baris['diskon_persen'] <= 0) {
+            return '';
+        }
+        $manual = DiskonManual($baris);
+        return (int)$baris['diskon_persen'] . '%' . ($manual > 10 ? ' + ' . TampilRupiah($manual) : '');
+    }
+
     // Membagi PPN ke setiap rincian; jumlah semua bagian selalu sama dengan PPN dari total seluruh rincian
     function BagiPpn($daftarTotal, $ppn_persen) {
         $bagian    = [];

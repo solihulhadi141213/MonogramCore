@@ -61,7 +61,7 @@
                 <?php
                     echo $baris(FormatAngka($rincian['qty']) . ' ' . $rincian['satuan'] . ' x ' . $angka($rincian['harga']), $angka($rincian['sub_total']));
                     if ($rincian['diskon_rp'] > 0) {
-                        echo $baris('Diskon' . ($rincian['diskon_persen'] > 0 ? ' ' . (int)$rincian['diskon_persen'] . '%' : ''), '-' . $angka($rincian['diskon_rp']));
+                        echo $baris(trim('Diskon ' . KeteranganDiskon($rincian)), '-' . $angka($rincian['diskon_rp']));
                     }
                 ?>
             </div>
