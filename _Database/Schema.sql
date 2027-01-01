@@ -424,6 +424,21 @@ CREATE TABLE IF NOT EXISTS `setting_general` (
 -- --------------------------------------------------------
 
 --
+-- Table structure for table `setting_google`
+--
+
+CREATE TABLE IF NOT EXISTS `setting_google` (
+  `id_setting_google` int UNSIGNED NOT NULL AUTO_INCREMENT COMMENT 'ID Setting',
+  `credential_env` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'Nama profile kredensial',
+  `client_id` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'Client ID google',
+  `client_secret` text CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL COMMENT 'Client secret google',
+  `status` tinyint(1) NOT NULL COMMENT 'Status aktif atau tidak',
+  PRIMARY KEY (`id_setting_google`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- --------------------------------------------------------
+
+--
 -- Table structure for table `stok_opename`
 --
 

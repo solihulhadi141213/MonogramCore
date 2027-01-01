@@ -34,6 +34,7 @@
             "LaporanUtangPiutang" => "_Page/Laporan/ModalLaporan.php",
             "SettingGeneral"  => "_Page/SettingGeneral/ModalSettingGeneral.php",
             "SettingEmail"    => "_Page/SettingService/ModalSettingService.php",
+            "SettingGoogle"   => "_Page/SettingGoogle/ModalSettingGoogle.php",
             "Aktivitas"       => "_Page/Aktivitas/ModalAktivitas.php",
             "Dokumentasi"     => "_Page/Dokumentasi/ModalDokumentasi.php"
         ];

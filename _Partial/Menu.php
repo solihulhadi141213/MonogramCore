@@ -6,7 +6,7 @@
     $isBarangActive       = in_array($PageMenu, ['KategoriHarga', 'Barang', 'BarangExpired', 'Diskon'], true);
     $isRekapitulasiActive = in_array($PageMenu, ['RekapBiayaOperasional', 'RekapPembelian', 'RekapPenjualan'], true);
     $isKeuanganActive     = in_array($PageMenu, ['LaporanKas', 'LaporanEstimasiLaba', 'LaporanLabaRugi', 'LaporanUtangPiutang'], true);
-    $isPengaturanActive   = in_array($PageMenu, ['SettingGeneral', 'SettingEmail'], true);
+    $isPengaturanActive   = in_array($PageMenu, ['SettingGeneral', 'SettingEmail', 'SettingGoogle'], true);
     $isAksesActive        = in_array($PageMenu, ['AksesFitur', 'AksesEntitas', 'Akses'], true);
 ?>
 <aside id="sidebar" class="sidebar menu_background">
@@ -185,6 +185,11 @@
                 <li>
                     <a href="index.php?Page=SettingEmail" class="<?php echo ($PageMenu === "SettingEmail") ? "active" : ""; ?>">
                         <i class="bi bi-circle"></i><span>Email Gateway</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="index.php?Page=SettingGoogle" class="<?php echo ($PageMenu === "SettingGoogle") ? "active" : ""; ?>">
+                        <i class="bi bi-circle"></i><span>Kredensial Google</span>
                     </a>
                 </li>
             </ul>

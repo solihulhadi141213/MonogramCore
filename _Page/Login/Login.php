@@ -1,3 +1,7 @@
+<?php
+    // Tombol Google hanya tampil jika ada kredensial aktif yang siap dipakai
+    include "_Config/SettingGoogle.php";
+?>
 <div class="card-body">
     <div class="pb-3 text-center">
         <h5 class="card-title fs-4">Login Ke Akun Anda</h5>
@@ -31,12 +35,24 @@
                 </label>
             </div>
         </div>
-        <div class="col-12" id="NotifikasiLogin"></div>
+        <div class="col-12" id="NotifikasiLogin">
+            <?php if (!empty($_SESSION['PesanLogin'])) { ?>
+                <div class="alert alert-danger text-center mb-0"><?php echo htmlspecialchars($_SESSION['PesanLogin'], ENT_QUOTES, 'UTF-8'); ?></div>
+            <?php } ?>
+            <?php unset($_SESSION['PesanLogin']); ?>
+        </div>
         <div class="col-12">
             <button class="btn btn-primary w-100" type="submit">
                 <i class="bi bi-box-arrow-in-right me-1"></i> Login
             </button>
         </div>
+        <?php if ($google_siap) { ?>
+            <div class="col-12">
+                <a class="btn btn-outline-dark w-100" id="LoginGoogle" href="_Page/Login/LoginGoogle.php">
+                    <i class="bi bi-google me-1"></i> Login dengan Google
+                </a>
+            </div>
+        <?php } ?>
         <div class="col-12 text-center">
             <p class="small text-muted mb-0">Lupa password? <a href="Login.php?Page=LupaPassword" class="fw-semibold">Reset password</a></p>
         </div>

@@ -32,6 +32,11 @@ $(document).ready(function () {
         }
     });
 
+    // Login dengan Google membawa zona waktu perangkat
+    $('#LoginGoogle').attr('href', function (i, alamat) {
+        return alamat + '?zona=' + encodeURIComponent(getUserTimezone());
+    });
+
     // Submit Login
     $('#ProsesLogin').on('submit', function (e) {
         e.preventDefault();

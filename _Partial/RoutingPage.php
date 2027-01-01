@@ -31,6 +31,7 @@
             "LaporanUtangPiutang" => "_Page/LaporanUtangPiutang/LaporanUtangPiutang.php",
             "SettingGeneral"  => "_Page/SettingGeneral/SettingGeneral.php",
             "SettingEmail"    => "_Page/SettingService/SettingService.php",
+            "SettingGoogle"   => "_Page/SettingGoogle/SettingGoogle.php",
             "Aktivitas"       => "_Page/Aktivitas/Aktivitas.php",
             "MyProfile"       => "_Page/MyProfile/MyProfile.php",
             "Dokumentasi"     => "_Page/Dokumentasi/Dokumentasi.php",

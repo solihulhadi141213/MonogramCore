@@ -35,6 +35,7 @@
             "LaporanUtangPiutang" => "_Page/Laporan/Laporan.js",
             "SettingGeneral"    => "_Page/SettingGeneral/SettingGeneral.js",
             "SettingEmail"      => "_Page/SettingService/SettingService.js",
+            "SettingGoogle"     => "_Page/SettingGoogle/SettingGoogle.js",
             "Aktivitas"         => "_Page/Aktivitas/Aktivitas.js",
             "Dokumentasi"       => "_Page/Dokumentasi/Dokumentasi.js"
         ];

@@ -50,6 +50,37 @@
         return $input;
     }
 
+    // Membuat sesi login tunggal untuk sebuah akun; sesi lama akun tersebut diakhiri. Mengembalikan true jika berhasil.
+    function BuatSesiLogin($Conn, $id_akses, $zona, $keteranganLog = 'Login') {
+        $kategori     = 'Akses';
+        $sekarang     = WaktuUtc();
+        $kedaluwarsa  = calculateExpirationTimeFromDateTime($sekarang, 60 * 60 * 1000);
+        $token        = bin2hex(random_bytes(16));
+
+        // Hapus token lama lalu simpan token baru beserta zona waktu perangkat user
+        $stmt = $Conn->prepare("DELETE FROM akses_login WHERE id_akses = ? AND kategori = ?");
+        $stmt->bind_param("is", $id_akses, $kategori);
+        $stmt->execute();
+        $stmt->close();
+        $stmt = $Conn->prepare("INSERT INTO akses_login (id_akses, kategori, token, date_creat, date_expired, local_timezone_user) VALUES (?, ?, ?, ?, ?, ?)");
+        $stmt->bind_param("isssss", $id_akses, $kategori, $token, $sekarang, $kedaluwarsa, $zona);
+        $berhasil = $stmt->execute();
+        $stmt->close();
+        if (!$berhasil) {
+            return false;
+        }
+        addLog($Conn, $id_akses, $sekarang, 'Akses', $keteranganLog);
+
+        // ID sesi diganti agar ID yang dikenal sebelum login tidak dapat dipakai
+        session_regenerate_id(true);
+        $_SESSION['mode_akses']          = $kategori;
+        $_SESSION['id_akses']            = $id_akses;
+        $_SESSION['login_token']         = $token;
+        $_SESSION['local_timezone_user'] = $zona;
+        $_SESSION['NotifikasiSwal']      = 'Login Berhasil';
+        return true;
+    }
+
     // Membuat hash password yang aman (salt acak sudah termasuk di dalam hash)
     function BuatHashPassword($password) {
         return password_hash((string)$password, PASSWORD_DEFAULT);

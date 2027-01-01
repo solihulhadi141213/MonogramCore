@@ -3,11 +3,6 @@
     include "../../_Config/Connection.php";
     include "../../_Config/GlobalFunction.php";
 
-    // Waktu sesi login disimpan dalam UTC
-    $date_creat = WaktuUtc();
-    $expired_seconds = 60 * 60; // 1 jam
-    $date_expired = calculateExpirationTimeFromDateTime($date_creat, $expired_seconds * 1000);
-
     // Validasi input email dan password
     if (empty($_POST["email"])) {
         echo '<div class="alert alert-danger text-center mb-0">Email tidak boleh kosong.</div>';
@@ -49,7 +44,6 @@
     }
 
     $id_akses = (int)$DataAkses["id_akses"];
-    $kategori = "Akses";
 
     // Perbarui hash MD5 atau hash dengan parameter lama; kegagalan di sini tidak membatalkan login
     if (password_needs_rehash($DataAkses["password"], PASSWORD_DEFAULT)) {
@@ -58,35 +52,15 @@
         SimpanPasswordAkses($Conn, $id_akses, $passwordBaru);
     }
 
-    // Hapus token login lama milik user
-    $deleteTokenStmt = $Conn->prepare("DELETE FROM akses_login WHERE id_akses = ? AND kategori = ?");
-    if ($deleteTokenStmt === false) {
-        echo '<div class="alert alert-danger text-center mb-0">Terjadi kesalahan saat memperbarui sesi login.</div>';
-        exit;
+    // Buat sesi login baru beserta zona waktu perangkat user
+    try {
+        $berhasil = BuatSesiLogin($Conn, $id_akses, $local_timezone_user);
+    } catch (Throwable $e) {
+        error_log('Login: ' . $e->getMessage());
+        $berhasil = false;
     }
-    $deleteTokenStmt->bind_param("is", $id_akses, $kategori);
-    $deleteTokenStmt->execute();
-    $deleteTokenStmt->close();
-
-    // Buat token login baru dan simpan zona waktu perangkat user
-    $token = bin2hex(random_bytes(16));
-    $insertTokenStmt = $Conn->prepare("INSERT INTO akses_login (id_akses, kategori, token, date_creat, date_expired, local_timezone_user) VALUES (?, ?, ?, ?, ?, ?)");
-    if ($insertTokenStmt === false) {
-        echo '<div class="alert alert-danger text-center mb-0">Terjadi kesalahan saat membuat sesi login.</div>';
-        exit;
-    }
-    $insertTokenStmt->bind_param("isssss", $id_akses, $kategori, $token, $date_creat, $date_expired, $local_timezone_user);
-    $InputAksesLogin = $insertTokenStmt->execute();
-    $insertTokenStmt->close();
-
-    if ($InputAksesLogin) {
-        addLog($Conn, $id_akses, $date_creat, 'Akses', 'Login');
+    if ($berhasil) {
         echo '<span id="NotifikasiProsesLoginBerhasil">Success</span>';
-        $_SESSION["mode_akses"] = $kategori;
-        $_SESSION["id_akses"] = $id_akses;
-        $_SESSION["login_token"] = $token;
-        $_SESSION["local_timezone_user"] = $local_timezone_user;
-        $_SESSION["NotifikasiSwal"] = "Login Berhasil";
     } else {
         echo '
             <div class="alert alert-danger text-center mb-0">

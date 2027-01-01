@@ -708,6 +708,36 @@
                 "keterangan": "Mengirim email uji menggunakan profil yang aktif"
             },
             {
+                "kode": "Pengaturan Kredensial Google",
+                "nama": "Pengaturan Kredensial Google",
+                "keterangan": "Menampilkan daftar kredensial Google"
+            },
+            {
+                "kode": "Detail Kredensial Google",
+                "nama": "Detail Kredensial Google",
+                "keterangan": "Melihat detail kredensial Google tanpa client secret"
+            },
+            {
+                "kode": "Tambah Kredensial Google",
+                "nama": "Tambah Kredensial Google",
+                "keterangan": "Menambahkan kredensial Google"
+            },
+            {
+                "kode": "Edit Kredensial Google",
+                "nama": "Edit Kredensial Google",
+                "keterangan": "Mengubah dan mengaktifkan kredensial Google"
+            },
+            {
+                "kode": "Hapus Kredensial Google",
+                "nama": "Hapus Kredensial Google",
+                "keterangan": "Menghapus kredensial Google"
+            },
+            {
+                "kode": "Lihat Client Secret Google",
+                "nama": "Lihat Client Secret Google",
+                "keterangan": "Menampilkan client secret kredensial Google"
+            },
+            {
                 "kode": "Pengaturan Auto Jurnal",
                 "nama": "Pengaturan Auto Jurnal",
                 "keterangan": "Mengelola pemetaan akun untuk jurnal otomatis"

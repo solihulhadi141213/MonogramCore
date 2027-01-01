@@ -50,6 +50,7 @@ Dokumen ini memetakan direktori dan berkas berdasarkan fungsi aktualnya. Daftar 
 | Reset password | `_Page/ResetPassword` | Permintaan lupa password dan penyimpanan password baru. |
 | Pengaturan umum | `_Page/SettingGeneral/SettingGeneral.php` | Identitas perusahaan/butik dan logo. |
 | Email gateway | `_Page/SettingService/SettingService.php` | Daftar profil email gateway, profil aktif, password terenkripsi, dan uji kirim email (`Page=SettingEmail`). |
+| Kredensial Google | `_Page/SettingGoogle/SettingGoogle.php` | Daftar kredensial login dengan Google, satu yang aktif, client secret terenkripsi (`Page=SettingGoogle`). |
 | Stok opname | `_Page/StockOpename/StockOpename.php` | Sesi stok opname, hasil hitung per barang, scan kode, export, lembar hitung, dan import. |
 | Supplier | `_Page/Supplier/Supplier.php` | Data supplier, import/export, riwayat transaksi dan rincian barang. |
 
@@ -266,6 +267,14 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Proses:** `ProsesTambahEmail.php`, `ProsesEditEmail.php`, `ProsesHapusEmail.php`, `ProsesLihatPassword.php` (membuka password dengan izin khusus), `ProsesTestSendEmail.php` (uji kirim memakai profil aktif).
 - **Berkas pendukung (hanya di-include):** `_ValidasiRequest.php` memeriksa sesi, izin, CSRF, dan data; `_ValidasiForm.php` memeriksa isian; `_RingkasanEmail.php` menampilkan ringkasan profil.
 - **Terkait di luar modul:** `_Config/SettingEmail.php` memuat profil aktif; `_Config/GlobalFunction.php` berisi `SendEmail()`, `EnkripsiPasswordEmail()`, dan `DekripsiPasswordEmail()`.
+
+### `_Page/SettingGoogle` — kredensial Google
+
+- **Halaman, handler, dan modal:** `SettingGoogle.php`, `SettingGoogle.js`, `ModalSettingGoogle.php`.
+- **Tabel dan form:** `TabelSettingGoogle.php`, `FormDetailSettingGoogle.php`, `FormTambahSettingGoogle.php`, `FormEditSettingGoogle.php`, `FormHapusSettingGoogle.php`.
+- **Proses:** `ProsesTambahSettingGoogle.php`, `ProsesEditSettingGoogle.php`, `ProsesHapusSettingGoogle.php`, `ProsesLihatClientSecret.php` (izin khusus).
+- **Pendukung:** `_FieldSettingGoogle.php`, `_InputSettingGoogle.php`, `_RingkasanSettingGoogle.php`. Memakai `_ValidasiRequest.php` dan `_FungsiAkses.php` dari `_Page/Akses`.
+- **Login:** `_Config/SettingGoogle.php` memuat kredensial aktif dan alamat callback; `_Page/Login/LoginGoogle.php` memulai login, `_Page/Login/CallbackGoogle.php` memeriksa jawaban Google. Sesi dibuat oleh `BuatSesiLogin()` di `_Config/GlobalFunction.php`, yang juga dipakai `ProsesLogin.php`.
 
 ### `_Page/StockOpename` — stok opname
 

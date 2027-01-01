@@ -22,7 +22,7 @@ Agar aplikasi dapat berjalan dengan optimal dan kompatibel, pastikan lingkungan 
   - `mbstring` (pengolahan string multi-byte)
   - `curl` (pengiriman email/integrasi service eksternal)
   - `fileinfo` (validasi MIME type file unggahan)
-  - `openssl` (enkripsi password email gateway)
+  - `openssl` (enkripsi password email gateway dan client secret Google)
 - **Database**: **MySQL 8.4** (minimal **MySQL 8.0.23**)
   - Storage Engine: `InnoDB` (mendukung transaksi, *foreign key*, dan *row lock*)
   - Character Set & Collation: `utf8mb4` / `utf8mb4_0900_ai_ci`
@@ -57,7 +57,7 @@ Seluruh pustaka dimuat secara lokal pada direktori `vendor/` (Composer) dan `nod
 - **Master Data & Inventori**: `KategoriHarga`, `Barang`, `BarangExpired`, `Diskon`, `StockOpename`, `Supplier`, `Kas`, `BiayaOperasional`, `Anggota`, `AnggotaKeluarMasuk`, `RiwayatAnggota`
 - **Transaksi Operasional**: `Penjualan`, `Pembelian`, `MutasiKas`, `TransaksiOperasional`, `RekapitulasiTransaksi`
 - **Akuntansi & Laporan Keuangan**: `AkunPerkiraan`, `Laporan`, `RekapBiayaOperasional`, `RekapPembelian`, `RekapPenjualan`, `LaporanKas`, `LaporanEstimasiLaba`, `LaporanLabaRugi`, `LaporanUtangPiutang`
-- **Pengaturan & Utilitas**: `Dashboard`, `SettingGeneral`, `SettingService`, `Dokumentasi`, `Help`, `Version`, `Error`
+- **Pengaturan & Utilitas**: `Dashboard`, `SettingGeneral`, `SettingService`, `SettingGoogle`, `Dokumentasi`, `Help`, `Version`, `Error`
 
 ### Halaman Login
 
@@ -97,6 +97,15 @@ Password email disimpan terenkripsi (AES-256-GCM) dengan kunci `EMAIL_ENCRYPTION
 Izin yang tersedia: `Pengaturan Email Gateway` (membuka daftar), `Detail Email Gateway`, `Tambah Email Gateway`, `Edit Email Gateway`, `Hapus Email Gateway`, `Uji Email Gateway`, dan `Kelola Password Email Gateway` (melihat serta mengubah password dan server tujuan). Setiap perubahan, pembukaan password, dan uji kirim yang berhasil dicatat pada log.
 
 Untuk instalasi yang sudah berjalan, jalankan kembali `php install.php`, gunakan `.env` yang ada (`y`), lewati impor skema (`n`), lalu lanjutkan inisialisasi (`y`). Langkah ini membuat kunci enkripsi dan menambahkan izin baru untuk Admin.
+
+### Login dengan Google
+
+Halaman **Pengaturan > Kredensial Google** mengelola Client ID dan Client Secret dari Google Cloud Console. Hanya satu kredensial yang dapat aktif, dan kredensial aktif boleh dihapus. Client Secret dienkripsi dengan kunci yang sama seperti password email gateway; menampilkannya memerlukan izin `Lihat Client Secret Google` dan dicatat pada log. Izin lainnya: `Pengaturan Kredensial Google` (membuka daftar), `Detail Kredensial Google`, `Tambah Kredensial Google`, `Edit Kredensial Google`, dan `Hapus Kredensial Google`.
+
+- **Persiapan:** isi **Base URL** pada Pengaturan Umum, lalu daftarkan `<Base URL>/_Page/Login/CallbackGoogle.php` sebagai *Authorized redirect URI*. Google hanya menerima HTTPS, kecuali untuk `localhost`.
+- **Tombol Login dengan Google** hanya tampil jika ada kredensial aktif dan Base URL terisi.
+- **Akun:** user masuk jika email Google yang sudah terverifikasi sama dengan email akun yang terdaftar. Akun baru tidak dibuat otomatis.
+- **Instalasi yang sudah berjalan:** buat tabel `setting_google` dari `_Database/Schema.sql`, lalu jalankan `php install.php` seperti pada Email Gateway agar izin barunya terdaftar.
 
 ### Supplier
 

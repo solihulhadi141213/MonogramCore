@@ -45,6 +45,7 @@ Ubah/sesuaikan menu berdasarkan rancangan berikut ini :
 - "Pengaturan" :
   - "Pengaturan Umum" : `index.php?Page=SettingGeneral`
   - "Email Gateway" : `index.php?Page=SettingEmail`
+  - "Kredensial Google" : `index.php?Page=SettingGoogle`
 - "Akses" :
   - "Kode Fitur" : `index.php?Page=AksesFitur`
   - "Level Akses" : `index.php?Page=AksesEntitas`
