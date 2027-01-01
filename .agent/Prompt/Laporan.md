@@ -35,7 +35,7 @@ Merupakan halaman yang digunakan oleh ijin akses tertentu untuk dapat memperoleh
 
 # Rencana Pengembangan
 
-Status: **disetujui** (N1-N19 dan J1-J3). Tahap 1 sampai 5 selesai.
+Status: **disetujui** (N1-N19 dan J1-J3). Seluruh tahap (1 sampai 6) selesai.
 
 ## Kondisi Saat Ini
 
@@ -108,6 +108,15 @@ Setiap halaman berisi tombol **Periode** di kanan atas, kartu ringkasan, grafik,
 4. **Estimasi Laba dan Laba/Rugi**.
 5. **Utang/Piutang**.
 6. **Evaluasi:** total laporan dicocokkan dengan halaman transaksi, Dashboard, dan jumlah kas; uji pergantian bulan dan tahun sesuai zona waktu; uji data besar, izin, serta tampilan desktop dan HP.
+
+## Hasil Evaluasi (Tahap 6)
+
+- Dua user membuat transaksi acak bersamaan lewat form aplikasi: pembelian, penjualan tunai dan utang, retur, pembayaran, edit, hapus, operasional, mutasi, saldo awal, dan stok opname. Ketujuh laporan sama persis dengan hitungan ulang dari data mentah.
+- Saldo Laporan Kas sama dengan halaman Kas. Rekapitulasi Pembelian dan Penjualan sama dengan Dashboard.
+- Pergantian bulan dan tahun benar pada zona Asia/Jakarta, Asia/Jayapura, Asia/Kolkata, America/New_York, dan UTC.
+- Dengan 170.532 transaksi, tabel rekap tampil kurang dari 1 detik dan export rincian setahun paling lama sekitar 6 detik. Index tambahan tidak diperlukan.
+- Akses tanpa login, tanpa izin, dan tanpa token CSRF ditolak pada seluruh laporan.
+- Perbaikan: jarak antara judul dan tombol Periode pada layar HP.
 
 ## Catatan
 

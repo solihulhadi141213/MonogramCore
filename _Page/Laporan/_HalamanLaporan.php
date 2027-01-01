@@ -14,7 +14,7 @@
         return;
     }
 ?>
-    <div class="pagetitle d-flex justify-content-between align-items-start">
+    <div class="pagetitle d-flex justify-content-between align-items-start gap-3">
         <div>
             <h1>
                 <a href="index.php?Page=<?php echo $NamaLaporan; ?>">

@@ -389,7 +389,7 @@ Ikuti instruksi interaktif pada terminal:
     - `UtcKeLokal($waktu, $format, $zona)`: menampilkan waktu dari database.
     - `LokalKeUtc($waktu)`: menyimpan tanggal/jam yang diisi pengguna.
     - `RentangUtc($periode)` dan `SyaratWaktuUtc($kolom, $periode)`: filter per tahun, bulan, atau tanggal lokal.
-  - **Status penerapan**: sudah berlaku untuk login, sesi, log aktivitas, reset password, email gateway, akses pengguna, profil, dan dokumentasi. Modul transaksi, pembayaran, utang/piutang, jurnal, dan laporan masih memakai `Asia/Jakarta` dan belum dimigrasi.
+  - **Status penerapan**: sudah berlaku untuk login, sesi, log aktivitas, reset password, email gateway, akses pengguna, profil, dokumentasi, transaksi, kas, stok opname, dan laporan. Modul Member dan Akun Perkiraan masih memakai `Asia/Jakarta`.
   - Untuk pencatatan log layanan API (`_API`), timestamp menggunakan zona waktu **UTC** dengan format **ISO 8601** (contoh: `2026-12-04T09:15:30.125Z`).
 - **Mekanisme Logging**:
   - **Log Aktivitas Aplikasi**: Dicatat ke tabel `log` pada database melalui fungsi `addLog()` di `_Config/GlobalFunction.php` dengan menyimpan `id_akses`, `datetime_log`, `kategori_log`, dan `deskripsi_log`.
