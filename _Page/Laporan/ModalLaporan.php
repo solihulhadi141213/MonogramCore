@@ -101,7 +101,7 @@
                             <thead>
                                 <tr>
                                     <th class="text-center">No</th>
-                                    <?php foreach ($Laporan['rincian']['kolom'] as [$judul, , $jenis]) { ?>
+                                    <?php foreach (KolomTampil($Laporan['rincian']) as [$judul, , $jenis]) { ?>
                                         <th class="<?php echo str_replace('text-break', 'text-nowrap', KelasKolom($jenis)); ?>"><?php echo $judul; ?></th>
                                     <?php } ?>
                                 </tr>

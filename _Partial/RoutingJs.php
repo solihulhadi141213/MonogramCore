@@ -27,6 +27,7 @@
             "StockOpename"      => "_Page/StockOpename/StockOpename.js",
             "RekapBiayaOperasional" => "_Page/Laporan/Laporan.js",
             "RekapPembelian"  => "_Page/Laporan/Laporan.js",
+            "LaporanPembelianBarang" => "_Page/Laporan/Laporan.js",
             "RekapPenjualan"  => "_Page/Laporan/Laporan.js",
             "LaporanKas"      => "_Page/Laporan/Laporan.js",
             "LaporanEstimasiLaba" => "_Page/Laporan/Laporan.js",

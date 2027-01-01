@@ -26,6 +26,7 @@
             "StockOpename"    => "_Page/StockOpename/ModalStockOpename.php",
             "RekapBiayaOperasional" => "_Page/Laporan/ModalLaporan.php",
             "RekapPembelian"  => "_Page/Laporan/ModalLaporan.php",
+            "LaporanPembelianBarang" => "_Page/Laporan/ModalLaporan.php",
             "RekapPenjualan"  => "_Page/Laporan/ModalLaporan.php",
             "LaporanKas"      => "_Page/Laporan/ModalLaporan.php",
             "LaporanEstimasiLaba" => "_Page/Laporan/ModalLaporan.php",

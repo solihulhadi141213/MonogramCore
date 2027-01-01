@@ -56,7 +56,7 @@ Seluruh pustaka dimuat secara lokal pada direktori `vendor/` (Composer) dan `nod
 - **Kontrol Akses (RBAC)**: `Akses`, `AksesEntitas`, `AksesFitur`, `Aktivitas`
 - **Master Data & Inventori**: `KategoriHarga`, `Barang`, `BarangExpired`, `Diskon`, `StockOpename`, `Supplier`, `Kas`, `BiayaOperasional`, `Anggota`, `AnggotaKeluarMasuk`, `RiwayatAnggota`
 - **Transaksi Operasional**: `Penjualan`, `Pembelian`, `MutasiKas`, `TransaksiOperasional`, `RekapitulasiTransaksi`
-- **Akuntansi & Laporan Keuangan**: `Laporan`, `RekapBiayaOperasional`, `RekapPembelian`, `RekapPenjualan`, `LaporanKas`, `LaporanEstimasiLaba`, `LaporanLabaRugi`, `LaporanUtangPiutang`
+- **Akuntansi & Laporan Keuangan**: `Laporan`, `RekapBiayaOperasional`, `RekapPembelian`, `LaporanPembelianBarang`, `RekapPenjualan`, `LaporanKas`, `LaporanEstimasiLaba`, `LaporanLabaRugi`, `LaporanUtangPiutang`
 - **Pengaturan & Utilitas**: `Dashboard`, `SettingGeneral`, `SettingService`, `SettingGoogle`, `Dokumentasi`, `Help`, `Version`, `Error`
 
 ### Halaman Login
@@ -314,6 +314,7 @@ Halaman Bantuan (`index.php?Page=Help`) menampilkan dokumentasi dari `IndexDokum
 Setiap laporan memakai tampilan dan kode bersama pada `_Page/Laporan`. Tombol Periode memilih tahunan (baris tabel berupa bulan) atau bulanan (baris tabel berupa tanggal), dengan batas waktu sesuai zona waktu user. Periode tanpa transaksi tetap tampil dengan nilai 0.
 
 - **Rekapitulasi Biaya Operasional** (`index.php?Page=RekapBiayaOperasional`): jumlah transaksi, jumlah biaya, yang sudah dibayar, dan yang belum dibayar. Pengelompokan memakai tanggal transaksi.
+- **Laporan Pembelian Barang** (`Page=LaporanPembelianBarang`): riwayat pembelian dan retur pembelian per barang, berisi jumlah barang dalam satuan utama, nilai setelah diskon tanpa PPN, retur, dan pembelian bersih. Nilainya sama dengan Rekapitulasi Pembelian setelah PPN dikeluarkan. Izin: `Laporan Pembelian Barang`.
 - **Rekapitulasi Pembelian dan Penjualan** (`Page=RekapPembelian`, `Page=RekapPenjualan`): jumlah transaksi, nilai termasuk PPN, retur, nilai bersih, dan PPN setelah dikurangi PPN retur. Retur dihitung pada tanggal retur, dan pada rincian nilainya ditulis minus.
 - **Laporan Kas** (`Page=LaporanKas`): saldo awal, uang masuk, uang keluar, dan saldo akhir untuk satu kas atau semua kas, menurut tanggal pembayaran. Pada semua kas, mutasi antarkas tidak dihitung, sedangkan biaya transfernya dihitung keluar.
 - **Laporan Estimasi Laba** (`Page=LaporanEstimasiLaba`): penjualan bersih dikurangi harga pokok, beserta margin. Penjualan bersih sudah dikurangi diskon dan retur tanpa PPN, sedangkan harga pokok memakai salinan saat transaksi. Retur barang rusak tidak mengurangi harga pokok.

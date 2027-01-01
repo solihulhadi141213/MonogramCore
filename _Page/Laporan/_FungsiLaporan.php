@@ -8,7 +8,7 @@
     include_once __DIR__ . "/../Kas/_FungsiKas.php";
 
     // Laporan yang tersedia; setiap nama memiliki berkas pengaturan _Page/<nama>/_<nama>.php
-    const DAFTAR_LAPORAN = ['RekapBiayaOperasional', 'RekapPembelian', 'RekapPenjualan', 'LaporanKas', 'LaporanEstimasiLaba', 'LaporanLabaRugi', 'LaporanUtangPiutang'];
+    const DAFTAR_LAPORAN = ['RekapBiayaOperasional', 'RekapPembelian', 'LaporanPembelianBarang', 'RekapPenjualan', 'LaporanKas', 'LaporanEstimasiLaba', 'LaporanLabaRugi', 'LaporanUtangPiutang'];
 
     // Halaman detail setiap kategori transaksi beserta izin membukanya
     const DETAIL_TRANSAKSI = [
@@ -127,6 +127,10 @@
         if ($jenis === 'persen') {
             return $nilai === null ? '-' : number_format($nilai, 1, ',', '.') . '%';
         }
+        if ($jenis === 'qty') {
+            // Jumlah barang dapat berupa pecahan; angka nol di belakang koma tidak ditampilkan
+            return rtrim(rtrim(number_format((float)$nilai, 2, ',', '.'), '0'), ',');
+        }
         return $jenis === 'rupiah' ? TampilJumlahKas($nilai) : number_format((float)$nilai, 0, ',', '.');
     }
 
@@ -207,6 +211,11 @@
         return in_array($jenis, ['teks', 'label'], true) ? Esc((string)$nilai === '' ? '-' : $nilai) : TampilNilai($jenis, $nilai);
     }
 
+    // Kolom rincian yang tampil pada modal; elemen keempat bernilai true berarti kolom hanya untuk export
+    function KolomTampil($rincian) {
+        return array_filter($rincian['kolom'], fn($kolom) => empty($kolom[3]));
+    }
+
     // Mengirim 10 baris rincian berikutnya beserta penanda posisi untuk pengambilan selanjutnya (JSON)
     function KirimRincianLaporan($Conn, $laporan, $id_akses) {
         [$rincian, $syarat, $isi] = QueryRincian($laporan);
@@ -243,7 +252,7 @@
         $html   = '';
         foreach ($daftar as $data) {
             $html .= '<tr><td class="text-center">' . ++$nomor . '</td>';
-            foreach ($rincian['kolom'] as $nama => [, , $jenis]) {
+            foreach (KolomTampil($rincian) as $nama => [, , $jenis]) {
                 $html .= '<td class="' . KelasKolom($jenis) . '">' . TampilSel($Conn, $id_akses, $jenis, $data[$nama], $data) . '</td>';
             }
             $html .= '</tr>';
@@ -258,12 +267,12 @@
 
     // Angka rata kanan; waktu, kode, dan label pendek tidak dipotong menjadi beberapa baris
     function KelasKolom($jenis) {
-        return in_array($jenis, ['rupiah', 'angka'], true) ? 'text-end text-nowrap' : ($jenis === 'teks' ? 'text-break' : 'text-nowrap');
+        return in_array($jenis, ['rupiah', 'angka', 'qty'], true) ? 'text-end text-nowrap' : ($jenis === 'teks' ? 'text-break' : 'text-nowrap');
     }
 
     // Format sel Excel untuk setiap jenis kolom; kosong berarti teks
     function FormatExcel($jenis) {
-        return ['rupiah' => '#,##0', 'angka' => '#,##0', 'persen' => '0.0"%"', 'tempo' => 'dd/mm/yyyy', 'waktu' => 'dd/mm/yyyy hh:mm'][$jenis] ?? '';
+        return ['rupiah' => '#,##0', 'angka' => '#,##0', 'qty' => 'General', 'persen' => '0.0"%"', 'tempo' => 'dd/mm/yyyy', 'waktu' => 'dd/mm/yyyy hh:mm'][$jenis] ?? '';
     }
 
     // Mengirim tabel rekap ke Excel beserta baris total; memerlukan _FungsiExcel.php

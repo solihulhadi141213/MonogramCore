@@ -45,6 +45,7 @@ Dokumen ini memetakan direktori dan berkas berdasarkan fungsi aktualnya. Daftar 
 | Utang/piutang | `_Page/LaporanUtangPiutang/LaporanUtangPiutang.php` | Utang dan piutang baru beserta sisanya; rincian memuat jatuh tempo. |
 | Rekap biaya operasional | `_Page/RekapBiayaOperasional/RekapBiayaOperasional.php` | Grafik, tabel, rincian, dan export biaya operasional per tahun atau bulan. |
 | Rekap pembelian | `_Page/RekapPembelian/RekapPembelian.php` | Grafik, tabel, rincian, dan export pembelian serta retur pembelian. |
+| Laporan pembelian barang | `_Page/LaporanPembelianBarang/LaporanPembelianBarang.php` | Grafik, tabel, rincian, dan export riwayat pembelian per barang. |
 | Rekap penjualan | `_Page/RekapPenjualan/RekapPenjualan.php` | Grafik, tabel, rincian, dan export penjualan serta retur penjualan. |
 | Reset password | `_Page/ResetPassword` | Permintaan lupa password dan penyimpanan password baru. |
 | Pengaturan umum | `_Page/SettingGeneral/SettingGeneral.php` | Identitas perusahaan/butik dan logo. |
@@ -166,6 +167,10 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 ### `_Page/LaporanUtangPiutang` — utang dan piutang
 
 - `LaporanUtangPiutang.php` adalah halaman; `_LaporanUtangPiutang.php` berisi izin, kolom, dan query.
+
+### `_Page/LaporanPembelianBarang` — riwayat pembelian per barang
+
+- `LaporanPembelianBarang.php` adalah halaman; `_LaporanPembelianBarang.php` berisi izin, kolom, dan query dari `transaksi_rincian`.
 
 ### `_Page/RekapPembelian` dan `_Page/RekapPenjualan` — rekapitulasi pembelian dan penjualan
 

@@ -608,6 +608,11 @@
                 "keterangan": "Menampilkan dan mengekspor rekapitulasi pembelian dan retur pembelian"
             },
             {
+                "kode": "Laporan Pembelian Barang",
+                "nama": "Laporan Pembelian Barang",
+                "keterangan": "Menampilkan dan mengekspor riwayat pembelian dan retur pembelian per barang"
+            },
+            {
                 "kode": "Rekap Penjualan",
                 "nama": "Rekap Penjualan",
                 "keterangan": "Menampilkan dan mengekspor rekapitulasi penjualan dan retur penjualan"

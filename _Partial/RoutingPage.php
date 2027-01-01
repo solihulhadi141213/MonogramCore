@@ -23,6 +23,7 @@
             "StockOpename"    => "_Page/StockOpename/StockOpename.php",
             "RekapBiayaOperasional" => "_Page/RekapBiayaOperasional/RekapBiayaOperasional.php",
             "RekapPembelian"  => "_Page/RekapPembelian/RekapPembelian.php",
+            "LaporanPembelianBarang" => "_Page/LaporanPembelianBarang/LaporanPembelianBarang.php",
             "RekapPenjualan"  => "_Page/RekapPenjualan/RekapPenjualan.php",
             "LaporanKas"      => "_Page/LaporanKas/LaporanKas.php",
             "LaporanEstimasiLaba" => "_Page/LaporanEstimasiLaba/LaporanEstimasiLaba.php",

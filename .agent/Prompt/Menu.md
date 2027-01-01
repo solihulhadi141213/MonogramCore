@@ -33,6 +33,7 @@ Ubah/sesuaikan menu berdasarkan rancangan berikut ini :
 - "Rekapitulasi" :
   - "Biaya Operasional": `index.php?Page=RekapBiayaOperasional`
   - "Pembelian"        : `index.php?Page=RekapPembelian`
+  - "Pembelian Barang" : `index.php?Page=LaporanPembelianBarang`
   - "Penjualan"        : `index.php?Page=RekapPenjualan`
 - "Keuangan" :
   - "Laporan Kas"  : `index.php?Page=LaporanKas`
