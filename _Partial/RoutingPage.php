@@ -23,6 +23,8 @@
             "Penjualan"       => "_Page/Penjualan/Penjualan.php",
             "StockOpename"    => "_Page/StockOpename/StockOpename.php",
             "RekapBiayaOperasional" => "_Page/RekapBiayaOperasional/RekapBiayaOperasional.php",
+            "RekapPembelian"  => "_Page/RekapPembelian/RekapPembelian.php",
+            "RekapPenjualan"  => "_Page/RekapPenjualan/RekapPenjualan.php",
             "SettingGeneral"  => "_Page/SettingGeneral/SettingGeneral.php",
             "SettingEmail"    => "_Page/SettingService/SettingService.php",
             "Aktivitas"       => "_Page/Aktivitas/Aktivitas.php",

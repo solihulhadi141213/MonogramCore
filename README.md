@@ -56,7 +56,7 @@ Seluruh pustaka dimuat secara lokal pada direktori `vendor/` (Composer) dan `nod
 - **Kontrol Akses (RBAC)**: `Akses`, `AksesEntitas`, `AksesFitur`, `Aktivitas`
 - **Master Data & Inventori**: `KategoriHarga`, `Barang`, `BarangExpired`, `Diskon`, `StockOpename`, `Supplier`, `Kas`, `BiayaOperasional`, `Anggota`, `AnggotaKeluarMasuk`, `RiwayatAnggota`
 - **Transaksi Operasional**: `Penjualan`, `Pembelian`, `MutasiKas`, `TransaksiOperasional`, `RekapitulasiTransaksi`
-- **Akuntansi & Laporan Keuangan**: `AkunPerkiraan`, `Laporan`, `RekapBiayaOperasional`
+- **Akuntansi & Laporan Keuangan**: `AkunPerkiraan`, `Laporan`, `RekapBiayaOperasional`, `RekapPembelian`, `RekapPenjualan`
 - **Pengaturan & Utilitas**: `Dashboard`, `SettingGeneral`, `SettingService`, `Dokumentasi`, `Help`, `Version`, `Error`
 
 ### Halaman Login
@@ -297,6 +297,7 @@ Halaman Bantuan (`index.php?Page=Help`) menampilkan dokumentasi dari `IndexDokum
 Setiap laporan memakai tampilan dan kode bersama pada `_Page/Laporan`. Tombol Periode memilih tahunan (baris tabel berupa bulan) atau bulanan (baris tabel berupa tanggal), dengan batas waktu sesuai zona waktu user. Periode tanpa transaksi tetap tampil dengan nilai 0.
 
 - **Rekapitulasi Biaya Operasional** (`index.php?Page=RekapBiayaOperasional`): jumlah transaksi, jumlah biaya, yang sudah dibayar, dan yang belum dibayar. Pengelompokan memakai tanggal transaksi.
+- **Rekapitulasi Pembelian dan Penjualan** (`Page=RekapPembelian`, `Page=RekapPenjualan`): jumlah transaksi, nilai termasuk PPN, retur, nilai bersih, dan PPN setelah dikurangi PPN retur. Retur dihitung pada tanggal retur, dan pada rincian nilainya ditulis minus.
 - **Rincian:** klik baris tabel untuk membuka transaksinya, 10 baris setiap kali digulir. Kode transaksi membuka detailnya jika user memiliki izin.
 - **Export:** tabel rekap ke Excel, sedangkan rincian ke Excel sampai 5.000 baris dan selebihnya ke CSV.
 - **Izin:** satu izin untuk setiap laporan. Izin Laporan Estimasi Laba dan Laporan Laba Rugi membuat harga pokok barang ikut terlihat.

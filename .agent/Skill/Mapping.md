@@ -41,6 +41,8 @@ Dokumen ini memetakan direktori dan berkas berdasarkan fungsi aktualnya. Daftar 
 | Pembelian | `_Page/Pembelian/Pembelian.php` | Daftar dan detail pembelian serta retur pembelian. |
 | Penjualan | `_Page/Penjualan/Penjualan.php` | Daftar, detail, nota, dan export penjualan serta retur, dan pengaturan PPN bawaan. |
 | Rekap biaya operasional | `_Page/RekapBiayaOperasional/RekapBiayaOperasional.php` | Grafik, tabel, rincian, dan export biaya operasional per tahun atau bulan. |
+| Rekap pembelian | `_Page/RekapPembelian/RekapPembelian.php` | Grafik, tabel, rincian, dan export pembelian serta retur pembelian. |
+| Rekap penjualan | `_Page/RekapPenjualan/RekapPenjualan.php` | Grafik, tabel, rincian, dan export penjualan serta retur penjualan. |
 | Reset password | `_Page/ResetPassword` | Permintaan lupa password dan penyimpanan password baru. |
 | Pengaturan umum | `_Page/SettingGeneral/SettingGeneral.php` | Identitas perusahaan/butik dan logo. |
 | Email gateway | `_Page/SettingService/SettingService.php` | Daftar profil email gateway, profil aktif, password terenkripsi, dan uji kirim email (`Page=SettingEmail`). |
@@ -155,6 +157,10 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 ### `_Page/RekapBiayaOperasional` — rekapitulasi biaya operasional
 
 - `RekapBiayaOperasional.php` adalah halaman; `_RekapBiayaOperasional.php` berisi izin, kolom, dan query laporan.
+
+### `_Page/RekapPembelian` dan `_Page/RekapPenjualan` — rekapitulasi pembelian dan penjualan
+
+- `RekapPembelian.php` dan `RekapPenjualan.php` adalah halaman; `_RekapPembelian.php` dan `_RekapPenjualan.php` berisi izin dan kolom. Querynya dipakai bersama pada `_Page/Laporan/_FungsiLaporan.php`.
 
 ### `_Page/KategoriHarga` — kategori harga jual
 

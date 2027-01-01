@@ -27,6 +27,8 @@
             "Penjualan"         => "_Page/Penjualan/Penjualan.js",
             "StockOpename"      => "_Page/StockOpename/StockOpename.js",
             "RekapBiayaOperasional" => "_Page/Laporan/Laporan.js",
+            "RekapPembelian"  => "_Page/Laporan/Laporan.js",
+            "RekapPenjualan"  => "_Page/Laporan/Laporan.js",
             "SettingGeneral"    => "_Page/SettingGeneral/SettingGeneral.js",
             "SettingEmail"      => "_Page/SettingService/SettingService.js",
             "Aktivitas"         => "_Page/Aktivitas/Aktivitas.js",

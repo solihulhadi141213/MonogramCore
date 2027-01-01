@@ -26,6 +26,8 @@
             "Penjualan"       => "_Page/Penjualan/ModalPenjualan.php",
             "StockOpename"    => "_Page/StockOpename/ModalStockOpename.php",
             "RekapBiayaOperasional" => "_Page/Laporan/ModalLaporan.php",
+            "RekapPembelian"  => "_Page/Laporan/ModalLaporan.php",
+            "RekapPenjualan"  => "_Page/Laporan/ModalLaporan.php",
             "SettingGeneral"  => "_Page/SettingGeneral/ModalSettingGeneral.php",
             "SettingEmail"    => "_Page/SettingService/ModalSettingService.php",
             "Aktivitas"       => "_Page/Aktivitas/ModalAktivitas.php",

@@ -8,11 +8,15 @@
     include_once __DIR__ . "/../Kas/_FungsiKas.php";
 
     // Laporan yang tersedia; setiap nama memiliki berkas pengaturan _Page/<nama>/_<nama>.php
-    const DAFTAR_LAPORAN = ['RekapBiayaOperasional'];
+    const DAFTAR_LAPORAN = ['RekapBiayaOperasional', 'RekapPembelian', 'RekapPenjualan'];
 
     // Halaman detail setiap kategori transaksi beserta izin membukanya
     const DETAIL_TRANSAKSI = [
-        'Biaya Operasional' => ['TransaksiOperasional', 'Daftar Transaksi Operasional', 'Detail Transaksi Operasional']
+        'Biaya Operasional' => ['TransaksiOperasional', 'Daftar Transaksi Operasional', 'Detail Transaksi Operasional'],
+        'Pembelian'         => ['Pembelian', 'Daftar Pembelian', 'Detail Pembelian'],
+        'Retur Pembelian'   => ['Pembelian', 'Daftar Pembelian', 'Detail Pembelian'],
+        'Penjualan'         => ['Penjualan', 'Daftar Penjualan', 'Detail Penjualan'],
+        'Retur Penjualan'   => ['Penjualan', 'Daftar Penjualan', 'Detail Penjualan']
     ];
 
     // Membaca pengaturan satu laporan; null jika namanya tidak dikenal
@@ -47,6 +51,40 @@
         }
         $stmt->close();
         return $hasil;
+    }
+
+    // PPN satu transaksi; bernilai 0 jika tidak memakai PPN
+    const PPN_TRANSAKSI = "COALESCE((SELECT SUM(p.ppn_rp) FROM transaksi_ppn p WHERE p.id_transaksi = t.id_transaksi), 0)";
+
+    // Menghitung pembelian atau penjualan beserta returnya; retur dihitung pada tanggal retur
+    function HitungJualBeli($Conn, $periode, $kategori) {
+        return HitungPerPeriode($Conn, "SELECT transaksi, jumlah, retur, jumlah - retur AS bersih, ppn FROM (
+            SELECT COALESCE(SUM(t.kategori_transaksi = '{$kategori}'), 0) AS transaksi,
+                COALESCE(SUM(IF(t.kategori_transaksi = '{$kategori}', CAST(t.jumlah AS SIGNED), 0)), 0) AS jumlah,
+                COALESCE(SUM(IF(t.kategori_transaksi = '{$kategori}', 0, CAST(t.jumlah AS SIGNED))), 0) AS retur,
+                COALESCE(SUM(IF(t.kategori_transaksi = '{$kategori}', 1, -1) * " . PPN_TRANSAKSI . "), 0) AS ppn
+            FROM transaksi t WHERE t.kategori_transaksi IN ('{$kategori}', 'Retur {$kategori}') AND t.datetime_transaksi >= ? AND t.datetime_transaksi < ?) x", $periode);
+    }
+
+    // Rincian pembelian atau penjualan; nilai retur ditulis minus sehingga jumlahnya sama dengan nilai bersih
+    function RincianJualBeli($kategori, $judulPihak, $kolomPihak) {
+        $tanda = "IF(t.kategori_transaksi = '{$kategori}', 1, -1)";
+        return [
+            'dari'   => 'transaksi t',
+            'syarat' => "t.kategori_transaksi IN ('{$kategori}', 'Retur {$kategori}')",
+            'waktu'  => 't.datetime_transaksi',
+            'id'     => 't.id_transaksi',
+            'select' => "t.id_transaksi, t.kategori_transaksi AS kategori, t.datetime_transaksi, t.kode_transaksi, {$kolomPihak} AS pihak, {$tanda} * CAST(t.jumlah AS SIGNED) AS jumlah, {$tanda} * " . PPN_TRANSAKSI . ' AS ppn, t.status',
+            'kolom'  => [
+                'datetime_transaksi' => ['Tanggal', 20, 'waktu'],
+                'kode_transaksi'     => ['Kode', 22, 'kode'],
+                'kategori'           => ['Kategori', 18, 'teks'],
+                'pihak'              => [$judulPihak, 28, 'teks'],
+                'jumlah'             => ['Jumlah', 18, 'rupiah'],
+                'ppn'                => ['PPN', 18, 'rupiah'],
+                'status'             => ['Status', 12, 'status']
+            ]
+        ];
     }
 
     // Menghitung isi tabel rekap beserta baris total
