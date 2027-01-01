@@ -253,3 +253,4 @@
         </li>
     </ul>
 </aside>
+<script src="assets/js/menu.js?v=<?php echo filemtime('assets/js/menu.js'); ?>"></script>

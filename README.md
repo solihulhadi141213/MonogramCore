@@ -339,7 +339,7 @@ Lonceng pada navbar menampilkan titik merah berkedip jika ada hal yang perlu per
 - **Syarat bersama:** notifikasi dan filter daftar memakai `SyaratPerhatian()` pada `_Config/GlobalFunction.php`, sehingga jumlahnya selalu sama.
 - **Instalasi lama:** tambahkan kode `Notifikasi` melalui menu Kode Fitur, lalu berikan kepada entitas dan pengguna yang memerlukannya.
 
-Susunan menu samping mengikuti `.agent/Prompt/Menu.md`. Menu Logout menampilkan modal konfirmasi yang sama dengan menu profil. Menu samping memakai latar `#134848`, logo pada bagian atas, teks putih, heading segmen `#4FA2A2`, dan penanda menu aktif berwarna `#FFF9F2` dengan teks `#134848`. Navbar memakai latar `#0C2C2C`, tombol toggle bundar di tepi sidebar, pencarian, ikon lonceng notifikasi, dan avatar profil tanpa nama pada baris navbar. Saat sidebar ditutup di desktop, ikon toggle berubah arah dan logo bergeser keluar dari layar.
+Susunan menu samping mengikuti `.agent/Prompt/Menu.md`. Saat halaman dibuka, menu yang aktif ditempatkan di tengah sidebar oleh `assets/js/menu.js`. Menu Logout menampilkan modal konfirmasi yang sama dengan menu profil. Menu samping memakai latar `#134848`, logo pada bagian atas, teks putih, heading segmen `#4FA2A2`, dan penanda menu aktif berwarna `#FFF9F2` dengan teks `#134848`. Navbar memakai latar `#0C2C2C`, tombol toggle bundar di tepi sidebar, pencarian, ikon lonceng notifikasi, dan avatar profil tanpa nama pada baris navbar. Saat sidebar ditutup di desktop, ikon toggle berubah arah dan logo bergeser keluar dari layar.
 
 Tabel di dalam card tampil selebar card pada semua halaman. Susunan HTML yang diperlukan ada pada `.agent/Style/Card.md`.
 
