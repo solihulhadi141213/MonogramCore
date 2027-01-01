@@ -10,6 +10,7 @@
     $IjinLabel  = IjinAksesSaya($Conn, $SessionIdAkses, 'Cetak Label Barang') === 'Ada';
     $IjinExport = IjinAksesSaya($Conn, $SessionIdAkses, 'Export Barang') === 'Ada';
     $IjinImport = IjinAksesSaya($Conn, $SessionIdAkses, 'Import Barang') === 'Ada';
+    $IjinHarga  = IjinAksesSaya($Conn, $SessionIdAkses, 'Lihat Harga Pokok') === 'Ada';
 ?>
     <div class="pagetitle">
         <h1>
@@ -90,17 +91,21 @@
                                     <thead>
                                         <tr>
                                             <td align="center"><b>No</b></td>
-                                            <td align="left"><b>Kode</b></td>
+                                            <td align="center"><b>Image</b></td>
                                             <td align="left"><b>Nama Barang</b></td>
+                                            <td align="left"><b>Kode</b></td>
                                             <td align="left"><b>Kategori</b></td>
                                             <td align="right"><b>Stok</b></td>
                                             <td align="left"><b>Satuan</b></td>
+                                            <?php if ($IjinHarga) { ?>
+                                                <td align="right" class="text-nowrap"><b>Harga Pokok</b></td>
+                                            <?php } ?>
                                             <td align="center"><b>Opsi</b></td>
                                         </tr>
                                     </thead>
                                     <tbody id="TabelBarang">
                                         <tr>
-                                            <td colspan="7" class="text-center">
+                                            <td colspan="<?php echo $IjinHarga ? 9 : 8; ?>" class="text-center">
                                                 <span class="text-danger">Tidak Ada Data Yang Ditampilkan!</span>
                                             </td>
                                         </tr>
