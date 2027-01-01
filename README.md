@@ -415,6 +415,17 @@ Ikuti instruksi interaktif pada terminal:
 
 > **Catatan**: `_Database/Schema.sql` dirancang untuk dijalankan pada database kosong (tidak menggunakan `DROP TABLE`). Jika database sudah memiliki tabel, pastikan untuk meninjau terlebih dahulu sebelum melanjutkan impor.
 
+### Sinkronisasi Kode Fitur (CLI)
+Setelah memperbarui aplikasi yang sudah terpasang, jalankan `code-syn.php` untuk menambahkan kode fitur baru dari `_Database/feature_role.json` ke database. Data yang sudah ada tidak diubah atau dihapus, dan script aman dijalankan berulang.
+
+```bash
+php code-syn.php --cek     # melihat data yang akan ditambahkan tanpa menyimpan
+php code-syn.php           # menambahkan kode fitur yang belum ada
+php code-syn.php --admin   # sekaligus memberikan izin yang belum dimiliki entitas dan seluruh akun Admin
+```
+
+Opsi `--admin` memberikan semua izin pada `feature_role.json`, termasuk izin Admin yang pernah dicabut. Izin untuk entitas dan pengguna lain tetap diatur melalui aplikasi. Script hanya dapat dijalankan melalui terminal dan tidak dapat dibuka dari browser.
+
 ### Langkah 4: Jalankan Aplikasi
 1. Pastikan layanan Web Server (Apache/Nginx) dan MySQL sudah berjalan.
 2. Buka browser dan akses halaman login aplikasi, misalnya:

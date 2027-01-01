@@ -109,7 +109,7 @@ Contoh penerapan ada di `_Page/SettingService`.
 4. Pengguna tanpa izin mengelola rahasia juga tidak boleh mengubah alamat server tujuan, karena rahasia dapat dialihkan ke server lain.
 5. Jika hanya satu data boleh aktif, nonaktifkan data lain dan simpan data baru dalam satu transaksi.
 6. Jika banyak endpoint memiliki pemeriksaan yang sama, letakkan pada berkas pendukung berawalan `_` di modul tersebut dan tolak akses langsung.
-7. Izin baru ditambahkan pada `_Database/feature_role.json`, lalu disinkronkan dengan menjalankan ulang `php install.php`.
+7. Izin baru ditambahkan pada `_Database/feature_role.json`, lalu disinkronkan dengan menjalankan `php code-syn.php --admin`.
 
 ## Pola Data JSON dan Editor Quill
 
