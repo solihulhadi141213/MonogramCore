@@ -8,7 +8,6 @@
         //Apabila Login Berrhasil
         include "_Config/FungsiAkses.php";
         include "_Config/SettingGeneral.php";
-        include "_Config/Notifikasi.php";
 ?>
     <!DOCTYPE html>
     <html lang="en">

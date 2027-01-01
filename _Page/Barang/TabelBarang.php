@@ -25,8 +25,9 @@
         $menu[] = ['ModalBatchBarang', 'bi-calendar-check', 'Kode Batch'];
     }
 
-    // Filter stok menipis memakai batas yang sama dengan ringkasan Dashboard
-    $kondisi = ($_POST['stok'] ?? '') === 'menipis' ? 't.stok_barang <= t.stok_minimum' : '';
+    // Filter kondisi memakai syarat yang sama dengan notifikasi
+    $pilihan = ['menipis' => 'stok_menipis', 'tanpa_harga' => 'tanpa_harga'][is_string($_POST['stok'] ?? null) ? $_POST['stok'] : ''] ?? '';
+    $kondisi = $pilihan === '' ? '' : SyaratPerhatian($pilihan);
     $select  = 't.id_barang, t.kode_barang, t.nama_barang, t.kategori_barang, t.satuan_barang, t.stok_barang, t.stok_minimum, '
         . '(SELECT f.file_foto FROM barang_foto f WHERE f.id_barang = t.id_barang ORDER BY f.id_barang_foto ASC LIMIT 1) AS file_foto';
     foreach (DataTabel($Conn, $select, 'barang', ['kode_barang', 'nama_barang', 'kategori_barang', 'satuan_barang'], 'id_barang', 7, $kondisi, ['stok_barang']) as $data) {

@@ -48,13 +48,12 @@
         if (in_array($kategori, $pilihanKategori, true)) {
             $syarat[] = "t.kategori_transaksi = '{$kategori}'";
         }
-        $hariIni = WaktuLokal('Y-m-d');
         $status  = [
             'Lunas'     => "t.status = 'Lunas'",
             'Piutang'   => "t.status = 'Piutang'",
             'Utang'     => "t.status = 'Utang'",
-            'Mendekati' => "t.status <> 'Lunas' AND t.tanggal_peringatan <= '{$hariIni}' AND t.tanggal_tempo >= '{$hariIni}'",
-            'Lewat'     => "t.status <> 'Lunas' AND t.tanggal_tempo < '{$hariIni}'"
+            'Mendekati' => SyaratPerhatian('tempo_mendekati'),
+            'Lewat'     => SyaratPerhatian('tempo_lewat')
         ];
         $pilihan = $_POST['status'] ?? '';
         if (is_string($pilihan) && isset($status[$pilihan])) {

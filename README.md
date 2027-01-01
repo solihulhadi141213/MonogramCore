@@ -328,6 +328,16 @@ Setiap laporan memakai tampilan dan kode bersama pada `_Page/Laporan`. Tombol Pe
 
 Dashboard menampilkan ringkasan Barang, Penjualan, Pembelian, dan Operasional dengan animasi angka. Grafik area merangkum penjualan dan pembelian per bulan pada tahun berjalan berdasarkan zona waktu yang tercatat saat user login pada `akses_login.local_timezone_user`. Kartu profil menampilkan tanggal, jam digital 24 jam, dan zona waktu dalam satu panel. Dashboard juga menampilkan identitas serta kontak perusahaan dari pengaturan umum, sepuluh transaksi terbaru untuk tiap kelompok penjualan, pembelian, dan operasional, serta hingga sepuluh barang yang stoknya sudah mencapai batas minimum. Data ringkasan diperbarui otomatis setiap 15 detik dan hanya diberikan kepada pengguna yang sudah login; pembaruan otomatis ini tidak memperpanjang masa berlaku login.
 
+### Notifikasi
+
+Lonceng pada navbar menampilkan titik merah berkedip jika ada hal yang perlu perhatian. Jumlah dihitung saat halaman dibuka, lalu setiap 5 detik selama tab terlihat, tanpa memperpanjang masa berlaku login. Setiap notifikasi hanya menampilkan jumlah dan membuka halaman tujuan yang sudah difilter, misalnya `index.php?Page=Barang&stok=menipis`.
+
+- **Jenis:** barang hampir habis, barang belum ada harga jual, kode batch segera atau sudah kedaluwarsa, transaksi Penjualan, Pembelian, dan Transaksi Operasional yang mendekati atau melewati tempo, sesi stok opname yang belum selesai, kas dan pengaturan umum yang belum ada, serta email gateway dan kredensial Google yang belum aktif.
+- **Izin:** lonceng memakai izin `Notifikasi`; setiap jenis hanya tampil jika pengguna juga memiliki izin membuka halaman tujuannya.
+- **Filter lewat alamat:** semua daftar yang memakai `FormAjax.tabel` membaca pilihan filter dari alamat halaman. Nilai yang tidak dikenal diabaikan.
+- **Syarat bersama:** notifikasi dan filter daftar memakai `SyaratPerhatian()` pada `_Config/GlobalFunction.php`, sehingga jumlahnya selalu sama.
+- **Instalasi lama:** tambahkan kode `Notifikasi` melalui menu Kode Fitur, lalu berikan kepada entitas dan pengguna yang memerlukannya.
+
 Susunan menu samping mengikuti `.agent/Prompt/Menu.md`. Menu Logout menampilkan modal konfirmasi yang sama dengan menu profil. Menu samping memakai latar `#134848`, logo pada bagian atas, teks putih, heading segmen `#4FA2A2`, dan penanda menu aktif berwarna `#FFF9F2` dengan teks `#134848`. Navbar memakai latar `#0C2C2C`, tombol toggle bundar di tepi sidebar, pencarian, ikon lonceng notifikasi, dan avatar profil tanpa nama pada baris navbar. Saat sidebar ditutup di desktop, ikon toggle berubah arah dan logo bergeser keluar dari layar.
 
 Form tambah dan edit member memakai susunan field yang konsisten serta dropzone foto bergaris putus-putus biru. File dapat dipilih lewat dialog atau diseret ke area dropzone. Proses edit memvalidasi ID, nama, tanggal, status, format email, keunikan email/kontak, dan tipe MIME serta ukuran foto sebelum menyimpan perubahan. Jika foto baru berhasil disimpan, foto lama yang tidak digunakan member lain akan dihapus.

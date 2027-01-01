@@ -20,10 +20,9 @@
     }
 
     // Filter kondisi memakai aturan yang sama dengan penanda pada LabelKedaluwarsa()
-    $hariIni = $Conn->real_escape_string(WaktuLokal('Y-m-d'));
     $kondisi = [
-        'segera'      => "t.status = 'Terdaftar' AND t.reminder_date <= '{$hariIni}' AND t.expired_date > '{$hariIni}'",
-        'kedaluwarsa' => "t.status = 'Terdaftar' AND t.expired_date <= '{$hariIni}'"
+        'segera'      => SyaratPerhatian('batch_segera'),
+        'kedaluwarsa' => SyaratPerhatian('batch_kedaluwarsa')
     ][is_string($_POST['kondisi'] ?? null) ? $_POST['kondisi'] : ''] ?? '';
     foreach (DataTabel($Conn, 't.*', SUMBER_BATCH, ['kode_barang', 'nama_barang', 'no_batch', 'status'], 'id_barang_bacth', 9, $kondisi, ['qty_batch', 'expired_date', 'reminder_date']) as $data) {
         $id   = (int)$data['id_barang_bacth'];

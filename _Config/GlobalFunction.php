@@ -748,6 +748,20 @@
         // Mengembalikan nama bulan berdasarkan angka
         return $namaBulan[$angkaBulan] ?? 'Bulan tidak valid';
     }
+    // Syarat data yang perlu perhatian; dipakai bersama oleh filter daftar dan notifikasi agar jumlahnya selalu sama.
+    // Tabel atau sumber datanya wajib memakai alias t.
+    function SyaratPerhatian($jenis) {
+        $hariIni = WaktuLokal('Y-m-d');
+        $syarat  = [
+            'stok_menipis'      => "t.stok_barang <= t.stok_minimum",
+            'tanpa_harga'       => "NOT EXISTS (SELECT 1 FROM barang_harga h WHERE h.id_barang = t.id_barang AND h.harga > 0)",
+            'batch_segera'      => "t.status = 'Terdaftar' AND t.reminder_date <= '{$hariIni}' AND t.expired_date > '{$hariIni}'",
+            'batch_kedaluwarsa' => "t.status = 'Terdaftar' AND t.expired_date <= '{$hariIni}'",
+            'tempo_mendekati'   => "t.status <> 'Lunas' AND t.tanggal_peringatan <= '{$hariIni}' AND t.tanggal_tempo >= '{$hariIni}'",
+            'tempo_lewat'       => "t.status <> 'Lunas' AND t.tanggal_tempo < '{$hariIni}'"
+        ];
+        return $syarat[$jenis];
+    }
     function pembulatan_nilai($nilai){
         $nilai = (float) $nilai;
         $nilai = ($nilai == floor($nilai)) ? (int)$nilai : $nilai;

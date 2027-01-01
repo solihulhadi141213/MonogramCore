@@ -56,10 +56,11 @@
                     </div>
                     <div class="row mb-3">
                         <div class="col-md-12">
-                            <label for="stok">Kondisi Stok</label>
+                            <label for="stok">Kondisi Barang</label>
                             <select name="stok" id="stok" class="form-control">
                                 <option value="">Semua</option>
                                 <option value="menipis">Stok Menipis</option>
+                                <option value="tanpa_harga">Belum Ada Harga Jual</option>
                             </select>
                         </div>
                     </div>

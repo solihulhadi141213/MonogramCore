@@ -743,5 +743,15 @@
                 "keterangan": "Menghapus dokumentasi beserta isi kontennya"
             }
         ]
+    },
+    {
+        "kategori": "Notifikasi",
+        "fitur": [
+            {
+                "kode": "Notifikasi",
+                "nama": "Notifikasi",
+                "keterangan": "Menampilkan lonceng pemberitahuan pada navbar"
+            }
+        ]
     }
 ]

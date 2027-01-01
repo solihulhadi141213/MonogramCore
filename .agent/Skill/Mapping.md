@@ -6,10 +6,10 @@ Dokumen ini memetakan direktori dan berkas berdasarkan fungsi aktualnya. Daftar 
 
 | Direktori | Fungsi |
 |---|---|
-| `_Config` | Koneksi, sesi, izin, pengaturan, notifikasi, dan helper aplikasi. |
+| `_Config` | Koneksi, sesi, izin, pengaturan, dan helper aplikasi. `SyaratPerhatian()` pada `GlobalFunction.php` menyimpan syarat yang dipakai bersama oleh filter daftar dan notifikasi. |
 | `_Database` | Skema basis data dan referensi role/fitur. |
 | `_Page` | Halaman, form, modal, tabel, endpoint proses, ekspor, dan laporan per fitur. Rincian lengkap ada di bawah. |
-| `_Partial` | Layout bersama dan router halaman, modal, serta JavaScript. |
+| `_Partial` | Layout bersama dan router halaman, modal, serta JavaScript. `Notifikasi.php` merender lonceng; `NotificationList.php` menghitung dan menyusun daftar notifikasi (dipanggil `assets/js/main.js` setiap 5 detik, sesi diperiksa oleh `_Page/Dashboard/_ValidasiSesi.php`). |
 | `assets` | CSS, JavaScript global, font, gambar, dan pustaka lokal. |
 | `vendor` | Dependensi PHP Composer. |
 | `node_modules` | Dependensi frontend NPM. |

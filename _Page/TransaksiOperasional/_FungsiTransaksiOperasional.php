@@ -52,12 +52,11 @@
         if ($id > 0) {
             $syarat[] = "t.id_biaya_operasional = {$id}";
         }
-        $hariIni = WaktuLokal('Y-m-d');
         $status  = [
             'Lunas'     => "t.status = 'Lunas'",
             'Utang'     => "t.status = 'Utang'",
-            'Mendekati' => "t.status = 'Utang' AND t.tanggal_peringatan <= '{$hariIni}' AND t.tanggal_tempo >= '{$hariIni}'",
-            'Lewat'     => "t.status = 'Utang' AND t.tanggal_tempo < '{$hariIni}'"
+            'Mendekati' => SyaratPerhatian('tempo_mendekati'),
+            'Lewat'     => SyaratPerhatian('tempo_lewat')
         ];
         $pilihan = $_POST['status'] ?? '';
         if (is_string($pilihan) && isset($status[$pilihan])) {

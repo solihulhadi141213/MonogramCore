@@ -299,6 +299,25 @@ window.FormAjax = (function ($) {
     bootstrap.Toast.getOrCreateInstance(item[0], { delay: 3000 }).show();
   }
 
+  // Mengisi pilihan filter dari alamat halaman, misalnya &stok=menipis dari notifikasi
+  function filterDariAlamat(form) {
+    var aktif = [];
+    new URLSearchParams(window.location.search).forEach(function (nilai, nama) {
+      var pilihan = $(form).find('select').filter(function () {
+        return this.name === nama;
+      }).find('option').filter(function () {
+        return nilai !== '' && this.value === nilai;
+      });
+      if (pilihan.length) {
+        pilihan.prop('selected', true);
+        aktif.push($.trim(pilihan.text()));
+      }
+    });
+    if (aktif.length) {
+      toast('Daftar difilter: ' + aktif.join(', ') + '. Ubah melalui tombol Filter.');
+    }
+  }
+
   // Mengelola tabel berhalaman dengan #ProsesFilter, #page, #page_info, #prev_button, dan #next_button
   // opsi: { target, url, urlFilter, elemen, tunda }; mengembalikan fungsi untuk memuat ulang tabel
   function tabel(opsi) {
@@ -363,6 +382,7 @@ window.FormAjax = (function ($) {
     });
     // opsi.tunda = true: tabel baru dimuat saat fungsi yang dikembalikan dipanggil
     if (!opsi.tunda) {
+      filterDariAlamat(el.filter);
       muat(1);
     }
     return muat;
@@ -591,4 +611,52 @@ $(function () {
   $('#TombolPencarianBantuan').on('click', function () {
     pencarian.select2('open');
   });
+});
+
+/**
+ * Lonceng notifikasi: dihitung saat halaman dibuka lalu setiap 5 detik selama tab terlihat
+ */
+$(function () {
+  var daftar = $('#MenampilkanNotificationList');
+  if (!daftar.length) {
+    return;
+  }
+  var isiTerakhir = null;
+  var jadwal = null;
+  var berjalan = false;
+
+  function muat() {
+    clearTimeout(jadwal);
+    if (berjalan || document.hidden) {
+      return;
+    }
+    berjalan = true;
+    var lanjut = true;
+    $.ajax({ type: 'POST', url: '_Partial/NotificationList.php', timeout: 15000 }).done(function (isi, status, xhr) {
+      var jumlah = parseInt(xhr.getResponseHeader('X-Jumlah-Notifikasi'), 10) || 0;
+      // Daftar hanya diganti jika isinya berubah agar pilihan yang sedang disorot tidak hilang
+      if (isi !== isiTerakhir) {
+        isiTerakhir = isi;
+        daftar.html(isi);
+      }
+      $('#TitikNotifikasi').toggleClass('d-none', jumlah < 1);
+      $('#MenampilkanBelNotifikasi').attr('aria-label', jumlah > 0 ? 'Notifikasi, ada ' + jumlah + ' pemberitahuan' : 'Notifikasi');
+    }).fail(function (xhr) {
+      // Sesi berakhir atau izin dicabut: berhenti memeriksa
+      lanjut = xhr.status !== 401 && xhr.status !== 403;
+      if (!lanjut || isiTerakhir === null) {
+        isiTerakhir = null;
+        $('#TitikNotifikasi').addClass('d-none');
+        daftar.html($('<li>', { class: 'dropdown-header' }).text(xhr.status === 401 ? 'Sesi akses sudah berakhir. Silakan login ulang.' : 'Notifikasi tidak dapat dimuat.'));
+      }
+    }).always(function () {
+      berjalan = false;
+      if (lanjut) {
+        jadwal = setTimeout(muat, 5000);
+      }
+    });
+  }
+
+  document.addEventListener('visibilitychange', muat);
+  muat();
 });

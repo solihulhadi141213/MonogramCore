@@ -588,7 +588,43 @@ h6 {
 .header-nav .notifications .notification-item p {
   font-size: 13px;
   margin-bottom: 3px;
-  color: #919191;
+  color: #6c757d;
+}
+
+/* Daftar notifikasi tetap muat di layar kecil dan dapat digulir */
+.header-nav .notifications {
+  width: 340px;
+  max-width: calc(100vw - 20px);
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.header-nav .notifications .notification-item {
+  white-space: normal;
+}
+
+/* Titik merah berkedip saat ada notifikasi */
+.header-nav .titik-notifikasi {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #dc3545;
+  animation: kedip-notifikasi 1.2s ease-in-out infinite;
+}
+
+@keyframes kedip-notifikasi {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-nav .titik-notifikasi {
+    animation: none;
+  }
 }
 
 .header-nav .notifications .notification-item:hover {
