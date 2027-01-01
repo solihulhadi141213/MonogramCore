@@ -3,6 +3,7 @@
     $KodeIzin = 'Hapus Barang';
     include "../Akses/_ValidasiRequest.php";
     include "_FungsiBarang.php";
+    include "../Riwayat/_PeringatanHapus.php";
     $DataBarang = AmbilDataWajib($Conn, 'barang', 'id_barang', 'Barang');
     echo '<input type="hidden" name="id_barang" value="' . (int)$DataBarang['id_barang'] . '">';
     include "_RingkasanBarang.php";
@@ -33,6 +34,7 @@
 ?>
 <div class="alert alert-danger text-center mt-3">
     <b>Penting!</b><br>
+    <?php echo PeringatanRiwayat($Conn, 'transaksi_rincian', 'id_barang', (int)$DataBarang['id_barang'], 'barang'); ?>
     Data yang dihapus tidak dapat dikembalikan lagi.<br>
     Apakah anda yakin akan menghapus barang tersebut?
 </div>

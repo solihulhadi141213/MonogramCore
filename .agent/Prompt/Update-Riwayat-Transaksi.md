@@ -82,4 +82,4 @@ Berikut ini adalah rencana pengembangan, update untuk fitur :
 2. Supplier dan Biaya Operasional (selesai). Riwayat supplier juga memuat biaya operasional yang memakai supplier tersebut.
 3. Kas (selesai). Tanpa izin `Lihat Saldo Kas`, total masuk dan keluar ikut disembunyikan karena selisihnya adalah saldo.
 4. Barang dan Kode Batch, termasuk S1 dan S3 (selesai)
-5. Evaluasi dan dokumentasi (S2)
+5. Evaluasi dan dokumentasi (S2) (selesai)

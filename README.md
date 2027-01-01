@@ -54,7 +54,7 @@ Seluruh pustaka dimuat secara lokal pada direktori `vendor/` (Composer) dan `nod
 
 - **Autentikasi & Keamanan**: `Login`, `Logout`, `ResetPassword`, `MyProfile`
 - **Kontrol Akses (RBAC)**: `Akses`, `AksesEntitas`, `AksesFitur`, `Aktivitas`
-- **Master Data & Inventori**: `KategoriHarga`, `Barang`, `BarangExpired`, `Diskon`, `StockOpename`, `Supplier`, `Kas`, `BiayaOperasional`, `Anggota`, `AnggotaKeluarMasuk`, `RiwayatAnggota`
+- **Master Data & Inventori**: `KategoriHarga`, `Barang`, `BarangExpired`, `Diskon`, `StockOpename`, `Supplier`, `Kas`, `BiayaOperasional`, `Anggota`, `Riwayat`
 - **Transaksi Operasional**: `Penjualan`, `Pembelian`, `MutasiKas`, `TransaksiOperasional`, `RekapitulasiTransaksi`
 - **Akuntansi & Laporan Keuangan**: `Laporan`, `Riwayat`, `RekapBiayaOperasional`, `RekapPembelian`, `LaporanPembelianBarang`, `RekapPenjualan`, `LaporanKas`, `LaporanEstimasiLaba`, `LaporanLabaRugi`, `LaporanUtangPiutang`
 - **Pengaturan & Utilitas**: `Dashboard`, `SettingGeneral`, `SettingService`, `SettingGoogle`, `Dokumentasi`, `Help`, `Version`, `Error`
@@ -116,7 +116,7 @@ Fitur `Supplier` mengelola data pada tabel `supplier`: nama, kontak, email, alam
 - **Import:** memakai `_Page/Supplier/Template-Supplier.xlsx`, maksimal 5 MB dan 5.000 baris. Baris yang tidak valid atau sudah terdaftar (nama, kontak, dan email sama) dilewati dan dilaporkan.
 - **Export:** file XLSX berisi seluruh kolom supplier dan memerlukan izin `Export Supplier`.
 - **Hapus:** transaksi milik supplier tetap tersimpan, tetapi tidak lagi terhubung ke data supplier.
-- **Detail:** Jumlah Pembelian, Retur Pembelian, Utang Usaha (sisa yang belum dibayar), dan riwayat transaksi dibaca dari tabel `transaksi`. Riwayat rincian barang belum tersedia karena menunggu modul transaksi yang baru.
+- **Detail:** Jumlah Pembelian, Retur Pembelian, Utang Usaha (sisa yang belum dibayar), dan riwayat transaksi dibaca dari tabel `transaksi`. Riwayat rincian barang memuat barang dari transaksi pembelian dan retur.
 - **Izin:** `Daftar Supplier`, `Detail Supplier` (termasuk riwayat transaksi), `Tambah Supplier`, `Edit Supplier`, `Hapus Supplier`, `Import Supplier`, dan `Export Supplier`.
 
 Pada instalasi yang sudah berjalan, izin baru `Import Supplier` ditambahkan dengan menjalankan kembali `php install.php`: gunakan `.env` yang ada (`y`), lewati impor skema (`n`), lalu lanjutkan inisialisasi (`y`).
@@ -337,6 +337,7 @@ Opsi **Riwayat Transaksi** pada dropdown baris tabel membuka modal berisi seluru
 - **Kode Batch** (`Page=BarangExpired`): jumlah yang dibeli dan terjual serta sisa batch, dengan tab Pembelian dan Penjualan. Batch yang dihapus lalu dibuat ulang tidak membawa riwayat lamanya. Izin: `Riwayat Kode Batch`.
 - **Harga beli:** harga dan nilai pembelian pada riwayat Barang dan Kode Batch hanya tampil untuk user dengan izin `Lihat Harga Pokok`.
 - **Export:** satu file Excel dengan judul spesifik, misalnya `Riwayat Transaksi Member Rina`, ringkasan, dan satu sheet untuk setiap tab. Jika datanya lebih dari 5.000 baris, export berupa CSV berisi tab yang sedang dibuka.
+- **Hapus data:** form hapus member, supplier, biaya operasional, barang, dan kode batch memperingatkan jumlah transaksi yang riwayatnya tidak dapat dibuka lagi setelah data dihapus. Transaksinya tetap tersimpan. Kas yang sudah dipakai transaksi tidak dapat dihapus.
 - **Instalasi lama:** tambahkan kode `Riwayat Member`, `Riwayat Supplier`, `Riwayat Kas`, `Riwayat Biaya Operasional`, `Riwayat Barang`, dan `Riwayat Kode Batch` melalui menu Kode Fitur, lalu berikan kepada entitas dan pengguna yang memerlukannya.
 
 ### Ringkasan Dashboard

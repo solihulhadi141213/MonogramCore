@@ -4,6 +4,7 @@
     include "../../_Config/GlobalFunction.php";
     include "../../_Config/SettingGeneral.php";
     include "../../_Config/Session.php";
+    include "../Riwayat/_PeringatanHapus.php";
 
     // Pastikan sesi dan izin hapus tersedia sebelum menyiapkan konfirmasi.
     if (empty($SessionIdAkses)) {
@@ -70,6 +71,7 @@
         <div class="col col-md-12">
             <div class="alert alert-danger text-center">
                 <b>Penting!</b><br>
+                <?php echo PeringatanRiwayat($Conn, 'transaksi', 'id_anggota', (int)$id_anggota, 'member'); ?>
                 Data yang sudah dihapus tidak dapat dikembalikan lagi.<br>
                 Apakah anda yakin akan menghapus data tersebut?
             </div>
