@@ -39,6 +39,7 @@ $(document).ready(function () {
         }
         $('.halaman-pembelian').addClass('d-none');
         $(halaman).removeClass('d-none');
+        $('#KembaliDariFormPembelian').toggleClass('d-none', halaman !== '#HalamanTambahPembelian');
         window.scrollTo(0, 0);
     }
 
@@ -107,8 +108,9 @@ $(document).ready(function () {
         tagihan = null;
         $('#JudulFormPembelian').text(idEdit ? 'Edit Pembelian' : 'Tambah Pembelian');
         $('#TabelKeranjangPembelian').html('');
-        $('#TambahRincianPembelian, #ScanPembelian :input, #SimpanPembelian').prop('disabled', true);
-        $('#NotifikasiTambahPembelian, #NotifikasiScanPembelian').html('');
+        $('#TambahRincianPembelian, #BukaScanPembelian').prop('disabled', true);
+        $('.total-rincian-pembelian').text(rupiah(0));
+        $('#NotifikasiScanPembelian').html('');
         var target = $('#FormTambahPembelian').html('Loading...');
         permintaan = $.post(folder + 'FormTambahPembelian.php', { id_transaksi: idEdit, csrf_token: token }).done(function (data) {
             target.html(data);
@@ -119,10 +121,10 @@ $(document).ready(function () {
             if (idEdit) {
                 $('#JudulFormPembelian').text('Edit Pembelian ' + $('#KodeEditPembelian').data('kode'));
             }
-            $('#TambahRincianPembelian, #ScanPembelian :input').prop('disabled', false);
+            $('#TambahRincianPembelian, #BukaScanPembelian').prop('disabled', false);
             FormAjax.select2(target);
             muatKeranjang();
-            $('#KodeScanPembelian').val('').trigger('focus');
+            $('#BukaScanPembelian').trigger('focus');
         }).fail(function (xhr, status) {
             if (status !== 'abort') {
                 target.html(xhr.responseText || gagalKoneksi);
@@ -139,13 +141,15 @@ $(document).ready(function () {
         permintaanKeranjang = $.ajax({ type: 'POST', url: folder + 'TabelKeranjangPembelian.php', data: konteks(), dataType: 'json' }).done(function (data) {
             tagihan = data;
             $('#TabelKeranjangPembelian').html(data.html);
-            $('#TotalRincianPembelian').text(rupiah(data.total));
+            $('.total-rincian-pembelian').text(rupiah(data.total));
             $('#NilaiPpnPembelian').text(rupiah(data.ppn));
             $('#TotalTagihanPembelian').text(rupiah(data.jumlah));
             $('#JumlahTampilPembelian').val(data.jumlah);
             $('#PeringatanFakturPembelian').text(data.faktur).toggleClass('d-none', !data.faktur);
             if ($('#WaktuSekarangPembelian').val() === '1') {
                 $('#WaktuPembelian').val(data.waktu);
+                $('#TanggalPembelian').val(data.waktu.slice(0, 10));
+                $('#JamPembelian').val(data.waktu.slice(11, 16));
             }
             hitungBayar();
         }).fail(function (xhr, status) {
@@ -177,6 +181,11 @@ $(document).ready(function () {
     }
 
     // Perubahan supplier, nomor faktur, waktu, dan PPN memeriksa serta menghitung ulang rincian
+    $(document).on('change', '.bagian-waktu-pembelian', function () {
+        var tanggal = $('#TanggalPembelian').val();
+        var jam = $('#JamPembelian').val();
+        $('#WaktuPembelian').val(tanggal && jam ? tanggal + 'T' + jam.slice(0, 5) : '').trigger('change');
+    });
     $(document).on('change', '#WaktuPembelian', function () {
         $('#WaktuSekarangPembelian').val('0');
         $('#TempoPembelian').attr('min', this.value.slice(0, 10));
@@ -199,17 +208,21 @@ $(document).ready(function () {
 
     // Kirim perubahan rincian satu per satu agar scan cepat tetap tersimpan berurutan
     var antrean = $.Deferred().resolve().promise();
-    function kirimRincian(url, data) {
+    // Pesan ditampilkan pada modal scan selama modal tersebut terbuka
+    function areaPesan() {
+        return $($('#ModalScanPembelian').hasClass('show') ? '#NotifikasiModalScan' : '#NotifikasiScanPembelian');
+    }
+    function kirimRincian(url, data, berhasil) {
         antrean = antrean.then(function () {
             var selesai = $.Deferred();
             $.post(folder + url, konteks($.extend({ csrf_token: token }, data))).done(function (hasil) {
                 var sukses = $('<div>').html(hasil).find('[id$="Berhasil"]').text() === 'Success';
-                $('#NotifikasiScanPembelian').html(sukses ? '' : hasil);
+                areaPesan().html(sukses ? '' : hasil);
                 if (sukses) {
-                    muatKeranjang();
+                    berhasil();
                 }
             }).fail(function (xhr) {
-                $('#NotifikasiScanPembelian').html(xhr.responseText || gagalKoneksi);
+                areaPesan().html(xhr.responseText || gagalKoneksi);
             }).always(function () {
                 selesai.resolve();
             });
@@ -222,12 +235,21 @@ $(document).ready(function () {
         var kode = $.trim(input.val());
         input.val('').trigger('focus');
         if (kode) {
-            kirimRincian('ProsesScanPembelian.php', { kode_barang: kode });
+            kirimRincian('ProsesScanPembelian.php', { kode_barang: kode }, function () {
+                $('#NotifikasiModalScan').html($('<div class="alert alert-success mb-0">').append($('<small>').text('Barang ' + kode + ' ditambahkan.')));
+                muatKeranjang();
+            });
         }
+    });
+    $('#ModalScanPembelian').on('show.bs.modal', function () {
+        $('#KodeScanPembelian').val('');
+        $('#NotifikasiScanPembelian, #NotifikasiModalScan').html('');
+    }).on('shown.bs.modal', function () {
+        $('#KodeScanPembelian').trigger('focus');
     });
     $(document).on('click', '.hapus-rincian-pembelian', function () {
         $(this).prop('disabled', true);
-        kirimRincian('ProsesHapusRincianPembelian.php', { id_transaksi_bulk: $(this).data('id') });
+        kirimRincian('ProsesHapusRincianPembelian.php', { id_transaksi_bulk: $(this).data('id') }, muatKeranjang);
     });
 
     // Form rincian barang
@@ -310,7 +332,6 @@ $(document).ready(function () {
             permintaanRincian.abort();
         }
         $('#FormRincianPembelian').html('');
-        $('#KodeScanPembelian').trigger('focus');
     });
 
     // Supplier, waktu, dan PPN ikut dikirim bersama form rincian

@@ -88,7 +88,7 @@
 
     // Menampilkan kategori transaksi sebagai badge
     function LabelKategoriPembelian($kategori) {
-        return $kategori === 'Pembelian' ? '<span class="badge bg-primary">Pembelian</span>' : '<span class="badge bg-warning text-dark">Retur</span>';
+        return $kategori === 'Pembelian' ? '<span class="badge bg-primary">Pembelian</span>' : '<span class="badge bg-warning text-dark">Retur Pembelian</span>';
     }
 
     // Menampilkan nama supplier beserta keterangan jika datanya sudah dihapus

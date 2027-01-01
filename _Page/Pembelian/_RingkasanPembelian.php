@@ -8,41 +8,51 @@
     $DaftarRincian   = AmbilRincianPenjualan($Conn, (int)$DataPembelian['id_transaksi']);
     $DaftarRetur     = AmbilReturTerkait($Conn, $DataPembelian);
     $DataPpn         = AmbilPpn($Conn, (int)$DataPembelian['id_transaksi']);
-    $PotongUtang   = array_sum(array_column($DaftarRetur, 'potong_piutang'));
+    $PotongUtang     = array_sum(array_column($DaftarRetur, 'potong_piutang'));
     $keterangan      = trim((string)$DataPembelian['keterangan']);
-
-    // Informasi transaksi; istilah pembayaran menyesuaikan arah uang
-    echo '<h6 class="mb-3"><b>Informasi Transaksi</b></h6>';
-    BarisDetail('Kode', Esc($DataPembelian['kode_transaksi']) . ' ' . LabelKategoriPembelian($DataPembelian['kategori_transaksi']));
-    BarisDetail('Tanggal', Esc(UtcKeLokal($DataPembelian['datetime_transaksi'], 'd/m/Y H:i T')));
-    BarisDetail('Supplier', NamaSupplier($DataPembelian));
-    if ($AdalahPembelian) {
-        BarisDetail('Nomor Faktur', trim((string)$DataPembelian['nomor_faktur']) === '' ? '-' : Esc($DataPembelian['nomor_faktur']));
-    }
-    if ($DataPpn['rp'] > 0) {
-        BarisDetail('PPN ' . FormatAngka($DataPpn['persen']) . '%', TampilJumlahKas($DataPpn['rp']));
-    }
-    BarisDetail($AdalahPembelian ? 'Total Tagihan' : 'Nilai Retur', '<b>' . TampilJumlahKas($DataPembelian['jumlah']) . '</b>');
-    BarisDetail($AdalahPembelian ? 'Sudah Dibayar' : 'Uang Diterima', TampilJumlahKas($DataPembelian['pembayaran']));
-    if ($PotongUtang > 0) {
-        BarisDetail($AdalahPembelian ? 'Dipotong Retur' : 'Potong Utang', TampilJumlahKas($PotongUtang));
-    }
-    // Uang retur selalu diterima penuh, sehingga sisa hanya ada pada pembelian
-    if ($AdalahPembelian) {
-        BarisDetail('Sisa Utang', TampilJumlahKas($DataPembelian['selisih']));
-    }
-    if ($DataPembelian['kembalian'] > 0) {
-        BarisDetail('Cash', TampilJumlahKas($DataPembelian['cash']));
-        BarisDetail('Kembalian', TampilJumlahKas($DataPembelian['kembalian']));
-    }
-    BarisDetail('Status', LabelStatusOperasional($DataPembelian));
-    if ($DataPembelian['status'] !== 'Lunas' && !empty($DataPembelian['tanggal_tempo'])) {
-        BarisDetail('Tanggal Tempo', Esc(TampilTanggal($DataPembelian['tanggal_tempo'])));
-        BarisDetail('Tanggal Peringatan', Esc(TampilTanggal($DataPembelian['tanggal_peringatan'])));
-    }
-    BarisDetail('Keterangan', $keterangan === '' ? '-' : nl2br(Esc($keterangan)));
 ?>
-<hr>
+<!-- Informasi dan ringkasan berdampingan; istilah pembayaran menyesuaikan arah uang -->
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <div class="border rounded p-3 h-100">
+            <h6 class="mb-3"><b>Informasi Transaksi</b></h6>
+            <?php
+                BarisDetail('Kode', Esc($DataPembelian['kode_transaksi']) . ' ' . LabelKategoriPembelian($DataPembelian['kategori_transaksi']));
+                BarisDetail('Tanggal', Esc(UtcKeLokal($DataPembelian['datetime_transaksi'], 'd/m/Y H:i T')));
+                BarisDetail('Supplier', NamaSupplier($DataPembelian));
+                if ($AdalahPembelian) {
+                    BarisDetail('Nomor Faktur', trim((string)$DataPembelian['nomor_faktur']) === '' ? '-' : Esc($DataPembelian['nomor_faktur']));
+                }
+                BarisDetail('Keterangan', $keterangan === '' ? '-' : nl2br(Esc($keterangan)));
+                BarisDetail('Status', LabelStatusOperasional($DataPembelian));
+                if ($DataPembelian['status'] !== 'Lunas' && !empty($DataPembelian['tanggal_tempo'])) {
+                    BarisDetail('Tanggal Tempo', Esc(TampilTanggal($DataPembelian['tanggal_tempo'])));
+                    BarisDetail('Tanggal Peringatan', Esc(TampilTanggal($DataPembelian['tanggal_peringatan'])));
+                }
+            ?>
+        </div>
+    </div>
+    <div class="col-md-6 mb-3">
+        <div class="border rounded p-3 h-100">
+            <h6 class="mb-3"><b>Ringkasan Transaksi</b></h6>
+            <?php
+                BarisDetail($DataPpn['rp'] > 0 ? 'PPN ' . FormatAngka($DataPpn['persen']) . '%' : 'PPN', TampilJumlahKas($DataPpn['rp']));
+                BarisDetail($AdalahPembelian ? 'Total Tagihan' : 'Nilai Retur', '<b>' . TampilJumlahKas($DataPembelian['jumlah']) . '</b>');
+                BarisDetail($AdalahPembelian ? 'Sudah Dibayar' : 'Uang Diterima', TampilJumlahKas($DataPembelian['pembayaran']));
+                if ($PotongUtang > 0) {
+                    BarisDetail($AdalahPembelian ? 'Dipotong Retur' : 'Potong Utang', TampilJumlahKas($PotongUtang));
+                }
+
+                // Uang retur selalu diterima penuh, sehingga sisa, cash, dan kembalian hanya ada pada pembelian
+                if ($AdalahPembelian) {
+                    BarisDetail('Sisa Utang', TampilJumlahKas($DataPembelian['selisih']));
+                    BarisDetail('Cash', TampilJumlahKas((int)$DataPembelian['cash']));
+                    BarisDetail('Kembalian', TampilJumlahKas((int)$DataPembelian['kembalian']));
+                }
+            ?>
+        </div>
+    </div>
+</div>
 <h6 class="mb-3"><b>Rincian Barang</b></h6>
 <div class="table-responsive">
     <table class="table table-hover align-middle">

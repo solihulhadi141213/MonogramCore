@@ -15,18 +15,25 @@
     $IjinExport = IjinAksesSaya($Conn, $SessionIdAkses, 'Export Pembelian') === 'Ada';
     $IjinEdit   = IjinAksesSaya($Conn, $SessionIdAkses, 'Edit Pembelian') === 'Ada';
 ?>
-    <div class="pagetitle">
-        <h1>
-            <a href="index.php?Page=Pembelian" class="kembali-ke-daftar">
-                <i class="bi bi-bag-plus"></i> Pembelian
-            </a>
-        </h1>
-        <nav>
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="index.php">Dashboard</a></li>
-                <li class="breadcrumb-item active">Pembelian</li>
-            </ol>
-        </nav>
+    <div class="pagetitle d-flex justify-content-between align-items-start gap-3">
+        <div>
+            <h1>
+                <a href="index.php?Page=Pembelian" class="kembali-ke-daftar">
+                    <i class="bi bi-bag-plus"></i> Pembelian
+                </a>
+            </h1>
+            <nav>
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="index.php">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Pembelian</li>
+                </ol>
+            </nav>
+        </div>
+        <?php if ($IjinTambah || $IjinEdit) { ?>
+            <button type="button" class="btn btn-md btn-dark btn-floating kembali-ke-daftar d-none" id="KembaliDariFormPembelian" title="Kembali Ke Daftar Pembelian">
+                <i class="bi bi-chevron-left"></i>
+            </button>
+        <?php } ?>
     </div>
     <!-- Halaman daftar pembelian dan retur pembelian -->
     <section class="section dashboard halaman-pembelian" id="HalamanDaftarPembelian">
@@ -76,6 +83,7 @@
                                             <td align="center"><b>No</b></td>
                                             <td align="left"><b>Kode</b></td>
                                             <td align="left"><b>Tanggal &amp; Jam</b></td>
+                                            <td align="left"><b>Transaksi</b></td>
                                             <td align="left"><b>Supplier</b></td>
                                             <td align="right"><b>Jumlah</b></td>
                                             <td align="right"><b>Pembayaran</b></td>
@@ -86,7 +94,7 @@
                                     </thead>
                                     <tbody id="TabelPembelian">
                                         <tr>
-                                            <td colspan="9" class="text-center">
+                                            <td colspan="10" class="text-center">
                                                 <span class="text-danger">Tidak Ada Data Yang Ditampilkan!</span>
                                             </td>
                                         </tr>
@@ -116,41 +124,27 @@
     </section>
 
     <?php if ($IjinTambah || $IjinEdit) { ?>
-    <!-- Halaman tambah dan edit pembelian: rincian barang di atas, pembayaran di bawah -->
+    <!-- Halaman tambah dan edit pembelian: rincian barang di atas, informasi transaksi dan pembayaran di bawah -->
     <section class="section dashboard halaman-pembelian d-none" id="HalamanTambahPembelian">
         <div class="row">
             <div class="col-lg-12">
                 <div class="card">
                     <div class="card-header mb-3">
                         <div class="row">
-                            <div class="col-8 mb-2">
-                                <b class="card-title"><i class="bi bi-bag-plus"></i> <span id="JudulFormPembelian">Tambah Pembelian</span></b>
-                            </div>
-                            <div class="col-4 text-end mb-2">
-                                <button type="button" class="btn btn-md btn-dark btn-floating kembali-ke-daftar" title="Kembali Ke Daftar Pembelian">
-                                    <i class="bi bi-chevron-left"></i>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="row">
                             <div class="col-md-6 mb-2">
-                                <form action="javascript:void(0);" id="ScanPembelian" autocomplete="off">
-                                    <div class="input-group">
-                                        <input type="text" class="form-control" name="kode_barang" id="KodeScanPembelian" maxlength="50" placeholder="Scan / Ketik Kode Barang" aria-label="Scan atau ketik kode barang" required>
-                                        <button type="submit" class="btn btn-outline-dark" title="Tambahkan Barang">
-                                            <i class="bi bi-upc-scan"></i>
-                                        </button>
-                                    </div>
-                                </form>
+                                <div class="card-title d-inline"><i class="bi bi-bag-plus"></i> <div class="d-inline" id="JudulFormPembelian">Tambah Pembelian</div></div>
                             </div>
                             <div class="col-md-6 text-end mb-2">
+                                <button type="button" class="btn btn-md btn-outline-dark" id="BukaScanPembelian" data-bs-toggle="modal" data-bs-target="#ModalScanPembelian">
+                                    <i class="bi bi-upc-scan"></i> Scan
+                                </button>
                                 <button type="button" class="btn btn-md btn-primary" id="TambahRincianPembelian">
                                     <i class="bi bi-plus"></i> Tambah Rincian
                                 </button>
                             </div>
                         </div>
                         <div id="NotifikasiScanPembelian">
-                            <!-- Pesan scan dan perubahan rincian muncul disini -->
+                            <!-- Pesan perubahan rincian muncul disini -->
                         </div>
                     </div>
                     <div class="card-body">
@@ -175,31 +169,14 @@
                             </table>
                         </div>
                     </div>
+                    <div class="card-footer text-end">
+                        Total Rincian <b class="fs-5 ms-2 total-rincian-pembelian">Rp 0</b>
+                    </div>
                 </div>
                 <form action="javascript:void(0);" id="ProsesTambahPembelian" autocomplete="off">
                     <input type="hidden" name="csrf_token" value="<?php echo TokenCsrf(); ?>">
-                    <div class="card">
-                        <div class="card-header mb-3">
-                            <b class="card-title"><i class="bi bi-cash-stack"></i> Supplier dan Pembayaran</b>
-                        </div>
-                        <div class="card-body">
-                            <div id="FormTambahPembelian">
-                                <!-- Isian pembayaran dimuat melalui AJAX -->
-                            </div>
-                            <div class="row">
-                                <div class="col-md-12" id="NotifikasiTambahPembelian">
-                                    <!-- Notifikasi proses muncul disini -->
-                                </div>
-                            </div>
-                        </div>
-                        <div class="card-footer text-end">
-                            <button type="submit" class="btn btn-md btn-primary" id="SimpanPembelian" disabled>
-                                <i class="bi bi-save"></i> Simpan
-                            </button>
-                            <button type="button" class="btn btn-md btn-outline-danger" data-bs-toggle="modal" data-bs-target="#ModalResetPembelian">
-                                <i class="bi bi-arrow-counterclockwise"></i> Reset
-                            </button>
-                        </div>
+                    <div id="FormTambahPembelian">
+                        <!-- Card informasi transaksi dan pembayaran dimuat melalui AJAX -->
                     </div>
                 </form>
             </div>
