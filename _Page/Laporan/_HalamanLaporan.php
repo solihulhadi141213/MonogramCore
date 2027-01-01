@@ -44,7 +44,7 @@
                     <div class="card w-100 mb-0">
                         <div class="card-body p-3">
                             <small class="text-muted"><?php echo $Laporan['kolom'][$nama][0]; ?></small>
-                            <div class="fs-5 fw-bold kartu-laporan">-</div>
+                            <div class="<?php echo count($Laporan['kartu']) > 4 ? 'fs-6' : 'fs-5'; ?> fw-bold kartu-laporan">-</div>
                         </div>
                     </div>
                 </div>
@@ -96,7 +96,7 @@
                                 <tfoot id="TotalLaporan"></tfoot>
                             </table>
                         </div>
-                        <small class="text-muted">Klik salah satu baris untuk melihat rinciannya. <?php echo $Laporan['catatan']; ?></small>
+                        <small class="text-muted">Klik salah satu baris untuk melihat rinciannya. <?php echo $Laporan['catatan']; ?> <span id="TambahanLaporan"></span></small>
                     </div>
                 </div>
             </div>

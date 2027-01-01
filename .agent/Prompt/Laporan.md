@@ -35,7 +35,7 @@ Merupakan halaman yang digunakan oleh ijin akses tertentu untuk dapat memperoleh
 
 # Rencana Pengembangan
 
-Status: **disetujui** (N1-N19 dan J1-J3). Tahap 1 sampai 3 selesai.
+Status: **disetujui** (N1-N19 dan J1-J3). Tahap 1 sampai 4 selesai.
 
 ## Kondisi Saat Ini
 

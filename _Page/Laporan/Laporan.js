@@ -22,13 +22,26 @@ $(function () {
         return satuan ? (nilai / satuan[0]).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + satuan[1] : angka.format(Math.round(nilai));
     }
 
+    // Sumbu nominal selalu memuat angka nol; batas bawah untuk nilai minus dibulatkan agar mudah dibaca
+    function sumbuNominal(daftar) {
+        var nilai = [].concat.apply([], daftar.map(function (isi) { return isi.data; }));
+        var terkecil = Math.min.apply(null, nilai);
+        var sumbu = { min: 0, max: undefined, forceNiceScale: true, labels: { formatter: singkat } };
+        if (terkecil < 0) {
+            var satuan = Math.pow(10, Math.floor(Math.log10(-terkecil))) / 2;
+            sumbu.min = -Math.ceil(-terkecil / satuan) * satuan;
+            sumbu.max = Math.max.apply(null, nilai) <= 0 ? 0 : undefined;
+        }
+        return sumbu;
+    }
+
     // Menggambar grafik satu kali, lalu memperbarui isinya saat periode diganti
     function tampilkanGrafik(hasil) {
         // Pada layar kecil, tanggal 1-31 ditampilkan sebagian agar tidak bertumpuk
         var jumlahLabel = hasil.sumbu.length > 12 && window.innerWidth < 768 ? 10 : undefined;
         var sumbu = { categories: hasil.sumbu, tickAmount: jumlahLabel, labels: { rotate: 0 }, tooltip: { enabled: false } };
         if (grafik) {
-            grafik.updateOptions({ series: hasil.grafik, xaxis: sumbu });
+            grafik.updateOptions({ series: hasil.grafik, xaxis: sumbu, yaxis: sumbuNominal(hasil.grafik) });
             return;
         }
         grafik = new ApexCharts(document.querySelector('#GrafikLaporan'), {
@@ -38,7 +51,7 @@ $(function () {
             fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.45, opacityTo: 0.08, stops: [0, 90, 100] } },
             series: hasil.grafik,
             xaxis: sumbu,
-            yaxis: { min: function (terkecil) { return Math.min(0, terkecil); }, forceNiceScale: true, labels: { formatter: singkat } },
+            yaxis: sumbuNominal(hasil.grafik),
             legend: { position: 'top', showForSingleSeries: true },
             tooltip: { y: { formatter: function (nilai) { return (nilai < 0 ? '-' : '') + 'Rp ' + angka.format(Math.abs(nilai)); } } },
             dataLabels: { enabled: false }
@@ -65,6 +78,7 @@ $(function () {
             $('#KolomPeriode').text(hasil.waktu.length === 4 ? 'Bulan' : 'Tanggal');
             $('#TabelLaporan').html(hasil.html);
             $('#TotalLaporan').html(hasil.kaki);
+            $('#TambahanLaporan').html(hasil.tambahan);
             $('#ProsesExportRekap, #ProsesExportRincian').each(function () {
                 $(this).find('.isi-saring').remove().end().append($.map(saring, function (isi) {
                     return $('<input type="hidden" class="isi-saring">').attr('name', isi.name).val(isi.value);

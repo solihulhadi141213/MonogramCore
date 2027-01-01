@@ -8,7 +8,7 @@
     include_once __DIR__ . "/../Kas/_FungsiKas.php";
 
     // Laporan yang tersedia; setiap nama memiliki berkas pengaturan _Page/<nama>/_<nama>.php
-    const DAFTAR_LAPORAN = ['RekapBiayaOperasional', 'RekapPembelian', 'RekapPenjualan', 'LaporanKas'];
+    const DAFTAR_LAPORAN = ['RekapBiayaOperasional', 'RekapPembelian', 'RekapPenjualan', 'LaporanKas', 'LaporanEstimasiLaba', 'LaporanLabaRugi'];
 
     // Halaman detail setiap kategori transaksi beserta izin membukanya
     const DETAIL_TRANSAKSI = [
@@ -89,12 +89,27 @@
         ];
     }
 
+    // Setiap barang yang dijual atau diretur; x berisi kondisi barang retur.
+    // Nilai retur minus dan tidak termasuk PPN. Barang rusak tidak kembali ke stok, sehingga harga pokoknya tidak dikurangi.
+    const SUMBER_JUAL = 'transaksi t JOIN transaksi_rincian r ON r.id_transaksi = t.id_transaksi LEFT JOIN transaksi_retur x ON x.id_transaksi_retur = t.id_transaksi';
+    const SYARAT_JUAL = "t.kategori_transaksi IN ('Penjualan', 'Retur Penjualan')";
+    const NILAI_JUAL  = "IF(t.kategori_transaksi = 'Penjualan', 1, -1) * r.total";
+    const NILAI_POKOK = "CASE WHEN t.kategori_transaksi = 'Penjualan' THEN 1 WHEN x.kondisi_barang = 'Rusak' THEN 0 ELSE -1 END * ROUND(COALESCE(r.harga_beli, 0) * r.qty * r.konversi)";
+
+    // Menghitung penjualan bersih, harga pokok, dan laba penjualan
+    function HitungLabaJual($Conn, $periode) {
+        return HitungPerPeriode($Conn, "SELECT bersih, pokok, bersih - pokok AS laba FROM (
+            SELECT COALESCE(SUM(" . NILAI_JUAL . "), 0) AS bersih, COALESCE(SUM(" . NILAI_POKOK . "), 0) AS pokok
+            FROM " . SUMBER_JUAL . " WHERE " . SYARAT_JUAL . " AND t.datetime_transaksi >= ? AND t.datetime_transaksi < ?) h", $periode);
+    }
+
     // Menghitung isi tabel rekap beserta baris total
     function HitungLaporan($Conn, $laporan, $periode) {
         try {
             // Seluruh query membaca data pada saat yang sama agar angkanya tidak berbeda
             $Conn->begin_transaction(MYSQLI_TRANS_START_WITH_CONSISTENT_SNAPSHOT);
-            $baris = $laporan['hitung']($Conn, $periode);
+            $baris    = $laporan['hitung']($Conn, $periode);
+            $tambahan = isset($laporan['tambahan']) ? $laporan['tambahan']($Conn, $periode) : '';
             $Conn->commit();
         } catch (Throwable $e) {
             $Conn->rollback();
@@ -104,11 +119,14 @@
         foreach ($laporan['kolom'] as $nama => $kolom) {
             $total[$nama] = array_sum(array_column($baris, $nama));
         }
-        return [$baris, isset($laporan['total']) ? $laporan['total']($baris, $total) : $total];
+        return [$baris, isset($laporan['total']) ? $laporan['total']($baris, $total) : $total, $tambahan];
     }
 
     // Menampilkan nilai sesuai jenis kolomnya
     function TampilNilai($jenis, $nilai) {
+        if ($jenis === 'persen') {
+            return $nilai === null ? '-' : number_format($nilai, 1, ',', '.') . '%';
+        }
         return $jenis === 'rupiah' ? TampilJumlahKas($nilai) : number_format((float)$nilai, 0, ',', '.');
     }
 
@@ -118,8 +136,8 @@
         if (strlen($waktu) > 7) {
             PesanGagal('Periode tidak valid.');
         }
-        $periode         = SusunPeriode($waktu);
-        [$baris, $total] = HitungLaporan($Conn, $laporan, $periode);
+        $periode = SusunPeriode($waktu);
+        [$baris, $total, $tambahan] = HitungLaporan($Conn, $laporan, $periode);
 
         // Baris tabel; nama periode berupa tombol agar dapat dibuka dengan keyboard
         $html = '';
@@ -144,7 +162,8 @@
             'grafik' => array_map(fn($nama) => ['name' => $laporan['kolom'][$nama][0], 'data' => array_column($baris, $nama)], array_keys($laporan['grafik'])),
             'kartu'  => array_map(fn($nama) => TampilNilai($laporan['kolom'][$nama][1], $total[$nama]), $laporan['kartu']),
             'html'   => $html,
-            'kaki'   => $kaki . '</tr>'
+            'kaki'   => $kaki . '</tr>',
+            'tambahan' => $tambahan
         ]);
     }
 
@@ -240,7 +259,7 @@
 
     // Format sel Excel untuk setiap jenis kolom; kosong berarti teks
     function FormatExcel($jenis) {
-        return ['rupiah' => '#,##0', 'angka' => '#,##0', 'waktu' => 'dd/mm/yyyy hh:mm'][$jenis] ?? '';
+        return ['rupiah' => '#,##0', 'angka' => '#,##0', 'persen' => '0.0"%"', 'waktu' => 'dd/mm/yyyy hh:mm'][$jenis] ?? '';
     }
 
     // Mengirim tabel rekap ke Excel beserta baris total; memerlukan _FungsiExcel.php

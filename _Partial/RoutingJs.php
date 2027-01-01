@@ -30,6 +30,8 @@
             "RekapPembelian"  => "_Page/Laporan/Laporan.js",
             "RekapPenjualan"  => "_Page/Laporan/Laporan.js",
             "LaporanKas"      => "_Page/Laporan/Laporan.js",
+            "LaporanEstimasiLaba" => "_Page/Laporan/Laporan.js",
+            "LaporanLabaRugi" => "_Page/Laporan/Laporan.js",
             "SettingGeneral"    => "_Page/SettingGeneral/SettingGeneral.js",
             "SettingEmail"      => "_Page/SettingService/SettingService.js",
             "Aktivitas"         => "_Page/Aktivitas/Aktivitas.js",
