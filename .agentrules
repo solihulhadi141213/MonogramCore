@@ -194,10 +194,9 @@ Wajib diperbarui pada setiap perubahan, termasuk penambahan, perubahan, dan peng
 - `_Database/feature_role.json`: referensi awal tabel `akses_fitur`.
 
 ### 13.2 `_Config` - Konfigurasi, Sesi, dan Helper Global
-- `Captcha.php`: membuat kode captcha acak dan menyimpannya ke database untuk validasi form.
 - `Connection.php`: membaca `.env` dan membuka koneksi MySQL dengan `mysqli`.
 - `FungsiAkses.php`: memuat data profil pengguna yang login ke variabel sesi global dalam satu query.
-- `GlobalFunction.php`: helper umum (validasi input, _prepared statement_, `addLog()`, auto-jurnal, format angka/tanggal, pengiriman email, dll.).
+- `GlobalFunction.php`: helper umum (validasi input, _prepared statement_, `addLog()`, format angka/tanggal, pengiriman email, dll.).
 - `Notifikasi.php`: menghitung notifikasi yang belum dibaca (`$JumlahNotifikasi`).
 - `Session.php`: memvalidasi sesi dan token login dari tabel `akses_login`, serta memperpanjang masa aktif token secara otomatis.
 - `SettingEmail.php`: memuat konfigurasi akun dan server _email gateway_ dari database.

@@ -129,27 +129,6 @@ CREATE TABLE IF NOT EXISTS `akses_referensi` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `akun_perkiraan`
---
-
-CREATE TABLE IF NOT EXISTS `akun_perkiraan` (
-  `id_perkiraan` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik akun perkiraan',
-  `kode` varchar(20) DEFAULT NULL COMMENT 'Kode akun (contoh: 1.1.01)',
-  `nama` varchar(255) DEFAULT NULL COMMENT 'Nama akun (contoh: Kas, Persediaan, Penjualan)',
-  `level` int NOT NULL COMMENT 'Tingkat kedalaman akun dalam hierarki',
-  `saldo_normal` varchar(10) NOT NULL COMMENT 'Posisi saldo normal: Debet, Kredit',
-  `kd1` varchar(25) DEFAULT NULL COMMENT 'Kode akun pada level 1',
-  `kd2` varchar(25) DEFAULT NULL COMMENT 'Kode akun pada level 2',
-  `kd3` varchar(25) DEFAULT NULL COMMENT 'Kode akun pada level 3',
-  `kd4` varchar(25) DEFAULT NULL COMMENT 'Kode akun pada level 4',
-  `kd5` varchar(25) DEFAULT NULL COMMENT 'Kode akun pada level 5',
-  PRIMARY KEY (`id_perkiraan`),
-  KEY `idx_perkiraan_kode` (`kode`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Daftar akun perkiraan (chart of accounts) bertingkat';
-
--- --------------------------------------------------------
-
---
 -- Table structure for table `anggota`
 --
 
@@ -303,21 +282,6 @@ CREATE TABLE IF NOT EXISTS `biaya_operasional` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `captcha`
---
-
-CREATE TABLE IF NOT EXISTS `captcha` (
-  `id_captcha` char(36) NOT NULL COMMENT 'UUID captcha',
-  `unique_code` varchar(10) NOT NULL COMMENT 'Kode captcha yang harus diketik pengguna',
-  `timestamp_creat` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Tanggal dan jam captcha dibuat',
-  `timestamp_expired` datetime NOT NULL COMMENT 'Tanggal dan jam captcha kedaluwarsa',
-  PRIMARY KEY (`id_captcha`),
-  KEY `idx_captcha_expired` (`timestamp_expired`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Kode captcha sementara untuk halaman login';
-
--- --------------------------------------------------------
-
---
 -- Table structure for table `kas`
 --
 
@@ -364,24 +328,6 @@ CREATE TABLE IF NOT EXISTS `lupa_password` (
   KEY `idx_lupa_akun` (`id_akses`),
   KEY `idx_lupa_kode` (`code_unik`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Permintaan reset password';
-
--- --------------------------------------------------------
-
---
--- Table structure for table `setting_autojurnal_jual_beli`
---
-
-CREATE TABLE IF NOT EXISTS `setting_autojurnal_jual_beli` (
-  `id_autojurnal_jual_beli` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik pengaturan jurnal jual beli',
-  `kategori` varchar(30) NOT NULL COMMENT 'Jenis transaksi: Penjualan, Pembelian, Retur Penjualan, Retur Pembelian',
-  `debet` int DEFAULT NULL COMMENT 'Akun sisi debet, merujuk akun_perkiraan.id_perkiraan',
-  `kredit` int DEFAULT NULL COMMENT 'Akun sisi kredit, merujuk akun_perkiraan.id_perkiraan',
-  `hpp` int DEFAULT NULL COMMENT 'Akun harga pokok penjualan, merujuk akun_perkiraan.id_perkiraan',
-  `persediaan` int DEFAULT NULL COMMENT 'Akun persediaan barang, merujuk akun_perkiraan.id_perkiraan',
-  `utang_piutang` int DEFAULT NULL COMMENT 'Akun utang/piutang bila belum lunas, merujuk akun_perkiraan.id_perkiraan',
-  PRIMARY KEY (`id_autojurnal_jual_beli`),
-  KEY `idx_autojurnal_jb_kategori` (`kategori`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Pengaturan akun jurnal otomatis untuk transaksi jual beli';
 
 -- --------------------------------------------------------
 

@@ -16,7 +16,6 @@
             "Kas"             => "_Page/Kas/ModalKas.php",
             "MutasiKas"       => "_Page/MutasiKas/ModalMutasiKas.php",
             "TransaksiOperasional" => "_Page/TransaksiOperasional/ModalTransaksiOperasional.php",
-            "AkunPerkiraan"   => "_Page/AkunPerkiraan/ModalAkunPerkiraan.php",
             "BiayaOperasional" => "_Page/BiayaOperasional/ModalBiayaOperasional.php",
             "KategoriHarga"   => "_Page/KategoriHarga/ModalKategoriHarga.php",
             "Barang"          => "_Page/Barang/ModalBarang.php",

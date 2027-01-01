@@ -245,31 +245,6 @@
         ]
     },
     {
-        "kategori": "Akun Perkiraan",
-        "fitur": [
-            {
-                "kode": "Daftar Akun Perkiraan",
-                "nama": "Daftar Akun Perkiraan",
-                "keterangan": "Menampilkan daftar akun perkiraan akuntansi"
-            },
-            {
-                "kode": "Tambah Akun Perkiraan",
-                "nama": "Tambah Akun Perkiraan",
-                "keterangan": "Menambahkan akun perkiraan baru"
-            },
-            {
-                "kode": "Edit Akun Perkiraan",
-                "nama": "Edit Akun Perkiraan",
-                "keterangan": "Mengubah data akun perkiraan"
-            },
-            {
-                "kode": "Hapus Akun Perkiraan",
-                "nama": "Hapus Akun Perkiraan",
-                "keterangan": "Menghapus akun perkiraan"
-            }
-        ]
-    },
-    {
         "kategori": "Biaya Operasional",
         "fitur": [
             {
@@ -736,11 +711,6 @@
                 "kode": "Lihat Client Secret Google",
                 "nama": "Lihat Client Secret Google",
                 "keterangan": "Menampilkan client secret kredensial Google"
-            },
-            {
-                "kode": "Pengaturan Auto Jurnal",
-                "nama": "Pengaturan Auto Jurnal",
-                "keterangan": "Mengelola pemetaan akun untuk jurnal otomatis"
             }
         ]
     },

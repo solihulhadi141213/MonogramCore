@@ -966,26 +966,6 @@ h6 {
   flex: 1;
 }
 
-/* Samakan tinggi kartu pada halaman pengaturan Auto Jurnal */
-.autojurnal-card-row > [class*="col-"] {
-  display: flex;
-}
-
-.autojurnal-card-row > [class*="col-"] > form {
-  display: flex;
-  flex: 1;
-}
-
-.autojurnal-card-row .card {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-}
-
-.autojurnal-card-row .card-body {
-  flex: 1;
-}
-
 .dashboard .info-card h6 {
   font-size: 28px;
   color: #012970;

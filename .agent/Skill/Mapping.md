@@ -22,7 +22,6 @@ Dokumen ini memetakan direktori dan berkas berdasarkan fungsi aktualnya. Daftar 
 | Dashboard | `_Page/Dashboard/Dashboard.php` | Ringkasan butik, metrik, grafik, dan transaksi terbaru. |
 | Hak akses | `_Page/Akses`, `_Page/AksesEntitas`, `_Page/AksesFitur` | Pengelolaan akun akses, level/entitas, kode fitur, dan relasi akses. |
 | Aktivitas | `_Page/Aktivitas/Aktivitas.php` | Laporan audit aktivitas user per tahun atau bulan: grafik, periode, user, kategori, dan export. |
-| Akun perkiraan | `_Page/AkunPerkiraan/AkunPerkiraan.php` | Pengelolaan akun utama dan akun anak. |
 | Member | `_Page/Anggota/Anggota.php` | Daftar, detail, tambah, edit, hapus, import, dan export member. |
 | Barang | `_Page/Barang/Barang.php` | Master barang, satuan multi, harga jual per kategori, stok, foto, dan cetak label barcode. |
 | Kode batch | `_Page/BarangExpired/BarangExpired.php` | Pencatatan batch dan tanggal kedaluwarsa barang. |
@@ -83,13 +82,6 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Data:** `DataAktivitas.php` (JSON grafik, periode, user, dan kategori), `TabelAktivitas.php` (JSON 10 baris setiap gulir).
 - **Export:** `ProsesExportAktivitas.php` (Excel, atau CSV jika lebih dari 5.000 baris).
 - **Pendukung, dipakai juga oleh MyProfile:** `_FungsiAktivitas.php` (data, tabel, dan export log), `_ModalAktivitas.php` (modal periode dan tabel log), serta `Aktivitas.js`.
-
-### `_Page/AkunPerkiraan` — chart of accounts
-
-- **Halaman dan handler:** `AkunPerkiraan.php`, `AkunPerkiraan.js`.
-- **Form dan modal:** `FormDetailAkunPerkiraan.php`, `FormEditAkun.php`, `FormHapusAkun.php`, `FormTambahAkunPerkiraanAnak.php`, `ModalAkunPerkiraan.php`.
-- **Proses:** `ProsesEditAkun.php`, `ProsesHapusAkun.php`, `ProsesTambahAkunPerkiraan.php`, `ProsesTambahAkunPerkiraanAnak.php`, `ProsesTambahAkunPerkiraanUtama.php`.
-- **Tabel:** `TabelAkunPerkiraan.php`, `TabelAnakAkun.php` menampilkan akun dan hierarki akun anak.
 
 ### `_Page/Anggota` — member
 
