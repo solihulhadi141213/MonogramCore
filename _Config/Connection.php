@@ -62,4 +62,6 @@
     }
 
     // Seluruh waktu di database memakai UTC, termasuk nilai bawaan CURRENT_TIMESTAMP
-    $Conn->query("SET time_zone = '+00:00'");
+    // MariaDB 11.6.2 ke atas: samakan penguncian data dengan MySQL agar penyimpanan bersamaan tidak gagal (error 1020).
+    // Bagian /*M! */ hanya dibaca MariaDB versi tersebut dan diabaikan oleh MySQL.
+    $Conn->query("SET /*M!110602 innodb_snapshot_isolation = OFF, */ time_zone = '+00:00'");
