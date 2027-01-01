@@ -25,6 +25,11 @@
         }
     }
 
+    // Nama file export memuat nama supplier, misalnya Riwayat-Transaksi-Supplier-Batik-ABC.xlsx
+    function NamaFileSupplier($judul) {
+        return trim(preg_replace('/[^A-Za-z0-9]+/', '-', $judul), '-') . '.xlsx';
+    }
+
     // Menyusun syarat pencarian riwayat: [syarat, tipe parameter, parameter]. $peta berisi [pilihan => kolom] dan
     // $semua berisi kolom yang dicari jika pengguna tidak memilih kolom; keduanya hanya berasal dari kode program.
     function SyaratRiwayat($peta, $semua) {

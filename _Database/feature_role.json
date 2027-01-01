@@ -166,6 +166,11 @@
                 "kode": "Export Supplier",
                 "nama": "Export Supplier",
                 "keterangan": "Mengekspor data supplier"
+            },
+            {
+                "kode": "Riwayat Supplier",
+                "nama": "Riwayat Supplier",
+                "keterangan": "Melihat dan mengekspor riwayat transaksi, barang yang dibeli, dan utang toko kepada supplier"
             }
         ]
     },
@@ -276,6 +281,11 @@
                 "kode": "Hapus Biaya Operasional",
                 "nama": "Hapus Biaya Operasional",
                 "keterangan": "Menghapus kategori biaya operasional"
+            },
+            {
+                "kode": "Riwayat Biaya Operasional",
+                "nama": "Riwayat Biaya Operasional",
+                "keterangan": "Melihat dan mengekspor riwayat transaksi setiap jenis biaya operasional"
             }
         ]
     },

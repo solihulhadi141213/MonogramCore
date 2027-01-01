@@ -11,6 +11,9 @@
     if ($IjinDetail) {
         $menu[] = ['ModalDetailSupplier', 'bi-info-circle', 'Detail'];
     }
+    if (IjinAksesSaya($Conn, $SessionIdAkses, 'Riwayat Supplier') === 'Ada') {
+        $menu[] = ['ModalRiwayat', 'bi-clock-history', 'Riwayat Transaksi'];
+    }
     if (IjinAksesSaya($Conn, $SessionIdAkses, 'Edit Supplier') === 'Ada') {
         $menu[] = ['ModalEditSupplier', 'bi-pencil', 'Edit'];
     }

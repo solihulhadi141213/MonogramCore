@@ -7,10 +7,88 @@
     include_once __DIR__ . "/../Laporan/_FungsiLaporan.php";
 
     // Halaman yang memiliki riwayat; setiap jenis memiliki berkas pengaturan _Riwayat<jenis>.php
-    const DAFTAR_RIWAYAT = ['Anggota' => 'Member'];
+    const DAFTAR_RIWAYAT = ['Anggota' => 'Member', 'Supplier' => 'Supplier', 'BiayaOperasional' => 'BiayaOperasional'];
 
     // Riwayat selalu memuat semua waktu
     const SEMUA_WAKTU = ['1000-01-01 00:00:00', '9999-12-31 23:59:59'];
+
+    // Retur ditulis minus karena mengurangi nilai transaksi
+    const TANDA_RIWAYAT = "IF(t.kategori_transaksi LIKE 'Retur%', -1, 1)";
+
+    // Diskon satu transaksi, baik rincian barang maupun rincian biaya operasional
+    const DISKON_RIWAYAT = '(COALESCE((SELECT SUM(r.diskon_rp) FROM transaksi_rincian r WHERE r.id_transaksi = t.id_transaksi), 0)
+        + COALESCE((SELECT SUM(o.diskon) FROM transaksi_rincian_operasional o WHERE o.id_transaksi = t.id_transaksi), 0))';
+
+    // Tab Transaksi; $tanpa berisi kolom yang tidak diperlukan oleh riwayat tersebut
+    function TabTransaksi($syarat, $tanpa = []) {
+        $tanda = TANDA_RIWAYAT;
+        return [
+            'judul'  => 'Transaksi',
+            'dari'   => 'transaksi t',
+            'syarat' => $syarat,
+            'waktu'  => 't.datetime_transaksi',
+            'id'     => 't.id_transaksi',
+            'select' => "t.id_transaksi, t.kategori_transaksi AS kategori, t.datetime_transaksi, t.kode_transaksi, t.nomor_faktur, t.nama_supplier,
+                {$tanda} * " . DISKON_RIWAYAT . " AS diskon, {$tanda} * " . PPN_TRANSAKSI . " AS ppn, {$tanda} * CAST(t.jumlah AS SIGNED) AS jumlah,
+                {$tanda} * CAST(t.pembayaran AS SIGNED) AS dibayar, {$tanda} * CAST(t.selisih AS SIGNED) AS sisa, t.status",
+            'kolom'  => array_diff_key([
+                'datetime_transaksi' => ['Tanggal', 20, 'waktu'],
+                'kode_transaksi'     => ['Kode', 22, 'kode'],
+                'kategori'           => ['Kategori', 18, 'kategori'],
+                'nomor_faktur'       => ['Nomor Faktur', 22, 'teks', true],
+                'nama_supplier'      => ['Supplier', 28, 'teks'],
+                'diskon'             => ['Diskon', 16, 'rupiah'],
+                'ppn'                => ['PPN', 16, 'rupiah'],
+                'jumlah'             => ['Jumlah', 18, 'rupiah'],
+                'dibayar'            => ['Dibayar', 18, 'rupiah'],
+                'sisa'               => ['Sisa', 18, 'rupiah'],
+                'status'             => ['Status', 12, 'status']
+            ], array_flip($tanpa))
+        ];
+    }
+
+    // Tab berisi setiap barang pada transaksi penjualan atau pembelian
+    function TabBarang($judul, $syarat, $tanpa = []) {
+        $tanda = TANDA_RIWAYAT;
+        return [
+            'judul'  => $judul,
+            'dari'   => 'transaksi t JOIN transaksi_rincian r ON r.id_transaksi = t.id_transaksi',
+            'syarat' => $syarat,
+            'waktu'  => 't.datetime_transaksi',
+            'id'     => 'r.id_transaksi_rincian',
+            'select' => "t.id_transaksi, t.kategori_transaksi AS kategori, t.datetime_transaksi, t.kode_transaksi, t.nomor_faktur, r.kode_barang, r.nama_barang, r.harga,
+                {$tanda} * r.qty AS qty, r.satuan, {$tanda} * r.diskon_rp AS diskon, {$tanda} * r.total AS total, {$tanda} * r.ppn_rp AS ppn",
+            'kolom'  => array_diff_key([
+                'datetime_transaksi' => ['Tanggal', 20, 'waktu'],
+                'kode_transaksi'     => ['Kode', 22, 'kode'],
+                'kategori'           => ['Kategori', 18, 'kategori'],
+                'nomor_faktur'       => ['Nomor Faktur', 22, 'teks', true],
+                'kode_barang'        => ['Kode Barang', 18, 'teks', true],
+                'nama_barang'        => ['Barang', 34, 'teks'],
+                'harga'              => ['Harga', 16, 'rupiah'],
+                'qty'                => ['Qty', 10, 'qty'],
+                'satuan'             => ['Satuan', 12, 'label'],
+                'diskon'             => ['Diskon', 16, 'rupiah'],
+                'total'              => ['Total', 18, 'rupiah'],
+                'ppn'                => ['PPN', 16, 'rupiah', true]
+            ], array_flip($tanpa))
+        ];
+    }
+
+    // Menjalankan query ringkasan; $sql memakai satu tanda tanya untuk id data
+    function AmbilRingkasan($Conn, $sql, $id) {
+        $stmt = $Conn->prepare($sql);
+        $stmt->bind_param("i", $id);
+        $stmt->execute();
+        $data = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        return array_map('floatval', $data);
+    }
+
+    // Kartu jumlah transaksi beserta keterangan jumlah retur
+    function KartuJumlahTransaksi($data) {
+        return ['Jumlah Transaksi', 'angka', $data['transaksi'], $data['retur'] > 0 ? 'dan ' . TampilNilai('angka', $data['retur']) . ' retur' : ''];
+    }
 
     // Membaca pengaturan riwayat sebuah halaman; null jika halamannya tidak memiliki riwayat
     function AmbilRiwayat($halaman) {

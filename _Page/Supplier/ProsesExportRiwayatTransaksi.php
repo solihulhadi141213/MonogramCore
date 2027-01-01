@@ -91,7 +91,7 @@
     }
 
     // Menyimpan file ke output
-    $filename = 'Riwayat_Transaksi.xlsx';
+    $filename = NamaFileSupplier('Riwayat Transaksi Supplier ' . $nama_supplier);
     header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     header('Content-Disposition: attachment;filename="' . $filename . '"');
     header('Cache-Control: max-age=0');

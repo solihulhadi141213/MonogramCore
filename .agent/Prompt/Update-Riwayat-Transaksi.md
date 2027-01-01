@@ -79,7 +79,7 @@ Berikut ini adalah rencana pengembangan, update untuk fitur :
 
 # Tahapan
 1. Fondasi dan Member (selesai)
-2. Supplier dan Biaya Operasional
+2. Supplier dan Biaya Operasional (selesai). Riwayat supplier juga memuat biaya operasional yang memakai supplier tersebut.
 3. Kas
 4. Barang dan Kode Batch (S1 dan S3)
 5. Evaluasi dan dokumentasi (S2)

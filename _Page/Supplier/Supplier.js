@@ -345,7 +345,8 @@ $(document).ready(function () {
                 responseType: 'blob' // Menerima file sebagai blob
             },
             success: function (response, status, xhr) {
-                let filename = "Riwayat_Transaksi.xlsx";
+                // Nama file ditentukan oleh server karena memuat nama supplier
+                let filename = ((xhr.getResponseHeader('Content-Disposition') || '').match(/filename="([^"]+)"/) || [])[1] || 'Riwayat-Transaksi.xlsx';
                 let blob = new Blob([response], { type: xhr.getResponseHeader('Content-Type') });
                 let link = document.createElement('a');
                 link.href = window.URL.createObjectURL(blob);

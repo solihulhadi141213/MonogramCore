@@ -10,6 +10,9 @@
     if ($IjinDetail) {
         $menu[] = ['ModalDetailBiayaOperasional', 'bi-info-circle', 'Detail'];
     }
+    if (IjinAksesSaya($Conn, $SessionIdAkses, 'Riwayat Biaya Operasional') === 'Ada') {
+        $menu[] = ['ModalRiwayat', 'bi-clock-history', 'Riwayat Transaksi'];
+    }
     if (IjinAksesSaya($Conn, $SessionIdAkses, 'Edit Biaya Operasional') === 'Ada') {
         $menu[] = ['ModalEditBiayaOperasional', 'bi-pencil', 'Edit'];
     }

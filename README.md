@@ -330,8 +330,10 @@ Setiap laporan memakai tampilan dan kode bersama pada `_Page/Laporan`. Tombol Pe
 Opsi **Riwayat Transaksi** pada dropdown baris tabel membuka modal berisi seluruh transaksi data tersebut, dari yang terbaru. Baris berikutnya dimuat saat tabel digulir. Retur tampil di antara transaksi lain dengan label merah dan nominal minus berwarna merah. Kode transaksi membuka detailnya jika user memiliki izin.
 
 - **Member** (`Page=Anggota`): jumlah transaksi, total belanja, total diskon, dan sisa utang member. Tab Transaksi memuat PPN, pembayaran, dan sisa; tab Barang Dibeli memuat harga dan diskon setiap barang. Jika uang retur belum dikembalikan seluruhnya, utang toko kepada member tampil terpisah. Izin: `Riwayat Member`.
+- **Supplier** (`Page=Supplier`): jumlah transaksi, total pembelian, biaya operasional yang memakai supplier tersebut, total diskon, dan sisa utang toko. Tab Barang Dibeli memuat harga dan diskon setiap barang. Riwayat dengan filter pada halaman detail supplier tetap tersedia, dan nama file exportnya memuat nama supplier. Izin: `Riwayat Supplier`.
+- **Biaya Operasional** (`Page=BiayaOperasional`): jumlah transaksi, total biaya, yang sudah dibayar, dan sisa utang untuk satu jenis biaya. Tab Rincian memuat setiap rincian biaya. Izin: `Riwayat Biaya Operasional`.
 - **Export:** satu file Excel dengan judul spesifik, misalnya `Riwayat Transaksi Member Rina`, ringkasan, dan satu sheet untuk setiap tab. Jika datanya lebih dari 5.000 baris, export berupa CSV berisi tab yang sedang dibuka.
-- **Instalasi lama:** tambahkan kode `Riwayat Member` melalui menu Kode Fitur, lalu berikan kepada entitas dan pengguna yang memerlukannya.
+- **Instalasi lama:** tambahkan kode `Riwayat Member`, `Riwayat Supplier`, dan `Riwayat Biaya Operasional` melalui menu Kode Fitur, lalu berikan kepada entitas dan pengguna yang memerlukannya.
 
 ### Ringkasan Dashboard
 

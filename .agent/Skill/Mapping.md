@@ -158,8 +158,8 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 
 ### `_Page/Riwayat` — riwayat transaksi data master
 
-- **Fungsi:** `_FungsiRiwayat.php` berisi daftar halaman yang memiliki riwayat, ringkasan, dan export; tabelnya memakai `_Page/Laporan/_FungsiLaporan.php`. `_MuatRiwayat.php` memeriksa izin dan data.
-- **Pengaturan:** `_RiwayatMember.php` berisi izin, ringkasan, kolom, dan query. Riwayat baru memerlukan berkas serupa, satu baris pada `DAFTAR_RIWAYAT`, serta pendaftaran pada `_Partial/Modal.php` dan `_Partial/RoutingJs.php`.
+- **Fungsi:** `_FungsiRiwayat.php` berisi daftar halaman yang memiliki riwayat, tab transaksi dan barang, ringkasan, dan export; tabelnya memakai `_Page/Laporan/_FungsiLaporan.php`. `_MuatRiwayat.php` memeriksa izin dan data.
+- **Pengaturan:** `_RiwayatMember.php`, `_RiwayatSupplier.php`, dan `_RiwayatBiayaOperasional.php` berisi izin, ringkasan, kolom, dan query. Riwayat baru memerlukan berkas serupa, satu baris pada `DAFTAR_RIWAYAT`, serta pendaftaran pada `_Partial/Modal.php` dan `_Partial/RoutingJs.php`.
 - **Modal dan data:** `ModalRiwayat.php`, `Riwayat.js`, `DataRiwayat.php` (ringkasan), `TabelRiwayat.php` (baris tab), `ProsesExportRiwayat.php`.
 
 ### `_Page/LaporanKas` — laporan kas
