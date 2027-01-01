@@ -4,8 +4,7 @@
 
     // Status aktif untuk menu dropdown
     $isBarangActive       = in_array($PageMenu, ['KategoriHarga', 'Barang', 'BarangExpired', 'Diskon'], true);
-    $isRekapitulasiActive = in_array($PageMenu, ['RekapAnggota', 'RekapStok', 'RekapTransaksi', 'RekapJualBeli'], true);
-    $isKeuanganActive     = in_array($PageMenu, ['Jurnal', 'BukuBesar', 'NeracaSaldo', 'LabaRugi', 'UtangPiutang'], true);
+    $isRekapitulasiActive = in_array($PageMenu, ['RekapBiayaOperasional'], true);
     $isPengaturanActive   = in_array($PageMenu, ['SettingGeneral', 'SettingEmail'], true);
     $isAksesActive        = in_array($PageMenu, ['AksesFitur', 'AksesEntitas', 'Akses'], true);
 ?>
@@ -120,57 +119,8 @@
             </a>
             <ul id="rekapitulasi-nav" class="nav-content collapse <?php echo $isRekapitulasiActive ? "show" : ""; ?>" data-bs-parent="#sidebar-nav">
                 <li>
-                    <a href="index.php?Page=RekapAnggota" class="<?php echo ($PageMenu === "RekapAnggota") ? "active" : ""; ?>">
-                        <i class="bi bi-circle"></i><span>Member</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="index.php?Page=RekapStok" class="<?php echo ($PageMenu === "RekapStok") ? "active" : ""; ?>">
-                        <i class="bi bi-circle"></i><span>Stok Barang</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="index.php?Page=RekapTransaksi" class="<?php echo ($PageMenu === "RekapTransaksi") ? "active" : ""; ?>">
+                    <a href="index.php?Page=RekapBiayaOperasional" class="<?php echo ($PageMenu === "RekapBiayaOperasional") ? "active" : ""; ?>">
                         <i class="bi bi-circle"></i><span>Biaya Operasional</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="index.php?Page=RekapJualBeli" class="<?php echo ($PageMenu === "RekapJualBeli") ? "active" : ""; ?>">
-                        <i class="bi bi-circle"></i><span>Penjualan/Pembelian</span>
-                    </a>
-                </li>
-            </ul>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link <?php echo $isKeuanganActive ? "" : "collapsed"; ?>" data-bs-target="#keuangan-nav" data-bs-toggle="collapse" href="javascript:void(0);">
-                <i class="bi bi-bar-chart-line"></i>
-                <span>Keuangan</span>
-                <i class="bi bi-chevron-down ms-auto"></i>
-            </a>
-            <ul id="keuangan-nav" class="nav-content collapse <?php echo $isKeuanganActive ? "show" : ""; ?>" data-bs-parent="#sidebar-nav">
-                <li>
-                    <a href="index.php?Page=Jurnal" class="<?php echo ($PageMenu === "Jurnal") ? "active" : ""; ?>">
-                        <i class="bi bi-circle"></i><span>Jurnal</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="index.php?Page=BukuBesar" class="<?php echo ($PageMenu === "BukuBesar") ? "active" : ""; ?>">
-                        <i class="bi bi-circle"></i><span>Buku Besar</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="index.php?Page=NeracaSaldo" class="<?php echo ($PageMenu === "NeracaSaldo") ? "active" : ""; ?>">
-                        <i class="bi bi-circle"></i><span>Neraca Saldo</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="index.php?Page=LabaRugi" class="<?php echo ($PageMenu === "LabaRugi") ? "active" : ""; ?>">
-                        <i class="bi bi-circle"></i><span>Laba/Rugi</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="index.php?Page=UtangPiutang" class="<?php echo ($PageMenu === "UtangPiutang") ? "active" : ""; ?>">
-                        <i class="bi bi-circle"></i><span>Utang/Piutang</span>
                     </a>
                 </li>
             </ul>

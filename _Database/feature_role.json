@@ -623,24 +623,19 @@
         "kategori": "Laporan Rekapitulasi",
         "fitur": [
             {
-                "kode": "Rekap Member",
-                "nama": "Rekap Member",
-                "keterangan": "Menampilkan dan mencetak rekapitulasi data member"
-            },
-            {
-                "kode": "Rekap Stok Barang",
-                "nama": "Rekap Stok Barang",
-                "keterangan": "Menampilkan dan mencetak rekapitulasi stok barang"
-            },
-            {
                 "kode": "Rekap Biaya Operasional",
                 "nama": "Rekap Biaya Operasional",
-                "keterangan": "Menampilkan dan mencetak rekapitulasi biaya operasional"
+                "keterangan": "Menampilkan dan mengekspor rekapitulasi biaya operasional"
             },
             {
-                "kode": "Rekap Penjualan Pembelian",
-                "nama": "Rekap Penjualan Pembelian",
-                "keterangan": "Menampilkan dan mencetak rekapitulasi penjualan dan pembelian"
+                "kode": "Rekap Pembelian",
+                "nama": "Rekap Pembelian",
+                "keterangan": "Menampilkan dan mengekspor rekapitulasi pembelian dan retur pembelian"
+            },
+            {
+                "kode": "Rekap Penjualan",
+                "nama": "Rekap Penjualan",
+                "keterangan": "Menampilkan dan mengekspor rekapitulasi penjualan dan retur penjualan"
             }
         ]
     },
@@ -648,49 +643,24 @@
         "kategori": "Laporan Keuangan",
         "fitur": [
             {
-                "kode": "Daftar Jurnal",
-                "nama": "Daftar Jurnal",
-                "keterangan": "Menampilkan daftar jurnal keuangan"
+                "kode": "Laporan Kas",
+                "nama": "Laporan Kas",
+                "keterangan": "Menampilkan dan mengekspor laporan uang masuk dan keluar setiap kas"
             },
             {
-                "kode": "Tambah Jurnal",
-                "nama": "Tambah Jurnal",
-                "keterangan": "Menambahkan entri jurnal manual"
-            },
-            {
-                "kode": "Edit Jurnal",
-                "nama": "Edit Jurnal",
-                "keterangan": "Mengubah entri jurnal"
-            },
-            {
-                "kode": "Hapus Jurnal",
-                "nama": "Hapus Jurnal",
-                "keterangan": "Menghapus entri jurnal"
-            },
-            {
-                "kode": "Laporan Buku Besar",
-                "nama": "Laporan Buku Besar",
-                "keterangan": "Menampilkan laporan buku besar per akun"
-            },
-            {
-                "kode": "Laporan Neraca Saldo",
-                "nama": "Laporan Neraca Saldo",
-                "keterangan": "Menampilkan dan mencetak laporan neraca saldo"
+                "kode": "Laporan Estimasi Laba",
+                "nama": "Laporan Estimasi Laba",
+                "keterangan": "Menampilkan dan mengekspor estimasi laba penjualan. Harga pokok barang ikut terlihat"
             },
             {
                 "kode": "Laporan Laba Rugi",
                 "nama": "Laporan Laba Rugi",
-                "keterangan": "Menampilkan dan mengekspor laporan laba rugi"
+                "keterangan": "Menampilkan dan mengekspor laporan laba rugi. Harga pokok barang ikut terlihat"
             },
             {
                 "kode": "Daftar Utang Piutang",
                 "nama": "Daftar Utang Piutang",
-                "keterangan": "Menampilkan daftar utang dan piutang"
-            },
-            {
-                "kode": "Bayar Utang Piutang",
-                "nama": "Bayar Utang Piutang",
-                "keterangan": "Mencatat pembayaran utang dan piutang"
+                "keterangan": "Menampilkan dan mengekspor laporan utang pembelian dan piutang penjualan"
             }
         ]
     },

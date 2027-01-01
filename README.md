@@ -54,9 +54,9 @@ Seluruh pustaka dimuat secara lokal pada direktori `vendor/` (Composer) dan `nod
 
 - **Autentikasi & Keamanan**: `Login`, `Logout`, `ResetPassword`, `MyProfile`
 - **Kontrol Akses (RBAC)**: `Akses`, `AksesEntitas`, `AksesFitur`, `Aktivitas`
-- **Master Data & Inventori**: `KategoriHarga`, `Barang`, `BarangExpired`, `Diskon`, `StockOpename`, `Supplier`, `Kas`, `BiayaOperasional`, `Anggota`, `AnggotaKeluarMasuk`, `RiwayatAnggota`, `RekapAnggota`
-- **Transaksi Operasional**: `Penjualan`, `Pembelian`, `MutasiKas`, `TransaksiOperasional`, `TransaksiJualBeli`, `Pembayaran`, `UtangPiutang`, `CetakInvoice`, `RekapTransaksi`, `RekapJualBeli`, `RekapitulasiTransaksi`
-- **Akuntansi & Laporan Keuangan**: `AkunPerkiraan`, `Jurnal`, `BukuBesar`, `NeracaSaldo`, `LabaRugi`
+- **Master Data & Inventori**: `KategoriHarga`, `Barang`, `BarangExpired`, `Diskon`, `StockOpename`, `Supplier`, `Kas`, `BiayaOperasional`, `Anggota`, `AnggotaKeluarMasuk`, `RiwayatAnggota`
+- **Transaksi Operasional**: `Penjualan`, `Pembelian`, `MutasiKas`, `TransaksiOperasional`, `RekapitulasiTransaksi`
+- **Akuntansi & Laporan Keuangan**: `AkunPerkiraan`, `Laporan`, `RekapBiayaOperasional`
 - **Pengaturan & Utilitas**: `Dashboard`, `SettingGeneral`, `SettingService`, `Dokumentasi`, `Help`, `Version`, `Error`
 
 ### Halaman Login
@@ -292,11 +292,21 @@ Halaman Bantuan (`index.php?Page=Help`) menampilkan dokumentasi dari `IndexDokum
 - **Pencarian navbar:** mencari pada judul, kategori, deskripsi, dan isi konten, mulai dari 2 karakter. Jika lebih dari satu kata, semuanya harus ditemukan.
 - **Instalasi lama:** tabel `help` tidak dipakai lagi. Pastikan isinya sudah tidak diperlukan, lalu hapus dengan `DROP TABLE help`.
 
+### Laporan
+
+Setiap laporan memakai tampilan dan kode bersama pada `_Page/Laporan`. Tombol Periode memilih tahunan (baris tabel berupa bulan) atau bulanan (baris tabel berupa tanggal), dengan batas waktu sesuai zona waktu user. Periode tanpa transaksi tetap tampil dengan nilai 0.
+
+- **Rekapitulasi Biaya Operasional** (`index.php?Page=RekapBiayaOperasional`): jumlah transaksi, jumlah biaya, yang sudah dibayar, dan yang belum dibayar. Pengelompokan memakai tanggal transaksi.
+- **Rincian:** klik baris tabel untuk membuka transaksinya, 10 baris setiap kali digulir. Kode transaksi membuka detailnya jika user memiliki izin.
+- **Export:** tabel rekap ke Excel, sedangkan rincian ke Excel sampai 5.000 baris dan selebihnya ke CSV.
+- **Izin:** satu izin untuk setiap laporan. Izin Laporan Estimasi Laba dan Laporan Laba Rugi membuat harga pokok barang ikut terlihat.
+- **Instalasi lama:** izin laporan lama (Rekap Member, Rekap Stok Barang, Rekap Penjualan Pembelian, Jurnal, Buku Besar, Neraca Saldo, dan Bayar Utang Piutang) tidak dipakai lagi. Hapus melalui menu Kode Fitur, lalu tambahkan kode baru sesuai `_Database/feature_role.json`.
+
 ### Ringkasan Dashboard
 
 Dashboard menampilkan ringkasan Barang, Penjualan, Pembelian, dan Operasional dengan animasi angka. Grafik area merangkum penjualan dan pembelian per bulan pada tahun berjalan berdasarkan zona waktu yang tercatat saat user login pada `akses_login.local_timezone_user`. Kartu profil menampilkan tanggal, jam digital 24 jam, dan zona waktu dalam satu panel. Dashboard juga menampilkan identitas serta kontak perusahaan dari pengaturan umum, sepuluh transaksi terbaru untuk tiap kelompok penjualan, pembelian, dan operasional, serta hingga sepuluh barang yang stoknya sudah mencapai batas minimum. Data ringkasan diperbarui otomatis setiap 15 detik dan hanya diberikan kepada pengguna yang sudah login; pembaruan otomatis ini tidak memperpanjang masa berlaku login.
 
-Susunan menu samping mengikuti `.agent/Prompt/Menu.md`. Menu Logout menampilkan modal konfirmasi yang sama dengan menu profil. Halaman `AkunPerkiraan` tidak ditampilkan pada menu, sedangkan `RekapStok` sudah ada di menu tetapi halamannya belum dibuat sehingga masih menampilkan Dashboard. Menu samping memakai latar `#134848`, logo pada bagian atas, teks putih, heading segmen `#4FA2A2`, dan penanda menu aktif berwarna `#FFF9F2` dengan teks `#134848`. Navbar memakai latar `#0C2C2C`, tombol toggle bundar di tepi sidebar, pencarian, ikon lonceng notifikasi, dan avatar profil tanpa nama pada baris navbar. Saat sidebar ditutup di desktop, ikon toggle berubah arah dan logo bergeser keluar dari layar.
+Susunan menu samping mengikuti `.agent/Prompt/Menu.md`. Menu Logout menampilkan modal konfirmasi yang sama dengan menu profil. Halaman `AkunPerkiraan` tidak ditampilkan pada menu. Menu laporan ditampilkan setelah halamannya selesai dibuat. Menu samping memakai latar `#134848`, logo pada bagian atas, teks putih, heading segmen `#4FA2A2`, dan penanda menu aktif berwarna `#FFF9F2` dengan teks `#134848`. Navbar memakai latar `#0C2C2C`, tombol toggle bundar di tepi sidebar, pencarian, ikon lonceng notifikasi, dan avatar profil tanpa nama pada baris navbar. Saat sidebar ditutup di desktop, ikon toggle berubah arah dan logo bergeser keluar dari layar.
 
 Form tambah dan edit member memakai susunan field yang konsisten serta dropzone foto bergaris putus-putus biru. File dapat dipilih lewat dialog atau diseret ke area dropzone. Proses edit memvalidasi ID, nama, tanggal, status, format email, keunikan email/kontak, dan tipe MIME serta ukuran foto sebelum menyimpan perubahan. Jika foto baru berhasil disimpan, foto lama yang tidak digunakan member lain akan dihapus.
 

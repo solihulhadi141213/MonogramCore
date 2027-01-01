@@ -2239,6 +2239,16 @@ body .title_page_app {
   padding-right: 0;
 }
 
+/* Seluruh baris tabel rekap dapat diklik */
+.baris-laporan {
+  cursor: pointer;
+}
+
+.baris-laporan .btn-link {
+  font-size: inherit;
+  text-transform: none;
+}
+
 /* Select2 disamakan dengan form-control */
 .select2-container--default .select2-selection--single {
   height: calc(1.5em + 0.75rem + 2px);

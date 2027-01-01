@@ -28,34 +28,24 @@ Dokumen ini memetakan direktori dan berkas berdasarkan fungsi aktualnya. Daftar 
 | Kode batch | `_Page/BarangExpired/BarangExpired.php` | Pencatatan batch dan tanggal kedaluwarsa barang. |
 | Diskon | `_Page/Diskon/Diskon.php` | Diskon barang per periode, untuk semua pembeli atau khusus member. |
 | Dokumentasi | `_Page/Dokumentasi/Dokumentasi.php` | Petunjuk penggunaan aplikasi yang disimpan dalam file JSON. |
-| Buku besar | `_Page/BukuBesar/BukuBesar.php` | Rincian mutasi akun dan cetak buku besar. |
 | Biaya operasional | `_Page/BiayaOperasional/BiayaOperasional.php` | Master jenis biaya operasional. |
-| Cetak invoice | `_Page/CetakInvoice/CetakInvoice.php` | Render invoice langsung atau berdasarkan transaksi. |
 | Error | `_Page/Error` | Halaman error, akses ditolak, halaman tidak ditemukan, dan status belum tersedia. |
 | Bantuan | `_Page/Help/Help.php` | Tampilan dokumentasi untuk semua pengguna yang login. |
-| Jurnal | `_Page/Jurnal/Jurnal.php` | Jurnal manual/otomatis, pencarian, perubahan, penghapusan, dan export. |
-| Laba rugi | `_Page/LabaRugi/LabaRugi.php` | Laporan laba rugi dan cetak laporan. |
 | Login | `_Page/Login/Login.php` | Form login dan autentikasi. |
 | Logout | `_Page/Logout/ProsesLogout.php` | Mengakhiri sesi akses. |
 | Profil | `_Page/MyProfile/MyProfile.php` | Identitas, foto, email, dan kata sandi pengguna aplikasi yang sedang login. |
-| Neraca saldo | `_Page/NeracaSaldo/NeracaSaldo.php` | Laporan saldo akun dan cetak neraca. |
 | Kategori harga | `_Page/KategoriHarga/KategoriHarga.php` | Master kategori harga jual barang. |
 | Kas | `_Page/Kas/Kas.php` | Data kas tunai dan rekening bank perusahaan, export. |
 | Mutasi kas | `_Page/MutasiKas/MutasiKas.php` | Pemindahan uang antar kas dan saldo awal kas. |
 | Transaksi operasional | `_Page/TransaksiOperasional/TransaksiOperasional.php` | Pencatatan biaya operasional, rincian, pembayaran, dan utang. |
-| Pembayaran | `_Page/Pembayaran/Pembayaran.php` | Pencatatan, konfirmasi, edit, hapus, dan export pembayaran. |
 | Pembelian | `_Page/Pembelian/Pembelian.php` | Daftar dan detail pembelian serta retur pembelian. |
 | Penjualan | `_Page/Penjualan/Penjualan.php` | Daftar, detail, nota, dan export penjualan serta retur, dan pengaturan PPN bawaan. |
-| Rekap member | `_Page/RekapAnggota/RekapAnggota.php` | Rekap dan cetak data member. |
-| Rekap jual beli | `_Page/RekapJualBeli/RekapJualBeli.php` | Rekap dan grafik transaksi penjualan/pembelian, ekspor PDF/Excel. |
-| Rekap operasional | `_Page/RekapTransaksi/RekapTransaksi.php` | Grafik dan export rekap transaksi operasional. |
+| Rekap biaya operasional | `_Page/RekapBiayaOperasional/RekapBiayaOperasional.php` | Grafik, tabel, rincian, dan export biaya operasional per tahun atau bulan. |
 | Reset password | `_Page/ResetPassword` | Permintaan lupa password dan penyimpanan password baru. |
 | Pengaturan umum | `_Page/SettingGeneral/SettingGeneral.php` | Identitas perusahaan/butik dan logo. |
 | Email gateway | `_Page/SettingService/SettingService.php` | Daftar profil email gateway, profil aktif, password terenkripsi, dan uji kirim email (`Page=SettingEmail`). |
 | Stok opname | `_Page/StockOpename/StockOpename.php` | Sesi stok opname, hasil hitung per barang, scan kode, export, lembar hitung, dan import. |
 | Supplier | `_Page/Supplier/Supplier.php` | Data supplier, import/export, riwayat transaksi dan rincian barang. |
-| Transaksi jual beli | `_Page/TransaksiJualBeli/TransaksiJualBeli.php` | Alur transaksi gabungan penjualan/pembelian, pembayaran, rincian, jurnal, dan hitungan. |
-| Utang/piutang | `_Page/UtangPiutang/UtangPiutang.php` | Pemantauan transaksi kredit dan pencatatan pembayaran piutang/utang. |
 
 ## Inventaris berkas per fitur
 
@@ -119,15 +109,6 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Form dan tabel:** `FormTambahKodeBatch.php`, `FormDetailKodeBatch.php`, `FormEditKodeBatch.php`, `FormHapusKodeBatch.php`, `FormExportKodeBatch.php`, `TabelKodeBatch.php`.
 - **Proses:** `ProsesTambahKodeBatch.php`, `ProsesEditKodeBatch.php`, `ProsesHapusKodeBatch.php`, `ProsesExportKodeBatch.php`, `ProsesTemplateKodeBatch.php`, `ProsesImportKodeBatch.php`.
 
-### `_Page/BukuBesar` — buku besar
-
-- `BukuBesar.php` dan `BukuBesar.js` membentuk halaman laporan dan handler; `ModalBukuBesar.php` menampilkan modal pilih/detail.
-- `PilihAkunPerkiraan.php`, `TabelBukuBesar.php`, `FormDetailTransaksi.php` menyajikan akun dan transaksi; `ProsesCetakBukuBesar.php` menghasilkan dokumen cetak.
-
-### `_Page/CetakInvoice` — invoice transaksi
-
-- `CetakInvoice.php` menyiapkan endpoint cetak invoice; `CetakInvoiceByTransaksi.php` mengambil transaksi berdasarkan identitas transaksi yang diminta.
-
 ### `_Page/Dashboard` — ringkasan utama
 
 - `Dashboard.php` merender dashboard; `Dashboard.js` memuat data dan memperbarui tampilan. `_ValidasiSesi.php` mewajibkan login pada semua berkas data. Angka penjualan, pembelian, dan biaya operasional berasal dari tabel `transaksi`.
@@ -158,18 +139,22 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - `Help.php` menampilkan label kategori, card, dan paging; `_DetailHelp.php` menampilkan detail (parameter `id`). Keduanya hanya membaca data melalui `_Page/Dokumentasi/_FungsiDokumentasi.php`.
 - `PilihanBantuan.php` melayani pencarian Select2 pada navbar (`_Partial/DashboardSearch.php`, skrip di `assets/js/main.js`).
 
-### `_Page/Jurnal` — jurnal umum
-
-- **Halaman dan UI:** `Jurnal.php`, `Jurnal.js`, `ModalJurnal.php`, `FormDetailJurnal.php`, `FormEditJurnal.php`, `FormEditJurnalManual.php`, `FormFilter.php`, `FormHapusJurnal.php`, `FormTambahJurnal.php`.
-- **Proses:** `ProsesEditJurnal.php`, `ProsesEditJurnal_v3.php`, `ProsesExport.php`, `ProsesHapusJurnal.php`, `ProsesHapusJurnal_v3.php`, `ProsesTambahJurnal.php`.
-- **Data:** `TabelJurnal.php` menampilkan daftar jurnal. Berkas dengan akhiran `_v3` adalah versi proses yang masih tersimpan terpisah; rujuk router/handler sebelum mengubahnya.
-
 ### `_Page/BiayaOperasional` — jenis biaya operasional
 
 - **Halaman dan handler:** `BiayaOperasional.php`, `BiayaOperasional.js`, `ModalBiayaOperasional.php`.
 - **Pendukung:** `_FungsiBiayaOperasional.php` (penguncian data dan salin nama ke transaksi), `_FieldBiayaOperasional.php`, `_InputBiayaOperasional.php`, `_RingkasanBiayaOperasional.php`. Memakai juga `_Page/Akses/_ValidasiRequest.php` dan `_FungsiAkses.php`.
 - **Form:** `FormTambahBiayaOperasional.php`, `FormDetailBiayaOperasional.php`, `FormEditBiayaOperasional.php`, `FormHapusBiayaOperasional.php`.
 - **Proses dan tabel:** `ProsesTambahBiayaOperasional.php`, `ProsesEditBiayaOperasional.php`, `ProsesHapusBiayaOperasional.php`, `TabelBiayaOperasional.php`.
+
+### `_Page/Laporan` — kode bersama seluruh laporan
+
+- **Fungsi:** `_FungsiLaporan.php` berisi daftar laporan, periode, perhitungan, tabel rincian, dan export; `_MuatLaporan.php` memeriksa laporan dan izinnya.
+- **Halaman dan UI:** `_HalamanLaporan.php`, `ModalLaporan.php`, `Laporan.js`.
+- **Data:** `DataLaporan.php` (grafik, kartu, dan tabel), `RincianLaporan.php` (isi modal), `ProsesExportLaporan.php` (Excel/CSV).
+
+### `_Page/RekapBiayaOperasional` — rekapitulasi biaya operasional
+
+- `RekapBiayaOperasional.php` adalah halaman; `_RekapBiayaOperasional.php` berisi izin, kolom, dan query laporan.
 
 ### `_Page/KategoriHarga` — kategori harga jual
 
@@ -199,10 +184,6 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Export dan cetak:** `FormExportTransaksiOperasional.php`, `ProsesExportTransaksiOperasional.php` (Excel dua sheet), `ProsesCetakTransaksiOperasional.php` (PDF).
 - **Pembayaran:** `FormPembayaranOperasional.php` (daftar), `_FieldPembayaranOperasional.php`, `_FieldTempoOperasional.php`, serta `Form` dan `Proses` untuk `TambahPembayaranOperasional.php`, `EditPembayaranOperasional.php`, dan `HapusPembayaranOperasional.php`.
 
-### `_Page/LabaRugi` — laporan laba rugi
-
-- `LabaRugi.php` merender laporan; `LabaRugi.js` menangani kontrol UI; `ModalLabaRugi.php` berisi modal; `TabelLabaRugi.php` menyajikan data; `CetakLabaRugi.php` membuat versi cetak.
-
 ### `_Page/Login` — autentikasi
 
 - `Login.php` menyediakan layar login; `login.js` menangani interaksi client; `ProsesLogin.php` memvalidasi kredensial dan membuat sesi login.
@@ -217,17 +198,6 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Aktivitas sendiri:** `DataAktivitasProfil.php`, `TabelAktivitasProfil.php`, `ProsesExportAktivitasProfil.php`, memakai berkas pendukung `_Page/Aktivitas`.
 - **Form:** `FormUbahFotoProfil.php`, `FormUbahIdentitasProfil.php`, `FormUbahPasswordProfil.php`.
 - **Proses:** `ProsesUbahFotoProfil.php`, `ProsesUbahIdentitasProfil.php`, `ProsesUbahPasswordProfil.php`.
-
-### `_Page/NeracaSaldo` — neraca saldo
-
-- `NeracaSaldo.php`, `NeracaSaldo.js`, `ModalNeracaSaldo.php` membentuk halaman dan interaksi; `TabelNeracaSaldo.php` menyusun saldo; `ProsesCetakNeraca.php` membuat dokumen cetak.
-
-### `_Page/Pembayaran` — pembayaran
-
-- **Halaman dan UI:** `Pembayaran.php`, `PembayaranHome.php`, `Pembayaran.js`, `ModalPembayaran.php`, `TambahPembayaran.php`, `EditPembayaran.php`, `ExportPembayaran.php`.
-- **Form:** `FormDeletePembayaran.php`, `FormDetailPembayaran.php`, `FormEditPembayaran.php`, `FormFilterKeyword.php`, `FormKeywordAnggota.php`, `FormKeywordTransaksi.php`, `FormKonfirmasiAnggota.php`, `FormKonfirmasiSupplier.php`, `FormKonfirmasiTransaksi.php`, `FormPilihAnggota.php`, `FormPilihSupplier.php`, `FormPilihTransaksi.php`, `FormTambahPembayaran.php`.
-- **Proses dan lookup:** `ProsesEditPembayaran.php`, `ProsesHapusPembayaran.php`, `ProsesSimpanPembayaran.php`, `PutGetIdAnggota.php`, `PutGetIdSupplier.php`, `PutGetMetode.php`, `PutIdTransaksi.php`.
-- **Tabel:** `TabelPembayaran.php` menampilkan data pembayaran.
 
 ### `_Page/Pembelian` — pembelian dan retur pembelian
 
@@ -257,22 +227,6 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Export:** `FormExportPenjualan.php`, `ProsesExportPenjualan.php` (memakai `_Page/Barang/_FungsiExcel.php`).
 - **Pemeriksaan data:** `PemeriksaanPenjualan.php` dan `_PemeriksaanTransaksi.php` yang dipakai bersama Pembelian (hanya membaca; mencocokkan jumlah, pembayaran, kas, retur, dan stok).
 - **Pengaturan PPN:** `FormPengaturanPenjualan.php`, `ProsesPengaturanPenjualan.php`.
-
-### `_Page/RekapAnggota` — laporan member
-
-- `RekapAnggota.php`, `RekapAnggota.js`, `ModalRekapAnggota.php` adalah halaman, handler, dan modal.
-- `TabelRekapAnggota.php` menyajikan rekap; `FormCetakDataRekap.php`, `ProsesCetakDataRekap.php` menyiapkan dan menghasilkan dokumen cetak.
-
-### `_Page/RekapJualBeli` — rekap penjualan/pembelian
-
-- `RekapJualBeli.php`, `RekapJualBeli.js`, `ModalRekapJualBeli.php` adalah halaman, handler, dan modal.
-- `MenampilkanJudulGrafik.php`, `ProsesGrafikJualBeli.php`, `TabelRekapJualBeli.php` membentuk grafik dan tabel.
-- `ProsesCetakExcel.php`, `ProsesCetakPdf.php` menghasilkan laporan unduhan.
-
-### `_Page/RekapTransaksi` — rekap transaksi operasional
-
-- `RekapTransaksi.php`, `RekapTransaksi.js`, `ModalRekapTransaksi.php` menangani halaman, interaksi, dan modal.
-- `MenampilkanJudulGrafik.php`, `ProsesMenampilkanGrafikTransaksi.php`, `ProsesExportTransaksi.php` menyediakan judul/grafik dan export.
 
 ### `_Page/ResetPassword` — pemulihan akun
 
@@ -308,21 +262,6 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Form:** `FormTambahSupplier.php`, `FormDetailSupplier.php`, `FormEditSupplier.php`, `FormHapusSupplier.php`, `FormExportSupplier.php`, `FormFilterKeywordRiwayatTransaksi.php` (isian kata kunci untuk kedua riwayat).
 - **Proses:** `ProsesTambahSupplier.php`, `ProsesEditSupplier.php`, `ProsesHapusSupplier.php`, `ProsesImportSupplier.php`, `ProsesExportSupplier.php`, `ProsesExportRiwayatRincianTransaksi.php`, `ProsesExportRiwayatTransaksi.php`.
 - **Tabel, data, dan berkas:** `TabelSupplier.php`, `TabelRiwayatRincianTransaksi.php` (rincian barang pembelian dan retur), `TabelRiwayatTransaksi.php`, `_detail_supplier.php`, `Template-Supplier.xlsx`.
-
-### `_Page/TransaksiJualBeli` — transaksi gabungan
-
-- **Halaman/UI:** `Transaksi.php`, `TransaksiHome.php`, `Transaksi.js`, `ModalTransaksi.php`, `TambahTransaksi.php`, `EditTransaksi.php`, `DetailTransaksi.php`, `ExportTransaksi.php`.
-- **Form dan pemilihan data:** `FormBatalkanTransaksi.php`, `FormDeletePembayaran.php`, `FormDeleteRincian.php`, `FormDeleteTransaksi.php`, `FormDetailPembayaran.php`, `FormDetailTransaksi.php`, `FormEditPembayaran.php`, `FormEditRincianBarang.php`, `FormEditRincianLainnya.php`, `FormFilterKeyword.php`, `FormHapusSemuaJurnal.php`, `FormHapusSemuaPembayaran.php`, `FormKategoriHarga.php`, `FormKunjungan.php`, `FormPasien.php`, `FormResetSettingAutoJurnal.php`, `FormSettingAutoJurnal.php`, `FormSupplier.php`, `FormTambahJurnal.php`, `FormTambahPembayaran.php`, `FormTambahPpn.php`, `FormTambahPpnEdit.php`, `FormTambahRincianBarang.php`, `FormTambahRincianLainnya.php`, `PilihSupplier.php`, `MenampilkanKonfirmasiAnggota.php`, `MenampilkanKonfirmasiSupplier.php`.
-- **Hitungan dan jurnal:** `HitungJumlahRincian.php`, `HitungJumlahRincian2.php`, `HitungJumlahRincian3.php`, `HitungKembalian.php`, `HitungKembalianEdit.php`, `HitungPpnPersen.php`, `HitungPpnRp.php`, `PertimbangkanStatus.php`, `JurnalPembelianLunas.php`, `JurnalPembelianPiutang.php`, `JurnalPembelianUtang.php`, `JurnalPendaftaranLunas.php`, `JurnalPendaftaranPiutang.php`, `JurnalPendaftaranUtang.php`, `JurnalPenjualanLunas.php`, `JurnalPenjualanPiutang.php`, `JurnalPenjualanUtang.php`, `TombolAutoJurnal.php`.
-- **Proses:** `ProsesBatalkanTransaksi.php`, `ProsesCariHargaBarang.php`, `ProsesEditPembayaran.php`, `ProsesEditRincianBarang.php`, `ProsesEditRincianLainnya.php`, `ProsesEditTransaksi.php`, `ProsesHapusPembayaran.php`, `ProsesHapusRincianTindakan.php`, `ProsesHapusSemuaJurnal.php`, `ProsesHapusSemuaPembayaran.php`, `ProsesHapusTransaksi.php`, `ProsesResetAutoJurnal.php`, `ProsesSettingAutoJurnal.php`, `ProsesTambahPembayaran.php`, `ProsesTambahPpn.php`, `ProsesTambahRincianBarang.php`, `ProsesTambahRincianLainnya.php`, `ProsesTambahRincianTindakan.php`, `ProsesTambahTransaksi.php`, `PutIdAnggota.php`, `PutIdSupplier.php`.
-- **Tabel:** `TabelAnggota.php`, `TabelBarangTindakan.php`, `TabelJurnal.php`, `TabelPembayaran.php`, `TabelRincian.php`, `TabelSupplier.php`, `TabelTransaksi.php`.
-
-### `_Page/UtangPiutang` — piutang dan utang transaksi
-
-- `UtangPiutang.php`, `UtangPiutangHome.php`, `UtangPiutang.js`, `ModalUtangPiutang.php` menjadi halaman dan antarmuka.
-- `FormDetailPembayaran.php`, `FormEditPembayaran.php`, `FormFilterPenjualan.php`, `FormFilterRiwayatPembayaran.php`, `FormHapusPembayaran.php`, `FormModeData.php`, `ListPembayaranPenjualanMultiple.php`, `RiwayatPembayaran.php` menyajikan form dan rincian pembayaran.
-- `ProsesEditPembayaran.php`, `ProsesEportRiwayatPembayaran.php`, `ProsesHapusPembayaran.php`, `ProsesPembayaranPenjualanMultiple.php`, `ProsesPembayaranPiutangPenjualan.php` memproses pembayaran dan export.
-- `TabelRiwayatPembayaran.php`, `TabelUtangPiutangPenjualan.php` menampilkan transaksi kredit dan riwayat pembayaran.
 
 ## Cara memelihara peta
 

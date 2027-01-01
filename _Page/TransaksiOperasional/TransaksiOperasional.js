@@ -9,6 +9,12 @@ $(document).ready(function () {
     FormAjax.modal({ modal: '#ModalDetailTransaksiOperasional', target: '#FormDetailTransaksiOperasional', url: folder + 'FormDetailTransaksiOperasional.php', kunci: 'id_transaksi' });
     FormAjax.modal({ modal: '#ModalDetailBiayaOperasional', target: '#FormDetailBiayaOperasional', url: '_Page/BiayaOperasional/FormDetailBiayaOperasional.php', kunci: 'id_biaya_operasional' });
 
+    // Alamat dengan parameter detail langsung membuka modal detail, misalnya dari halaman laporan
+    var idDetail = new URLSearchParams(window.location.search).get('detail');
+    if (/^\d+$/.test(idDetail || '')) {
+        $('#ModalDetailTransaksiOperasional').modal('show', $('<a>').attr('data-id', idDetail)[0]);
+    }
+
     // Modal dan proses tambah, edit, serta hapus; setelah menambah, tabel kembali ke halaman pertama
     $.each({ Tambah: 'disimpan', Edit: 'diperbarui', Hapus: 'dihapus' }, function (aksi, hasil) {
         var nama = aksi + 'TransaksiOperasional';
