@@ -1,7 +1,7 @@
 <?php
     // Validasi sesi dan izin membuka daftar penjualan
     $KodeIzin   = 'Daftar Penjualan';
-    $KolomTabel = 9;
+    $KolomTabel = 10;
     include "../Akses/_ValidasiRequest.php";
     include "_FungsiPenjualan.php";
 
@@ -16,7 +16,7 @@
 
     // Teks yang dapat diklik untuk membuka modal detail
     $tautan = fn($modal, $id, $teks) => '<a href="javascript:void(0);" class="text text-decoration-underline fw-semibold" data-bs-toggle="modal" data-bs-target="#' . $modal . '" data-id="' . (int)$id . '">' . $teks . '</a>';
-    foreach (DataTabel($Conn, 't.*', SUMBER_PENJUALAN, CARI_PENJUALAN, 'id_transaksi', 9, SyaratPenjualan(), URUTAN_PENJUALAN) as $data) {
+    foreach (DataTabel($Conn, 't.*', SUMBER_PENJUALAN, CARI_PENJUALAN, 'id_transaksi', 10, SyaratPenjualan(), URUTAN_PENJUALAN) as $data) {
         $kode   = Esc($data['kode_transaksi']);
         $member = NamaMember($data);
 
@@ -38,8 +38,9 @@
         echo '
             <tr>
                 <td align="center">' . $data['no'] . '</td>
-                <td align="left" class="text-nowrap">' . ($IjinDetail ? $tautan('ModalDetailPenjualan', $data['id_transaksi'], $kode) : $kode) . '<br>' . LabelKategoriPenjualan($data['kategori_transaksi']) . '</td>
+                <td align="left" class="text-nowrap">' . ($IjinDetail ? $tautan('ModalDetailPenjualan', $data['id_transaksi'], $kode) : $kode) . '</td>
                 <td align="left">' . Esc(UtcKeLokal($data['datetime_transaksi'], 'd/m/Y H:i T')) . '</td>
+                <td align="left">' . LabelKategoriPenjualan($data['kategori_transaksi']) . '</td>
                 <td align="left">' . $member . '</td>
                 <td align="right" class="text-nowrap">' . TampilJumlahKas($data['jumlah']) . '</td>
                 <td align="right" class="text-nowrap">' . TampilJumlahKas($data['pembayaran']) . '</td>

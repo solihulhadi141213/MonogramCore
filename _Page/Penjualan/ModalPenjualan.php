@@ -214,6 +214,38 @@
     </div>
 </div>
 
+<!-- Modal scan barcode; tetap terbuka agar beberapa barang dapat discan berurutan. -->
+<div class="modal fade" id="ModalScanPenjualan" tabindex="-1">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <form action="javascript:void(0);" id="ScanPenjualan" autocomplete="off">
+                <div class="modal-header">
+                    <h5 class="modal-title text-dark"><i class="bi bi-upc-scan"></i> Scan Barang</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="KodeScanPenjualan">Kode Barang</label>
+                        <input type="text" class="form-control" name="kode_barang" id="KodeScanPenjualan" maxlength="50" placeholder="Scan / Ketik Kode Barang" required>
+                        <small>Setiap scan menambahkan 1 barang. Tutup modal ini setelah semua barang discan.</small>
+                    </div>
+                    <div id="NotifikasiModalScan" aria-live="polite">
+                        <!-- Hasil scan muncul disini -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-plus"></i> Tambahkan
+                    </button>
+                    <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle"></i> Tutup
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <!-- Modal konfirmasi mengosongkan transaksi. -->
 <div class="modal fade" id="ModalResetPenjualan" tabindex="-1">
     <div class="modal-dialog modal-md">

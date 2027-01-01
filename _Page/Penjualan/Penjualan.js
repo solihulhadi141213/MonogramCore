@@ -46,6 +46,7 @@ $(document).ready(function () {
         }
         $('.halaman-penjualan').addClass('d-none');
         $(halaman).removeClass('d-none');
+        $('#KembaliDariFormPenjualan').toggleClass('d-none', halaman !== '#HalamanTambahPenjualan');
         window.scrollTo(0, 0);
     }
 
@@ -113,9 +114,9 @@ $(document).ready(function () {
         tagihan = null;
         $('#JudulFormPenjualan').text(idEdit ? 'Edit Penjualan' : 'Tambah Penjualan');
         $('#TabelKeranjangPenjualan').html('');
-        $('#TambahRincianPenjualan, #ScanPenjualan :input').prop('disabled', true);
-        $('#SimpanPenjualan').prop('disabled', true);
-        $('#NotifikasiTambahPenjualan, #NotifikasiScanPenjualan').html('');
+        $('#TambahRincianPenjualan, #BukaScanPenjualan').prop('disabled', true);
+        $('.total-rincian-penjualan').text(rupiah(0));
+        $('#NotifikasiScanPenjualan').html('');
         var target = $('#FormTambahPenjualan').html('Loading...');
         permintaan = $.post(folder + 'FormTambahPenjualan.php', { id_transaksi: idEdit, csrf_token: token }).done(function (data) {
             target.html(data);
@@ -126,10 +127,10 @@ $(document).ready(function () {
             if (idEdit) {
                 $('#JudulFormPenjualan').text('Edit Penjualan ' + $('#KodeEditPenjualan').data('kode'));
             }
-            $('#TambahRincianPenjualan, #ScanPenjualan :input').prop('disabled', false);
+            $('#TambahRincianPenjualan, #BukaScanPenjualan').prop('disabled', false);
             FormAjax.select2(target);
             muatKeranjang();
-            $('#KodeScanPenjualan').val('').trigger('focus');
+            $('#BukaScanPenjualan').trigger('focus');
         }).fail(function (xhr, status) {
             if (status !== 'abort') {
                 target.html(xhr.responseText || gagalKoneksi);
@@ -147,12 +148,14 @@ $(document).ready(function () {
         permintaanKeranjang = $.ajax({ type: 'POST', url: folder + 'TabelKeranjangPenjualan.php', data: konteks(), dataType: 'json' }).done(function (data) {
             tagihan = data;
             $('#TabelKeranjangPenjualan').html(data.html);
-            $('#TotalRincianPenjualan').text(rupiah(data.total));
+            $('.total-rincian-penjualan').text(rupiah(data.total));
             $('#NilaiPpnPenjualan').text(rupiah(data.ppn));
             $('#TotalTagihanPenjualan').text(rupiah(data.jumlah));
             $('#JumlahTampilPenjualan').val(data.jumlah);
             if ($('#WaktuSekarangPenjualan').val() === '1') {
                 $('#WaktuPenjualan').val(data.waktu);
+                $('#TanggalPenjualan').val(data.waktu.slice(0, 10));
+                $('#JamPenjualan').val(data.waktu.slice(11, 16));
             }
             // Beri tahu kasir jika total berubah tanpa ada rincian yang ditambah atau dihapus
             if (sebelum && sebelum.berubah && sebelum.jumlah !== data.jumlah) {
@@ -191,6 +194,11 @@ $(document).ready(function () {
     }
 
     // Perubahan member, waktu, dan PPN menghitung ulang diskon serta total
+    $(document).on('change', '.bagian-waktu-penjualan', function () {
+        var tanggal = $('#TanggalPenjualan').val();
+        var jam = $('#JamPenjualan').val();
+        $('#WaktuPenjualan').val(tanggal && jam ? tanggal + 'T' + jam.slice(0, 5) : '').trigger('change');
+    });
     $(document).on('change', '#WaktuPenjualan', function () {
         $('#WaktuSekarangPenjualan').val('0');
         $('#TempoPenjualan').attr('min', this.value.slice(0, 10));
@@ -217,18 +225,22 @@ $(document).ready(function () {
 
     // Kirim perubahan rincian satu per satu agar scan cepat tetap tersimpan berurutan
     var antrean = $.Deferred().resolve().promise();
+    // Pesan ditampilkan pada modal scan selama modal tersebut terbuka
+    function areaPesan() {
+        return $($('#ModalScanPenjualan').hasClass('show') ? '#NotifikasiModalScan' : '#NotifikasiScanPenjualan');
+    }
     function kirimRincian(url, data, berhasil) {
         antrean = antrean.then(function () {
             var selesai = $.Deferred();
             $.post(folder + url, konteks($.extend({ csrf_token: token }, data))).done(function (hasil) {
                 var isi = $('<div>').html(hasil);
                 var sukses = isi.find('[id$="Berhasil"]').text() === 'Success';
-                $('#NotifikasiScanPenjualan').html(sukses ? '' : hasil);
+                areaPesan().html(sukses ? '' : hasil);
                 if (sukses) {
                     berhasil();
                 }
             }).fail(function (xhr) {
-                $('#NotifikasiScanPenjualan').html(xhr.responseText || gagalKoneksi);
+                areaPesan().html(xhr.responseText || gagalKoneksi);
             }).always(function () {
                 selesai.resolve();
             });
@@ -241,8 +253,17 @@ $(document).ready(function () {
         var kode = $.trim(input.val());
         input.val('').trigger('focus');
         if (kode) {
-            kirimRincian('ProsesScanPenjualan.php', { kode_barang: kode }, muatKeranjang);
+            kirimRincian('ProsesScanPenjualan.php', { kode_barang: kode }, function () {
+                $('#NotifikasiModalScan').html($('<div class="alert alert-success mb-0">').append($('<small>').text('Barang ' + kode + ' ditambahkan.')));
+                muatKeranjang();
+            });
         }
+    });
+    $('#ModalScanPenjualan').on('show.bs.modal', function () {
+        $('#KodeScanPenjualan').val('');
+        $('#NotifikasiScanPenjualan, #NotifikasiModalScan').html('');
+    }).on('shown.bs.modal', function () {
+        $('#KodeScanPenjualan').trigger('focus');
     });
     $(document).on('click', '.hapus-rincian-penjualan', function () {
         $(this).prop('disabled', true);
@@ -323,7 +344,6 @@ $(document).ready(function () {
             permintaanRincian.abort();
         }
         $('#FormRincianPenjualan').html('');
-        $('#KodeScanPenjualan').trigger('focus');
     });
     // Member, waktu, dan PPN ikut dikirim bersama form rincian
     $('#ProsesRincianPenjualan').on('submit', function () {

@@ -11,32 +11,46 @@
     $PotongPiutang   = array_sum(array_column($DaftarRetur, 'potong_piutang'));
     $keterangan      = trim((string)$DataPenjualan['keterangan']);
 
-    // Informasi transaksi; istilah pembayaran menyesuaikan arah uang
-    echo '<h6 class="mb-3"><b>Informasi Transaksi</b></h6>';
-    BarisDetail('Kode', Esc($DataPenjualan['kode_transaksi']) . ' ' . LabelKategoriPenjualan($DataPenjualan['kategori_transaksi']));
-    BarisDetail('Tanggal', Esc(UtcKeLokal($DataPenjualan['datetime_transaksi'], 'd/m/Y H:i T')));
-    BarisDetail('Member', NamaMember($DataPenjualan));
-    if ($DataPpn['rp'] > 0) {
-        BarisDetail('PPN ' . FormatAngka($DataPpn['persen']) . '%', TampilJumlahKas($DataPpn['rp']));
-    }
-    BarisDetail($AdalahPenjualan ? 'Total Tagihan' : 'Nilai Retur', '<b>' . TampilJumlahKas($DataPenjualan['jumlah']) . '</b>');
-    BarisDetail($AdalahPenjualan ? 'Sudah Dibayar' : 'Uang Dikembalikan', TampilJumlahKas($DataPenjualan['pembayaran']));
-    if ($PotongPiutang > 0) {
-        BarisDetail($AdalahPenjualan ? 'Dipotong Retur' : 'Potong Piutang', TampilJumlahKas($PotongPiutang));
-    }
-    BarisDetail($AdalahPenjualan ? 'Sisa Piutang' : 'Sisa Utang', TampilJumlahKas($DataPenjualan['selisih']));
-    if ($DataPenjualan['kembalian'] > 0) {
-        BarisDetail('Cash', TampilJumlahKas($DataPenjualan['cash']));
-        BarisDetail('Kembalian', TampilJumlahKas($DataPenjualan['kembalian']));
-    }
-    BarisDetail('Status', LabelStatusOperasional($DataPenjualan));
-    if ($DataPenjualan['status'] !== 'Lunas' && !empty($DataPenjualan['tanggal_tempo'])) {
-        BarisDetail('Tanggal Tempo', Esc(TampilTanggal($DataPenjualan['tanggal_tempo'])));
-        BarisDetail('Tanggal Peringatan', Esc(TampilTanggal($DataPenjualan['tanggal_peringatan'])));
-    }
-    BarisDetail('Keterangan', $keterangan === '' ? '-' : nl2br(Esc($keterangan)));
 ?>
-<hr>
+<!-- Informasi dan ringkasan berdampingan; istilah pembayaran menyesuaikan arah uang -->
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <div class="border rounded p-3 h-100">
+            <h6 class="mb-3"><b>Informasi Transaksi</b></h6>
+            <?php
+                BarisDetail('Kode', Esc($DataPenjualan['kode_transaksi']) . ' ' . LabelKategoriPenjualan($DataPenjualan['kategori_transaksi']));
+                BarisDetail('Tanggal', Esc(UtcKeLokal($DataPenjualan['datetime_transaksi'], 'd/m/Y H:i T')));
+                BarisDetail('Member', NamaMember($DataPenjualan));
+                BarisDetail('Status', LabelStatusOperasional($DataPenjualan));
+                if ($DataPenjualan['status'] !== 'Lunas' && !empty($DataPenjualan['tanggal_tempo'])) {
+                    BarisDetail('Tanggal Tempo', Esc(TampilTanggal($DataPenjualan['tanggal_tempo'])));
+                    BarisDetail('Tanggal Peringatan', Esc(TampilTanggal($DataPenjualan['tanggal_peringatan'])));
+                }
+                BarisDetail('Keterangan', $keterangan === '' ? '-' : nl2br(Esc($keterangan)));
+            ?>
+        </div>
+    </div>
+    <div class="col-md-6 mb-3">
+        <div class="border rounded p-3 h-100">
+            <h6 class="mb-3"><b>Ringkasan Transaksi</b></h6>
+            <?php
+                BarisDetail($DataPpn['rp'] > 0 ? 'PPN ' . FormatAngka($DataPpn['persen']) . '%' : 'PPN', TampilJumlahKas($DataPpn['rp']));
+                BarisDetail($AdalahPenjualan ? 'Total Tagihan' : 'Nilai Retur', '<b>' . TampilJumlahKas($DataPenjualan['jumlah']) . '</b>');
+                BarisDetail($AdalahPenjualan ? 'Sudah Dibayar' : 'Uang Dikembalikan', TampilJumlahKas($DataPenjualan['pembayaran']));
+                if ($PotongPiutang > 0) {
+                    BarisDetail($AdalahPenjualan ? 'Dipotong Retur' : 'Potong Piutang', TampilJumlahKas($PotongPiutang));
+                }
+                BarisDetail($AdalahPenjualan ? 'Sisa Piutang' : 'Sisa Utang', TampilJumlahKas($DataPenjualan['selisih']));
+
+                // Retur tidak memiliki cash dan kembalian
+                if ($AdalahPenjualan) {
+                    BarisDetail('Cash', TampilJumlahKas((int)$DataPenjualan['cash']));
+                    BarisDetail('Kembalian', TampilJumlahKas((int)$DataPenjualan['kembalian']));
+                }
+            ?>
+        </div>
+    </div>
+</div>
 <h6 class="mb-3"><b>Rincian Barang</b></h6>
 <div class="table-responsive">
     <table class="table table-hover align-middle">
