@@ -13,7 +13,7 @@
             "Akses"           => "_Page/Akses/ModalAkses.php",
             "Anggota"         => ["_Page/Anggota/ModalAnggota.php", "_Page/Riwayat/ModalRiwayat.php"],
             "Supplier"        => ["_Page/Supplier/ModalSupplier.php", "_Page/Riwayat/ModalRiwayat.php"],
-            "Kas"             => "_Page/Kas/ModalKas.php",
+            "Kas"             => ["_Page/Kas/ModalKas.php", "_Page/Riwayat/ModalRiwayat.php"],
             "MutasiKas"       => "_Page/MutasiKas/ModalMutasiKas.php",
             "TransaksiOperasional" => "_Page/TransaksiOperasional/ModalTransaksiOperasional.php",
             "BiayaOperasional" => ["_Page/BiayaOperasional/ModalBiayaOperasional.php", "_Page/Riwayat/ModalRiwayat.php"],

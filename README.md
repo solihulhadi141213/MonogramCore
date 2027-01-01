@@ -332,8 +332,9 @@ Opsi **Riwayat Transaksi** pada dropdown baris tabel membuka modal berisi seluru
 - **Member** (`Page=Anggota`): jumlah transaksi, total belanja, total diskon, dan sisa utang member. Tab Transaksi memuat PPN, pembayaran, dan sisa; tab Barang Dibeli memuat harga dan diskon setiap barang. Jika uang retur belum dikembalikan seluruhnya, utang toko kepada member tampil terpisah. Izin: `Riwayat Member`.
 - **Supplier** (`Page=Supplier`): jumlah transaksi, total pembelian, biaya operasional yang memakai supplier tersebut, total diskon, dan sisa utang toko. Tab Barang Dibeli memuat harga dan diskon setiap barang. Riwayat dengan filter pada halaman detail supplier tetap tersedia, dan nama file exportnya memuat nama supplier. Izin: `Riwayat Supplier`.
 - **Biaya Operasional** (`Page=BiayaOperasional`): jumlah transaksi, total biaya, yang sudah dibayar, dan sisa utang untuk satu jenis biaya. Tab Rincian memuat setiap rincian biaya. Izin: `Riwayat Biaya Operasional`.
+- **Kas** (`Page=Kas`, opsi **Riwayat Mutasi**): setiap uang masuk dan keluar sebuah kas beserta kode transaksi, pihak, dan saldo berjalan. Pihak adalah member, supplier, biaya operasional, atau kas lawan pada mutasi. Tanggalnya memakai tanggal pembayaran sehingga angkanya sama dengan Laporan Kas. Saldo serta total masuk dan keluar hanya tampil untuk user dengan izin `Lihat Saldo Kas`. Izin: `Riwayat Kas`.
 - **Export:** satu file Excel dengan judul spesifik, misalnya `Riwayat Transaksi Member Rina`, ringkasan, dan satu sheet untuk setiap tab. Jika datanya lebih dari 5.000 baris, export berupa CSV berisi tab yang sedang dibuka.
-- **Instalasi lama:** tambahkan kode `Riwayat Member`, `Riwayat Supplier`, dan `Riwayat Biaya Operasional` melalui menu Kode Fitur, lalu berikan kepada entitas dan pengguna yang memerlukannya.
+- **Instalasi lama:** tambahkan kode `Riwayat Member`, `Riwayat Supplier`, `Riwayat Kas`, dan `Riwayat Biaya Operasional` melalui menu Kode Fitur, lalu berikan kepada entitas dan pengguna yang memerlukannya.
 
 ### Ringkasan Dashboard
 

@@ -7,7 +7,7 @@
     include_once __DIR__ . "/../Laporan/_FungsiLaporan.php";
 
     // Halaman yang memiliki riwayat; setiap jenis memiliki berkas pengaturan _Riwayat<jenis>.php
-    const DAFTAR_RIWAYAT = ['Anggota' => 'Member', 'Supplier' => 'Supplier', 'BiayaOperasional' => 'BiayaOperasional'];
+    const DAFTAR_RIWAYAT = ['Anggota' => 'Member', 'Supplier' => 'Supplier', 'Kas' => 'Kas', 'BiayaOperasional' => 'BiayaOperasional'];
 
     // Riwayat selalu memuat semua waktu
     const SEMUA_WAKTU = ['1000-01-01 00:00:00', '9999-12-31 23:59:59'];
@@ -95,6 +95,17 @@
         return is_string($halaman) && isset(DAFTAR_RIWAYAT[$halaman]) ? include __DIR__ . '/_Riwayat' . DAFTAR_RIWAYAT[$halaman] . '.php' : null;
     }
 
+    // Menghapus kolom yang memerlukan izin tambahan, misalnya saldo kas, jika user tidak memiliki izinnya
+    function TerapkanIzinRiwayat($Conn, $id_akses, $riwayat) {
+        $riwayat['lengkap'] = !isset($riwayat['izinTambahan']) || IjinAksesSaya($Conn, $id_akses, $riwayat['izinTambahan']) === 'Ada';
+        if (!$riwayat['lengkap']) {
+            foreach ($riwayat['tab'] as $nama => $tab) {
+                $riwayat['tab'][$nama]['kolom'] = array_diff_key($tab['kolom'], array_flip($riwayat['kolomTambahan']));
+            }
+        }
+        return $riwayat;
+    }
+
     // Menyiapkan satu tab agar dapat dibaca oleh fungsi rincian laporan; id data menjadi bagian dari syarat
     function TabRiwayat($riwayat, $nama) {
         $tab = $riwayat['tab'][$nama];
@@ -105,7 +116,7 @@
     // Kartu ringkasan: [judul, jenis nilai, nilai, keterangan]
     function RingkasanRiwayat($Conn, $riwayat) {
         try {
-            return $riwayat['ringkasan']($Conn, (int)$riwayat['data'][$riwayat['kolomId']]);
+            return $riwayat['ringkasan']($Conn, (int)$riwayat['data'][$riwayat['kolomId']], $riwayat['lengkap']);
         } catch (Throwable $e) {
             PesanErrorServer('Ringkasan ' . $riwayat['judul'], $e);
         }

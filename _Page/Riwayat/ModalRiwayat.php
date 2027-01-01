@@ -11,6 +11,7 @@
     if ($Riwayat === null || IjinAksesSaya($Conn, $SessionIdAkses, $Riwayat['izin']) !== 'Ada') {
         return;
     }
+    $Riwayat    = TerapkanIzinRiwayat($Conn, $SessionIdAkses, $Riwayat);
     $tabPertama = array_key_first($Riwayat['tab']);
 ?>
 <!-- Modal riwayat transaksi; isinya dimuat bertahap oleh Riwayat.js -->

@@ -2280,9 +2280,12 @@ body .title_page_app {
   padding-left: 0.6rem;
 }
 
-#AreaRincianLaporan td.text-break,
-.area-riwayat td.text-break {
+#AreaRincianLaporan td.text-break {
   min-width: 160px;
+}
+
+.area-riwayat td.text-break {
+  min-width: 120px;
 }
 
 /* Daftar panjang pada card Log Aktivitas digulir di dalam card */

@@ -211,6 +211,11 @@
                 "kode": "Lihat Saldo Kas",
                 "nama": "Lihat Saldo Kas",
                 "keterangan": "Melihat jumlah saldo pada daftar dan detail kas"
+            },
+            {
+                "kode": "Riwayat Kas",
+                "nama": "Riwayat Kas",
+                "keterangan": "Melihat dan mengekspor riwayat uang masuk dan keluar setiap kas"
             }
         ]
     },

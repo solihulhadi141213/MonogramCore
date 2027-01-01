@@ -13,6 +13,7 @@
     if ($Riwayat === null) {
         PesanGagal('Riwayat tidak ditemukan.');
     }
+    $Riwayat = TerapkanIzinRiwayat($Conn, $SessionIdAkses, $Riwayat);
     $id = is_string($_POST['id'] ?? null) && ctype_digit($_POST['id']) ? $_POST['id'] : '0';
     $Riwayat['data'] = AmbilBaris($Conn, $Riwayat['tabel'], $Riwayat['kolomId'], $id);
     if (empty($Riwayat['data'])) {

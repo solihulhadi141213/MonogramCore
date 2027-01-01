@@ -14,7 +14,7 @@
             "Akses"             => "_Page/Akses/Akses.js",
             "Anggota"           => ["_Page/Anggota/Anggota.js", "_Page/Riwayat/Riwayat.js"],
             "Supplier"          => ["_Page/Supplier/Supplier.js", "_Page/Riwayat/Riwayat.js"],
-            "Kas"               => "_Page/Kas/Kas.js",
+            "Kas"               => ["_Page/Kas/Kas.js", "_Page/Riwayat/Riwayat.js"],
             "MutasiKas"         => "_Page/MutasiKas/MutasiKas.js",
             "TransaksiOperasional" => "_Page/TransaksiOperasional/TransaksiOperasional.js",
             "BiayaOperasional"  => ["_Page/BiayaOperasional/BiayaOperasional.js", "_Page/Riwayat/Riwayat.js"],
