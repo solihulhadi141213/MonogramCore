@@ -1,20 +1,44 @@
 [
     {
         "id": "687538667",
-        "Judul": "Mengubah Profile Pengguna",
+        "Judul": "Mengubah Profil Pengguna",
         "Kategori": "Akses",
-        "Deskripsi": "Pengguna pertama kali menggunakan aplikasi dapat mengubah profile default dengan profile yang diinginkan. Berikut ini tatacara perubahan profile pengguna.",
+        "Deskripsi": "Cara mengubah identitas, foto, dan password akun Anda sendiri melalui halaman Profil Saya.",
         "CreateAt": "2027-01-01 07:38:00 UTC",
         "CreatBy": "Solihul Hadi",
-        "UpdateAt": "2027-01-01 07:50:11 UTC",
+        "UpdateAt": "2027-01-01 22:00:41 UTC",
         "Content": [
             {
                 "order": 1,
-                "htmlContent": "<pre>\r\nnpm install bootstrap\r\n</pre><p></p>"
+                "htmlContent": "<p>Setiap pengguna dapat mengubah data akunnya sendiri melalui halaman <a href=\"index.php?Page=MyProfile\" target=\"_blank\" rel=\"noopener noreferrer\">Profil Saya</a>, tanpa memerlukan izin khusus.</p>"
             },
             {
                 "order": 2,
-                "htmlContent": "<p>Pull in Bootstrap’s <strong>source files</strong> into nearly any project with a package manager. Package installs don‘t include documentation or complete build scripts. You can also <a href=\"https://github.com/twbs/examples\" target=\"_blank\" rel=\"noopener noreferrer\">use any demo from our Examples repo</a> to quickly jumpstart Bootstrap projects.</p>"
+                "htmlContent": "<p><strong>Sebelum memulai</strong></p><ul><li>Siapkan password lama jika ingin mengganti password.</li><li>Siapkan foto berformat JPG, JPEG, PNG, atau GIF dengan ukuran maksimal 2 MB jika ingin mengganti foto.</li></ul>"
+            },
+            {
+                "order": 3,
+                "htmlContent": "<p><strong>Langkah 1: Buka halaman Profil Saya</strong></p><ol><li>Klik foto profil di kanan atas.</li><li>Pilih <strong>Profil Saya</strong>.</li><li>Gunakan tombol di bagian bawah kotak <strong>Informasi Pengguna</strong> untuk mengubah identitas, foto, atau password.</li></ol>"
+            },
+            {
+                "order": 4,
+                "htmlContent": "<p><strong>Langkah 2: Ubah identitas</strong></p><ol><li>Klik tombol <strong>Ubah Identitas</strong>.</li><li>Perbarui nama, nomor kontak, atau alamat email.</li><li>Klik <strong>Simpan</strong>.</li></ol><p>Email dipakai untuk login. Setelah diubah, gunakan email yang baru pada login berikutnya.</p>"
+            },
+            {
+                "order": 5,
+                "htmlContent": "<p><strong>Langkah 3: Ubah foto</strong></p><ol><li>Klik tombol <strong>Ubah Foto Profil</strong>.</li><li>Klik area foto untuk memilih file, atau seret foto ke dalamnya.</li><li>Klik <strong>Simpan</strong>.</li></ol>"
+            },
+            {
+                "order": 6,
+                "htmlContent": "<p><strong>Langkah 4: Ubah password</strong></p><ol><li>Klik tombol <strong>Ubah Password</strong>.</li><li>Isi <strong>Password Lama</strong>.</li><li>Isi <strong>Password Baru</strong>, lalu tulis kembali pada <strong>Ulangi Password</strong>.</li><li>Klik <strong>Simpan</strong>.</li></ol><p>Password terdiri dari 6 sampai 64 karakter berupa huruf, angka, atau simbol tanpa spasi.</p>"
+            },
+            {
+                "order": 7,
+                "htmlContent": "<p><strong>Informasi lain pada Profil Saya</strong></p><ul><li><strong>Izin Akses:</strong> daftar fitur yang dapat Anda gunakan.</li><li><strong>Grafik Aktivitas:</strong> catatan aktivitas Anda pada periode yang dipilih.</li></ul>"
+            },
+            {
+                "order": 8,
+                "htmlContent": "<p><strong>Jika terjadi masalah</strong></p><ul><li><strong>Password lama tidak sesuai:</strong> periksa kembali penulisannya. Jika lupa, ikuti tutorial <a href=\"index.php?Page=Help&amp;id=169030343\" target=\"_blank\" rel=\"noopener noreferrer\">Mengatasi Lupa Password</a>.</li><li><strong>Email tersebut sudah digunakan:</strong> email dipakai akun lain. Gunakan email yang berbeda.</li><li><strong>Nomor kontak tersebut sudah terdaftar:</strong> nomor dipakai akun lain. Gunakan nomor yang berbeda.</li><li><strong>Nomor kontak hanya boleh berisi angka:</strong> hapus spasi, tanda tambah, atau tanda hubung.</li><li><strong>Level dan izin tidak dapat diubah:</strong> keduanya hanya dapat diubah admin melalui menu Akun Akses.</li></ul>"
             }
         ]
     },
@@ -22,22 +46,38 @@
         "id": "463877895",
         "Judul": "Cara Login ke Aplikasi",
         "Kategori": "Akses",
-        "Deskripsi": "Langkah masuk ke aplikasi menggunakan email dan password, serta hal yang perlu diperiksa jika login gagal.",
+        "Deskripsi": "Langkah masuk ke aplikasi dengan password atau akun Google, serta hal yang perlu diperiksa jika login gagal.",
         "CreateAt": "2027-01-01 08:04:53 UTC",
         "CreatBy": "Admin",
-        "UpdateAt": "2027-01-01 08:04:53 UTC",
+        "UpdateAt": "2027-01-01 22:00:41 UTC",
         "Content": [
             {
                 "order": 1,
-                "htmlContent": "<h3>Langkah login</h3><ol><li>Buka alamat aplikasi pada browser.</li><li>Isi <b>Email</b> dan <b>Password</b> akun Anda.</li><li>Klik tombol <b>Login</b>.</li><li>Jika berhasil, halaman Dashboard akan ditampilkan.</li></ol>"
+                "htmlContent": "<p>Anda dapat masuk menggunakan email dan password. Jika sudah diaktifkan admin, Anda juga dapat masuk dengan akun Google.</p>"
             },
             {
                 "order": 2,
-                "htmlContent": "<h3>Jika login gagal</h3><ul><li>Periksa penulisan email dan password. Huruf besar dan kecil pada password dibedakan.</li><li>Gunakan opsi tampilkan password untuk memastikan tidak ada salah ketik.</li><li>Jika lupa password, gunakan tautan lupa password pada halaman login.</li><li>Jika belum memiliki akun, hubungi admin. Akun dibuat melalui menu Akun Akses.</li></ul>"
+                "htmlContent": "<p><strong>Sebelum memulai</strong></p><ul><li>Pastikan akun Anda sudah dibuat oleh admin.</li><li>Siapkan email dan password akun tersebut.</li></ul>"
             },
             {
                 "order": 3,
-                "htmlContent": "<blockquote>Selalu logout setelah selesai, terutama pada komputer yang dipakai bersama.</blockquote>"
+                "htmlContent": "<p><strong>Login dengan password</strong></p><ol><li>Buka alamat aplikasi pada browser.</li><li>Isi <strong>Email</strong> dan <strong>Password</strong>.</li><li>Centang <strong>Tampilkan Password</strong> jika ingin memeriksa penulisannya.</li><li>Klik tombol <strong>Login</strong>. Jika berhasil, halaman Dashboard akan ditampilkan.</li></ol>"
+            },
+            {
+                "order": 4,
+                "htmlContent": "<p><strong>Login dengan akun Google</strong></p><ol><li>Klik tombol <strong>Login dengan Google</strong>.</li><li>Pilih akun Google yang emailnya sama dengan email akun Anda di aplikasi.</li><li>Ikuti petunjuk Google sampai kembali ke aplikasi.</li></ol><p>Tombol ini hanya tampil jika admin sudah mengaktifkannya.</p>"
+            },
+            {
+                "order": 5,
+                "htmlContent": "<p><strong>Masa berlaku login</strong></p><ul><li>Anda perlu login ulang jika aplikasi tidak digunakan selama 1 jam.</li><li>Satu akun hanya dapat aktif di satu perangkat. Login di perangkat lain akan mengakhiri login sebelumnya.</li></ul>"
+            },
+            {
+                "order": 6,
+                "htmlContent": "<blockquote>Selalu keluar setelah selesai, terutama pada komputer yang dipakai bersama. Klik foto profil di kanan atas, lalu pilih <strong>Keluar</strong>.</blockquote>"
+            },
+            {
+                "order": 7,
+                "htmlContent": "<p><strong>Jika terjadi masalah</strong></p><ul><li><strong>Kombinasi password dan email tidak valid:</strong> periksa penulisannya. Huruf besar dan kecil pada password dibedakan.</li><li><strong>Lupa password:</strong> ikuti tutorial <a href=\"index.php?Page=Help&amp;id=169030343\" target=\"_blank\" rel=\"noopener noreferrer\">Mengatasi Lupa Password</a>.</li><li><strong>Email tidak terdaftar saat login dengan Google:</strong> minta admin menyamakan email akun Anda, atau gunakan akun Google yang sesuai.</li><li><strong>Sering diminta login ulang:</strong> akun Anda mungkin juga dipakai di perangkat lain. Gunakan satu akun untuk satu orang.</li><li><strong>Belum memiliki akun:</strong> hubungi admin untuk dibuatkan.</li></ul>"
             }
         ]
     },
@@ -48,19 +88,35 @@
         "Deskripsi": "Cara membuat password baru melalui tautan yang dikirim ke email akun.",
         "CreateAt": "2027-01-01 08:05:53 UTC",
         "CreatBy": "Admin",
-        "UpdateAt": "2027-01-01 08:05:53 UTC",
+        "UpdateAt": "2027-01-01 22:00:41 UTC",
         "Content": [
             {
                 "order": 1,
-                "htmlContent": "<ol><li>Pada halaman login, klik tautan lupa password.</li><li>Isi email yang terdaftar pada akun Anda.</li><li>Klik <b>Kirim Tautan</b>, lalu buka email Anda.</li><li>Klik tautan di dalam email tersebut.</li><li>Isi <b>Password Baru</b> dan <b>Ulangi Password</b>, kemudian simpan.</li><li>Login menggunakan password yang baru.</li></ol>"
+                "htmlContent": "<p>Jika lupa password, Anda dapat membuat password baru sendiri melalui tautan yang dikirim ke email akun Anda.</p>"
             },
             {
                 "order": 2,
-                "htmlContent": "<h3>Aturan password</h3><ul><li>Terdiri dari 6 sampai 64 karakter.</li><li>Boleh berisi huruf, angka, dan simbol, tetapi tidak boleh memuat spasi.</li></ul>"
+                "htmlContent": "<p><strong>Sebelum memulai</strong></p><ul><li>Pastikan Anda mengetahui email yang terdaftar pada akun.</li><li>Pastikan Anda dapat membuka kotak masuk email tersebut.</li></ul>"
             },
             {
                 "order": 3,
-                "htmlContent": "<p>Jika email tidak diterima, periksa folder spam. Jika tetap tidak ada, minta admin memeriksa pengaturan Email Gateway atau mengubah password Anda melalui menu Akun Akses.</p>"
+                "htmlContent": "<p><strong>Langkah 1: Minta tautan reset</strong></p><ol><li>Pada halaman login, klik <strong>Reset password</strong>.</li><li>Isi email yang terdaftar pada akun Anda.</li><li>Klik <strong>Kirim Tautan</strong>.</li></ol>"
+            },
+            {
+                "order": 4,
+                "htmlContent": "<p><strong>Langkah 2: Buat password baru</strong></p><ol><li>Buka email dari aplikasi, lalu klik tautan <strong>Reset Password</strong>.</li><li>Isi <strong>Password Baru</strong>, lalu tulis kembali pada <strong>Ulangi Password</strong>.</li><li>Klik <strong>Simpan Password</strong>.</li><li>Login menggunakan password yang baru.</li></ol>"
+            },
+            {
+                "order": 5,
+                "htmlContent": "<p><strong>Aturan password</strong></p><ul><li>Terdiri dari 6 sampai 64 karakter.</li><li>Boleh berisi huruf, angka, dan simbol, tetapi tidak boleh memuat spasi.</li></ul>"
+            },
+            {
+                "order": 6,
+                "htmlContent": "<blockquote>Tautan berlaku selama 1 hari. Jika Anda meminta tautan lagi, hanya tautan terbaru yang dapat digunakan.</blockquote>"
+            },
+            {
+                "order": 7,
+                "htmlContent": "<p><strong>Jika terjadi masalah</strong></p><ul><li><strong>Email tidak diterima:</strong> periksa folder spam dan pastikan email yang diisi benar. Tunggu 1 menit sebelum meminta tautan kembali.</li><li><strong>Tautan tidak dapat digunakan:</strong> tautan mungkin sudah kedaluwarsa atau bukan yang terbaru. Minta tautan baru.</li><li><strong>Layanan email belum tersedia:</strong> minta admin memeriksa pengaturan Email Gateway.</li><li><strong>Alamat aplikasi (Base URL) belum diatur:</strong> minta admin mengisi Base URL pada Pengaturan Umum.</li><li><strong>Email akun tidak dapat dibuka lagi:</strong> minta admin mengganti password Anda melalui menu Akun Akses.</li></ul>"
             }
         ]
     },
@@ -71,19 +127,35 @@
         "Deskripsi": "Panduan admin untuk membuat akun baru dan menentukan fitur yang dapat digunakan pengguna.",
         "CreateAt": "2027-01-01 08:06:53 UTC",
         "CreatBy": "Admin",
-        "UpdateAt": "2027-01-01 08:06:53 UTC",
+        "UpdateAt": "2027-01-01 22:00:41 UTC",
         "Content": [
             {
                 "order": 1,
-                "htmlContent": "<h3>Menambah akun</h3><ol><li>Buka menu <b>Akses</b>, lalu pilih <a href=\"index.php?Page=Akses\" target=\"_blank\" rel=\"noopener noreferrer\">Akun Akses</a>.</li><li>Klik tombol tambah di kanan atas.</li><li>Isi nama, kontak, email, password, dan level akses.</li><li>Klik <b>Simpan</b>.</li></ol>"
+                "htmlContent": "<p>Setiap orang yang menggunakan aplikasi memerlukan akun sendiri. Izin awal akun mengikuti level aksesnya, lalu dapat disesuaikan untuk setiap akun.</p>"
             },
             {
                 "order": 2,
-                "htmlContent": "<h3>Mengubah izin satu akun</h3><ol><li>Klik tombol opsi pada baris akun.</li><li>Pilih <b>Izin Akses</b>.</li><li>Beri tanda pada fitur yang boleh digunakan, lalu simpan.</li></ol>"
+                "htmlContent": "<p><strong>Sebelum memulai</strong></p><ul><li>Pastikan level yang sesuai sudah tersedia. Lihat tutorial <a href=\"index.php?Page=Help&amp;id=411224009\" target=\"_blank\" rel=\"noopener noreferrer\">Mengelola Level Akses (Entitas)</a>.</li><li>Siapkan nama, nomor kontak, dan email pengguna. Nomor kontak dan email tidak boleh sama dengan akun lain.</li></ul>"
             },
             {
                 "order": 3,
+                "htmlContent": "<p><strong>Langkah 1: Tambah akun</strong></p><ol><li>Buka menu <strong>Akses</strong>, lalu pilih <a href=\"index.php?Page=Akses\" target=\"_blank\" rel=\"noopener noreferrer\">Akun Akses</a>.</li><li>Klik tombol tambah di kanan atas.</li><li>Isi nama, nomor kontak, alamat email, dan password.</li><li>Pilih <strong>Level Akses</strong>.</li><li>Tambahkan foto profil jika ada.</li><li>Klik <strong>Simpan</strong>.</li></ol>"
+            },
+            {
+                "order": 4,
+                "htmlContent": "<p><strong>Langkah 2: Sesuaikan izin jika perlu</strong></p><ol><li>Klik tombol opsi pada baris akun, lalu pilih <strong>Izin Akses</strong>.</li><li>Beri tanda pada fitur yang boleh digunakan, dan hapus tanda pada fitur yang tidak diperlukan.</li><li>Klik <strong>Simpan</strong>.</li></ol>"
+            },
+            {
+                "order": 5,
+                "htmlContent": "<p><strong>Langkah 3: Berikan akun kepada pengguna</strong></p><ol><li>Sampaikan alamat aplikasi, email, dan password kepada pengguna secara pribadi.</li><li>Minta pengguna mengganti password setelah login pertama. Lihat tutorial <a href=\"index.php?Page=Help&amp;id=687538667\" target=\"_blank\" rel=\"noopener noreferrer\">Mengubah Profil Pengguna</a>.</li></ol>"
+            },
+            {
+                "order": 6,
                 "htmlContent": "<blockquote>Berikan izin sesuai tugas pengguna. Tombol dan halaman yang tidak diizinkan tidak akan dapat digunakan.</blockquote>"
+            },
+            {
+                "order": 7,
+                "htmlContent": "<p><strong>Jika terjadi masalah</strong></p><ul><li><strong>Email tersebut sudah digunakan:</strong> email dipakai akun lain. Gunakan email yang berbeda.</li><li><strong>Nomor kontak tersebut sudah terdaftar:</strong> nomor dipakai akun lain. Gunakan nomor yang berbeda.</li><li><strong>Pilih setidaknya satu fitur:</strong> akun harus memiliki minimal satu izin.</li><li><strong>Pengguna tidak dapat membuka suatu halaman:</strong> periksa izinnya melalui opsi Izin Akses.</li></ul><p>Untuk mengubah atau menghapus akun yang sudah ada, lihat tutorial <a href=\"index.php?Page=Help&amp;id=929697901\" target=\"_blank\" rel=\"noopener noreferrer\">Mengelola Akun Akses</a>.</p>"
             }
         ]
     },
@@ -94,19 +166,19 @@
         "Deskripsi": "Cara menambah dan mengelola data member, yaitu pelanggan tetap butik.",
         "CreateAt": "2027-01-01 08:07:53 UTC",
         "CreatBy": "Admin",
-        "UpdateAt": "2027-01-01 08:07:53 UTC",
+        "UpdateAt": "2027-01-01 21:50:36 UTC",
         "Content": [
             {
                 "order": 1,
-                "htmlContent": "<p>Member adalah pelanggan tetap. Member <b>bukan</b> pengguna aplikasi, sehingga tidak memiliki akun maupun password.</p>"
+                "htmlContent": "<p>Member adalah pelanggan tetap. Member <strong>bukan</strong> pengguna aplikasi, sehingga tidak memiliki akun maupun password.</p>"
             },
             {
                 "order": 2,
-                "htmlContent": "<h3>Menambah member</h3><ol><li>Buka menu <a href=\"index.php?Page=Anggota\" target=\"_blank\" rel=\"noopener noreferrer\">Member</a>.</li><li>Klik tombol tambah di kanan atas.</li><li>Isi nama lengkap, nomor kontak, dan email. Foto dapat ditambahkan jika ada.</li><li>Klik <b>Simpan</b>. Status awal member adalah Aktif.</li></ol>"
+                "htmlContent": "<p><strong>Menambah member</strong></p><ol><li>Buka menu <a href=\"index.php?Page=Anggota\" target=\"_blank\" rel=\"noopener noreferrer\">Member</a>.</li><li>Klik tombol tambah di kanan atas.</li><li>Isi nama lengkap, nomor kontak, dan email. Foto dapat ditambahkan jika ada.</li><li>Klik <strong>Simpan</strong>. Status awal member adalah Aktif.</li></ol>"
             },
             {
                 "order": 3,
-                "htmlContent": "<h3>Kegunaan data member</h3><ul><li>Mendapatkan diskon yang berlaku khusus untuk member.</li><li>Dapat melakukan pembelian yang belum lunas sebagai piutang.</li></ul>"
+                "htmlContent": "<p><strong>Kegunaan data member</strong></p><ul><li>Mendapatkan diskon yang berlaku khusus untuk member.</li><li>Dapat melakukan pembelian yang belum lunas sebagai piutang.</li></ul>"
             }
         ]
     },
@@ -117,15 +189,15 @@
         "Deskripsi": "Cara mencatat data pemasok barang beserta kontak dan nomor rekeningnya.",
         "CreateAt": "2027-01-01 08:08:53 UTC",
         "CreatBy": "Admin",
-        "UpdateAt": "2027-01-01 08:08:53 UTC",
+        "UpdateAt": "2027-01-01 21:50:36 UTC",
         "Content": [
             {
                 "order": 1,
-                "htmlContent": "<ol><li>Buka menu <a href=\"index.php?Page=Supplier\" target=\"_blank\" rel=\"noopener noreferrer\">Supplier</a>.</li><li>Klik tombol tambah supplier.</li><li>Isi nama, kontak, email, dan alamat supplier.</li><li>Isi nama bank, nomor rekening, dan atas nama rekening jika diperlukan.</li><li>Klik <b>Simpan</b>.</li></ol>"
+                "htmlContent": "<p><strong>Langkah menambah supplier</strong></p><ol><li>Buka menu <a href=\"index.php?Page=Supplier\" target=\"_blank\" rel=\"noopener noreferrer\">Supplier</a>.</li><li>Klik tombol tambah supplier.</li><li>Isi nama, kontak, email, dan alamat supplier.</li><li>Isi nama bank, nomor rekening, dan atas nama rekening jika diperlukan.</li><li>Klik <strong>Simpan</strong>.</li></ol>"
             },
             {
                 "order": 2,
-                "htmlContent": "<ul><li>Nama bank yang belum ada pada pilihan dapat diketik langsung.</li><li>Tiga digit terakhir kontak disensor pada daftar. Nomor lengkap dapat dilihat pada detail.</li><li>Untuk memasukkan banyak data sekaligus, gunakan fitur import dengan template yang tersedia.</li></ul>"
+                "htmlContent": "<p><strong>Hal yang perlu diperhatikan</strong></p><ul><li>Nama bank yang belum ada pada pilihan dapat diketik langsung.</li><li>Tiga digit terakhir kontak disensor pada daftar. Nomor lengkap dapat dilihat pada detail.</li><li>Untuk memasukkan banyak data sekaligus, gunakan fitur import dengan template yang tersedia.</li></ul>"
             }
         ]
     },
@@ -136,15 +208,15 @@
         "Deskripsi": "Panduan mengisi data barang, stok awal, satuan, harga jual, dan foto.",
         "CreateAt": "2027-01-01 08:09:53 UTC",
         "CreatBy": "Admin",
-        "UpdateAt": "2027-01-01 08:09:53 UTC",
+        "UpdateAt": "2027-01-01 21:50:36 UTC",
         "Content": [
             {
                 "order": 1,
-                "htmlContent": "<h3>Sebelum memulai</h3><p>Siapkan kategori harga seperti Retail atau Grosir melalui menu <a href=\"index.php?Page=KategoriHarga\" target=\"_blank\" rel=\"noopener noreferrer\">Kategori Harga</a>, karena harga jual barang diisi per kategori.</p>"
+                "htmlContent": "<p><strong>Sebelum memulai</strong></p><p>Siapkan kategori harga seperti Retail atau Grosir melalui menu <a href=\"index.php?Page=KategoriHarga\" target=\"_blank\" rel=\"noopener noreferrer\">Kategori Harga</a>, karena harga jual barang diisi per kategori.</p>"
             },
             {
                 "order": 2,
-                "htmlContent": "<h3>Langkah menambah barang</h3><ol><li>Buka menu <b>Barang</b>, lalu pilih <a href=\"index.php?Page=Barang\" target=\"_blank\" rel=\"noopener noreferrer\">Master Barang</a>.</li><li>Klik tombol tambah di kanan atas.</li><li>Isi kode barang, nama, kategori, dan satuan.</li><li>Isi stok, stok minimum, dan harga pokok.</li><li>Isi harga jual pada setiap kategori harga yang digunakan.</li><li>Tambahkan foto jika ada, maksimal 5 foto berukuran masing-masing 2 MB.</li><li>Klik <b>Simpan</b>.</li></ol>"
+                "htmlContent": "<p><strong>Langkah menambah barang</strong></p><ol><li>Buka menu <strong>Barang</strong>, lalu pilih <a href=\"index.php?Page=Barang\" target=\"_blank\" rel=\"noopener noreferrer\">Master Barang</a>.</li><li>Klik tombol tambah di kanan atas.</li><li>Isi kode barang, nama, kategori, dan satuan.</li><li>Isi stok, stok minimum, dan harga pokok.</li><li>Isi harga jual pada setiap kategori harga yang digunakan.</li><li>Tambahkan foto jika ada, maksimal 5 foto berukuran masing-masing 2 MB.</li><li>Klik <strong>Simpan</strong>.</li></ol>"
             },
             {
                 "order": 3,
@@ -152,7 +224,7 @@
             },
             {
                 "order": 4,
-                "htmlContent": "<h3>Contoh satuan multi</h3><p>Jika satuan utama adalah PCS dan satu Box berisi 10 PCS, isi konversi Box dengan angka 10. Stok 12 PCS akan terbaca sebagai 1,2 Box.</p>"
+                "htmlContent": "<p><strong>Contoh satuan multi</strong></p><p>Jika satuan utama adalah PCS dan satu Box berisi 10 PCS, isi konversi Box dengan angka 10. Stok 12 PCS akan terbaca sebagai 1,2 Box.</p>"
             }
         ]
     },
@@ -163,19 +235,19 @@
         "Deskripsi": "Cara mencetak label barcode untuk ditempel pada barang dan dipindai saat penjualan.",
         "CreateAt": "2027-01-01 08:10:53 UTC",
         "CreatBy": "Admin",
-        "UpdateAt": "2027-01-01 08:10:53 UTC",
+        "UpdateAt": "2027-01-01 21:50:36 UTC",
         "Content": [
             {
                 "order": 1,
-                "htmlContent": "<ol><li>Buka menu <a href=\"index.php?Page=Barang\" target=\"_blank\" rel=\"noopener noreferrer\">Master Barang</a>.</li><li>Klik tombol opsi pada barang yang dipilih, lalu pilih <b>Cetak Label</b>.</li><li>Pilih ukuran label dan jumlah yang akan dicetak.</li><li>Pilih kategori harga jika harga ingin ditampilkan pada label.</li><li>Cetak file PDF yang dihasilkan.</li></ol>"
+                "htmlContent": "<p><strong>Langkah mencetak label</strong></p><ol><li>Buka menu <a href=\"index.php?Page=Barang\" target=\"_blank\" rel=\"noopener noreferrer\">Master Barang</a>.</li><li>Klik tombol opsi pada barang yang dipilih, lalu pilih <strong>Cetak Label</strong>.</li><li>Pilih ukuran label dan jumlah yang akan dicetak.</li><li>Pilih kategori harga jika harga ingin ditampilkan pada label.</li><li>Cetak file PDF yang dihasilkan.</li></ol>"
             },
             {
                 "order": 2,
-                "htmlContent": "<h3>Ukuran yang tersedia</h3><ul><li>50 x 30 mm</li><li>40 x 30 mm</li><li>A4 dengan tiga kolom</li></ul>"
+                "htmlContent": "<p><strong>Ukuran yang tersedia</strong></p><ul><li>50 x 30 mm</li><li>40 x 30 mm</li><li>A4 dengan tiga kolom</li></ul>"
             },
             {
                 "order": 3,
-                "htmlContent": "<p>Dalam satu kali cetak, jumlah label maksimal adalah 500. Atur skala printer pada 100% agar barcode mudah dipindai.</p>"
+                "htmlContent": "<p><strong>Hal yang perlu diperhatikan</strong></p><p>Dalam satu kali cetak, jumlah label maksimal adalah 500. Atur skala printer pada 100% agar barcode mudah dipindai.</p>"
             }
         ]
     },
@@ -186,19 +258,19 @@
         "Deskripsi": "Cara mencocokkan stok pada aplikasi dengan jumlah barang yang sebenarnya.",
         "CreateAt": "2027-01-01 08:11:53 UTC",
         "CreatBy": "Admin",
-        "UpdateAt": "2027-01-01 08:11:53 UTC",
+        "UpdateAt": "2027-01-01 21:50:36 UTC",
         "Content": [
             {
                 "order": 1,
-                "htmlContent": "<h3>Membuat sesi</h3><ol><li>Buka menu <a href=\"index.php?Page=StockOpename\" target=\"_blank\" rel=\"noopener noreferrer\">Stok Opname</a>.</li><li>Klik tombol tambah sesi, periksa tanggalnya, lalu simpan.</li><li>Klik tanggal sesi, kemudian pilih <b>Lihat Selengkapnya</b>.</li></ol>"
+                "htmlContent": "<p><strong>Membuat sesi</strong></p><ol><li>Buka menu <a href=\"index.php?Page=StockOpename\" target=\"_blank\" rel=\"noopener noreferrer\">Stok Opname</a>.</li><li>Klik tombol tambah sesi, periksa tanggalnya, lalu simpan.</li><li>Klik tanggal sesi, kemudian pilih <strong>Lihat Selengkapnya</strong>.</li></ol>"
             },
             {
                 "order": 2,
-                "htmlContent": "<h3>Mengisi hasil hitung</h3><ol><li>Cari barang yang sudah dihitung.</li><li>Isi stok akhir sesuai jumlah yang sebenarnya.</li><li>Isi keterangan jika terdapat selisih.</li><li>Simpan, lalu ulangi untuk barang lainnya.</li></ol>"
+                "htmlContent": "<p><strong>Mengisi hasil hitung</strong></p><ol><li>Cari barang yang sudah dihitung.</li><li>Isi stok akhir sesuai jumlah yang sebenarnya.</li><li>Isi keterangan jika terdapat selisih.</li><li>Simpan, lalu ulangi untuk barang lainnya.</li></ol>"
             },
             {
                 "order": 3,
-                "htmlContent": "<h3>Membaca selisih</h3><ul><li>Selisih adalah stok akhir dikurangi stok awal.</li><li>Nilai negatif berarti barang kurang. Contoh: stok 10 dihitung menjadi 8, maka selisihnya -2.</li></ul>"
+                "htmlContent": "<p><strong>Membaca selisih</strong></p><ul><li>Selisih adalah stok akhir dikurangi stok awal.</li><li>Nilai negatif berarti barang kurang. Contoh: stok 10 dihitung menjadi 8, maka selisihnya -2.</li></ul>"
             },
             {
                 "order": 4,
@@ -213,19 +285,19 @@
         "Deskripsi": "Langkah kasir mencatat penjualan, menerima pembayaran, dan mencetak nota.",
         "CreateAt": "2027-01-01 08:12:53 UTC",
         "CreatBy": "Admin",
-        "UpdateAt": "2027-01-01 08:12:53 UTC",
+        "UpdateAt": "2027-01-01 21:50:36 UTC",
         "Content": [
             {
                 "order": 1,
-                "htmlContent": "<h3>Membuat penjualan</h3><ol><li>Buka menu <a href=\"index.php?Page=Penjualan\" target=\"_blank\" rel=\"noopener noreferrer\">Penjualan</a>.</li><li>Klik tombol tambah transaksi, lalu pilih jenis transaksi Penjualan.</li><li>Pindai barcode atau pilih barang secara manual.</li><li>Periksa satuan, harga, dan jumlah barang.</li><li>Pilih member jika pembeli terdaftar sebagai member.</li></ol>"
+                "htmlContent": "<p><strong>Membuat penjualan</strong></p><ol><li>Buka menu <a href=\"index.php?Page=Penjualan\" target=\"_blank\" rel=\"noopener noreferrer\">Penjualan</a>.</li><li>Klik tombol tambah transaksi, lalu pilih jenis transaksi Penjualan.</li><li>Pindai barcode atau pilih barang secara manual.</li><li>Periksa satuan, harga, dan jumlah barang.</li><li>Pilih member jika pembeli terdaftar sebagai member.</li></ol>"
             },
             {
                 "order": 2,
-                "htmlContent": "<h3>Menerima pembayaran</h3><ol><li>Periksa <b>Total Tagihan</b>.</li><li>Isi jumlah uang pada <b>Cash</b>, atau klik <b>Uang Pas</b>.</li><li>Pilih metode pembayaran dan kas penerima.</li><li>Klik simpan, lalu cetak Nota Simple atau Nota Besar.</li></ol>"
+                "htmlContent": "<p><strong>Menerima pembayaran</strong></p><ol><li>Periksa <strong>Total Tagihan</strong>.</li><li>Isi jumlah uang pada <strong>Cash</strong>, atau klik <strong>Uang Pas</strong>.</li><li>Pilih metode pembayaran dan kas penerima.</li><li>Klik simpan, lalu cetak Nota Simple atau Nota Besar.</li></ol>"
             },
             {
                 "order": 3,
-                "htmlContent": "<h3>Hal yang perlu diperhatikan</h3><ul><li>Diskon yang sedang berlangsung dihitung otomatis.</li><li>Pembeli umum harus membayar lunas.</li><li>Pembayaran kurang dari tagihan hanya untuk member, dan wajib memiliki tanggal tempo.</li><li>Transaksi ditolak jika stok barang tidak cukup.</li></ul>"
+                "htmlContent": "<p><strong>Hal yang perlu diperhatikan</strong></p><ul><li>Diskon yang sedang berlangsung dihitung otomatis.</li><li>Pembeli umum harus membayar lunas.</li><li>Pembayaran kurang dari tagihan hanya untuk member, dan wajib memiliki tanggal tempo.</li><li>Transaksi ditolak jika stok barang tidak cukup.</li></ul>"
             }
         ]
     },
@@ -236,19 +308,19 @@
         "Deskripsi": "Cara mencatat barang yang dikembalikan pembeli beserta pengembalian uangnya.",
         "CreateAt": "2027-01-01 08:13:53 UTC",
         "CreatBy": "Admin",
-        "UpdateAt": "2027-01-01 08:13:53 UTC",
+        "UpdateAt": "2027-01-01 21:50:36 UTC",
         "Content": [
             {
                 "order": 1,
-                "htmlContent": "<ol><li>Buka menu <a href=\"index.php?Page=Penjualan\" target=\"_blank\" rel=\"noopener noreferrer\">Penjualan</a>.</li><li>Klik tombol tambah transaksi, lalu pilih jenis Retur Penjualan.</li><li>Pilih penjualan asal dan barang yang dikembalikan.</li><li>Isi jumlah barang dan kondisinya.</li><li>Periksa nilai retur, lalu simpan.</li></ol>"
+                "htmlContent": "<p><strong>Langkah membuat retur</strong></p><ol><li>Buka menu <a href=\"index.php?Page=Penjualan\" target=\"_blank\" rel=\"noopener noreferrer\">Penjualan</a>.</li><li>Klik tombol tambah transaksi, lalu pilih jenis Retur Penjualan.</li><li>Pilih penjualan asal dan barang yang dikembalikan.</li><li>Isi jumlah barang dan kondisinya.</li><li>Periksa nilai retur, lalu simpan.</li></ol>"
             },
             {
                 "order": 2,
-                "htmlContent": "<h3>Kondisi barang</h3><ul><li><b>Layak Jual</b>: barang kembali ke stok.</li><li><b>Rusak</b>: barang hanya dicatat dan tidak menambah stok.</li></ul>"
+                "htmlContent": "<p><strong>Kondisi barang</strong></p><ul><li><strong>Layak Jual:</strong> barang kembali ke stok.</li><li><strong>Rusak:</strong> barang hanya dicatat dan tidak menambah stok.</li></ul>"
             },
             {
                 "order": 3,
-                "htmlContent": "<p>Nilai retur lebih dulu memotong piutang pada penjualan tersebut. Sisanya dikembalikan kepada pembeli dari kas.</p>"
+                "htmlContent": "<p><strong>Pengembalian uang</strong></p><p>Nilai retur lebih dulu memotong piutang pada penjualan tersebut. Sisanya dikembalikan kepada pembeli dari kas.</p>"
             },
             {
                 "order": 4,
@@ -263,19 +335,19 @@
         "Deskripsi": "Cara mencatat barang masuk, pembayaran ke supplier, dan utang pembelian.",
         "CreateAt": "2027-01-01 08:14:53 UTC",
         "CreatBy": "Admin",
-        "UpdateAt": "2027-01-01 08:14:53 UTC",
+        "UpdateAt": "2027-01-01 21:50:36 UTC",
         "Content": [
             {
                 "order": 1,
-                "htmlContent": "<ol><li>Buka menu <a href=\"index.php?Page=Pembelian\" target=\"_blank\" rel=\"noopener noreferrer\">Pembelian</a>.</li><li>Klik tombol tambah transaksi, lalu pilih jenis transaksi Pembelian.</li><li>Pilih supplier dan isi nomor faktur.</li><li>Tambahkan barang, lalu isi jumlah, harga beli, dan diskon jika ada.</li><li>Isi pembayaran dan pilih kas yang digunakan.</li><li>Periksa total tagihan, lalu simpan.</li></ol>"
+                "htmlContent": "<p><strong>Langkah mencatat pembelian</strong></p><ol><li>Buka menu <a href=\"index.php?Page=Pembelian\" target=\"_blank\" rel=\"noopener noreferrer\">Pembelian</a>.</li><li>Klik tombol tambah transaksi, lalu pilih jenis transaksi Pembelian.</li><li>Pilih supplier dan isi nomor faktur.</li><li>Tambahkan barang, lalu isi jumlah, harga beli, dan diskon jika ada.</li><li>Isi pembayaran dan pilih kas yang digunakan.</li><li>Periksa total tagihan, lalu simpan.</li></ol>"
             },
             {
                 "order": 2,
-                "htmlContent": "<h3>Setelah disimpan</h3><ul><li>Stok barang bertambah.</li><li>Harga pokok dihitung ulang dengan rata-rata dari pembelian.</li><li>Kas berkurang sesuai jumlah yang dibayar.</li></ul>"
+                "htmlContent": "<p><strong>Setelah disimpan</strong></p><ul><li>Stok barang bertambah.</li><li>Harga pokok dihitung ulang dengan rata-rata dari pembelian.</li><li>Kas berkurang sesuai jumlah yang dibayar.</li></ul>"
             },
             {
                 "order": 3,
-                "htmlContent": "<p>Jika belum dibayar lunas, sisanya tercatat sebagai utang dengan tanggal tempo. Cicilan berikutnya dicatat melalui opsi <b>Pembayaran</b> pada daftar pembelian.</p>"
+                "htmlContent": "<p><strong>Jika belum dibayar lunas</strong></p><p>Jika belum dibayar lunas, sisanya tercatat sebagai utang dengan tanggal tempo. Cicilan berikutnya dicatat melalui opsi <strong>Pembayaran</strong> pada daftar pembelian.</p>"
             }
         ]
     },
@@ -286,19 +358,297 @@
         "Deskripsi": "Cara mencatat mutasi kas, misalnya menyetor uang tunai dari kasir ke rekening bank.",
         "CreateAt": "2027-01-01 08:15:53 UTC",
         "CreatBy": "Admin",
-        "UpdateAt": "2027-01-01 08:15:53 UTC",
+        "UpdateAt": "2027-01-01 21:50:36 UTC",
         "Content": [
             {
                 "order": 1,
-                "htmlContent": "<ol><li>Buka menu <a href=\"index.php?Page=MutasiKas\" target=\"_blank\" rel=\"noopener noreferrer\">Mutasi</a>.</li><li>Klik tombol tambah mutasi kas.</li><li>Pilih <b>Kas Asal</b> dan <b>Kas Tujuan</b>.</li><li>Isi nominal dan metode pembayaran.</li><li>Isi biaya transfer jika ada.</li><li>Periksa tanggal dan jam, lalu simpan.</li></ol>"
+                "htmlContent": "<p><strong>Langkah memindahkan uang</strong></p><ol><li>Buka menu <a href=\"index.php?Page=MutasiKas\" target=\"_blank\" rel=\"noopener noreferrer\">Mutasi</a>.</li><li>Klik tombol tambah mutasi kas.</li><li>Pilih <strong>Kas Asal</strong> dan <strong>Kas Tujuan</strong>.</li><li>Isi nominal dan metode pembayaran.</li><li>Isi biaya transfer jika ada.</li><li>Periksa tanggal dan jam, lalu simpan.</li></ol>"
             },
             {
                 "order": 2,
-                "htmlContent": "<h3>Contoh</h3><p>Setor tunai Rp 1.000.000 dengan biaya transfer Rp 2.500. Kas asal berkurang Rp 1.002.500, sedangkan kas tujuan bertambah Rp 1.000.000.</p>"
+                "htmlContent": "<p><strong>Contoh</strong></p><p>Setor tunai Rp 1.000.000 dengan biaya transfer Rp 2.500. Kas asal berkurang Rp 1.002.500, sedangkan kas tujuan bertambah Rp 1.000.000.</p>"
             },
             {
                 "order": 3,
                 "htmlContent": "<blockquote>Mutasi ditolak jika saldo kas asal tidak cukup untuk nominal dan biaya transfer.</blockquote>"
+            }
+        ]
+    },
+    {
+        "id": "888761663",
+        "Judul": "Mengatur Identitas dan Logo Butik",
+        "Kategori": "Pengaturan",
+        "Deskripsi": "Cara mengisi informasi butik, alamat aplikasi (Base URL), dan logo melalui halaman Pengaturan Umum.",
+        "CreateAt": "2027-01-01 21:42:46 UTC",
+        "CreatBy": "Admin",
+        "UpdateAt": "2027-01-01 21:50:36 UTC",
+        "Content": [
+            {
+                "order": 1,
+                "htmlContent": "<p>Halaman ini menyimpan identitas butik yang dipakai di seluruh aplikasi, misalnya pada judul halaman, dashboard, dan nota.</p>"
+            },
+            {
+                "order": 2,
+                "htmlContent": "<p><strong>Sebelum memulai</strong></p><ul><li>Pastikan akun Anda memiliki izin <strong>Pengaturan Umum</strong>.</li><li>Siapkan file logo dengan format JPG, PNG, GIF, atau WEBP, maksimal 2 MB setiap file.</li></ul>"
+            },
+            {
+                "order": 3,
+                "htmlContent": "<p><strong>Langkah 1: Isi informasi butik</strong></p><ol><li>Buka menu <strong>Pengaturan</strong>, lalu pilih <a href=\"index.php?Page=SettingGeneral\" target=\"_blank\" rel=\"noopener noreferrer\">Pengaturan Umum</a>.</li><li>Lengkapi isian pada bagian <strong>Informasi Butik</strong>.</li><li>Klik <strong>Simpan Pengaturan</strong>.</li></ol>"
+            },
+            {
+                "order": 4,
+                "htmlContent": "<p><strong>Penjelasan isian</strong></p><ul><li><strong>Nama Butik:</strong> maksimal 50 karakter.</li><li><strong>Kata Kunci:</strong> pisahkan dengan koma, maksimal 30 kata kunci. Boleh dikosongkan.</li><li><strong>Deskripsi:</strong> gambaran singkat butik, maksimal 1.000 karakter.</li><li><strong>Alamat Operasional:</strong> alamat butik, maksimal 1.000 karakter.</li><li><strong>Email Perusahaan:</strong> email kontak butik. Ini bukan akun pengirim email aplikasi, yang diatur pada menu <a href=\"index.php?Page=SettingEmail\" target=\"_blank\" rel=\"noopener noreferrer\">Email Gateway</a>.</li><li><strong>Kontak (WA/Telepon):</strong> 6 sampai 20 karakter, berisi angka, spasi, +, -, atau tanda kurung.</li><li><strong>Base URL:</strong> alamat utama aplikasi.</li></ul>"
+            },
+            {
+                "order": 5,
+                "htmlContent": "<p><strong>Mengisi Base URL dengan benar</strong></p><ul><li>Isi alamat yang dipakai untuk membuka aplikasi, diawali http:// atau https://. Contoh: <strong>https://butik-anda.com</strong></li><li>Jika aplikasi berada di dalam folder, sertakan nama foldernya. Contoh: <strong>http://localhost/MonogramCore</strong></li><li>Jangan menyertakan index.php, tanda tanya, atau tanda pagar.</li></ul><p>Base URL dipakai pada tautan reset password dan login dengan Google. Jika salah, keduanya tidak dapat digunakan. Periksa kembali isian ini setiap kali alamat aplikasi berubah.</p>"
+            },
+            {
+                "order": 6,
+                "htmlContent": "<p><strong>Langkah 2: Ganti logo</strong></p><ol><li>Pada bagian <strong>Logo Perusahaan</strong>, klik area logo atau seret file ke dalamnya.</li><li>Klik <strong>Simpan Logo</strong>. Anda boleh mengganti salah satu logo saja.</li></ol><ul><li><strong>Logo 1:1:</strong> harus berbentuk persegi. Tampil di dashboard dan nota.</li><li><strong>Logo Landscape:</strong> lebarnya harus melebihi tingginya. Tampil di bagian atas aplikasi, halaman login, lupa password, dan reset password.</li></ul>"
+            },
+            {
+                "order": 7,
+                "htmlContent": "<blockquote>Pada pemasangan baru, simpan Informasi Butik terlebih dahulu sebelum mengganti logo.</blockquote>"
+            },
+            {
+                "order": 8,
+                "htmlContent": "<p><strong>Jika terjadi masalah</strong></p><ul><li><strong>Format Base URL tidak valid:</strong> pastikan alamat diawali http:// atau https:// dan tidak memuat tanda tanya atau tanda pagar.</li><li><strong>Logo 1:1 harus berbentuk persegi:</strong> potong gambar agar lebar dan tingginya sama.</li><li><strong>Logo landscape harus lebih lebar daripada tingginya:</strong> gunakan gambar dengan posisi mendatar.</li><li><strong>Ukuran file maksimal 2 MB:</strong> perkecil ukuran gambar, lalu upload kembali.</li></ul>"
+            }
+        ]
+    },
+    {
+        "id": "525851650",
+        "Judul": "Mengatur Email Gateway",
+        "Kategori": "Pengaturan",
+        "Deskripsi": "Cara mendaftarkan akun pengirim email aplikasi, mengujinya, dan mengatasi email yang tidak terkirim.",
+        "CreateAt": "2027-01-01 21:42:47 UTC",
+        "CreatBy": "Admin",
+        "UpdateAt": "2027-01-01 21:50:36 UTC",
+        "Content": [
+            {
+                "order": 1,
+                "htmlContent": "<p>Email gateway adalah akun yang dipakai aplikasi untuk mengirim email, misalnya tautan lupa password. Anda dapat menyimpan beberapa profil, tetapi hanya <strong>satu profil yang aktif</strong>.</p>"
+            },
+            {
+                "order": 2,
+                "htmlContent": "<p><strong>Sebelum memulai</strong></p><p>Dapatkan data berikut dari penyedia email atau pengelola server Anda.</p><ul><li><strong>Email</strong> dan <strong>Password Email:</strong> akun yang dipakai untuk mengirim. Beberapa penyedia, seperti Gmail, mewajibkan password khusus aplikasi.</li><li><strong>Nama Pengirim:</strong> nama yang dilihat penerima.</li><li><strong>URL Provider:</strong> alamat server SMTP tanpa https://. Contoh: smtp.domain.com</li><li><strong>Port:</strong> port server SMTP, misalnya 465.</li><li><strong>URL Service:</strong> alamat layanan yang meneruskan email dari aplikasi, wajib memakai https://</li></ul>"
+            },
+            {
+                "order": 3,
+                "htmlContent": "<blockquote>Password email ikut dikirim ke URL Service setiap kali aplikasi mengirim email. Gunakan hanya layanan milik sendiri atau yang Anda percaya.</blockquote>"
+            },
+            {
+                "order": 4,
+                "htmlContent": "<p><strong>Langkah 1: Tambah profil</strong></p><ol><li>Buka menu <strong>Pengaturan</strong>, lalu pilih <a href=\"index.php?Page=SettingEmail\" target=\"_blank\" rel=\"noopener noreferrer\">Email Gateway</a>.</li><li>Klik tombol tambah di kanan atas.</li><li>Lengkapi seluruh isian.</li><li>Pilih status <strong>Aktif</strong> jika profil ini akan dipakai. Profil lain otomatis menjadi Tidak Aktif.</li><li>Klik <strong>Simpan</strong>.</li></ol>"
+            },
+            {
+                "order": 5,
+                "htmlContent": "<p><strong>Langkah 2: Kirim email uji</strong></p><ol><li>Pastikan profil yang akan diuji berstatus Aktif.</li><li>Klik tombol opsi (titik tiga) di kanan atas, lalu pilih <strong>Kirim Email Uji</strong>.</li><li>Isi nama tujuan, email tujuan, subjek, dan isi pesan.</li><li>Klik <strong>Kirim</strong>, lalu periksa kotak masuk dan folder spam email tujuan.</li></ol>"
+            },
+            {
+                "order": 6,
+                "htmlContent": "<p><strong>Mengubah dan menghapus profil</strong></p><ul><li>Gunakan tombol opsi pada baris profil, lalu pilih <strong>Edit</strong> atau <strong>Hapus</strong>.</li><li>Saat mengedit, kosongkan password jika tidak ingin mengubahnya.</li><li>Password, URL Provider, Port, dan URL Service hanya dapat diubah oleh pengguna dengan izin <strong>Kelola Password Email Gateway</strong>.</li><li>Jika profil aktif dihapus, aplikasi tidak dapat mengirim email sampai profil lain diaktifkan.</li></ul>"
+            },
+            {
+                "order": 7,
+                "htmlContent": "<p><strong>Jika terjadi masalah</strong></p><ul><li><strong>Belum ada profil email gateway yang aktif:</strong> edit salah satu profil, lalu ubah statusnya menjadi Aktif.</li><li><strong>Layanan email tidak dapat dihubungi:</strong> periksa URL Service dan koneksi internet server.</li><li><strong>Password email tidak dapat dibuka:</strong> kunci enkripsi pada server berubah atau hilang. Isi ulang password melalui menu Edit.</li><li><strong>Kunci enkripsi email belum tersedia:</strong> minta pengelola server menjalankan <strong>php install.php</strong>.</li><li><strong>Pesan kesalahan lain:</strong> periksa kembali email, password, URL Provider, dan port sesuai data dari penyedia email.</li></ul>"
+            }
+        ]
+    },
+    {
+        "id": "131724337",
+        "Judul": "Mengatur Login dengan Google",
+        "Kategori": "Pengaturan",
+        "Deskripsi": "Cara membuat Client ID dan Client Secret di Google Cloud, lalu mendaftarkannya agar pengguna dapat login dengan akun Google.",
+        "CreateAt": "2027-01-01 21:42:48 UTC",
+        "CreatBy": "Admin",
+        "UpdateAt": "2027-01-01 21:50:36 UTC",
+        "Content": [
+            {
+                "order": 1,
+                "htmlContent": "<p>Setelah kredensial Google diaktifkan, tombol <strong>Login dengan Google</strong> tampil pada halaman login. Login dengan email dan password tetap dapat digunakan.</p>"
+            },
+            {
+                "order": 2,
+                "htmlContent": "<p><strong>Sebelum memulai</strong></p><ul><li>Isi <strong>Base URL</strong> dengan benar pada halaman <a href=\"index.php?Page=SettingGeneral\" target=\"_blank\" rel=\"noopener noreferrer\">Pengaturan Umum</a>.</li><li>Gunakan alamat https://. Alamat http:// hanya diterima Google untuk localhost.</li><li>Siapkan akun Google yang akan mengelola kredensial.</li></ul>"
+            },
+            {
+                "order": 3,
+                "htmlContent": "<p><strong>Langkah 1: Salin alamat dari aplikasi</strong></p><ol><li>Buka menu <strong>Pengaturan</strong>, lalu pilih <a href=\"index.php?Page=SettingGoogle\" target=\"_blank\" rel=\"noopener noreferrer\">Kredensial Google</a>.</li><li>Salin alamat <strong>Authorized redirect URI</strong> yang tampil di bagian atas halaman. Alamatnya berakhiran /_Page/Login/CallbackGoogle.php</li></ol>"
+            },
+            {
+                "order": 4,
+                "htmlContent": "<p><strong>Langkah 2: Buat kredensial di Google</strong></p><ol><li>Buka <a href=\"https://console.cloud.google.com/auth/overview\" target=\"_blank\" rel=\"noopener noreferrer\">Google Auth Platform</a>, lalu buat atau pilih sebuah project.</li><li>Jika diminta, lengkapi nama aplikasi dan email kontak, lalu pilih jenis pengguna <strong>External</strong>.</li><li>Buka <strong>Clients</strong>, lalu buat client baru dengan jenis <strong>Web application</strong>.</li><li>Pada <strong>Authorized redirect URIs</strong>, tempel alamat dari langkah 1 tanpa mengubahnya.</li><li>Simpan, lalu salin <strong>Client ID</strong> dan <strong>Client Secret</strong>.</li><li>Buka <strong>Audience</strong>. Selama statusnya <strong>Testing</strong>, tambahkan email pengguna pada <strong>Test users</strong>. Ubah ke <strong>In production</strong> agar tidak dibatasi daftar tersebut.</li></ol><p>Nama menu di Google dapat berubah sewaktu-waktu.</p>"
+            },
+            {
+                "order": 5,
+                "htmlContent": "<blockquote>Google hanya menampilkan Client Secret secara lengkap saat dibuat. Salin sebelum menutup jendelanya dan jangan bagikan kepada siapa pun.</blockquote>"
+            },
+            {
+                "order": 6,
+                "htmlContent": "<p><strong>Langkah 3: Daftarkan di aplikasi</strong></p><ol><li>Kembali ke halaman <a href=\"index.php?Page=SettingGoogle\" target=\"_blank\" rel=\"noopener noreferrer\">Kredensial Google</a>, lalu klik tombol tambah di kanan atas.</li><li>Isi <strong>Nama Pengaturan</strong>, misalnya Production.</li><li>Tempel <strong>Client ID</strong> dan <strong>Client Secret</strong> dari Google.</li><li>Pilih status <strong>Aktif</strong>. Kredensial lain otomatis menjadi Tidak Aktif.</li><li>Klik <strong>Simpan</strong>, lalu logout dan coba tombol <strong>Login dengan Google</strong>.</li></ol>"
+            },
+            {
+                "order": 7,
+                "htmlContent": "<p><strong>Siapa yang dapat login</strong></p><p>Pengguna dapat login jika email Google-nya sama dengan email akun yang terdaftar pada menu <a href=\"index.php?Page=Akses\" target=\"_blank\" rel=\"noopener noreferrer\">Akun Akses</a>. Akun baru tidak dibuat secara otomatis.</p>"
+            },
+            {
+                "order": 8,
+                "htmlContent": "<p><strong>Jika terjadi masalah</strong></p><ul><li><strong>Tombol Google tidak tampil:</strong> pastikan ada kredensial yang aktif dan Base URL sudah terisi. Jika keduanya benar, isi ulang Client Secret melalui menu Edit.</li><li><strong>Google menampilkan redirect_uri_mismatch:</strong> alamat yang didaftarkan di Google berbeda dengan alamat pada aplikasi. Salin ulang alamatnya, terutama setelah Base URL diubah.</li><li><strong>Email tidak terdaftar pada aplikasi ini:</strong> tambahkan akun pengguna tersebut atau samakan email akunnya.</li><li><strong>Google menolak akses karena aplikasi masih diuji:</strong> tambahkan email pengguna pada Test users, atau ubah status menjadi In production.</li><li><strong>Google tidak dapat memverifikasi login:</strong> periksa kembali Client ID dan Client Secret.</li></ul>"
+            },
+            {
+                "order": 9,
+                "htmlContent": "<p><strong>Menonaktifkan login dengan Google</strong></p><p>Edit kredensial yang aktif, lalu ubah statusnya menjadi <strong>Tidak Aktif</strong>. Tombol Login dengan Google akan hilang dari halaman login.</p>"
+            }
+        ]
+    },
+    {
+        "id": "784493414",
+        "Judul": "Mengelola Kode Fitur",
+        "Kategori": "Akses",
+        "Deskripsi": "Panduan admin untuk mendaftarkan, mengubah, dan menghapus kode fitur yang menjadi dasar izin akses.",
+        "CreateAt": "2027-01-01 22:00:39 UTC",
+        "CreatBy": "Admin",
+        "UpdateAt": "2027-01-01 22:00:39 UTC",
+        "Content": [
+            {
+                "order": 1,
+                "htmlContent": "<p>Kode fitur adalah daftar izin yang dikenali aplikasi. Setiap tombol dan halaman memeriksa kodenya, sehingga kode harus terdaftar sebelum izinnya dapat diberikan kepada pengguna.</p>"
+            },
+            {
+                "order": 2,
+                "htmlContent": "<blockquote>Aplikasi memeriksa kode secara langsung. Jangan mengubah atau menghapus kode yang masih dipakai, karena pengguna dapat kehilangan akses ke fitur tersebut.</blockquote>"
+            },
+            {
+                "order": 3,
+                "htmlContent": "<p><strong>Sebelum memulai</strong></p><ul><li>Kode fitur biasanya hanya perlu ditambah setelah aplikasi diperbarui.</li><li>Siapkan kode yang tepat dari pengembang aplikasi. Kode buatan sendiri tidak menghasilkan fitur baru.</li></ul>"
+            },
+            {
+                "order": 4,
+                "htmlContent": "<p><strong>Langkah 1: Tambah kode fitur</strong></p><ol><li>Buka menu <strong>Akses</strong>, lalu pilih <a href=\"index.php?Page=AksesFitur\" target=\"_blank\" rel=\"noopener noreferrer\">Kode Fitur</a>.</li><li>Klik tombol tambah di kanan atas.</li><li>Lengkapi seluruh isian.</li><li>Klik <strong>Simpan</strong>.</li></ol>"
+            },
+            {
+                "order": 5,
+                "htmlContent": "<p><strong>Penjelasan isian</strong></p><ul><li><strong>Nama Fitur:</strong> nama yang tampil saat mengatur izin, maksimal 100 karakter.</li><li><strong>Kategori Fitur:</strong> pilih kategori yang ada atau ketik kategori baru, maksimal 50 karakter.</li><li><strong>Kode Fitur:</strong> 6 sampai 32 karakter, dan harus sama persis dengan kode yang diperiksa aplikasi. Jangan memakai tombol kode acak untuk fitur bawaan aplikasi.</li><li><strong>Keterangan:</strong> penjelasan singkat kegunaan fitur, maksimal 500 karakter.</li></ul>"
+            },
+            {
+                "order": 6,
+                "htmlContent": "<p><strong>Langkah 2: Berikan izinnya</strong></p><ol><li>Tambahkan fitur tersebut ke level yang memerlukannya agar akun baru mendapatkannya. Lihat tutorial <a href=\"index.php?Page=Help&amp;id=411224009\" target=\"_blank\" rel=\"noopener noreferrer\">Mengelola Level Akses (Entitas)</a>.</li><li>Untuk akun yang sudah ada, berikan izinnya melalui opsi <strong>Izin Akses</strong> pada menu <a href=\"index.php?Page=Akses\" target=\"_blank\" rel=\"noopener noreferrer\">Akun Akses</a>.</li></ol>"
+            },
+            {
+                "order": 7,
+                "htmlContent": "<p><strong>Mengubah dan menghapus kode fitur</strong></p><ul><li>Gunakan tombol opsi pada baris fitur, lalu pilih <strong>Edit</strong> atau <strong>Hapus</strong>.</li><li>Nama, kategori, dan keterangan aman diubah. Izin pengguna tetap tersimpan.</li><li>Kolom <strong>Pengguna</strong> menunjukkan jumlah akun yang memiliki izin tersebut. Periksa sebelum menghapus.</li><li>Menghapus fitur ikut menghapus izinnya dari semua pengguna dan level, dan tidak dapat dikembalikan.</li></ul>"
+            },
+            {
+                "order": 8,
+                "htmlContent": "<p><strong>Menambahkan banyak kode sekaligus</strong></p><p>Setelah pembaruan aplikasi, pengelola server dapat menjalankan perintah <strong>php code-syn.php</strong> melalui terminal. Perintah ini menambahkan semua kode yang belum terdaftar tanpa mengubah data yang sudah ada.</p>"
+            },
+            {
+                "order": 9,
+                "htmlContent": "<p><strong>Jika terjadi masalah</strong></p><ul><li><strong>Kode tersebut sudah terdaftar:</strong> cari kodenya melalui tombol filter. Kode tidak perlu ditambahkan lagi.</li><li><strong>Nama fitur tersebut sudah terdaftar:</strong> gunakan nama lain yang lebih jelas.</li><li><strong>Fitur tetap tidak dapat dibuka:</strong> pastikan penulisan kode sama persis dan izinnya sudah diberikan kepada akun tersebut.</li></ul>"
+            }
+        ]
+    },
+    {
+        "id": "411224009",
+        "Judul": "Mengelola Level Akses (Entitas)",
+        "Kategori": "Akses",
+        "Deskripsi": "Panduan admin untuk mengelompokkan pengguna berdasarkan tugas dan menentukan fitur bawaan setiap kelompok.",
+        "CreateAt": "2027-01-01 22:00:40 UTC",
+        "CreatBy": "Admin",
+        "UpdateAt": "2027-01-01 22:00:40 UTC",
+        "Content": [
+            {
+                "order": 1,
+                "htmlContent": "<p>Level akses, atau entitas, adalah kelompok pengguna berdasarkan tugasnya, misalnya Admin, Kasir, atau Gudang. Setiap level memiliki <strong>fitur bawaan</strong>, yaitu izin yang otomatis diberikan saat akun dibuat dengan level tersebut.</p>"
+            },
+            {
+                "order": 2,
+                "htmlContent": "<p><strong>Sebelum memulai</strong></p><ul><li>Tentukan tugas setiap kelompok dan fitur yang benar-benar diperlukan.</li><li>Pastikan Anda memiliki izin <strong>Default Fitur Entitas Akses</strong> agar dapat mengatur fitur bawaan.</li></ul>"
+            },
+            {
+                "order": 3,
+                "htmlContent": "<p><strong>Langkah 1: Tambah level</strong></p><ol><li>Buka menu <strong>Akses</strong>, lalu pilih <a href=\"index.php?Page=AksesEntitas\" target=\"_blank\" rel=\"noopener noreferrer\">Level Akses</a>.</li><li>Klik tombol tambah di kanan atas.</li><li>Isi <strong>Nama Level</strong> dan <strong>Keterangan</strong>.</li><li>Beri tanda pada <strong>Fitur Bawaan</strong> yang diperlukan, minimal satu fitur.</li><li>Klik <strong>Simpan</strong>.</li></ol>"
+            },
+            {
+                "order": 4,
+                "htmlContent": "<p><strong>Langkah 2: Gunakan level pada akun</strong></p><ul><li><strong>Akun baru:</strong> pilih level tersebut saat menambah akun.</li><li><strong>Akun yang sudah ada:</strong> pilih <strong>Ubah Level</strong> pada opsi akun. Semua izin akun akan diganti dengan fitur bawaan level tersebut.</li></ul><p>Lihat tutorial <a href=\"index.php?Page=Help&amp;id=929697901\" target=\"_blank\" rel=\"noopener noreferrer\">Mengelola Akun Akses</a>.</p>"
+            },
+            {
+                "order": 5,
+                "htmlContent": "<p><strong>Contoh pembagian level</strong></p><ul><li><strong>Kasir:</strong> penjualan, retur penjualan, dan data member.</li><li><strong>Gudang:</strong> barang, kode batch, pembelian, dan stok opname.</li><li><strong>Admin:</strong> seluruh fitur, termasuk pengaturan dan akses.</li></ul>"
+            },
+            {
+                "order": 6,
+                "htmlContent": "<p><strong>Mengubah level</strong></p><ol><li>Klik tombol opsi pada baris level, lalu pilih <strong>Edit</strong>.</li><li>Perbarui nama, keterangan, atau fitur bawaannya.</li><li>Klik <strong>Simpan</strong>.</li></ol><p>Jika nama level diubah, nama level pada akun yang memakainya ikut berubah.</p>"
+            },
+            {
+                "order": 7,
+                "htmlContent": "<blockquote>Mengubah fitur bawaan tidak mengubah izin akun yang sudah ada. Sesuaikan izin akun tersebut melalui opsi <strong>Izin Akses</strong> pada menu Akun Akses.</blockquote>"
+            },
+            {
+                "order": 8,
+                "htmlContent": "<p><strong>Menghapus level</strong></p><ul><li>Klik tombol opsi pada baris level, lalu pilih <strong>Hapus</strong>.</li><li>Akun yang memakai level tersebut dan izinnya tidak ikut terhapus, tetapi levelnya tidak lagi terdaftar.</li><li>Sebaiknya pindahkan akun ke level lain sebelum menghapus. Jumlah akunnya tampil pada kolom <strong>Pengguna</strong>.</li></ul>"
+            },
+            {
+                "order": 9,
+                "htmlContent": "<p><strong>Jika terjadi masalah</strong></p><ul><li><strong>Nama level tersebut sudah terdaftar:</strong> gunakan nama lain atau edit level yang sudah ada.</li><li><strong>Pilih setidaknya satu fitur:</strong> beri tanda pada minimal satu fitur bawaan.</li><li><strong>Fitur bawaan tidak dapat diatur:</strong> akun Anda belum memiliki izin Default Fitur Entitas Akses.</li><li><strong>Fitur yang dicari tidak ada pada daftar:</strong> kodenya belum terdaftar. Lihat tutorial <a href=\"index.php?Page=Help&amp;id=784493414\" target=\"_blank\" rel=\"noopener noreferrer\">Mengelola Kode Fitur</a>.</li></ul>"
+            }
+        ]
+    },
+    {
+        "id": "929697901",
+        "Judul": "Mengelola Akun Akses",
+        "Kategori": "Akses",
+        "Deskripsi": "Panduan admin untuk mengubah data, password, level, dan izin akun yang sudah ada, serta menghapus akun.",
+        "CreateAt": "2027-01-01 22:00:41 UTC",
+        "CreatBy": "Admin",
+        "UpdateAt": "2027-01-01 22:00:41 UTC",
+        "Content": [
+            {
+                "order": 1,
+                "htmlContent": "<p>Halaman Akun Akses menampilkan semua pengguna aplikasi. Tutorial ini membahas pengelolaan akun yang sudah ada. Untuk membuat akun baru, lihat tutorial <a href=\"index.php?Page=Help&amp;id=263676097\" target=\"_blank\" rel=\"noopener noreferrer\">Menambah Akun Pengguna dan Mengatur Izin</a>.</p>"
+            },
+            {
+                "order": 2,
+                "htmlContent": "<p><strong>Sebelum memulai</strong></p><ol><li>Buka menu <strong>Akses</strong>, lalu pilih <a href=\"index.php?Page=Akses\" target=\"_blank\" rel=\"noopener noreferrer\">Akun Akses</a>.</li><li>Cari akun melalui tombol filter jika daftarnya panjang.</li><li>Klik tombol opsi pada baris akun untuk memilih tindakan.</li></ol><p>Pilihan yang tampil menyesuaikan izin akun Anda.</p>"
+            },
+            {
+                "order": 3,
+                "htmlContent": "<p><strong>Mengubah identitas dan foto</strong></p><ul><li><strong>Ubah Info:</strong> memperbarui nama, nomor kontak, dan email. Email dipakai pengguna untuk login.</li><li><strong>Ubah Foto:</strong> mengganti foto profil dengan file JPG, JPEG, PNG, atau GIF maksimal 2 MB.</li></ul>"
+            },
+            {
+                "order": 4,
+                "htmlContent": "<p><strong>Mengganti password pengguna</strong></p><ol><li>Pilih <strong>Ubah Password</strong>.</li><li>Isi password baru sebanyak dua kali. Password lama tidak diperlukan.</li><li>Klik <strong>Simpan</strong>, lalu sampaikan password tersebut kepada pengguna secara pribadi.</li></ol>"
+            },
+            {
+                "order": 5,
+                "htmlContent": "<p><strong>Mengubah level</strong></p><ol><li>Pilih <strong>Ubah Level</strong>.</li><li>Pilih level akses yang baru.</li><li>Klik <strong>Simpan</strong>.</li></ol>"
+            },
+            {
+                "order": 6,
+                "htmlContent": "<blockquote>Mengubah level mengganti <strong>semua</strong> izin akun dengan fitur bawaan level baru. Izin yang pernah disesuaikan akan hilang.</blockquote>"
+            },
+            {
+                "order": 7,
+                "htmlContent": "<p><strong>Menyesuaikan izin satu akun</strong></p><ol><li>Pilih <strong>Izin Akses</strong>.</li><li>Beri atau hapus tanda pada setiap fitur.</li><li>Klik <strong>Simpan</strong>.</li></ol><p>Cara ini hanya mengubah akun tersebut dan tidak memengaruhi levelnya.</p>"
+            },
+            {
+                "order": 8,
+                "htmlContent": "<p><strong>Memeriksa aktivitas</strong></p><p>Pilih <strong>Log Aktivitas</strong> untuk melihat jumlah aktivitas akun pada setiap kategori beserta waktu terakhirnya.</p>"
+            },
+            {
+                "order": 9,
+                "htmlContent": "<p><strong>Menghapus akun</strong></p><ul><li>Pilih <strong>Hapus</strong>, periksa datanya, lalu klik <strong>Ya, Hapus</strong>.</li><li>Izin, sesi login, dan log aktivitas akun ikut terhapus dan tidak dapat dikembalikan.</li><li>Akun yang sedang Anda gunakan tidak dapat dihapus.</li></ul>"
+            },
+            {
+                "order": 10,
+                "htmlContent": "<blockquote>Pastikan selalu ada minimal satu akun yang dapat mengatur izin. Jangan menghapus izin <strong>Ijin Akses Pengguna</strong> dari akun Anda sendiri jika tidak ada admin lain.</blockquote>"
+            },
+            {
+                "order": 11,
+                "htmlContent": "<p><strong>Jika terjadi masalah</strong></p><ul><li><strong>Pilihan Ubah Level atau Izin Akses tidak tampil:</strong> akun Anda belum memiliki izin Ijin Akses Pengguna.</li><li><strong>Email atau nomor kontak sudah dipakai:</strong> gunakan data yang berbeda dari akun lain.</li><li><strong>Level yang dicari tidak ada:</strong> tambahkan lebih dulu. Lihat tutorial <a href=\"index.php?Page=Help&amp;id=411224009\" target=\"_blank\" rel=\"noopener noreferrer\">Mengelola Level Akses (Entitas)</a>.</li></ul>"
             }
         ]
     }
