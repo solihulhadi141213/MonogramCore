@@ -46,7 +46,7 @@ Seluruh pustaka dimuat secara lokal pada direktori `vendor/` (Composer) dan `nod
 - **UI & Ikon**: `bootstrap` (`^5.3.8`), `mdb-ui-kit` (`^8.2.0`), `bootstrap-icons` (`^1.13.1`), `boxicons` (`^2.1.4`), `remixicon` (`^4.7.0`)
 - **Utilitas & Interaksi**: `jquery` (`^3.7.1`), `jquery-mask-plugin` (`^1.14.16`), `sweetalert2` (`^11.17.2`), `simple-datatables` (`^9.0.3`), `select2` (`^4.2.0`), `marked` (`^15.0.7`)
 - **Grafik & Kalender**: `apexcharts` (`^8.8.1`), `chart.js` (`^4.6.1`), `echarts` (`^6.1.0`), `@fullcalendar/core` (`^6.1.19`), `@fullcalendar/daygrid` (`^6.1.19`)
-- **Editor, Ekspor & Scanner**: `quill` (`^2.0.3`), `html2canvas` (`^1.4.1`), `jspdf` (`^3.0.0`), `signature_pad` (`^5.0.4`), `jsqr` (`^1.4.0`)
+- **Editor, Ekspor & Scanner**: `quill` (`^2.0.3`), `html2canvas` (`^1.4.1`), `signature_pad` (`^5.0.4`), `jsqr` (`^1.4.0`)
 
 ---
 

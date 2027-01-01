@@ -15,7 +15,6 @@
 <script type="text/javascript" src="assets/js/jquery.session.js"></script>
 
 <script src="node_modules/html2canvas/dist/html2canvas.min.js"></script>
-<script src="node_modules/jspdf/dist/jspdf.umd.min.js"></script>
 
 <!-- Template Main JS File -->
 <script src="assets/js/main.js?v=<?php echo date('YmdHis'); ?>"></script>
