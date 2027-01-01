@@ -19,12 +19,12 @@
             <nav>
                 <ol class="breadcrumb">
                     <li class="breadcrumb-item"><a href="index.php">Dashboard</a></li>
-                    <li class="breadcrumb-item"><a href="index.php?Page=Help">Bantuan</a></li>
+                    <li class="breadcrumb-item"><a href="<?php echo $alamat($kategoriAktif, $halaman); ?>">Bantuan</a></li>
                     <li class="breadcrumb-item active">Detail</li>
                 </ol>
             </nav>
         </div>
-        <a href="index.php?Page=Help" class="btn btn-md btn-dark btn-floating flex-shrink-0" title="Kembali">
+        <a href="<?php echo $alamat($kategoriAktif, $halaman); ?>" class="btn btn-md btn-dark btn-floating flex-shrink-0" title="Kembali">
             <i class="bi bi-arrow-left"></i>
         </a>
     </div>

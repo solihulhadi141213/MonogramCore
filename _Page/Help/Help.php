@@ -7,6 +7,25 @@
     include_once "_Page/Akses/_FungsiAkses.php";
     include_once "_Page/Dokumentasi/_FungsiDokumentasi.php";
 
+    // Kategori dan nomor halaman ikut dibawa ke halaman detail agar tombol kembali membuka daftar yang sama
+    $kategoriAktif = is_string($_GET['kategori'] ?? null) ? $_GET['kategori'] : '';
+    $halaman       = is_string($_GET['halaman'] ?? null) ? max(1, (int)$_GET['halaman']) : 1;
+
+    // Menyusun alamat halaman utama atau detail (jika ID diisi) dengan kategori dan nomor halaman
+    $alamat = function ($kategori, $nomor = 1, $id = '') {
+        $parameter = ['Page' => 'Help'];
+        if ($id !== '') {
+            $parameter['id'] = $id;
+        }
+        if ($kategori !== '') {
+            $parameter['kategori'] = $kategori;
+        }
+        if ($nomor > 1) {
+            $parameter['halaman'] = $nomor;
+        }
+        return Esc('index.php?' . http_build_query($parameter));
+    };
+
     // Halaman detail dibuka dengan ID dokumentasi
     if (!empty($_GET['id']) && is_string($_GET['id'])) {
         include "_Page/Help/_DetailHelp.php";
@@ -20,7 +39,6 @@
     uksort($jumlahKategori, fn($a, $b) => strnatcasecmp((string)$a, (string)$b));
 
     // Saring sesuai kategori yang dipilih lalu urutkan dari yang terbaru
-    $kategoriAktif = is_string($_GET['kategori'] ?? null) ? $_GET['kategori'] : '';
     if ($kategoriAktif !== '') {
         $daftar = array_filter($daftar, fn($data) => $data['Kategori'] === $kategoriAktif);
     }
@@ -29,21 +47,8 @@
     // Tentukan halaman aktif
     $batas      = 9;
     $JmlHalaman = max(1, (int)ceil(count($daftar) / $batas));
-    $halaman    = is_string($_GET['halaman'] ?? null) ? (int)$_GET['halaman'] : 1;
-    $halaman    = min($JmlHalaman, max(1, $halaman));
+    $halaman    = min($JmlHalaman, $halaman);
     $daftar     = array_slice($daftar, ($halaman - 1) * $batas, $batas);
-
-    // Menyusun alamat halaman utama dengan kategori dan nomor halaman
-    $alamat = function ($kategori, $nomor = 1) {
-        $parameter = ['Page' => 'Help'];
-        if ($kategori !== '') {
-            $parameter['kategori'] = $kategori;
-        }
-        if ($nomor > 1) {
-            $parameter['halaman'] = $nomor;
-        }
-        return Esc('index.php?' . http_build_query($parameter));
-    };
 
     // Menampilkan label kategori; label yang dipilih diberi warna berbeda
     $label = function ($kategori, $nama, $jumlah) use ($alamat, $kategoriAktif) {
@@ -86,7 +91,7 @@
                         <div class="col-md-4 d-flex">
                             <div class="card w-100">
                                 <div class="card-body pt-3 text-break">
-                                    <h5 class="mb-1"><a href="index.php?Page=Help&amp;id=' . Esc(rawurlencode($data['id'])) . '" class="stretched-link"><b>' . Esc($data['Judul']) . '</b></a></h5>
+                                    <h5 class="mb-1"><a href="' . $alamat($kategoriAktif, $halaman, $data['id']) . '" class="stretched-link"><b>' . Esc($data['Judul']) . '</b></a></h5>
                                     <small class="text-muted">' . Esc(UtcKeLokal($data['CreateAt'], 'd/m/Y H:i T')) . '</small>
                                     <p class="mt-3 mb-0">' . Esc(PotongTeks($data['Deskripsi'], 120)) . '</p>
                                 </div>

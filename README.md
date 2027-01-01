@@ -306,7 +306,7 @@ Halaman Dokumentasi mengelola petunjuk penggunaan aplikasi. Datanya disimpan pad
 
 Halaman Bantuan (`index.php?Page=Help`) menampilkan dokumentasi dari `IndexDokumentasi.json` untuk semua pengguna yang sudah login, tanpa izin khusus. Setiap dokumentasi langsung terlihat setelah disimpan pada menu Dokumentasi.
 
-- **Halaman utama:** label kategori beserta jumlahnya dan 9 card per halaman, dari yang terbaru. Klik card untuk membuka detailnya.
+- **Halaman utama:** label kategori beserta jumlahnya dan 9 card per halaman, dari yang terbaru. Klik card untuk membuka detailnya. Tombol kembali membuka daftar dengan kategori dan halaman yang sama.
 - **Pencarian navbar:** mencari pada judul, kategori, deskripsi, dan isi konten, mulai dari 2 karakter. Jika lebih dari satu kata, semuanya harus ditemukan.
 - **Instalasi lama:** tabel `help` tidak dipakai lagi. Pastikan isinya sudah tidak diperlukan, lalu hapus dengan `DROP TABLE help`.
 
