@@ -39,7 +39,7 @@
             "SettingGeneral"    => "_Page/SettingGeneral/SettingGeneral.js",
             "SettingEmail"      => "_Page/SettingService/SettingService.js",
             "Aktivitas"         => "_Page/Aktivitas/Aktivitas.js",
-            "Help"              => "_Page/Help/Help.js"
+            "Dokumentasi"       => "_Page/Dokumentasi/Dokumentasi.js"
         ];
 
         // Satu halaman dapat memakai lebih dari satu file

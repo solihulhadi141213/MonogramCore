@@ -1,0 +1,305 @@
+[
+    {
+        "id": "687538667",
+        "Judul": "Mengubah Profile Pengguna",
+        "Kategori": "Akses",
+        "Deskripsi": "Pengguna pertama kali menggunakan aplikasi dapat mengubah profile default dengan profile yang diinginkan. Berikut ini tatacara perubahan profile pengguna.",
+        "CreateAt": "2027-01-01 07:38:00 UTC",
+        "CreatBy": "Solihul Hadi",
+        "UpdateAt": "2027-01-01 07:50:11 UTC",
+        "Content": [
+            {
+                "order": 1,
+                "htmlContent": "<pre>\r\nnpm install bootstrap\r\n</pre><p></p>"
+            },
+            {
+                "order": 2,
+                "htmlContent": "<p>Pull in Bootstrap’s <strong>source files</strong> into nearly any project with a package manager. Package installs don‘t include documentation or complete build scripts. You can also <a href=\"https://github.com/twbs/examples\" target=\"_blank\" rel=\"noopener noreferrer\">use any demo from our Examples repo</a> to quickly jumpstart Bootstrap projects.</p>"
+            }
+        ]
+    },
+    {
+        "id": "463877895",
+        "Judul": "Cara Login ke Aplikasi",
+        "Kategori": "Akses",
+        "Deskripsi": "Langkah masuk ke aplikasi menggunakan email dan password, serta hal yang perlu diperiksa jika login gagal.",
+        "CreateAt": "2027-01-01 08:04:53 UTC",
+        "CreatBy": "Admin",
+        "UpdateAt": "2027-01-01 08:04:53 UTC",
+        "Content": [
+            {
+                "order": 1,
+                "htmlContent": "<h3>Langkah login</h3><ol><li>Buka alamat aplikasi pada browser.</li><li>Isi <b>Email</b> dan <b>Password</b> akun Anda.</li><li>Klik tombol <b>Login</b>.</li><li>Jika berhasil, halaman Dashboard akan ditampilkan.</li></ol>"
+            },
+            {
+                "order": 2,
+                "htmlContent": "<h3>Jika login gagal</h3><ul><li>Periksa penulisan email dan password. Huruf besar dan kecil pada password dibedakan.</li><li>Gunakan opsi tampilkan password untuk memastikan tidak ada salah ketik.</li><li>Jika lupa password, gunakan tautan lupa password pada halaman login.</li><li>Jika belum memiliki akun, hubungi admin. Akun dibuat melalui menu Akun Akses.</li></ul>"
+            },
+            {
+                "order": 3,
+                "htmlContent": "<blockquote>Selalu logout setelah selesai, terutama pada komputer yang dipakai bersama.</blockquote>"
+            }
+        ]
+    },
+    {
+        "id": "169030343",
+        "Judul": "Mengatasi Lupa Password",
+        "Kategori": "Akses",
+        "Deskripsi": "Cara membuat password baru melalui tautan yang dikirim ke email akun.",
+        "CreateAt": "2027-01-01 08:05:53 UTC",
+        "CreatBy": "Admin",
+        "UpdateAt": "2027-01-01 08:05:53 UTC",
+        "Content": [
+            {
+                "order": 1,
+                "htmlContent": "<ol><li>Pada halaman login, klik tautan lupa password.</li><li>Isi email yang terdaftar pada akun Anda.</li><li>Klik <b>Kirim Tautan</b>, lalu buka email Anda.</li><li>Klik tautan di dalam email tersebut.</li><li>Isi <b>Password Baru</b> dan <b>Ulangi Password</b>, kemudian simpan.</li><li>Login menggunakan password yang baru.</li></ol>"
+            },
+            {
+                "order": 2,
+                "htmlContent": "<h3>Aturan password</h3><ul><li>Terdiri dari 6 sampai 64 karakter.</li><li>Boleh berisi huruf, angka, dan simbol, tetapi tidak boleh memuat spasi.</li></ul>"
+            },
+            {
+                "order": 3,
+                "htmlContent": "<p>Jika email tidak diterima, periksa folder spam. Jika tetap tidak ada, minta admin memeriksa pengaturan Email Gateway atau mengubah password Anda melalui menu Akun Akses.</p>"
+            }
+        ]
+    },
+    {
+        "id": "263676097",
+        "Judul": "Menambah Akun Pengguna dan Mengatur Izin",
+        "Kategori": "Akses",
+        "Deskripsi": "Panduan admin untuk membuat akun baru dan menentukan fitur yang dapat digunakan pengguna.",
+        "CreateAt": "2027-01-01 08:06:53 UTC",
+        "CreatBy": "Admin",
+        "UpdateAt": "2027-01-01 08:06:53 UTC",
+        "Content": [
+            {
+                "order": 1,
+                "htmlContent": "<h3>Menambah akun</h3><ol><li>Buka menu <b>Akses</b>, lalu pilih <a href=\"index.php?Page=Akses\" target=\"_blank\" rel=\"noopener noreferrer\">Akun Akses</a>.</li><li>Klik tombol tambah di kanan atas.</li><li>Isi nama, kontak, email, password, dan level akses.</li><li>Klik <b>Simpan</b>.</li></ol>"
+            },
+            {
+                "order": 2,
+                "htmlContent": "<h3>Mengubah izin satu akun</h3><ol><li>Klik tombol opsi pada baris akun.</li><li>Pilih <b>Izin Akses</b>.</li><li>Beri tanda pada fitur yang boleh digunakan, lalu simpan.</li></ol>"
+            },
+            {
+                "order": 3,
+                "htmlContent": "<blockquote>Berikan izin sesuai tugas pengguna. Tombol dan halaman yang tidak diizinkan tidak akan dapat digunakan.</blockquote>"
+            }
+        ]
+    },
+    {
+        "id": "171078719",
+        "Judul": "Mengelola Data Member",
+        "Kategori": "Master Data",
+        "Deskripsi": "Cara menambah dan mengelola data member, yaitu pelanggan tetap butik.",
+        "CreateAt": "2027-01-01 08:07:53 UTC",
+        "CreatBy": "Admin",
+        "UpdateAt": "2027-01-01 08:07:53 UTC",
+        "Content": [
+            {
+                "order": 1,
+                "htmlContent": "<p>Member adalah pelanggan tetap. Member <b>bukan</b> pengguna aplikasi, sehingga tidak memiliki akun maupun password.</p>"
+            },
+            {
+                "order": 2,
+                "htmlContent": "<h3>Menambah member</h3><ol><li>Buka menu <a href=\"index.php?Page=Anggota\" target=\"_blank\" rel=\"noopener noreferrer\">Member</a>.</li><li>Klik tombol tambah di kanan atas.</li><li>Isi nama lengkap, nomor kontak, dan email. Foto dapat ditambahkan jika ada.</li><li>Klik <b>Simpan</b>. Status awal member adalah Aktif.</li></ol>"
+            },
+            {
+                "order": 3,
+                "htmlContent": "<h3>Kegunaan data member</h3><ul><li>Mendapatkan diskon yang berlaku khusus untuk member.</li><li>Dapat melakukan pembelian yang belum lunas sebagai piutang.</li></ul>"
+            }
+        ]
+    },
+    {
+        "id": "276156655",
+        "Judul": "Menambah Supplier Baru",
+        "Kategori": "Master Data",
+        "Deskripsi": "Cara mencatat data pemasok barang beserta kontak dan nomor rekeningnya.",
+        "CreateAt": "2027-01-01 08:08:53 UTC",
+        "CreatBy": "Admin",
+        "UpdateAt": "2027-01-01 08:08:53 UTC",
+        "Content": [
+            {
+                "order": 1,
+                "htmlContent": "<ol><li>Buka menu <a href=\"index.php?Page=Supplier\" target=\"_blank\" rel=\"noopener noreferrer\">Supplier</a>.</li><li>Klik tombol tambah supplier.</li><li>Isi nama, kontak, email, dan alamat supplier.</li><li>Isi nama bank, nomor rekening, dan atas nama rekening jika diperlukan.</li><li>Klik <b>Simpan</b>.</li></ol>"
+            },
+            {
+                "order": 2,
+                "htmlContent": "<ul><li>Nama bank yang belum ada pada pilihan dapat diketik langsung.</li><li>Tiga digit terakhir kontak disensor pada daftar. Nomor lengkap dapat dilihat pada detail.</li><li>Untuk memasukkan banyak data sekaligus, gunakan fitur import dengan template yang tersedia.</li></ul>"
+            }
+        ]
+    },
+    {
+        "id": "303748731",
+        "Judul": "Menambah Barang ke Master Barang",
+        "Kategori": "Barang & Stok",
+        "Deskripsi": "Panduan mengisi data barang, stok awal, satuan, harga jual, dan foto.",
+        "CreateAt": "2027-01-01 08:09:53 UTC",
+        "CreatBy": "Admin",
+        "UpdateAt": "2027-01-01 08:09:53 UTC",
+        "Content": [
+            {
+                "order": 1,
+                "htmlContent": "<h3>Sebelum memulai</h3><p>Siapkan kategori harga seperti Retail atau Grosir melalui menu <a href=\"index.php?Page=KategoriHarga\" target=\"_blank\" rel=\"noopener noreferrer\">Kategori Harga</a>, karena harga jual barang diisi per kategori.</p>"
+            },
+            {
+                "order": 2,
+                "htmlContent": "<h3>Langkah menambah barang</h3><ol><li>Buka menu <b>Barang</b>, lalu pilih <a href=\"index.php?Page=Barang\" target=\"_blank\" rel=\"noopener noreferrer\">Master Barang</a>.</li><li>Klik tombol tambah di kanan atas.</li><li>Isi kode barang, nama, kategori, dan satuan.</li><li>Isi stok, stok minimum, dan harga pokok.</li><li>Isi harga jual pada setiap kategori harga yang digunakan.</li><li>Tambahkan foto jika ada, maksimal 5 foto berukuran masing-masing 2 MB.</li><li>Klik <b>Simpan</b>.</li></ol>"
+            },
+            {
+                "order": 3,
+                "htmlContent": "<blockquote>Stok hanya dapat diisi saat menambah barang. Setelah itu, stok berubah melalui transaksi atau Stok Opname.</blockquote>"
+            },
+            {
+                "order": 4,
+                "htmlContent": "<h3>Contoh satuan multi</h3><p>Jika satuan utama adalah PCS dan satu Box berisi 10 PCS, isi konversi Box dengan angka 10. Stok 12 PCS akan terbaca sebagai 1,2 Box.</p>"
+            }
+        ]
+    },
+    {
+        "id": "971958024",
+        "Judul": "Mencetak Label Barcode Barang",
+        "Kategori": "Barang & Stok",
+        "Deskripsi": "Cara mencetak label barcode untuk ditempel pada barang dan dipindai saat penjualan.",
+        "CreateAt": "2027-01-01 08:10:53 UTC",
+        "CreatBy": "Admin",
+        "UpdateAt": "2027-01-01 08:10:53 UTC",
+        "Content": [
+            {
+                "order": 1,
+                "htmlContent": "<ol><li>Buka menu <a href=\"index.php?Page=Barang\" target=\"_blank\" rel=\"noopener noreferrer\">Master Barang</a>.</li><li>Klik tombol opsi pada barang yang dipilih, lalu pilih <b>Cetak Label</b>.</li><li>Pilih ukuran label dan jumlah yang akan dicetak.</li><li>Pilih kategori harga jika harga ingin ditampilkan pada label.</li><li>Cetak file PDF yang dihasilkan.</li></ol>"
+            },
+            {
+                "order": 2,
+                "htmlContent": "<h3>Ukuran yang tersedia</h3><ul><li>50 x 30 mm</li><li>40 x 30 mm</li><li>A4 dengan tiga kolom</li></ul>"
+            },
+            {
+                "order": 3,
+                "htmlContent": "<p>Dalam satu kali cetak, jumlah label maksimal adalah 500. Atur skala printer pada 100% agar barcode mudah dipindai.</p>"
+            }
+        ]
+    },
+    {
+        "id": "749590662",
+        "Judul": "Melakukan Stok Opname",
+        "Kategori": "Barang & Stok",
+        "Deskripsi": "Cara mencocokkan stok pada aplikasi dengan jumlah barang yang sebenarnya.",
+        "CreateAt": "2027-01-01 08:11:53 UTC",
+        "CreatBy": "Admin",
+        "UpdateAt": "2027-01-01 08:11:53 UTC",
+        "Content": [
+            {
+                "order": 1,
+                "htmlContent": "<h3>Membuat sesi</h3><ol><li>Buka menu <a href=\"index.php?Page=StockOpename\" target=\"_blank\" rel=\"noopener noreferrer\">Stok Opname</a>.</li><li>Klik tombol tambah sesi, periksa tanggalnya, lalu simpan.</li><li>Klik tanggal sesi, kemudian pilih <b>Lihat Selengkapnya</b>.</li></ol>"
+            },
+            {
+                "order": 2,
+                "htmlContent": "<h3>Mengisi hasil hitung</h3><ol><li>Cari barang yang sudah dihitung.</li><li>Isi stok akhir sesuai jumlah yang sebenarnya.</li><li>Isi keterangan jika terdapat selisih.</li><li>Simpan, lalu ulangi untuk barang lainnya.</li></ol>"
+            },
+            {
+                "order": 3,
+                "htmlContent": "<h3>Membaca selisih</h3><ul><li>Selisih adalah stok akhir dikurangi stok awal.</li><li>Nilai negatif berarti barang kurang. Contoh: stok 10 dihitung menjadi 8, maka selisihnya -2.</li></ul>"
+            },
+            {
+                "order": 4,
+                "htmlContent": "<blockquote>Stok barang langsung berubah setiap kali hasil hitung disimpan. Setelah sesi diselesaikan, data terkunci dan tidak dapat diubah lagi.</blockquote>"
+            }
+        ]
+    },
+    {
+        "id": "105245396",
+        "Judul": "Mencatat Transaksi Penjualan",
+        "Kategori": "Transaksi",
+        "Deskripsi": "Langkah kasir mencatat penjualan, menerima pembayaran, dan mencetak nota.",
+        "CreateAt": "2027-01-01 08:12:53 UTC",
+        "CreatBy": "Admin",
+        "UpdateAt": "2027-01-01 08:12:53 UTC",
+        "Content": [
+            {
+                "order": 1,
+                "htmlContent": "<h3>Membuat penjualan</h3><ol><li>Buka menu <a href=\"index.php?Page=Penjualan\" target=\"_blank\" rel=\"noopener noreferrer\">Penjualan</a>.</li><li>Klik tombol tambah transaksi, lalu pilih jenis transaksi Penjualan.</li><li>Pindai barcode atau pilih barang secara manual.</li><li>Periksa satuan, harga, dan jumlah barang.</li><li>Pilih member jika pembeli terdaftar sebagai member.</li></ol>"
+            },
+            {
+                "order": 2,
+                "htmlContent": "<h3>Menerima pembayaran</h3><ol><li>Periksa <b>Total Tagihan</b>.</li><li>Isi jumlah uang pada <b>Cash</b>, atau klik <b>Uang Pas</b>.</li><li>Pilih metode pembayaran dan kas penerima.</li><li>Klik simpan, lalu cetak Nota Simple atau Nota Besar.</li></ol>"
+            },
+            {
+                "order": 3,
+                "htmlContent": "<h3>Hal yang perlu diperhatikan</h3><ul><li>Diskon yang sedang berlangsung dihitung otomatis.</li><li>Pembeli umum harus membayar lunas.</li><li>Pembayaran kurang dari tagihan hanya untuk member, dan wajib memiliki tanggal tempo.</li><li>Transaksi ditolak jika stok barang tidak cukup.</li></ul>"
+            }
+        ]
+    },
+    {
+        "id": "528355201",
+        "Judul": "Memproses Retur Penjualan",
+        "Kategori": "Transaksi",
+        "Deskripsi": "Cara mencatat barang yang dikembalikan pembeli beserta pengembalian uangnya.",
+        "CreateAt": "2027-01-01 08:13:53 UTC",
+        "CreatBy": "Admin",
+        "UpdateAt": "2027-01-01 08:13:53 UTC",
+        "Content": [
+            {
+                "order": 1,
+                "htmlContent": "<ol><li>Buka menu <a href=\"index.php?Page=Penjualan\" target=\"_blank\" rel=\"noopener noreferrer\">Penjualan</a>.</li><li>Klik tombol tambah transaksi, lalu pilih jenis Retur Penjualan.</li><li>Pilih penjualan asal dan barang yang dikembalikan.</li><li>Isi jumlah barang dan kondisinya.</li><li>Periksa nilai retur, lalu simpan.</li></ol>"
+            },
+            {
+                "order": 2,
+                "htmlContent": "<h3>Kondisi barang</h3><ul><li><b>Layak Jual</b>: barang kembali ke stok.</li><li><b>Rusak</b>: barang hanya dicatat dan tidak menambah stok.</li></ul>"
+            },
+            {
+                "order": 3,
+                "htmlContent": "<p>Nilai retur lebih dulu memotong piutang pada penjualan tersebut. Sisanya dikembalikan kepada pembeli dari kas.</p>"
+            },
+            {
+                "order": 4,
+                "htmlContent": "<blockquote>Retur tidak dapat diedit. Jika terjadi kesalahan, hapus retur tersebut lalu buat kembali.</blockquote>"
+            }
+        ]
+    },
+    {
+        "id": "566695053",
+        "Judul": "Mencatat Pembelian Barang dari Supplier",
+        "Kategori": "Transaksi",
+        "Deskripsi": "Cara mencatat barang masuk, pembayaran ke supplier, dan utang pembelian.",
+        "CreateAt": "2027-01-01 08:14:53 UTC",
+        "CreatBy": "Admin",
+        "UpdateAt": "2027-01-01 08:14:53 UTC",
+        "Content": [
+            {
+                "order": 1,
+                "htmlContent": "<ol><li>Buka menu <a href=\"index.php?Page=Pembelian\" target=\"_blank\" rel=\"noopener noreferrer\">Pembelian</a>.</li><li>Klik tombol tambah transaksi, lalu pilih jenis transaksi Pembelian.</li><li>Pilih supplier dan isi nomor faktur.</li><li>Tambahkan barang, lalu isi jumlah, harga beli, dan diskon jika ada.</li><li>Isi pembayaran dan pilih kas yang digunakan.</li><li>Periksa total tagihan, lalu simpan.</li></ol>"
+            },
+            {
+                "order": 2,
+                "htmlContent": "<h3>Setelah disimpan</h3><ul><li>Stok barang bertambah.</li><li>Harga pokok dihitung ulang dengan rata-rata dari pembelian.</li><li>Kas berkurang sesuai jumlah yang dibayar.</li></ul>"
+            },
+            {
+                "order": 3,
+                "htmlContent": "<p>Jika belum dibayar lunas, sisanya tercatat sebagai utang dengan tanggal tempo. Cicilan berikutnya dicatat melalui opsi <b>Pembayaran</b> pada daftar pembelian.</p>"
+            }
+        ]
+    },
+    {
+        "id": "510424453",
+        "Judul": "Memindahkan Uang Antar Kas",
+        "Kategori": "Keuangan",
+        "Deskripsi": "Cara mencatat mutasi kas, misalnya menyetor uang tunai dari kasir ke rekening bank.",
+        "CreateAt": "2027-01-01 08:15:53 UTC",
+        "CreatBy": "Admin",
+        "UpdateAt": "2027-01-01 08:15:53 UTC",
+        "Content": [
+            {
+                "order": 1,
+                "htmlContent": "<ol><li>Buka menu <a href=\"index.php?Page=MutasiKas\" target=\"_blank\" rel=\"noopener noreferrer\">Mutasi</a>.</li><li>Klik tombol tambah mutasi kas.</li><li>Pilih <b>Kas Asal</b> dan <b>Kas Tujuan</b>.</li><li>Isi nominal dan metode pembayaran.</li><li>Isi biaya transfer jika ada.</li><li>Periksa tanggal dan jam, lalu simpan.</li></ol>"
+            },
+            {
+                "order": 2,
+                "htmlContent": "<h3>Contoh</h3><p>Setor tunai Rp 1.000.000 dengan biaya transfer Rp 2.500. Kas asal berkurang Rp 1.002.500, sedangkan kas tujuan bertambah Rp 1.000.000.</p>"
+            },
+            {
+                "order": 3,
+                "htmlContent": "<blockquote>Mutasi ditolak jika saldo kas asal tidak cukup untuk nominal dan biaya transfer.</blockquote>"
+            }
+        ]
+    }
+]

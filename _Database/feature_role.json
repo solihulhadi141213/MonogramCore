@@ -756,6 +756,21 @@
                 "kode": "Dokumentasi Sistem",
                 "nama": "Dokumentasi Sistem",
                 "keterangan": "Menampilkan halaman dokumentasi aplikasi"
+            },
+            {
+                "kode": "Tambah Dokumentasi",
+                "nama": "Tambah Dokumentasi",
+                "keterangan": "Menambahkan dokumentasi aplikasi"
+            },
+            {
+                "kode": "Edit Dokumentasi",
+                "nama": "Edit Dokumentasi",
+                "keterangan": "Mengubah data utama dan mengelola isi konten dokumentasi"
+            },
+            {
+                "kode": "Hapus Dokumentasi",
+                "nama": "Hapus Dokumentasi",
+                "keterangan": "Menghapus dokumentasi beserta isi kontennya"
             }
         ]
     }

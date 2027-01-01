@@ -75,24 +75,6 @@
             )
         </script>
     <?php } ?>
-    <?php if($NotifikasiSwal=="Simpan Help Berhasil"){ ?>
-        <script>
-            Swal.fire(
-                'Berhasil!',
-                'Simpan Help Berhasil!',
-                'success'
-            )
-        </script>
-    <?php } ?>
-    <?php if($NotifikasiSwal=="Simpan Help Berhasil"){ ?>
-        <script>
-            Swal.fire(
-                'Berhasil!',
-                'Simpan Help Berhasil!',
-                'success'
-            )
-        </script>
-    <?php } ?>
 <?php 
     unset($_SESSION['NotifikasiSwal']);
     }

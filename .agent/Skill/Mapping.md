@@ -27,11 +27,12 @@ Dokumen ini memetakan direktori dan berkas berdasarkan fungsi aktualnya. Daftar 
 | Barang | `_Page/Barang/Barang.php` | Master barang, satuan multi, harga jual per kategori, stok, foto, dan cetak label barcode. |
 | Kode batch | `_Page/BarangExpired/BarangExpired.php` | Pencatatan batch dan tanggal kedaluwarsa barang. |
 | Diskon | `_Page/Diskon/Diskon.php` | Diskon barang per periode, untuk semua pembeli atau khusus member. |
+| Dokumentasi | `_Page/Dokumentasi/Dokumentasi.php` | Petunjuk penggunaan aplikasi yang disimpan dalam file JSON. |
 | Buku besar | `_Page/BukuBesar/BukuBesar.php` | Rincian mutasi akun dan cetak buku besar. |
 | Biaya operasional | `_Page/BiayaOperasional/BiayaOperasional.php` | Master jenis biaya operasional. |
 | Cetak invoice | `_Page/CetakInvoice/CetakInvoice.php` | Render invoice langsung atau berdasarkan transaksi. |
 | Error | `_Page/Error` | Halaman error, akses ditolak, halaman tidak ditemukan, dan status belum tersedia. |
-| Bantuan | `_Page/Help/Help.php` | Pengelolaan dan tampilan dokumentasi bantuan. |
+| Bantuan | `_Page/Help/Help.php` | Tampilan dokumentasi untuk semua pengguna yang login. |
 | Jurnal | `_Page/Jurnal/Jurnal.php` | Jurnal manual/otomatis, pencarian, perubahan, penghapusan, dan export. |
 | Laba rugi | `_Page/LabaRugi/LabaRugi.php` | Laporan laba rugi dan cetak laporan. |
 | Login | `_Page/Login/Login.php` | Form login dan autentikasi. |
@@ -140,15 +141,22 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 - **Form dan tabel:** `FormTambahDiskon.php`, `FormDetailDiskon.php`, `FormEditDiskon.php`, `FormHapusDiskon.php`, `FormDiskonMassal.php`, `PratinjauDiskon.php` (harga setelah diskon pada form), `TabelDiskon.php`.
 - **Proses:** `ProsesTambahDiskon.php`, `ProsesEditDiskon.php`, `ProsesHapusDiskon.php`, `ProsesDiskonMassal.php`.
 
+### `_Page/Dokumentasi` — petunjuk penggunaan aplikasi
+
+- **Data:** `IndexDokumentasi.json` (tanpa database, akses langsung ditolak oleh `.htaccess`).
+- **Halaman dan handler:** `Dokumentasi.php` (daftar), `_KelolaDokumentasi.php` (halaman isi konten, dibuka dengan parameter `id`), `KontenDokumentasi.php` (isi halaman tersebut), `Dokumentasi.js`, `ModalDokumentasi.php`.
+- **Pendukung:** `_FungsiDokumentasi.php` (baca/tulis JSON dengan penguncian file dan penyaringan HTML), `_InputDokumentasi.php`, `_FieldDokumentasi.php`, `_RingkasanDokumentasi.php`.
+- **Data utama:** `TabelDokumentasi.php`, `FormFilter.php`, serta `Form*` dan `Proses*` `Dokumentasi.php` untuk tambah, edit, dan hapus. Form dan proses edit juga melayani perubahan satu bagian (klik dua kali).
+- **Isi konten:** `Form*` dan `Proses*` `Konten.php` untuk tambah, edit, dan hapus, serta `ProsesPindahKonten.php`.
+
 ### `_Page/Error` — keadaan dan pesan error
 
 - `Error.php` menampilkan error umum; `NoAccess.php` menampilkan akses ditolak; `PageNotFound.php` menangani halaman yang tidak dikenal; `UnderConstruction.php` menandai halaman yang belum tersedia.
 
-### `_Page/Help` — dokumentasi bantuan
+### `_Page/Help` — bantuan untuk semua pengguna
 
-- `Help.php`, `Help.js`, `ModalHelp.php` menjadi halaman, handler, dan modal.
-- `FormFilter.php`, `_detail_dokumentasi.php`, `TabelDokumentasi.php` menangani pencarian, detail, dan daftar dokumen.
-- `ProsesTambahDokumentasi.php`, `ProsesEditDokumentasi.php`, `ProsesHapus.php` mengelola dokumen.
+- `Help.php` menampilkan label kategori, card, dan paging; `_DetailHelp.php` menampilkan detail (parameter `id`). Keduanya hanya membaca data melalui `_Page/Dokumentasi/_FungsiDokumentasi.php`.
+- `PilihanBantuan.php` melayani pencarian Select2 pada navbar (`_Partial/DashboardSearch.php`, skrip di `assets/js/main.js`).
 
 ### `_Page/Jurnal` — jurnal umum
 

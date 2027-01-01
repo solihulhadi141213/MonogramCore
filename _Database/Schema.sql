@@ -318,25 +318,6 @@ CREATE TABLE IF NOT EXISTS `captcha` (
 -- --------------------------------------------------------
 
 --
--- Table structure for table `help`
---
-
-CREATE TABLE IF NOT EXISTS `help` (
-  `id_help` int NOT NULL AUTO_INCREMENT COMMENT 'ID unik artikel bantuan',
-  `author` varchar(100) NOT NULL COMMENT 'Nama penulis artikel',
-  `judul` varchar(255) NOT NULL COMMENT 'Judul artikel bantuan',
-  `kategori` varchar(50) NOT NULL COMMENT 'Kelompok artikel bantuan',
-  `deskripsi` longtext NOT NULL COMMENT 'Isi artikel, dapat berupa HTML',
-  `datetime_creat` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'Tanggal dan jam artikel dibuat',
-  `datetime_update` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT 'Tanggal dan jam artikel terakhir diubah',
-  `status` varchar(15) NOT NULL COMMENT 'Status artikel: Publish, Draft',
-  PRIMARY KEY (`id_help`),
-  KEY `idx_help_status_kategori` (`status`,`kategori`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='Artikel bantuan/panduan penggunaan aplikasi';
-
--- --------------------------------------------------------
-
---
 -- Table structure for table `kas`
 --
 

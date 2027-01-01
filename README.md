@@ -46,7 +46,7 @@ Seluruh pustaka dimuat secara lokal pada direktori `vendor/` (Composer) dan `nod
 - **UI & Ikon**: `bootstrap` (`^5.3.8`), `mdb-ui-kit` (`^8.2.0`), `bootstrap-icons` (`^1.13.1`), `boxicons` (`^2.1.4`), `remixicon` (`^4.7.0`)
 - **Utilitas & Interaksi**: `jquery` (`^3.7.1`), `jquery-mask-plugin` (`^1.14.16`), `sweetalert2` (`^11.17.2`), `simple-datatables` (`^9.0.3`), `select2` (`^4.2.0`), `marked` (`^15.0.7`)
 - **Grafik & Kalender**: `apexcharts` (`^8.8.1`), `chart.js` (`^4.6.1`), `echarts` (`^6.1.0`), `@fullcalendar/core` (`^6.1.19`), `@fullcalendar/daygrid` (`^6.1.19`)
-- **Editor, Ekspor & Scanner**: `quill` (`^2.0.3`), `tinymce` (`^8.10.2`), `html2canvas` (`^1.4.1`), `jspdf` (`^3.0.0`), `signature_pad` (`^5.0.4`), `jsqr` (`^1.4.0`)
+- **Editor, Ekspor & Scanner**: `quill` (`^2.0.3`), `html2canvas` (`^1.4.1`), `jspdf` (`^3.0.0`), `signature_pad` (`^5.0.4`), `jsqr` (`^1.4.0`)
 
 ---
 
@@ -57,7 +57,7 @@ Seluruh pustaka dimuat secara lokal pada direktori `vendor/` (Composer) dan `nod
 - **Master Data & Inventori**: `KategoriHarga`, `Barang`, `BarangExpired`, `Diskon`, `StockOpename`, `Supplier`, `Kas`, `BiayaOperasional`, `Anggota`, `AnggotaKeluarMasuk`, `RiwayatAnggota`, `RekapAnggota`
 - **Transaksi Operasional**: `Penjualan`, `Pembelian`, `MutasiKas`, `TransaksiOperasional`, `TransaksiJualBeli`, `Pembayaran`, `UtangPiutang`, `CetakInvoice`, `RekapTransaksi`, `RekapJualBeli`, `RekapitulasiTransaksi`
 - **Akuntansi & Laporan Keuangan**: `AkunPerkiraan`, `Jurnal`, `BukuBesar`, `NeracaSaldo`, `LabaRugi`
-- **Pengaturan & Utilitas**: `Dashboard`, `SettingGeneral`, `SettingService`, `Help`, `Version`, `Error`
+- **Pengaturan & Utilitas**: `Dashboard`, `SettingGeneral`, `SettingService`, `Dokumentasi`, `Help`, `Version`, `Error`
 
 ### Halaman Login
 
@@ -274,11 +274,29 @@ Halaman Profil Saya menampilkan identitas, total aktivitas, dan izin akses pengg
 
 Setiap pengguna juga dapat melihat grafik, daftar, tabel, dan export aktivitasnya sendiri tanpa izin `Log Aktivitas`. Datanya selalu dibatasi pada akun yang sedang login. Kodenya dipakai bersama halaman Log Aktivitas, sehingga aturan periode dan exportnya sama.
 
+### Dokumentasi
+
+Halaman Dokumentasi mengelola petunjuk penggunaan aplikasi. Datanya disimpan pada `_Page/Dokumentasi/IndexDokumentasi.json`, bukan di database, dan ikut version control sebagai bagian dari aplikasi.
+
+- **Izin:** `Dokumentasi Sistem` untuk membaca, `Tambah Dokumentasi`, `Edit Dokumentasi` (termasuk mengelola isi konten), dan `Hapus Dokumentasi`. Pada aplikasi yang sudah terpasang, jalankan ulang `php install.php` untuk menambahkan izin baru.
+- **Data utama:** judul (tidak boleh sama), kategori, author, tanggal, jam, dan deskripsi. Pada halaman isi konten, klik dua kali salah satunya untuk mengubahnya.
+- **Isi konten:** ditulis per baris dengan editor Quill dan dapat diedit, dihapus, atau dipindah ke atas dan ke bawah. Gambar tidak diperbolehkan. HTML disaring di server sebelum disimpan dan saat ditampilkan.
+- **Server:** pengguna web server harus dapat menulis file JSON tersebut. Berkas `.htaccess` pada folder yang sama menolak akses langsung ke file JSON; selain Apache, buat aturan yang setara.
+- **Pembaruan:** dokumentasi yang diubah langsung di server mengubah file yang dilacak Git, jadi commit atau cadangkan sebelum `git pull`.
+
+### Bantuan
+
+Halaman Bantuan (`index.php?Page=Help`) menampilkan dokumentasi dari `IndexDokumentasi.json` untuk semua pengguna yang sudah login, tanpa izin khusus. Setiap dokumentasi langsung terlihat setelah disimpan pada menu Dokumentasi.
+
+- **Halaman utama:** label kategori beserta jumlahnya dan 9 card per halaman, dari yang terbaru. Klik card untuk membuka detailnya.
+- **Pencarian navbar:** mencari pada judul, kategori, deskripsi, dan isi konten, mulai dari 2 karakter. Jika lebih dari satu kata, semuanya harus ditemukan.
+- **Instalasi lama:** tabel `help` tidak dipakai lagi. Pastikan isinya sudah tidak diperlukan, lalu hapus dengan `DROP TABLE help`.
+
 ### Ringkasan Dashboard
 
 Dashboard menampilkan ringkasan Barang, Penjualan, Pembelian, dan Operasional dengan animasi angka. Grafik area merangkum penjualan dan pembelian per bulan pada tahun berjalan berdasarkan zona waktu yang tercatat saat user login pada `akses_login.local_timezone_user`. Kartu profil menampilkan tanggal, jam digital 24 jam, dan zona waktu dalam satu panel. Dashboard juga menampilkan identitas serta kontak perusahaan dari pengaturan umum, sepuluh transaksi terbaru untuk tiap kelompok penjualan, pembelian, dan operasional, serta hingga sepuluh barang yang stoknya sudah mencapai batas minimum. Data ringkasan diperbarui otomatis setiap 15 detik dan hanya diberikan kepada pengguna yang sudah login; pembaruan otomatis ini tidak memperpanjang masa berlaku login.
 
-Susunan menu samping mengikuti `.agent/Prompt/Menu.md`. Menu Logout menampilkan modal konfirmasi yang sama dengan menu profil. Halaman `AkunPerkiraan` tidak ditampilkan pada menu, sedangkan `RekapStok` dan `Dokumentasi` sudah ada di menu tetapi halamannya belum dibuat sehingga masih menampilkan Dashboard. Menu samping memakai latar `#134848`, logo pada bagian atas, teks putih, heading segmen `#4FA2A2`, dan penanda menu aktif berwarna `#FFF9F2` dengan teks `#134848`. Navbar memakai latar `#0C2C2C`, tombol toggle bundar di tepi sidebar, pencarian, ikon lonceng notifikasi, dan avatar profil tanpa nama pada baris navbar. Saat sidebar ditutup di desktop, ikon toggle berubah arah dan logo bergeser keluar dari layar.
+Susunan menu samping mengikuti `.agent/Prompt/Menu.md`. Menu Logout menampilkan modal konfirmasi yang sama dengan menu profil. Halaman `AkunPerkiraan` tidak ditampilkan pada menu, sedangkan `RekapStok` sudah ada di menu tetapi halamannya belum dibuat sehingga masih menampilkan Dashboard. Menu samping memakai latar `#134848`, logo pada bagian atas, teks putih, heading segmen `#4FA2A2`, dan penanda menu aktif berwarna `#FFF9F2` dengan teks `#134848`. Navbar memakai latar `#0C2C2C`, tombol toggle bundar di tepi sidebar, pencarian, ikon lonceng notifikasi, dan avatar profil tanpa nama pada baris navbar. Saat sidebar ditutup di desktop, ikon toggle berubah arah dan logo bergeser keluar dari layar.
 
 Form tambah dan edit member memakai susunan field yang konsisten serta dropzone foto bergaris putus-putus biru. File dapat dipilih lewat dialog atau diseret ke area dropzone. Proses edit memvalidasi ID, nama, tanggal, status, format email, keunikan email/kontak, dan tipe MIME serta ukuran foto sebelum menyimpan perubahan. Jika foto baru berhasil disimpan, foto lama yang tidak digunakan member lain akan dihapus.
 

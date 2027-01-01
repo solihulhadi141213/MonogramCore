@@ -37,7 +37,7 @@
             "SettingGeneral"  => "_Page/SettingGeneral/ModalSettingGeneral.php",
             "SettingEmail"    => "_Page/SettingService/ModalSettingService.php",
             "Aktivitas"       => "_Page/Aktivitas/ModalAktivitas.php",
-            "Help"            => "_Page/Help/ModalHelp.php"
+            "Dokumentasi"     => "_Page/Dokumentasi/ModalDokumentasi.php"
         ];
 
         if (isset($modals[$Page]) && file_exists($modals[$Page])) {

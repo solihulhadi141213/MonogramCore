@@ -2281,3 +2281,104 @@ body .title_page_app {
   color: #61738C;
   object-fit: cover;
 }
+/* Dokumentasi: tombol tambah konten, baris isi konten, dan editor */
+.tombol-tambah-konten {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  width: 100%;
+  padding: 1.25rem;
+  border: 2px dashed #6EC6F0;
+  border-radius: 10px;
+  background-color: transparent;
+  color: #173B70;
+}
+.tombol-tambah-konten .bi {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+.baris-konten {
+  position: relative;
+  min-height: 2rem;
+}
+.baris-konten__opsi {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+}
+.baris-konten__opsi > .btn {
+  background-color: #fff;
+}
+.isi-konten {
+  overflow-wrap: anywhere;
+}
+.isi-konten pre {
+  padding: 0.75rem;
+  border-radius: 6px;
+  background-color: #f1f3f5;
+  white-space: pre-wrap;
+}
+.isi-konten blockquote {
+  padding-left: 1rem;
+  border-left: 4px solid #ccc;
+}
+.editor-konten {
+  height: 300px;
+}
+/* Data utama yang dapat diubah dengan klik dua kali */
+#KontenDokumentasi [data-ubah] {
+  border-radius: 4px;
+  cursor: pointer;
+}
+#KontenDokumentasi [data-ubah]:hover,
+#KontenDokumentasi [data-ubah]:focus-visible {
+  background-color: #E3F4FC;
+  outline: 1px dashed #6EC6F0;
+  outline-offset: 3px;
+}
+/* Opsi disembunyikan sampai baris disorot; pada layar sentuh selalu terlihat */
+@media (hover: hover) {
+  .baris-konten__opsi > .btn:not(.show) {
+    opacity: 0;
+  }
+  .baris-konten:hover .baris-konten__opsi > .btn,
+  .baris-konten:focus-within .baris-konten__opsi > .btn {
+    opacity: 1;
+  }
+}
+
+/* Pencarian bantuan pada navbar: kolom ketik Select2 menutupi kotak pencarian */
+.header .search-form {
+  position: relative;
+}
+.header .search-form .select2-container--default .select2-selection--single {
+  height: 38px;
+  border: 1px solid rgba(1, 41, 112, 0.2);
+  border-radius: 3px;
+  font-size: 14px;
+}
+.header .search-form .select2-selection__arrow {
+  display: none;
+}
+.header .search-form > button {
+  position: relative;
+  z-index: 1;
+}
+.header .search-form .select2-dropdown {
+  margin-top: -38px;
+  border: 1px solid rgba(1, 41, 112, 0.2);
+  border-radius: 3px;
+  font-size: 14px;
+}
+.header .search-form .select2-search--dropdown {
+  padding: 0;
+}
+.header .search-form .select2-search--dropdown .select2-search__field {
+  height: 36px;
+  padding: 7px 38px 7px 8px;
+  border: 0;
+  box-shadow: none;
+}

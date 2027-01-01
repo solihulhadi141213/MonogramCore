@@ -31,16 +31,14 @@ Ubah/sesuaikan menu berdasarkan rancangan berikut ini :
 ### nav-heading "Laporan"
 
 - "Rekapitulasi" :
-  - "Member" : `index.php?Page=RekapAnggota`
-  - "Stok Barang" : `index.php?Page=RekapStok`
-  - "Biaya Operasional" : `index.php?Page=RekapTransaksi`
-  - "Penjualan/Pembelian" : `index.php?Page=RekapJualBeli`
+  - "Biaya Operasional": `index.php?Page=RekapBiayaOperasional`
+  - "Pembelian"        : `index.php?Page=RekapPembelian`
+  - "Penjualan"        : `index.php?Page=RekapPenjualan`
 - "Keuangan" :
-  - "Jurnal" : `index.php?Page=Jurnal`
-  - "Buku Besar" : `index.php?Page=BukuBesar`
-  - "Neraca Saldo" : `index.php?Page=NeracaSaldo`
-  - "Laba/Rugi" : `index.php?Page=LabaRugi`
-  - "Utang/Piutang" : `index.php?Page=UtangPiutang`
+  - "Laporan Kas"  : `index.php?Page=LaporanKas`
+  - "Estimasi Laba"  : `index.php?Page=LaporanEstimasiLaba`
+  - "Laba/Rugi"    : `index.php?Page=LaporanLabaRugi`
+  - "Utang/Piutang": `index.php?Page=LaporanUtangPiutang`
 
 ### nav-heading "Sistem"
 

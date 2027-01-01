@@ -111,6 +111,16 @@ Contoh penerapan ada di `_Page/SettingService`.
 6. Jika banyak endpoint memiliki pemeriksaan yang sama, letakkan pada berkas pendukung berawalan `_` di modul tersebut dan tolak akses langsung.
 7. Izin baru ditambahkan pada `_Database/feature_role.json`, lalu disinkronkan dengan menjalankan ulang `php install.php`.
 
+## Pola Data JSON dan Editor Quill
+
+Contoh penerapan ada di `_Page/Dokumentasi`.
+
+1. Baca file dengan `LOCK_SH`. Untuk perubahan, kunci dengan `LOCK_EX` sejak dibaca sampai selesai ditulis, dan periksa duplikat di dalam penguncian tersebut. Jika JSON rusak, hentikan proses; jangan menimpanya.
+2. Tutup akses langsung ke file JSON dengan `.htaccess`.
+3. HTML dari editor wajib disaring di server dengan `BersihkanHtml()`. Batasi juga `formats` pada Quill agar format yang tidak diizinkan tidak dapat ditempel.
+4. Ambil isi Quill dengan `getSemanticHTML()` lalu ganti `&nbsp;` menjadi spasi.
+5. Untuk memasang editor pada modal AJAX, gunakan opsi `selesai` pada `FormAjax.modal()`.
+
 ## Form, Upload, Import, dan Export
 
 - Gunakan form dan elemen yang sesuai dengan data serta ikuti dokumen komponen di `.agent/Style`.

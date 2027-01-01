@@ -37,6 +37,7 @@
             "SettingEmail"    => "_Page/SettingService/SettingService.php",
             "Aktivitas"       => "_Page/Aktivitas/Aktivitas.php",
             "MyProfile"       => "_Page/MyProfile/MyProfile.php",
+            "Dokumentasi"     => "_Page/Dokumentasi/Dokumentasi.php",
             "Help"            => "_Page/Help/Help.php",
             "Error"           => "_Page/Error/Error.php"
         ];

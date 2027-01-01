@@ -1,0 +1,4 @@
+# Data dokumentasi hanya boleh dibaca melalui aplikasi setelah sesi dan izin diperiksa
+<Files "IndexDokumentasi.json">
+    Require all denied
+</Files>

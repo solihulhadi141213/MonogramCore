@@ -8,7 +8,6 @@
 <script src="node_modules/echarts/dist/echarts.min.js"></script>
 <script src="node_modules/quill/dist/quill.js"></script>
 <script src="node_modules/simple-datatables/dist/umd/simple-datatables.js"></script>
-<script src="node_modules/tinymce/tinymce.min.js"></script>
 <script src="node_modules/jquery-mask-plugin/dist/jquery.mask.min.js"></script>
 <script src="node_modules/sweetalert2/dist/sweetalert2.all.min.js"></script>
 <script src="node_modules/select2/dist/js/select2.min.js"></script>
