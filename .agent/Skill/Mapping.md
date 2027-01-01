@@ -43,6 +43,7 @@ Dokumen ini memetakan direktori dan berkas berdasarkan fungsi aktualnya. Daftar 
 | Laporan kas | `_Page/LaporanKas/LaporanKas.php` | Saldo awal, masuk, keluar, dan saldo akhir per kas atau semua kas. |
 | Estimasi laba | `_Page/LaporanEstimasiLaba/LaporanEstimasiLaba.php` | Penjualan bersih, harga pokok, laba, dan margin; rincian per barang. |
 | Laba/rugi | `_Page/LaporanLabaRugi/LaporanLabaRugi.php` | Laba penjualan dikurangi biaya operasional; rincian per transaksi. |
+| Utang/piutang | `_Page/LaporanUtangPiutang/LaporanUtangPiutang.php` | Utang dan piutang baru beserta sisanya; rincian memuat jatuh tempo. |
 | Rekap biaya operasional | `_Page/RekapBiayaOperasional/RekapBiayaOperasional.php` | Grafik, tabel, rincian, dan export biaya operasional per tahun atau bulan. |
 | Rekap pembelian | `_Page/RekapPembelian/RekapPembelian.php` | Grafik, tabel, rincian, dan export pembelian serta retur pembelian. |
 | Rekap penjualan | `_Page/RekapPenjualan/RekapPenjualan.php` | Grafik, tabel, rincian, dan export penjualan serta retur penjualan. |
@@ -168,6 +169,10 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 ### `_Page/LaporanEstimasiLaba` dan `_Page/LaporanLabaRugi` — laba
 
 - `LaporanEstimasiLaba.php` dan `LaporanLabaRugi.php` adalah halaman; berkas berawalan garis bawah dengan nama yang sama berisi izin, kolom, dan query. Rumus penjualan bersih dan harga pokok dipakai bersama pada `_Page/Laporan/_FungsiLaporan.php`.
+
+### `_Page/LaporanUtangPiutang` — utang dan piutang
+
+- `LaporanUtangPiutang.php` adalah halaman; `_LaporanUtangPiutang.php` berisi izin, kolom, dan query.
 
 ### `_Page/RekapPembelian` dan `_Page/RekapPenjualan` — rekapitulasi pembelian dan penjualan
 

@@ -8,7 +8,7 @@
     include_once __DIR__ . "/../Kas/_FungsiKas.php";
 
     // Laporan yang tersedia; setiap nama memiliki berkas pengaturan _Page/<nama>/_<nama>.php
-    const DAFTAR_LAPORAN = ['RekapBiayaOperasional', 'RekapPembelian', 'RekapPenjualan', 'LaporanKas', 'LaporanEstimasiLaba', 'LaporanLabaRugi'];
+    const DAFTAR_LAPORAN = ['RekapBiayaOperasional', 'RekapPembelian', 'RekapPenjualan', 'LaporanKas', 'LaporanEstimasiLaba', 'LaporanLabaRugi', 'LaporanUtangPiutang'];
 
     // Halaman detail setiap kategori transaksi beserta izin membukanya
     const DETAIL_TRANSAKSI = [
@@ -80,7 +80,7 @@
             'kolom'  => [
                 'datetime_transaksi' => ['Tanggal', 20, 'waktu'],
                 'kode_transaksi'     => ['Kode', 22, 'kode'],
-                'kategori'           => ['Kategori', 18, 'teks'],
+                'kategori'           => ['Kategori', 18, 'label'],
                 'pihak'              => [$judulPihak, 28, 'teks'],
                 'jumlah'             => ['Jumlah', 18, 'rupiah'],
                 'ppn'                => ['PPN', 18, 'rupiah'],
@@ -197,10 +197,14 @@
         if ($jenis === 'waktu') {
             return Esc(UtcKeLokal($nilai, 'd/m/Y H:i T'));
         }
+        if ($jenis === 'tempo') {
+            // Penanda hanya untuk transaksi yang belum lunas dan sudah melewati tanggal temponya
+            return $nilai === null ? '-' : date('d/m/Y', strtotime($nilai)) . ($data['sisa'] > 0 && $nilai < WaktuLokal('Y-m-d') ? '<br><span class="badge bg-dark">Lewat Tempo</span>' : '');
+        }
         if ($jenis === 'status') {
             return '<span class="badge ' . (['Lunas' => 'bg-success', 'Utang' => 'bg-danger'][$nilai] ?? 'bg-warning text-dark') . '">' . Esc($nilai) . '</span>';
         }
-        return $jenis === 'teks' ? Esc((string)$nilai === '' ? '-' : $nilai) : TampilNilai($jenis, $nilai);
+        return in_array($jenis, ['teks', 'label'], true) ? Esc((string)$nilai === '' ? '-' : $nilai) : TampilNilai($jenis, $nilai);
     }
 
     // Mengirim 10 baris rincian berikutnya beserta penanda posisi untuk pengambilan selanjutnya (JSON)
@@ -252,14 +256,14 @@
         ]);
     }
 
-    // Angka rata kanan; waktu dan kode tidak dipotong menjadi beberapa baris
+    // Angka rata kanan; waktu, kode, dan label pendek tidak dipotong menjadi beberapa baris
     function KelasKolom($jenis) {
         return in_array($jenis, ['rupiah', 'angka'], true) ? 'text-end text-nowrap' : ($jenis === 'teks' ? 'text-break' : 'text-nowrap');
     }
 
     // Format sel Excel untuk setiap jenis kolom; kosong berarti teks
     function FormatExcel($jenis) {
-        return ['rupiah' => '#,##0', 'angka' => '#,##0', 'persen' => '0.0"%"', 'waktu' => 'dd/mm/yyyy hh:mm'][$jenis] ?? '';
+        return ['rupiah' => '#,##0', 'angka' => '#,##0', 'persen' => '0.0"%"', 'tempo' => 'dd/mm/yyyy', 'waktu' => 'dd/mm/yyyy hh:mm'][$jenis] ?? '';
     }
 
     // Mengirim tabel rekap ke Excel beserta baris total; memerlukan _FungsiExcel.php

@@ -5,7 +5,7 @@
     // Status aktif untuk menu dropdown
     $isBarangActive       = in_array($PageMenu, ['KategoriHarga', 'Barang', 'BarangExpired', 'Diskon'], true);
     $isRekapitulasiActive = in_array($PageMenu, ['RekapBiayaOperasional', 'RekapPembelian', 'RekapPenjualan'], true);
-    $isKeuanganActive     = in_array($PageMenu, ['LaporanKas', 'LaporanEstimasiLaba', 'LaporanLabaRugi'], true);
+    $isKeuanganActive     = in_array($PageMenu, ['LaporanKas', 'LaporanEstimasiLaba', 'LaporanLabaRugi', 'LaporanUtangPiutang'], true);
     $isPengaturanActive   = in_array($PageMenu, ['SettingGeneral', 'SettingEmail'], true);
     $isAksesActive        = in_array($PageMenu, ['AksesFitur', 'AksesEntitas', 'Akses'], true);
 ?>
@@ -157,6 +157,11 @@
                 <li>
                     <a href="index.php?Page=LaporanLabaRugi" class="<?php echo ($PageMenu === "LaporanLabaRugi") ? "active" : ""; ?>">
                         <i class="bi bi-circle"></i><span>Laba/Rugi</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="index.php?Page=LaporanUtangPiutang" class="<?php echo ($PageMenu === "LaporanUtangPiutang") ? "active" : ""; ?>">
+                        <i class="bi bi-circle"></i><span>Utang/Piutang</span>
                     </a>
                 </li>
             </ul>

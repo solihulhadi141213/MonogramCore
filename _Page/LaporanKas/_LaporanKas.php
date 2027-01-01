@@ -75,7 +75,7 @@
             'kolom'  => [
                 'waktu_kas'      => ['Tanggal', 20, 'waktu'],
                 'kode_transaksi' => ['Kode', 22, 'kode'],
-                'kategori'       => ['Kategori', 20, 'teks'],
+                'kategori'       => ['Kategori', 20, 'label'],
                 'nama_kas'       => ['Kas', 22, 'teks'],
                 'keterangan'     => ['Keterangan', 34, 'teks'],
                 'masuk'          => ['Masuk', 18, 'rupiah'],

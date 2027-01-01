@@ -66,7 +66,7 @@
             'kolom'  => [
                 'datetime_transaksi' => ['Tanggal', 20, 'waktu'],
                 'kode_transaksi'     => ['Kode', 22, 'kode'],
-                'kategori'           => ['Kategori', 20, 'teks'],
+                'kategori'           => ['Kategori', 20, 'label'],
                 'uraian'             => ['Member/Biaya', 30, 'teks'],
                 'penjualan'          => ['Penjualan', 18, 'rupiah'],
                 'pokok'              => ['Harga Pokok', 18, 'rupiah'],

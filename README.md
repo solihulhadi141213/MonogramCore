@@ -56,7 +56,7 @@ Seluruh pustaka dimuat secara lokal pada direktori `vendor/` (Composer) dan `nod
 - **Kontrol Akses (RBAC)**: `Akses`, `AksesEntitas`, `AksesFitur`, `Aktivitas`
 - **Master Data & Inventori**: `KategoriHarga`, `Barang`, `BarangExpired`, `Diskon`, `StockOpename`, `Supplier`, `Kas`, `BiayaOperasional`, `Anggota`, `AnggotaKeluarMasuk`, `RiwayatAnggota`
 - **Transaksi Operasional**: `Penjualan`, `Pembelian`, `MutasiKas`, `TransaksiOperasional`, `RekapitulasiTransaksi`
-- **Akuntansi & Laporan Keuangan**: `AkunPerkiraan`, `Laporan`, `RekapBiayaOperasional`, `RekapPembelian`, `RekapPenjualan`, `LaporanKas`, `LaporanEstimasiLaba`, `LaporanLabaRugi`
+- **Akuntansi & Laporan Keuangan**: `AkunPerkiraan`, `Laporan`, `RekapBiayaOperasional`, `RekapPembelian`, `RekapPenjualan`, `LaporanKas`, `LaporanEstimasiLaba`, `LaporanLabaRugi`, `LaporanUtangPiutang`
 - **Pengaturan & Utilitas**: `Dashboard`, `SettingGeneral`, `SettingService`, `Dokumentasi`, `Help`, `Version`, `Error`
 
 ### Halaman Login
@@ -301,6 +301,7 @@ Setiap laporan memakai tampilan dan kode bersama pada `_Page/Laporan`. Tombol Pe
 - **Laporan Kas** (`Page=LaporanKas`): saldo awal, uang masuk, uang keluar, dan saldo akhir untuk satu kas atau semua kas, menurut tanggal pembayaran. Pada semua kas, mutasi antarkas tidak dihitung, sedangkan biaya transfernya dihitung keluar.
 - **Laporan Estimasi Laba** (`Page=LaporanEstimasiLaba`): penjualan bersih dikurangi harga pokok, beserta margin. Penjualan bersih sudah dikurangi diskon dan retur tanpa PPN, sedangkan harga pokok memakai salinan saat transaksi. Retur barang rusak tidak mengurangi harga pokok.
 - **Laporan Laba/Rugi** (`Page=LaporanLabaRugi`): estimasi laba dikurangi biaya operasional menurut tanggal transaksi, walaupun belum dibayar. Biaya transfer mutasi dan selisih stok opname belum dihitung, tetapi nilainya ditampilkan di bawah tabel.
+- **Laporan Utang/Piutang** (`Page=LaporanUtangPiutang`): utang pembelian dan retur penjualan serta piutang penjualan. Kolom Baru adalah nilai yang belum dibayar saat transaksi dibuat, sedangkan kolom Sisa adalah sisanya saat ini. Rincian menandai transaksi yang melewati jatuh tempo.
 - **Rincian:** klik baris tabel untuk membuka transaksinya, 10 baris setiap kali digulir. Kode transaksi membuka detailnya jika user memiliki izin.
 - **Export:** tabel rekap ke Excel, sedangkan rincian ke Excel sampai 5.000 baris dan selebihnya ke CSV.
 - **Izin:** satu izin untuk setiap laporan. Izin Laporan Estimasi Laba dan Laporan Laba Rugi membuat harga pokok barang ikut terlihat.
@@ -310,7 +311,7 @@ Setiap laporan memakai tampilan dan kode bersama pada `_Page/Laporan`. Tombol Pe
 
 Dashboard menampilkan ringkasan Barang, Penjualan, Pembelian, dan Operasional dengan animasi angka. Grafik area merangkum penjualan dan pembelian per bulan pada tahun berjalan berdasarkan zona waktu yang tercatat saat user login pada `akses_login.local_timezone_user`. Kartu profil menampilkan tanggal, jam digital 24 jam, dan zona waktu dalam satu panel. Dashboard juga menampilkan identitas serta kontak perusahaan dari pengaturan umum, sepuluh transaksi terbaru untuk tiap kelompok penjualan, pembelian, dan operasional, serta hingga sepuluh barang yang stoknya sudah mencapai batas minimum. Data ringkasan diperbarui otomatis setiap 15 detik dan hanya diberikan kepada pengguna yang sudah login; pembaruan otomatis ini tidak memperpanjang masa berlaku login.
 
-Susunan menu samping mengikuti `.agent/Prompt/Menu.md`. Menu Logout menampilkan modal konfirmasi yang sama dengan menu profil. Halaman `AkunPerkiraan` tidak ditampilkan pada menu. Menu laporan ditampilkan setelah halamannya selesai dibuat. Menu samping memakai latar `#134848`, logo pada bagian atas, teks putih, heading segmen `#4FA2A2`, dan penanda menu aktif berwarna `#FFF9F2` dengan teks `#134848`. Navbar memakai latar `#0C2C2C`, tombol toggle bundar di tepi sidebar, pencarian, ikon lonceng notifikasi, dan avatar profil tanpa nama pada baris navbar. Saat sidebar ditutup di desktop, ikon toggle berubah arah dan logo bergeser keluar dari layar.
+Susunan menu samping mengikuti `.agent/Prompt/Menu.md`. Menu Logout menampilkan modal konfirmasi yang sama dengan menu profil. Halaman `AkunPerkiraan` tidak ditampilkan pada menu. Menu samping memakai latar `#134848`, logo pada bagian atas, teks putih, heading segmen `#4FA2A2`, dan penanda menu aktif berwarna `#FFF9F2` dengan teks `#134848`. Navbar memakai latar `#0C2C2C`, tombol toggle bundar di tepi sidebar, pencarian, ikon lonceng notifikasi, dan avatar profil tanpa nama pada baris navbar. Saat sidebar ditutup di desktop, ikon toggle berubah arah dan logo bergeser keluar dari layar.
 
 Form tambah dan edit member memakai susunan field yang konsisten serta dropzone foto bergaris putus-putus biru. File dapat dipilih lewat dialog atau diseret ke area dropzone. Proses edit memvalidasi ID, nama, tanggal, status, format email, keunikan email/kontak, dan tipe MIME serta ukuran foto sebelum menyimpan perubahan. Jika foto baru berhasil disimpan, foto lama yang tidak digunakan member lain akan dihapus.
 

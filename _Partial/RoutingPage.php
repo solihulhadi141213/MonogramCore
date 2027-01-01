@@ -28,6 +28,7 @@
             "LaporanKas"      => "_Page/LaporanKas/LaporanKas.php",
             "LaporanEstimasiLaba" => "_Page/LaporanEstimasiLaba/LaporanEstimasiLaba.php",
             "LaporanLabaRugi" => "_Page/LaporanLabaRugi/LaporanLabaRugi.php",
+            "LaporanUtangPiutang" => "_Page/LaporanUtangPiutang/LaporanUtangPiutang.php",
             "SettingGeneral"  => "_Page/SettingGeneral/SettingGeneral.php",
             "SettingEmail"    => "_Page/SettingService/SettingService.php",
             "Aktivitas"       => "_Page/Aktivitas/Aktivitas.php",

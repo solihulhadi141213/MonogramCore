@@ -38,9 +38,9 @@
             'kolom'  => [
                 'datetime_transaksi' => ['Tanggal', 20, 'waktu'],
                 'kode_transaksi'     => ['Kode', 22, 'kode'],
-                'jenis'              => ['Jenis', 14, 'teks'],
+                'jenis'              => ['Jenis', 14, 'label'],
                 'nama_barang'        => ['Barang', 34, 'teks'],
-                'qty'                => ['QTY', 14, 'teks'],
+                'qty'                => ['QTY', 14, 'label'],
                 'penjualan'          => ['Penjualan', 18, 'rupiah'],
                 'pokok'              => ['Harga Pokok', 18, 'rupiah'],
                 'laba'               => ['Laba', 18, 'rupiah']
