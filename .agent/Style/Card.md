@@ -1,6 +1,13 @@
 # Card
 Berikut ini adalah aturan standar dalam pembuatan tampilan **Card** pada aplikasi agar terlihat konsisten.
 
+## Tabel di dalam Card
+Tabel tampil selebar card tanpa jarak di sisi kiri dan kanan. Aturannya ada pada `assets/css/style.css` dan berlaku otomatis jika susunannya salah satu dari berikut ini, tanpa class tambahan:
+- `.card > .card-body > .row > .table-responsive > .table` untuk card daftar.
+- `.card > .card-body > .table-responsive > .table` untuk card yang juga berisi judul, catatan, atau isi lain.
+
+Jika tabel menjadi isi terakhir `card-body`, tabel langsung bertemu `card-footer` tanpa ruang kosong. Tabel di dalam modal tidak mengikuti aturan ini.
+
 ## Card Fitur Utama
 Pada halaman fitur utama, bagian yang ditampilkan paling dominan adalah card yang berisikan tabel data.
 Berikut ini adalah contoh tampilan card pada halaman utama :

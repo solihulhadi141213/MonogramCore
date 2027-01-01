@@ -305,6 +305,37 @@ h6 {
   padding: 0 20px 20px 20px;
 }
 
+/* Tabel di dalam card selebar card; angka 20px mengikuti jarak dalam .card-body */
+.card > .card-body > .table-responsive,
+.card > .card-body > .row:has(> .table-responsive) {
+  margin-right: -20px;
+  margin-left: -20px;
+}
+
+.card > .card-body > .row > .table-responsive {
+  padding-right: 0;
+  padding-left: 0;
+}
+
+/* Tabel yang menjadi isi terakhir card langsung bertemu footer tanpa ruang kosong */
+.card > .card-body:has(> .table-responsive:last-child, > .row:last-child > .table-responsive) {
+  padding-bottom: 0;
+}
+
+.card > .card-body > .row:last-child:has(> .table-responsive) {
+  margin-bottom: 0 !important;
+}
+
+.card > .card-body > .table-responsive:last-child > .table,
+.card > .card-body > .row:last-child > .table-responsive > .table {
+  margin-bottom: 0;
+}
+
+.card > .card-body > .table-responsive:last-child > .table > tbody > tr:last-child > *,
+.card > .card-body > .row:last-child > .table-responsive > .table > tbody > tr:last-child > * {
+  border-bottom-width: 0;
+}
+
 .card-img-overlay {
   background-color: rgba(255, 255, 255, 0.6);
 }
