@@ -71,6 +71,53 @@ Aplikasi ini dikembangkan dari aplikasi koperasi, sehingga masih mungkin ada fun
 - Gunakan **JOIN** untuk mengambil data dari beberapa tabel yang berelasi.
 - Operasi yang mengubah lebih dari satu tabel (misalnya transaksi jual-beli, stok, dan jurnal) wajib memakai transaksi MySQLi: `begin_transaction()`, `commit()`, dan `rollback()`.
 
+### 6.1 Kompatibilitas MySQL dan MariaDB
+
+Aplikasi dikembangkan di MySQL 8.4 dan dijalankan di hosting dengan MariaDB 12.3. Setiap query pada script PHP dan `_Database/Schema.sql` wajib berjalan di keduanya.
+
+**Sintaks yang dilarang beserta penggantinya:**
+
+| Jangan gunakan | Gunakan |
+|---|---|
+| `INSERT ... VALUES (...) AS baru ON DUPLICATE KEY UPDATE kolom = baru.kolom` | `INSERT ... VALUES (...) ON DUPLICATE KEY UPDATE kolom = VALUES(kolom)` |
+| `FOR SHARE` | `LOCK IN SHARE MODE` |
+| `FOR UPDATE OF tabel` | `FOR UPDATE` |
+| `kolom->'$.x'` dan `kolom->>'$.x'` | `JSON_EXTRACT(kolom, '$.x')` dan `JSON_UNQUOTE(JSON_EXTRACT(kolom, '$.x'))` |
+| `nilai MEMBER OF(...)` | `JSON_CONTAINS(...)` |
+| `REGEXP_LIKE(kolom, pola)` | `kolom REGEXP pola` |
+| `ANY_VALUE(kolom)` | `MIN(kolom)` atau `MAX(kolom)`, atau masukkan kolom ke `GROUP BY` |
+| `LATERAL (...)` | `JOIN` ke subquery yang memakai `GROUP BY` |
+| `GROUPING()`, `VALUES ROW(...)`, `UUID_TO_BIN()`, `BIN_TO_UUID()` | Susun di PHP atau dengan query biasa |
+| Indeks ekspresi, misalnya `KEY ((LOWER(kolom)))` | Indeks pada kolom biasa |
+| `INSERT ... RETURNING` (hanya MariaDB) | `$Conn->insert_id` |
+
+**Parameter dan collation:**
+
+- Jangan mencampur parameter `?` dengan teks di dalam fungsi SQL, misalnya `COALESCE(?, '')`, `IFNULL(?, '')`, atau `CONCAT('%', ?, '%')`. Pola ini dapat memicu error "Illegal mix of collations" di hosting. Siapkan nilainya di PHP, lalu bandingkan langsung dengan `?`:
+
+```php
+// Salah
+$stmt = $Conn->prepare("SELECT 1 FROM supplier WHERE COALESCE(kontak_supplier, '') = COALESCE(?, '')");
+
+// Benar
+$kontak = $data['kontak_supplier'] ?? '';
+$stmt   = $Conn->prepare("SELECT 1 FROM supplier WHERE COALESCE(kontak_supplier, '') = ?");
+```
+
+- Untuk pencarian `LIKE`, tambahkan `%` di PHP: `$cari = '%' . $keyword . '%';`.
+- Jangan menulis `COLLATE` atau `SET NAMES` pada query di script PHP. Collation tabel mengikuti `_Database/Schema.sql`, dan tabel baru wajib memakai collation yang sama dengan tabel lain.
+- Jangan memakai collation yang hanya ada di MariaDB, misalnya `utf8mb4_uca1400_ai_ci`.
+
+**Koneksi dan penguncian data:**
+
+- Selalu gunakan `_Config/Connection.php`. Jangan membuat koneksi sendiri dan jangan menghapus pengaturan `innodb_snapshot_isolation` di dalamnya. Tanpa pengaturan itu, penyimpanan bersamaan di MariaDB 11.6.2 ke atas dapat gagal dengan pesan "Record has changed since last read".
+- Hasil query tidak boleh bergantung pada petunjuk optimizer seperti `/*+ INDEX(...) */`, karena tidak semua versi database menjalankannya.
+
+**Pemeriksaan:**
+
+- Query baru atau yang diubah wajib diuji di MySQL dan MariaDB, termasuk dengan kolom opsional yang dikosongkan maupun diisi. Gunakan database uji, bukan database `monogram`.
+- Jika MariaDB tidak tersedia, sampaikan kepada pengguna bahwa query belum diuji di MariaDB.
+
 ## 7. Izin Akses Fitur
 
 Acuan utama izin akses adalah `_Database/feature_role.json`, yang diterapkan pada tabel `akses_fitur`. Validasi wajib dilakukan di tampilan **dan** di setiap proses backend (`IjinAksesSaya` / `akses_ijin`).

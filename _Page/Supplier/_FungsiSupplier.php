@@ -51,8 +51,11 @@
 
     // Memeriksa supplier lain dengan nama, kontak, dan email yang sama persis
     function SupplierSudahAda($Conn, $data, $idDikecualikan = 0) {
-        $stmt = $Conn->prepare("SELECT 1 FROM supplier WHERE nama_supplier = ? AND COALESCE(kontak_supplier, '') = COALESCE(?, '') AND COALESCE(email_supplier, '') = COALESCE(?, '') AND id_supplier <> ? LIMIT 1");
-        $stmt->bind_param("sssi", $data['nama_supplier'], $data['kontak_supplier'], $data['email_supplier'], $idDikecualikan);
+        $stmt = $Conn->prepare("SELECT 1 FROM supplier WHERE nama_supplier = ? AND COALESCE(kontak_supplier, '') = ? AND COALESCE(email_supplier, '') = ? AND id_supplier <> ? LIMIT 1");
+        // Nilai kosong diubah di PHP; mencampur parameter dan teks dalam COALESCE(?, '') dapat memicu error collation di MariaDB
+        $kontak = $data['kontak_supplier'] ?? '';
+        $email  = $data['email_supplier'] ?? '';
+        $stmt->bind_param("sssi", $data['nama_supplier'], $kontak, $email, $idDikecualikan);
         $stmt->execute();
         $ada = $stmt->get_result()->num_rows > 0;
         $stmt->close();
