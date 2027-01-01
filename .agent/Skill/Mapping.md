@@ -294,6 +294,6 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 ## Cara memelihara peta
 
 - Perbarui daftar ketika berkas pada `_Page` ditambah, dipindahkan, atau dihapus.
-- Pastikan nama halaman utama cocok dengan `_Partial/RoutingPage.php` dan nama JavaScript/modal cocok dengan router masing-masing.
+- Pastikan nama halaman utama cocok dengan `_Partial/RoutingPage.php` dan nama JavaScript/modal cocok dengan router masing-masing. Daftarkan juga nama fiturnya pada `_Partial/JudulHalaman.php`.
 - Kelompokkan file pendukung menurut kegunaan aktualnya; nama `Form`, `Tabel`, atau `Proses` saja tidak cukup jika tugas file berbeda.
 - Berkas dengan nama mirip/typo yang masih ada tetap dicantumkan persis sampai developer menyetujui penggantian atau penghapusannya.

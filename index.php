@@ -13,6 +13,7 @@
     <html lang="en">
         <head>
             <?php
+                include "_Partial/JudulHalaman.php";
                 include "_Partial/Head.php";
             ?>
         </head>

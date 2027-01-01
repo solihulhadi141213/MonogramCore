@@ -7,6 +7,7 @@
             include "_Config/Connection.php";
             include "_Config/GlobalFunction.php";
             include "_Config/SettingGeneral.php";
+            $judul_fitur = ['LupaPassword' => 'Lupa Password', 'ResetPassword' => 'Reset Password'][is_string($_GET['Page'] ?? null) ? $_GET['Page'] : ''] ?? 'Login';
             include "_Partial/Head.php";
         ?>
         <!-- Login Page CSS -->
