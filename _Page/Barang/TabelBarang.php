@@ -25,7 +25,8 @@
         $menu[] = ['ModalHapusBarang', 'bi-x', 'Hapus'];
     }
 
-    if (IjinAksesSaya($Conn, $SessionIdAkses, 'Cetak Label Barang') === 'Ada') {
+    $IjinLabel = IjinAksesSaya($Conn, $SessionIdAkses, 'Cetak Label Barang') === 'Ada';
+    if ($IjinLabel) {
         $menu[] = ['ModalCetakLabel', 'bi-upc-scan', 'Cetak Label'];
     }
     if (IjinAksesSaya($Conn, $SessionIdAkses, 'Daftar Kode Batch') === 'Ada') {
@@ -43,6 +44,11 @@
         if ($IjinDetail) {
             $nama = '<a href="javascript:void(0);" class="text text-decoration-underline fw-semibold" data-bs-toggle="modal" data-bs-target="#ModalDetailBarang" data-id="' . $id . '">' . $nama . '</a>';
         }
+        // Kode barang membuka modal cetak label barcode
+        $kode = Esc($data['kode_barang']);
+        if ($IjinLabel) {
+            $kode = '<a href="javascript:void(0);" class="text-info" data-bs-toggle="modal" data-bs-target="#ModalCetakLabel" data-id="' . $id . '" title="Cetak Label Barcode">' . $kode . '</a>';
+        }
         $foto = empty($data['file_foto'])
             ? '<span class="foto-barang-kecil"><i class="bi bi-image" aria-hidden="true"></i></span>'
             : '<img src="' . UrlFotoBarang($data['file_foto']) . '" alt="" loading="lazy" class="foto-barang-kecil">';
@@ -52,7 +58,7 @@
                 <td align="center">' . $data['no'] . '</td>
                 <td align="center">' . $foto . '</td>
                 <td align="left">' . $nama . LabelStok($data) . '</td>
-                <td align="left">' . Esc($data['kode_barang']) . '</td>
+                <td align="left">' . $kode . '</td>
                 <td align="left">' . Esc($data['kategori_barang']) . '</td>
                 <td align="right">' . FormatAngka($data['stok_barang']) . '</td>
                 <td align="left">' . Esc($data['satuan_barang']) . '</td>

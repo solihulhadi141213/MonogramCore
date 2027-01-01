@@ -138,7 +138,7 @@ Fitur `Barang` (`index.php?Page=Barang`) mengelola tabel `barang` beserta `baran
 - **Stok menipis:** barang diberi penanda jika stoknya sama dengan atau kurang dari stok minimum. Kondisi ini dapat disaring melalui tombol filter.
 - **Satuan multi:** konversi adalah isi satu satuan multi dalam satuan utama, sehingga stok satuan multi = stok / konversi. Contoh: 12 PCS dengan Box berkonversi 10 menjadi 1,2 Box. Konversi menerima maksimal dua angka desimal.
 - **Harga jual** diisi per kategori harga dan boleh kosong jika barang tidak dijual pada kategori tersebut.
-- **Daftar:** kolom No, Image (foto utama), Nama Barang, Kode, Kategori, Stok, Satuan, Harga Pokok, dan Opsi.
+- **Daftar:** kolom No, Image (foto utama), Nama Barang, Kode, Kategori, Stok, Satuan, Harga Pokok, dan Opsi. Klik kode barang untuk membuka modal cetak label barcode jika memiliki izin `Cetak Label Barang`.
 - **Harga pokok** pada daftar, detail, dan form edit hanya tampil untuk pengguna dengan izin `Lihat Harga Pokok`.
 - **Hapus:** harga, satuan, foto, kode batch, diskon, dan rincian stok opname ikut terhapus. Rincian transaksi tetap disimpan karena memuat salinan nama barang.
 - **Foto:** maksimal 5 foto per barang, masing-masing maksimal 2 MB (JPG, PNG, WEBP, GIF) dengan caption opsional. File disimpan di `assets/img/Barang` dengan nama acak dan tidak ikut Git. Foto utama adalah data dengan ID terkecil dan tampil sebagai gambar kecil pada tabel.
