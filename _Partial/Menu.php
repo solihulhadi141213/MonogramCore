@@ -5,6 +5,7 @@
     // Status aktif untuk menu dropdown
     $isBarangActive       = in_array($PageMenu, ['KategoriHarga', 'Barang', 'BarangExpired', 'Diskon'], true);
     $isRekapitulasiActive = in_array($PageMenu, ['RekapBiayaOperasional', 'RekapPembelian', 'RekapPenjualan'], true);
+    $isKeuanganActive     = in_array($PageMenu, ['LaporanKas'], true);
     $isPengaturanActive   = in_array($PageMenu, ['SettingGeneral', 'SettingEmail'], true);
     $isAksesActive        = in_array($PageMenu, ['AksesFitur', 'AksesEntitas', 'Akses'], true);
 ?>
@@ -131,6 +132,21 @@
                 <li>
                     <a href="index.php?Page=RekapPenjualan" class="<?php echo ($PageMenu === "RekapPenjualan") ? "active" : ""; ?>">
                         <i class="bi bi-circle"></i><span>Penjualan</span>
+                    </a>
+                </li>
+            </ul>
+        </li>
+
+        <li class="nav-item">
+            <a class="nav-link <?php echo $isKeuanganActive ? "" : "collapsed"; ?>" data-bs-target="#keuangan-nav" data-bs-toggle="collapse" href="javascript:void(0);">
+                <i class="bi bi-bar-chart-line"></i>
+                <span>Keuangan</span>
+                <i class="bi bi-chevron-down ms-auto"></i>
+            </a>
+            <ul id="keuangan-nav" class="nav-content collapse <?php echo $isKeuanganActive ? "show" : ""; ?>" data-bs-parent="#sidebar-nav">
+                <li>
+                    <a href="index.php?Page=LaporanKas" class="<?php echo ($PageMenu === "LaporanKas") ? "active" : ""; ?>">
+                        <i class="bi bi-circle"></i><span>Laporan Kas</span>
                     </a>
                 </li>
             </ul>

@@ -8,7 +8,7 @@
     include_once __DIR__ . "/../Kas/_FungsiKas.php";
 
     // Laporan yang tersedia; setiap nama memiliki berkas pengaturan _Page/<nama>/_<nama>.php
-    const DAFTAR_LAPORAN = ['RekapBiayaOperasional', 'RekapPembelian', 'RekapPenjualan'];
+    const DAFTAR_LAPORAN = ['RekapBiayaOperasional', 'RekapPembelian', 'RekapPenjualan', 'LaporanKas'];
 
     // Halaman detail setiap kategori transaksi beserta izin membukanya
     const DETAIL_TRANSAKSI = [
@@ -16,7 +16,9 @@
         'Pembelian'         => ['Pembelian', 'Daftar Pembelian', 'Detail Pembelian'],
         'Retur Pembelian'   => ['Pembelian', 'Daftar Pembelian', 'Detail Pembelian'],
         'Penjualan'         => ['Penjualan', 'Daftar Penjualan', 'Detail Penjualan'],
-        'Retur Penjualan'   => ['Penjualan', 'Daftar Penjualan', 'Detail Penjualan']
+        'Retur Penjualan'   => ['Penjualan', 'Daftar Penjualan', 'Detail Penjualan'],
+        'Mutasi Kas'        => ['MutasiKas', 'Daftar Mutasi Kas', 'Detail Mutasi Kas'],
+        'Saldo Awal'        => ['MutasiKas', 'Daftar Mutasi Kas', 'Detail Mutasi Kas']
     ];
 
     // Membaca pengaturan satu laporan; null jika namanya tidak dikenal
@@ -102,7 +104,7 @@
         foreach ($laporan['kolom'] as $nama => $kolom) {
             $total[$nama] = array_sum(array_column($baris, $nama));
         }
-        return [$baris, $total];
+        return [$baris, isset($laporan['total']) ? $laporan['total']($baris, $total) : $total];
     }
 
     // Menampilkan nilai sesuai jenis kolomnya
@@ -137,7 +139,7 @@
         header('Content-Type: application/json');
         echo json_encode([
             'waktu'  => $waktu,
-            'label'  => (strlen($waktu) === 4 ? 'Periode Tahun ' : 'Periode ') . TeksWaktuLog($waktu),
+            'label'  => (strlen($waktu) === 4 ? 'Periode Tahun ' : 'Periode ') . TeksWaktuLog($waktu) . ($laporan['keterangan'] ?? ''),
             'sumbu'  => array_column($periode, 'sumbu'),
             'grafik' => array_map(fn($nama) => ['name' => $laporan['kolom'][$nama][0], 'data' => array_column($baris, $nama)], array_keys($laporan['grafik'])),
             'kartu'  => array_map(fn($nama) => TampilNilai($laporan['kolom'][$nama][1], $total[$nama]), $laporan['kartu']),

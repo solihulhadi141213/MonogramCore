@@ -57,6 +57,16 @@
                             </select>
                         </div>
                     </div>
+                    <?php if (!empty($Laporan['pilihKas'])) { ?>
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <label for="FilterKas">Kas</label>
+                                <select id="FilterKas" name="id_kas" class="form-control saring-laporan">
+                                    <?php echo str_replace('<option value=""></option>', '<option value="">Semua Kas</option>', OpsiKas($Conn)); ?>
+                                </select>
+                            </div>
+                        </div>
+                    <?php } ?>
                 </div>
                 <div class="modal-footer">
                     <button type="submit" class="btn btn-primary">

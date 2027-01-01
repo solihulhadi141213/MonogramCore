@@ -40,6 +40,7 @@ Dokumen ini memetakan direktori dan berkas berdasarkan fungsi aktualnya. Daftar 
 | Transaksi operasional | `_Page/TransaksiOperasional/TransaksiOperasional.php` | Pencatatan biaya operasional, rincian, pembayaran, dan utang. |
 | Pembelian | `_Page/Pembelian/Pembelian.php` | Daftar dan detail pembelian serta retur pembelian. |
 | Penjualan | `_Page/Penjualan/Penjualan.php` | Daftar, detail, nota, dan export penjualan serta retur, dan pengaturan PPN bawaan. |
+| Laporan kas | `_Page/LaporanKas/LaporanKas.php` | Saldo awal, masuk, keluar, dan saldo akhir per kas atau semua kas. |
 | Rekap biaya operasional | `_Page/RekapBiayaOperasional/RekapBiayaOperasional.php` | Grafik, tabel, rincian, dan export biaya operasional per tahun atau bulan. |
 | Rekap pembelian | `_Page/RekapPembelian/RekapPembelian.php` | Grafik, tabel, rincian, dan export pembelian serta retur pembelian. |
 | Rekap penjualan | `_Page/RekapPenjualan/RekapPenjualan.php` | Grafik, tabel, rincian, dan export penjualan serta retur penjualan. |
@@ -157,6 +158,10 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 ### `_Page/RekapBiayaOperasional` — rekapitulasi biaya operasional
 
 - `RekapBiayaOperasional.php` adalah halaman; `_RekapBiayaOperasional.php` berisi izin, kolom, dan query laporan.
+
+### `_Page/LaporanKas` — laporan kas
+
+- `LaporanKas.php` adalah halaman; `_LaporanKas.php` berisi izin, kolom, query, dan pilihan kas.
 
 ### `_Page/RekapPembelian` dan `_Page/RekapPenjualan` — rekapitulasi pembelian dan penjualan
 

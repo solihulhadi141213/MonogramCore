@@ -10,6 +10,12 @@ $(document).ready(function () {
     FormAjax.modal({ modal: '#ModalEditMutasiKas', target: '#FormEditMutasiKas', url: folder + 'FormEditMutasiKas.php', kunci: 'id_transaksi', notifikasi: '#NotifikasiEditMutasiKas' });
     FormAjax.modal({ modal: '#ModalHapusMutasiKas', target: '#FormHapusMutasiKas', url: folder + 'FormHapusMutasiKas.php', kunci: 'id_transaksi', notifikasi: '#NotifikasiHapusMutasiKas' });
 
+    // Alamat dengan parameter detail langsung membuka modal detail, misalnya dari halaman laporan
+    var idDetail = new URLSearchParams(window.location.search).get('detail');
+    if (/^\d+$/.test(idDetail || '')) {
+        $('#ModalDetailMutasiKas').modal('show', $('<a>').attr('data-id', idDetail)[0]);
+    }
+
     // Proses tambah, edit, dan hapus
     FormAjax.form({ form: '#ProsesTambahMutasiKas', url: folder + 'ProsesTambahMutasiKas.php', notifikasi: '#NotifikasiTambahMutasiKas', berhasil: function () {
         $('#ModalTambahMutasiKas').modal('hide');

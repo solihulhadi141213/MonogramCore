@@ -28,6 +28,7 @@
             "RekapBiayaOperasional" => "_Page/Laporan/ModalLaporan.php",
             "RekapPembelian"  => "_Page/Laporan/ModalLaporan.php",
             "RekapPenjualan"  => "_Page/Laporan/ModalLaporan.php",
+            "LaporanKas"      => "_Page/Laporan/ModalLaporan.php",
             "SettingGeneral"  => "_Page/SettingGeneral/ModalSettingGeneral.php",
             "SettingEmail"    => "_Page/SettingService/ModalSettingService.php",
             "Aktivitas"       => "_Page/Aktivitas/ModalAktivitas.php",

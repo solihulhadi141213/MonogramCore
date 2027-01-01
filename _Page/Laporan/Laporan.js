@@ -52,8 +52,10 @@ $(function () {
         if (permintaanData) {
             permintaanData.abort();
         }
+        // Pilihan tambahan, misalnya kas, ikut dikirim saat membuka rincian dan export
+        var saring = $('.saring-laporan').serializeArray();
         $('.label-periode').text('Loading...');
-        permintaanData = $.ajax({ type: 'POST', url: folder + 'DataLaporan.php', data: { laporan: laporan, waktu: waktu }, dataType: 'json' }).done(function (hasil) {
+        permintaanData = $.ajax({ type: 'POST', url: folder + 'DataLaporan.php', data: saring.concat({ name: 'laporan', value: laporan }, { name: 'waktu', value: waktu }), dataType: 'json' }).done(function (hasil) {
             labelPeriode = hasil.label;
             $('#NotifikasiLaporan').empty();
             $('.label-periode').text(hasil.label);
@@ -63,6 +65,11 @@ $(function () {
             $('#KolomPeriode').text(hasil.waktu.length === 4 ? 'Bulan' : 'Tanggal');
             $('#TabelLaporan').html(hasil.html);
             $('#TotalLaporan').html(hasil.kaki);
+            $('#ProsesExportRekap, #ProsesExportRincian').each(function () {
+                $(this).find('.isi-saring').remove().end().append($.map(saring, function (isi) {
+                    return $('<input type="hidden" class="isi-saring">').attr('name', isi.name).val(isi.value);
+                }));
+            });
             $('#ProsesExportRekap').find('[name="waktu"]').val(hasil.waktu).end().find('button').prop('disabled', false);
             tampilkanGrafik(hasil);
         }).fail(function (xhr, status) {

@@ -13,4 +13,9 @@
     if ($Laporan === null) {
         PesanGagal('Laporan tidak ditemukan.');
     }
+
+    // Terapkan pilihan tambahan milik laporan, misalnya kas
+    if (isset($Laporan['saring'])) {
+        $Laporan = $Laporan['saring']($Conn, $Laporan);
+    }
 ?>

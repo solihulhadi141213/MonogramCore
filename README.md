@@ -56,7 +56,7 @@ Seluruh pustaka dimuat secara lokal pada direktori `vendor/` (Composer) dan `nod
 - **Kontrol Akses (RBAC)**: `Akses`, `AksesEntitas`, `AksesFitur`, `Aktivitas`
 - **Master Data & Inventori**: `KategoriHarga`, `Barang`, `BarangExpired`, `Diskon`, `StockOpename`, `Supplier`, `Kas`, `BiayaOperasional`, `Anggota`, `AnggotaKeluarMasuk`, `RiwayatAnggota`
 - **Transaksi Operasional**: `Penjualan`, `Pembelian`, `MutasiKas`, `TransaksiOperasional`, `RekapitulasiTransaksi`
-- **Akuntansi & Laporan Keuangan**: `AkunPerkiraan`, `Laporan`, `RekapBiayaOperasional`, `RekapPembelian`, `RekapPenjualan`
+- **Akuntansi & Laporan Keuangan**: `AkunPerkiraan`, `Laporan`, `RekapBiayaOperasional`, `RekapPembelian`, `RekapPenjualan`, `LaporanKas`
 - **Pengaturan & Utilitas**: `Dashboard`, `SettingGeneral`, `SettingService`, `Dokumentasi`, `Help`, `Version`, `Error`
 
 ### Halaman Login
@@ -298,6 +298,7 @@ Setiap laporan memakai tampilan dan kode bersama pada `_Page/Laporan`. Tombol Pe
 
 - **Rekapitulasi Biaya Operasional** (`index.php?Page=RekapBiayaOperasional`): jumlah transaksi, jumlah biaya, yang sudah dibayar, dan yang belum dibayar. Pengelompokan memakai tanggal transaksi.
 - **Rekapitulasi Pembelian dan Penjualan** (`Page=RekapPembelian`, `Page=RekapPenjualan`): jumlah transaksi, nilai termasuk PPN, retur, nilai bersih, dan PPN setelah dikurangi PPN retur. Retur dihitung pada tanggal retur, dan pada rincian nilainya ditulis minus.
+- **Laporan Kas** (`Page=LaporanKas`): saldo awal, uang masuk, uang keluar, dan saldo akhir untuk satu kas atau semua kas, menurut tanggal pembayaran. Pada semua kas, mutasi antarkas tidak dihitung, sedangkan biaya transfernya dihitung keluar.
 - **Rincian:** klik baris tabel untuk membuka transaksinya, 10 baris setiap kali digulir. Kode transaksi membuka detailnya jika user memiliki izin.
 - **Export:** tabel rekap ke Excel, sedangkan rincian ke Excel sampai 5.000 baris dan selebihnya ke CSV.
 - **Izin:** satu izin untuk setiap laporan. Izin Laporan Estimasi Laba dan Laporan Laba Rugi membuat harga pokok barang ikut terlihat.
