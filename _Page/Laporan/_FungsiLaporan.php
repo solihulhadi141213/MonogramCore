@@ -171,11 +171,12 @@
         ]);
     }
 
-    // Menyusun query rincian satu periode; dipakai bersama oleh tabel modal dan export
+    // Menyusun query rincian satu periode; dipakai bersama oleh tabel modal dan export.
+    // Riwayat transaksi mengisi rentang sendiri karena menampilkan semua waktu.
     function QueryRincian($laporan) {
         $rincian = $laporan['rincian'];
         $syarat  = "{$rincian['syarat']} AND {$rincian['waktu']} >= ? AND {$rincian['waktu']} < ?";
-        return [$rincian, $syarat, RentangUtc(AmbilWaktuLog())];
+        return [$rincian, $syarat, $laporan['rentang'] ?? RentangUtc(AmbilWaktuLog())];
     }
 
     // Menghitung jumlah baris rincian
@@ -208,7 +209,13 @@
         if ($jenis === 'status') {
             return '<span class="badge ' . (['Lunas' => 'bg-success', 'Utang' => 'bg-danger'][$nilai] ?? 'bg-warning text-dark') . '">' . Esc($nilai) . '</span>';
         }
-        return in_array($jenis, ['teks', 'label'], true) ? Esc((string)$nilai === '' ? '-' : $nilai) : TampilNilai($jenis, $nilai);
+        if ($jenis === 'kategori' && str_starts_with($nilai, 'Retur')) {
+            return '<span class="badge bg-danger">' . Esc($nilai) . '</span>';
+        }
+        if ($jenis === 'qty' && $nilai < 0) {
+            return '<span class="text-danger">' . TampilNilai($jenis, $nilai) . '</span>';
+        }
+        return in_array($jenis, ['teks', 'label', 'kategori'], true) ? Esc((string)$nilai === '' ? '-' : $nilai) : TampilNilai($jenis, $nilai);
     }
 
     // Kolom rincian yang tampil pada modal; elemen keempat bernilai true berarti kolom hanya untuk export
@@ -309,15 +316,74 @@
         KirimExcel($isiFile, $laporan['file'] . '-' . $waktu . '.xlsx');
     }
 
-    // Mengirim seluruh rincian satu periode; data dalam jumlah besar dikirim sebagai CSV langsung dari database
-    function KirimExportRincian($Conn, $laporan) {
-        [$rincian, $syarat, $isi] = QueryRincian($laporan);
-        $namaFile = $laporan['file'] . '-Rincian-' . $_POST['waktu'];
-        $zona     = WaktuLokal('T');
-        $kolom    = [];
+    // Menyusun kolom export dari kolom rincian
+    function KolomExport($rincian) {
+        $zona  = WaktuLokal('T');
+        $kolom = [];
         foreach ($rincian['kolom'] as $nama => [$judul, $lebar, $jenis]) {
             $kolom[$nama] = [$judul . ($jenis === 'rupiah' ? ' (Rp)' : ($jenis === 'waktu' ? " ({$zona})" : '')), $lebar, FormatExcel($jenis)];
         }
+        return $kolom;
+    }
+
+    // Membaca seluruh rincian satu per satu tanpa menampung seluruh hasil query
+    function BacaRincian($Conn, $rincian, $syarat, $isi) {
+        $stmt = $Conn->prepare("SELECT {$rincian['select']} FROM {$rincian['dari']} WHERE {$syarat} ORDER BY {$rincian['waktu']} DESC, {$rincian['id']} DESC");
+        $stmt->execute($isi);
+        $nilai = [];
+        foreach ($stmt->result_metadata()->fetch_fields() as $kolomHasil) {
+            $nilai[$kolomHasil->name] = null;
+            $sel[] = &$nilai[$kolomHasil->name];
+        }
+        $stmt->bind_result(...$sel);
+        while ($stmt->fetch()) {
+            $data = [];
+            foreach ($rincian['kolom'] as $nama => [, , $jenis]) {
+                $data[$nama] = $jenis === 'waktu' ? UtcKeLokal($nilai[$nama], 'Y-m-d H:i:s') : $nilai[$nama];
+            }
+            yield $data;
+        }
+        $stmt->close();
+    }
+
+    // Mengirim data sebagai CSV langsung dari database; $judul berisi baris teks di atas tabel
+    function KirimCsv($namaFile, $kolom, $daftar, $judul = []) {
+        // Pemisah titik koma mengikuti Excel berbahasa Indonesia; BOM menandai teks UTF-8
+        while (ob_get_level() > 0) {
+            ob_end_clean();
+        }
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="' . $namaFile . '.csv"');
+        header('Cache-Control: max-age=0');
+        // Teks yang diawali tanda rumus diberi petik agar tidak dijalankan oleh Excel
+        $teks     = fn($nilai) => preg_match('/^[=+\-@\t\r]/', (string)$nilai) ? "'" . $nilai : $nilai;
+        $keluaran = fopen('php://output', 'w');
+        fwrite($keluaran, "\xEF\xBB\xBF");
+        foreach ($judul as $baris) {
+            fputcsv($keluaran, [$teks($baris)], ';', '"', '');
+        }
+        fputcsv($keluaran, array_merge(['No'], array_column($kolom, 0)), ';', '"', '');
+        $no = 0;
+        try {
+            foreach ($daftar as $data) {
+                $sel = [++$no];
+                foreach ($kolom as $nama => [, , $format]) {
+                    $sel[] = $format === '' ? $teks($data[$nama]) : $data[$nama];
+                }
+                fputcsv($keluaran, $sel, ';', '"', '');
+            }
+        } catch (Throwable $e) {
+            error_log('Export CSV laporan: ' . $e->getMessage());
+            fputcsv($keluaran, ['File tidak lengkap karena terjadi kesalahan. Silakan export ulang.'], ';', '"', '');
+        }
+        exit;
+    }
+
+    // Mengirim seluruh rincian satu periode; data dalam jumlah besar dikirim sebagai CSV
+    function KirimExportRincian($Conn, $laporan) {
+        [$rincian, $syarat, $isi] = QueryRincian($laporan);
+        $namaFile = $laporan['file'] . '-Rincian-' . $_POST['waktu'];
+        $kolom    = KolomExport($rincian);
 
         // Lepaskan sesi dan batas waktu agar halaman lain tetap dapat dibuka selama export berjalan
         session_write_close();
@@ -328,28 +394,9 @@
             if ($jumlah === 0) {
                 PesanGagal('Tidak ada data pada periode ini.');
             }
-            $ambil = function () use ($Conn, $rincian, $syarat, $isi) {
-                // Baris dibaca satu per satu tanpa menampung seluruh hasil query
-                $stmt = $Conn->prepare("SELECT {$rincian['select']} FROM {$rincian['dari']} WHERE {$syarat} ORDER BY {$rincian['waktu']} DESC, {$rincian['id']} DESC");
-                $stmt->execute($isi);
-                $nilai = [];
-                foreach ($stmt->result_metadata()->fetch_fields() as $kolomHasil) {
-                    $nilai[$kolomHasil->name] = null;
-                    $sel[] = &$nilai[$kolomHasil->name];
-                }
-                $stmt->bind_result(...$sel);
-                while ($stmt->fetch()) {
-                    $data = [];
-                    foreach ($rincian['kolom'] as $nama => [, , $jenis]) {
-                        $data[$nama] = $jenis === 'waktu' ? UtcKeLokal($nilai[$nama], 'Y-m-d H:i:s') : $nilai[$nama];
-                    }
-                    yield $data;
-                }
-                $stmt->close();
-            };
             if ($jumlah <= BATAS_EXCEL_LOG) {
                 $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
-                TulisSheet($spreadsheet->getActiveSheet(), 'Rincian', $kolom, $ambil());
+                TulisSheet($spreadsheet->getActiveSheet(), 'Rincian', $kolom, BacaRincian($Conn, $rincian, $syarat, $isi));
                 $isiFile = SusunExcel($spreadsheet);
             }
         } catch (Throwable $e) {
@@ -358,31 +405,6 @@
         if (isset($isiFile)) {
             KirimExcel($isiFile, $namaFile . '.xlsx');
         }
-
-        // Pemisah titik koma mengikuti Excel berbahasa Indonesia; BOM menandai teks UTF-8
-        while (ob_get_level() > 0) {
-            ob_end_clean();
-        }
-        header('Content-Type: text/csv; charset=UTF-8');
-        header('Content-Disposition: attachment; filename="' . $namaFile . '.csv"');
-        header('Cache-Control: max-age=0');
-        $keluaran = fopen('php://output', 'w');
-        fwrite($keluaran, "\xEF\xBB\xBF");
-        fputcsv($keluaran, array_merge(['No'], array_column($kolom, 0)), ';', '"', '');
-        $no = 0;
-        try {
-            foreach ($ambil() as $data) {
-                $sel = [++$no];
-                foreach ($kolom as $nama => [, , $format]) {
-                    // Teks yang diawali tanda rumus diberi petik agar tidak dijalankan oleh Excel
-                    $sel[] = $format === '' && preg_match('/^[=+\-@\t\r]/', (string)$data[$nama]) ? "'" . $data[$nama] : $data[$nama];
-                }
-                fputcsv($keluaran, $sel, ';', '"', '');
-            }
-        } catch (Throwable $e) {
-            error_log('Export CSV laporan: ' . $e->getMessage());
-            fputcsv($keluaran, ['File tidak lengkap karena terjadi kesalahan. Silakan export ulang.'], ';', '"', '');
-        }
-        exit;
+        KirimCsv($namaFile, $kolom, BacaRincian($Conn, $rincian, $syarat, $isi));
     }
 ?>

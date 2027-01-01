@@ -121,6 +121,11 @@
                 "kode": "Export Member",
                 "nama": "Export Member",
                 "keterangan": "Mengekspor data member"
+            },
+            {
+                "kode": "Riwayat Member",
+                "nama": "Riwayat Member",
+                "keterangan": "Melihat dan mengekspor riwayat transaksi, barang yang dibeli, dan utang member"
             }
         ]
     },

@@ -2271,14 +2271,17 @@ body .title_page_app {
   box-shadow: inset 0 -1px 0 #dee2e6;
 }
 
-/* Rincian laporan memiliki banyak kolom: jarak sel dirapatkan dan kolom teks tidak terjepit */
+/* Rincian laporan dan riwayat memiliki banyak kolom: jarak sel dirapatkan dan kolom teks tidak terjepit */
 #AreaRincianLaporan th,
-#AreaRincianLaporan td {
+#AreaRincianLaporan td,
+.area-riwayat th,
+.area-riwayat td {
   padding-right: 0.6rem;
   padding-left: 0.6rem;
 }
 
-#AreaRincianLaporan td.text-break {
+#AreaRincianLaporan td.text-break,
+.area-riwayat td.text-break {
   min-width: 160px;
 }
 

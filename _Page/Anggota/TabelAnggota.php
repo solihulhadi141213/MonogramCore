@@ -13,6 +13,7 @@
 
     $IjinDetailMember = IjinAksesSaya($Conn, $SessionIdAkses, 'Detail Member') === 'Ada';
     $IjinEditMember = IjinAksesSaya($Conn, $SessionIdAkses, 'Edit Member') === 'Ada';
+    $IjinRiwayatMember = IjinAksesSaya($Conn, $SessionIdAkses, 'Riwayat Member') === 'Ada';
     $IjinHapusMember = IjinAksesSaya($Conn, $SessionIdAkses, 'Hapus Member') === 'Ada';
 
     // Normalisasi parameter pencarian, jumlah baris, dan halaman aktif.
@@ -104,11 +105,14 @@
                     ? '<a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#ModalDetailAnggota" data-id="'.$id_anggota.'" class="text text-decoration-underline fw-semibold">'.$nama.'</a>'
                     : $nama;
                 $MenuOpsi = '';
-                if ($IjinDetailMember || $IjinEditMember || $IjinHapusMember) {
+                if ($IjinDetailMember || $IjinRiwayatMember || $IjinEditMember || $IjinHapusMember) {
                     $MenuOpsi .= '<a class="btn btn-sm btn-outline-secondary btn-floating" href="javascript:void(0);" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-three-dots-vertical"></i></a>';
                     $MenuOpsi .= '<ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow"><li class="dropdown-header text-start"><h6>Option</h6></li>';
                     if ($IjinDetailMember) {
                         $MenuOpsi .= '<li><a class="dropdown-item" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#ModalDetailAnggota" data-id="'.$id_anggota.'"><i class="bi bi-info-circle"></i> Detail</a></li>';
+                    }
+                    if ($IjinRiwayatMember) {
+                        $MenuOpsi .= '<li><a class="dropdown-item" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#ModalRiwayat" data-id="'.$id_anggota.'"><i class="bi bi-clock-history"></i> Riwayat Transaksi</a></li>';
                     }
                     if ($IjinEditMember) {
                         $MenuOpsi .= '<li><a class="dropdown-item" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#ModalEditAnggota" data-id="'.$id_anggota.'"><i class="bi bi-pencil"></i> Edit</a></li>';

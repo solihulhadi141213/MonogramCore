@@ -22,7 +22,7 @@ Dokumen ini memetakan direktori dan berkas berdasarkan fungsi aktualnya. Daftar 
 | Dashboard | `_Page/Dashboard/Dashboard.php` | Ringkasan butik, metrik, grafik, dan transaksi terbaru. |
 | Hak akses | `_Page/Akses`, `_Page/AksesEntitas`, `_Page/AksesFitur` | Pengelolaan akun akses, level/entitas, kode fitur, dan relasi akses. |
 | Aktivitas | `_Page/Aktivitas/Aktivitas.php` | Laporan audit aktivitas user per tahun atau bulan: grafik, periode, user, kategori, dan export. |
-| Member | `_Page/Anggota/Anggota.php` | Daftar, detail, tambah, edit, hapus, import, dan export member. |
+| Member | `_Page/Anggota/Anggota.php` | Daftar, detail, tambah, edit, hapus, import, export, dan riwayat transaksi member. |
 | Barang | `_Page/Barang/Barang.php` | Master barang, satuan multi, harga jual per kategori, stok, foto, dan cetak label barcode. |
 | Kode batch | `_Page/BarangExpired/BarangExpired.php` | Pencatatan batch dan tanggal kedaluwarsa barang. |
 | Diskon | `_Page/Diskon/Diskon.php` | Diskon barang per periode, untuk semua pembeli atau khusus member. |
@@ -155,6 +155,12 @@ Pada daftar berikut, kelompok `Halaman` adalah entry point/halaman pendukung; `F
 ### `_Page/RekapBiayaOperasional` — rekapitulasi biaya operasional
 
 - `RekapBiayaOperasional.php` adalah halaman; `_RekapBiayaOperasional.php` berisi izin, kolom, dan query laporan.
+
+### `_Page/Riwayat` — riwayat transaksi data master
+
+- **Fungsi:** `_FungsiRiwayat.php` berisi daftar halaman yang memiliki riwayat, ringkasan, dan export; tabelnya memakai `_Page/Laporan/_FungsiLaporan.php`. `_MuatRiwayat.php` memeriksa izin dan data.
+- **Pengaturan:** `_RiwayatMember.php` berisi izin, ringkasan, kolom, dan query. Riwayat baru memerlukan berkas serupa, satu baris pada `DAFTAR_RIWAYAT`, serta pendaftaran pada `_Partial/Modal.php` dan `_Partial/RoutingJs.php`.
+- **Modal dan data:** `ModalRiwayat.php`, `Riwayat.js`, `DataRiwayat.php` (ringkasan), `TabelRiwayat.php` (baris tab), `ProsesExportRiwayat.php`.
 
 ### `_Page/LaporanKas` — laporan kas
 

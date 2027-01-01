@@ -11,7 +11,7 @@
             "AksesFitur"      => "_Page/AksesFitur/ModalAksesFitur.php",
             "AksesEntitas"    => "_Page/AksesEntitas/ModalAksesEntitas.php",
             "Akses"           => "_Page/Akses/ModalAkses.php",
-            "Anggota"         => "_Page/Anggota/ModalAnggota.php",
+            "Anggota"         => ["_Page/Anggota/ModalAnggota.php", "_Page/Riwayat/ModalRiwayat.php"],
             "Supplier"        => "_Page/Supplier/ModalSupplier.php",
             "Kas"             => "_Page/Kas/ModalKas.php",
             "MutasiKas"       => "_Page/MutasiKas/ModalMutasiKas.php",
@@ -39,8 +39,11 @@
             "Dokumentasi"     => "_Page/Dokumentasi/ModalDokumentasi.php"
         ];
 
-        if (isset($modals[$Page]) && file_exists($modals[$Page])) {
-            include $modals[$Page];
+        // Satu halaman dapat memakai lebih dari satu file
+        foreach ((array)($modals[$Page] ?? []) as $modal) {
+            if (file_exists($modal)) {
+                include $modal;
+            }
         }
     }
 ?>

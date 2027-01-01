@@ -12,7 +12,7 @@
             "AksesFitur"        => "_Page/AksesFitur/AksesFitur.js",
             "AksesEntitas"      => "_Page/AksesEntitas/AksesEntitas.js",
             "Akses"             => "_Page/Akses/Akses.js",
-            "Anggota"           => "_Page/Anggota/Anggota.js",
+            "Anggota"           => ["_Page/Anggota/Anggota.js", "_Page/Riwayat/Riwayat.js"],
             "Supplier"          => "_Page/Supplier/Supplier.js",
             "Kas"               => "_Page/Kas/Kas.js",
             "MutasiKas"         => "_Page/MutasiKas/MutasiKas.js",

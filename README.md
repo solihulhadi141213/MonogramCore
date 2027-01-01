@@ -56,7 +56,7 @@ Seluruh pustaka dimuat secara lokal pada direktori `vendor/` (Composer) dan `nod
 - **Kontrol Akses (RBAC)**: `Akses`, `AksesEntitas`, `AksesFitur`, `Aktivitas`
 - **Master Data & Inventori**: `KategoriHarga`, `Barang`, `BarangExpired`, `Diskon`, `StockOpename`, `Supplier`, `Kas`, `BiayaOperasional`, `Anggota`, `AnggotaKeluarMasuk`, `RiwayatAnggota`
 - **Transaksi Operasional**: `Penjualan`, `Pembelian`, `MutasiKas`, `TransaksiOperasional`, `RekapitulasiTransaksi`
-- **Akuntansi & Laporan Keuangan**: `Laporan`, `RekapBiayaOperasional`, `RekapPembelian`, `LaporanPembelianBarang`, `RekapPenjualan`, `LaporanKas`, `LaporanEstimasiLaba`, `LaporanLabaRugi`, `LaporanUtangPiutang`
+- **Akuntansi & Laporan Keuangan**: `Laporan`, `Riwayat`, `RekapBiayaOperasional`, `RekapPembelian`, `LaporanPembelianBarang`, `RekapPenjualan`, `LaporanKas`, `LaporanEstimasiLaba`, `LaporanLabaRugi`, `LaporanUtangPiutang`
 - **Pengaturan & Utilitas**: `Dashboard`, `SettingGeneral`, `SettingService`, `SettingGoogle`, `Dokumentasi`, `Help`, `Version`, `Error`
 
 ### Halaman Login
@@ -325,6 +325,14 @@ Setiap laporan memakai tampilan dan kode bersama pada `_Page/Laporan`. Tombol Pe
 - **Izin:** satu izin untuk setiap laporan. Izin Laporan Estimasi Laba dan Laporan Laba Rugi membuat harga pokok barang ikut terlihat.
 - **Instalasi lama:** izin laporan lama (Rekap Member, Rekap Stok Barang, Rekap Penjualan Pembelian, Jurnal, Buku Besar, Neraca Saldo, dan Bayar Utang Piutang) tidak dipakai lagi. Hapus melalui menu Kode Fitur, lalu tambahkan kode baru sesuai `_Database/feature_role.json`.
 
+### Riwayat Transaksi per Data Master
+
+Opsi **Riwayat Transaksi** pada dropdown baris tabel membuka modal berisi seluruh transaksi data tersebut, dari yang terbaru. Baris berikutnya dimuat saat tabel digulir. Retur tampil di antara transaksi lain dengan label merah dan nominal minus berwarna merah. Kode transaksi membuka detailnya jika user memiliki izin.
+
+- **Member** (`Page=Anggota`): jumlah transaksi, total belanja, total diskon, dan sisa utang member. Tab Transaksi memuat PPN, pembayaran, dan sisa; tab Barang Dibeli memuat harga dan diskon setiap barang. Jika uang retur belum dikembalikan seluruhnya, utang toko kepada member tampil terpisah. Izin: `Riwayat Member`.
+- **Export:** satu file Excel dengan judul spesifik, misalnya `Riwayat Transaksi Member Rina`, ringkasan, dan satu sheet untuk setiap tab. Jika datanya lebih dari 5.000 baris, export berupa CSV berisi tab yang sedang dibuka.
+- **Instalasi lama:** tambahkan kode `Riwayat Member` melalui menu Kode Fitur, lalu berikan kepada entitas dan pengguna yang memerlukannya.
+
 ### Ringkasan Dashboard
 
 Dashboard menampilkan ringkasan Barang, Penjualan, Pembelian, dan Operasional dengan animasi angka. Grafik area merangkum penjualan dan pembelian per bulan pada tahun berjalan berdasarkan zona waktu yang tercatat saat user login pada `akses_login.local_timezone_user`. Kartu profil menampilkan tanggal, jam digital 24 jam, dan zona waktu dalam satu panel. Dashboard juga menampilkan identitas serta kontak perusahaan dari pengaturan umum, sepuluh transaksi terbaru untuk tiap kelompok penjualan, pembelian, dan operasional, serta hingga sepuluh barang yang stoknya sudah mencapai batas minimum. Data ringkasan diperbarui otomatis setiap 15 detik dan hanya diberikan kepada pengguna yang sudah login; pembaruan otomatis ini tidak memperpanjang masa berlaku login.
@@ -355,7 +363,7 @@ Ekspor member menghasilkan file XLSX dengan kolom yang mengikuti tabel `anggota`
 
 Import member menggunakan template XLSX dengan kolom Tanggal Masuk, Nama Member, Email, dan Kontak. Tanggal dari Excel diterima dalam format tanggal native, `DD/MM/YYYY`, `YYYY-MM-DD`, dan format tanggal umum lain; status data baru otomatis `Aktif`, dan baris dengan email atau kontak duplikat dilewati serta dilaporkan.
 
-Izin fitur member menggunakan aturan `Daftar Member`, `Detail Member`, `Tambah Member`, `Edit Member`, `Hapus Member`, `Import Member`, dan `Export Member`. Izin diperiksa di tampilan serta endpoint backend, dan proses perubahan data memakai token CSRF. Proses tambah, edit, hapus, import, dan export yang berhasil dicatat ke tabel `log` dengan kategori `Member`.
+Izin fitur member menggunakan aturan `Daftar Member`, `Detail Member`, `Tambah Member`, `Edit Member`, `Hapus Member`, `Import Member`, `Export Member`, dan `Riwayat Member`. Izin diperiksa di tampilan serta endpoint backend, dan proses perubahan data memakai token CSRF. Proses tambah, edit, hapus, import, dan export yang berhasil dicatat ke tabel `log` dengan kategori `Member`.
 
 Blok logika PHP dan JavaScript pada fitur anggota memiliki komentar berbahasa Indonesia yang menjelaskan tujuan proses seperti validasi izin, pemuatan data, CRUD, import, dan export.
 

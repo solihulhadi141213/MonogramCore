@@ -105,14 +105,15 @@
 
     // Menulis satu sheet beserta nomor urut. $kolom berisi [nama => [judul, lebar, format]];
     // format kosong berarti teks, dan kolom tanggal berisi teks Y-m-d atau Y-m-d H:i:s yang diubah menjadi tanggal Excel.
-    function TulisSheet($sheet, $judul, $kolom, $daftar) {
+    // $awal adalah nomor baris judul kolom, agar baris di atasnya dapat diisi judul data.
+    function TulisSheet($sheet, $judul, $kolom, $daftar, $awal = 1) {
         $sheet->setTitle($judul);
-        $sheet->fromArray(array_merge(['No'], array_column($kolom, 0)), null, 'A1');
-        $sheet->getStyle('1:1')->getFont()->setBold(true);
-        $sheet->freezePane('A2');
-        $baris = 2;
+        $sheet->fromArray(array_merge(['No'], array_column($kolom, 0)), null, 'A' . $awal);
+        $sheet->getStyle("{$awal}:{$awal}")->getFont()->setBold(true);
+        $sheet->freezePane('A' . ($awal + 1));
+        $baris = $awal + 1;
         foreach ($daftar as $data) {
-            $sheet->setCellValue([1, $baris], $baris - 1);
+            $sheet->setCellValue([1, $baris], $baris - $awal);
             $nomor = 2;
             foreach ($kolom as $nama => [, , $format]) {
                 $nilai = $data[$nama];
@@ -129,8 +130,8 @@
         }
         $nomor = 2;
         foreach ($kolom as [, $lebar, $format]) {
-            if ($format !== '' && $baris > 2) {
-                $sheet->getStyle([$nomor, 2, $nomor, $baris - 1])->getNumberFormat()->setFormatCode($format);
+            if ($format !== '' && $baris > $awal + 1) {
+                $sheet->getStyle([$nomor, $awal + 1, $nomor, $baris - 1])->getNumberFormat()->setFormatCode($format);
             }
             $sheet->getColumnDimensionByColumn($nomor++)->setWidth($lebar);
         }
