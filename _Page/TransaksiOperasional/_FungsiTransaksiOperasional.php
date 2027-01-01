@@ -247,7 +247,7 @@
 
     // Mengambil nama terakhir dari data yang dipilih dan menahannya sampai transaksi selesai disimpan
     function AmbilNamaTerkunci($Conn, $tabel, $kolomId, $kolomNama, $id, $label) {
-        $stmt = $Conn->prepare("SELECT `{$kolomNama}` AS nama FROM `{$tabel}` WHERE `{$kolomId}` = ? FOR SHARE");
+        $stmt = $Conn->prepare("SELECT `{$kolomNama}` AS nama FROM `{$tabel}` WHERE `{$kolomId}` = ? LOCK IN SHARE MODE");
         $stmt->bind_param("i", $id);
         $stmt->execute();
         $data = $stmt->get_result()->fetch_assoc();
@@ -423,7 +423,7 @@
 
     // Menyimpan atau mengganti tanggal tempo; dijalankan di dalam transaksi database oleh pemanggil
     function SimpanTempoOperasional($Conn, $id_transaksi, $tempo) {
-        $stmt = $Conn->prepare("INSERT INTO transaksi_tempo (id_transaksi, tanggal_tempo, tanggal_peringatan) VALUES (?, ?, ?) AS baru ON DUPLICATE KEY UPDATE tanggal_tempo = baru.tanggal_tempo, tanggal_peringatan = baru.tanggal_peringatan");
+        $stmt = $Conn->prepare("INSERT INTO transaksi_tempo (id_transaksi, tanggal_tempo, tanggal_peringatan) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE tanggal_tempo = VALUES(tanggal_tempo), tanggal_peringatan = VALUES(tanggal_peringatan)");
         $stmt->bind_param("iss", $id_transaksi, $tempo['tempo'], $tempo['peringatan']);
         $stmt->execute();
         $stmt->close();

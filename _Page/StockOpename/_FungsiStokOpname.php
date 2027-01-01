@@ -92,7 +92,7 @@
     // Mengunci sesi dan barang di dalam transaksi agar tidak diubah pengguna lain selama rincian diproses
     // Hasil: [stok dan harga barang saat ini, rincian yang sudah tercatat atau null]
     function KunciRincian($Conn, $id_stok_opename, $id_barang) {
-        $status = JalankanQuery($Conn, "SELECT status FROM stok_opename WHERE id_stok_opename = ? FOR SHARE", [$id_stok_opename])->fetch_assoc();
+        $status = JalankanQuery($Conn, "SELECT status FROM stok_opename WHERE id_stok_opename = ? LOCK IN SHARE MODE", [$id_stok_opename])->fetch_assoc();
         if (empty($status)) {
             BatalkanTransaksi($Conn, 'Sesi stok opname tidak ditemukan.');
         }

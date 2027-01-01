@@ -23,7 +23,7 @@ Agar aplikasi dapat berjalan dengan optimal dan kompatibel, pastikan lingkungan 
   - `curl` (pengiriman email/integrasi service eksternal)
   - `fileinfo` (validasi MIME type file unggahan)
   - `openssl` (enkripsi password email gateway dan client secret Google)
-- **Database**: **MySQL 8.4** (minimal **MySQL 8.0.23**)
+- **Database**: **MySQL 8.4** (minimal **MySQL 8.0.23**) atau **MariaDB** (diuji pada **11.4.9**). Query wajib berjalan di keduanya: pakai `VALUES(kolom)` pada `ON DUPLICATE KEY UPDATE` dan `LOCK IN SHARE MODE`, bukan `VALUES (...) AS alias` dan `FOR SHARE`. Collation `utf8mb4_0900_ai_ci` pada `Schema.sql` tidak dikenal MariaDB versi lama
   - Storage Engine: `InnoDB` (mendukung transaksi, *foreign key*, dan *row lock*)
   - Character Set & Collation: `utf8mb4` / `utf8mb4_0900_ai_ci`
 - **Web Server**: Apache / Nginx (misal WAMP, XAMPP, Laragon, atau LAMP/LEMP)

@@ -68,15 +68,15 @@
     try {
         $stmt = $Conn->prepare("INSERT INTO setting_general
             (id_setting_general, title_page, kata_kunci, deskripsi, alamat_bisnis, email_bisnis, telepon_bisnis, logo, base_url)
-            VALUES (1, ?, ?, ?, ?, ?, ?, '', ?) AS baru
+            VALUES (1, ?, ?, ?, ?, ?, ?, '', ?)
             ON DUPLICATE KEY UPDATE
-                title_page = baru.title_page,
-                kata_kunci = baru.kata_kunci,
-                deskripsi = baru.deskripsi,
-                alamat_bisnis = baru.alamat_bisnis,
-                email_bisnis = baru.email_bisnis,
-                telepon_bisnis = baru.telepon_bisnis,
-                base_url = baru.base_url");
+                title_page = VALUES(title_page),
+                kata_kunci = VALUES(kata_kunci),
+                deskripsi = VALUES(deskripsi),
+                alamat_bisnis = VALUES(alamat_bisnis),
+                email_bisnis = VALUES(email_bisnis),
+                telepon_bisnis = VALUES(telepon_bisnis),
+                base_url = VALUES(base_url)");
         $stmt->bind_param("sssssss", $input['title_page'], $kataKunciJson, $input['deskripsi'], $input['alamat_bisnis'], $input['email_bisnis'], $input['telepon_bisnis'], $input['base_url']);
         $stmt->execute();
         $stmt->close();
